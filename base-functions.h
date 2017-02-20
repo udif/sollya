@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2014 by
+  Copyright 2014-2017 by
 
   Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,
   Sophia Antipolis, France.
@@ -121,7 +121,7 @@ struct baseFunctionStruct
   void (*baseAutodiff)(sollya_mpfi_t *, sollya_mpfi_t, int, int *); /* Computes the vector of the f^(k)(x0)/k!, k=0..n. The last parameter is a silent parameter */
   int (*interval_eval)(sollya_mpfi_t, sollya_mpfi_t); /* Performs an interval evaluation ``à la'' mpfi */
   int (*point_eval)(mpfr_ptr, mpfr_srcptr, mp_rnd_t); /* Performs an evaluation ``à la'' mpfr */
-  node *(*diff_expr)(node *); /* If g if the argument, returns a tree representing diff(f o g) */
+  node *(*diff_expr)(node *); /* If g is the argument, returns a tree representing diff(f o g) */
   node *(*simplify)(node *); /* If g is the argument (supposed already simplified as much as possible), returns a tree representing a simplification
                                 (without introducing errors) of f(g).
                                 Notice that g must either be used (eaten up) to construct the new tree, or be freed by the function  */

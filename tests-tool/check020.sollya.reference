@@ -117,3 +117,6 @@ Check that mpfr_urandom has the expected behavior (either one of the old 32-bit 
 =============== Check remez #44 ================
 The tool has been restarted.
 Check that mpfr_urandom has the expected behavior (either one of the old 32-bit or 64-bit behavior), or the new one. OK
+=============== Check remez #45 ================
+The tool has been restarted.
+Removable singularity correctly detected
