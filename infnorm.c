@@ -80,19 +80,6 @@
 
 void printInterval(sollya_mpfi_t interval);
 
-int sollya_mpfi_equal_p(sollya_mpfi_t r1, sollya_mpfi_t r2) {
-  mpfr_t x1, x2;
-  int test = 0;
-  mpfr_init2(x1, sollya_mpfi_get_prec(r1));
-  mpfr_init2(x2, sollya_mpfi_get_prec(r2));
-
-  sollya_mpfi_get_left(x1, r1); sollya_mpfi_get_left(x2, r2); test = mpfr_equal_p(x1, x2);
-  sollya_mpfi_get_right(x1, r1); sollya_mpfi_get_right(x2, r2); test = test && mpfr_equal_p(x1, x2);
-
-  mpfr_clear(x1); mpfr_clear(x2);
-  return test;
-}
-
 /* Evaluate a library constant function into an interval */
 void libraryConstantToInterval(sollya_mpfi_t res, node *tree) {
   mpfr_t approx, lbound, rbound;
@@ -155,7 +142,7 @@ int newtonMPFRWithStartPoint(mpfr_t res, node *tree, node *diff_tree, mpfr_t a, 
     mpfr_init2(tempY, 12);
     mpfr_set_si(tempX, 0, GMP_RNDN);
     evaluateNewtonMPFRWithStartPoint(tempY, tree, tempX, prec, a, b);
-    if (mpfr_zero_p(temp1)) {
+    if (mpfr_zero_p(tempY)) {
       mpfr_set(res,tempY,GMP_RNDN);
       mpfr_clear(tempY);
       mpfr_clear(tempX);
@@ -1321,6 +1308,7 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
 		}
 	      } else {
 
+		free_memory(derivNumerator);
 		mpfr_clear(z2);
 
 		if (!noExcludes) {
@@ -4952,7 +4940,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariateImpreciseArg(m
   case LIBRARYFUNCTION:
     mpfi_init2(temp, sollya_mpfi_get_prec(*Y));
     f->libFun->code(temp, *X, f->libFunDeriv);
-    sollya_init_and_convert_interval(*Y, temp);
+    mpfi_to_sollya_mpfi(*Y, temp);
     mpfi_clear(temp);
     break;
   case PROCEDUREFUNCTION:
@@ -6657,17 +6645,23 @@ int evaluateSign(int *s, node *rawFunc) {
         break;
       case POW:
 	okayA = evaluateSign(&signA, accessThruMemRef(func)->child1);
-	okayB = evaluateSign(&signB, accessThruMemRef(func)->child1);
+	okayB = evaluateSign(&signB, accessThruMemRef(func)->child2);
 	if (okayA && okayB) {
-	  if (okayB == 0) {
-	    if (okayA != 0) {
-	      okay = 1;
-	      sign = 1;
-	    }
+	  if (signB == 0) {
+	    okay = 1;
+	    sign = 1;
 	  } else {
-	    if (okayA == 0) {
-	      okay = 1;
-	      sign = 0;
+	    if (signA == 0) {
+	      if (signB > 0) {
+		okay = 1;
+		sign = 0;
+	      }
+	    } else {
+	      if ((signA > 0) && 
+		  (signB >= 0)) {
+		okay = 1;
+		sign = 1;
+	      }
 	    }
 	  }
 	}

@@ -101,7 +101,6 @@ int evaluateSignFast(int *s, node *constFunc);
 int compareConstant(int *cmp, node *func1, node *func2, node *difference, int doNotEval);
 
 void libraryConstantToInterval(sollya_mpfi_t res, node *tree);
-int sollya_mpfi_equal_p(sollya_mpfi_t r1, sollya_mpfi_t r2);
 
 
 #endif /* ifdef INFNORM_H*/

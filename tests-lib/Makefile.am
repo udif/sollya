@@ -110,6 +110,8 @@ terfc.c \
 terror.c \
 tevaluate_function_at_constant_expression.c \
 tevaluate_function_at_point.c \
+texecute.c \
+texecute_procedure.c \
 texp.c \
 texpand.c \
 texpm1.c \
@@ -160,7 +162,9 @@ thonorcoeffprec.c \
 thorner.c \
 timplementpoly.c \
 tinf.c \
+tinit_with_arguments.c \
 tinit_with_custom_memory_functions.c \
+tinit_with_custom_memory_functions_with_arguments.c \
 tint_list_ops.c \
 tintegral.c \
 tinterval_list_ops.c \
@@ -308,6 +312,7 @@ tv_annotatefunction.c \
 tv_build_end_elliptic_list.c \
 tv_build_list.c \
 tv_decompose_function.c \
+tv_execute_procedure.c \
 tv_fpminimax.c \
 tv_get_subfunctions.c \
 tv_implementpoly.c \
@@ -317,6 +322,12 @@ tv_remez.c \
 tvoid.c
 
 EXTRA_DIST = check.proto $(TESTFILES) $(TESTFILES:.c=.reference)
+
+# Notice that the following line will overwrite any previous content in AM_CPPFLAGS
+# This is not a problem as there is currently nothing in this variable and we do not
+# see any reason why it should change soon. Just for the record, more information
+# about this changeset is available in the resolution comments of bug #17197.
+AM_CPPFLAGS = -I$(top_srcdir)
 
 check_PROGRAMS = force_compilation $(TESTFILES:.c=)
 check_LIBRARIES = libraryexample.a # libraryexample.a will be a shared library actually,
@@ -329,7 +340,7 @@ LDADD = $(top_builddir)/.libs/libsollya.la -lstdc++
 MOSTLYCLEANFILES = $(TESTS) libraryexample.a
 
 libraryexample.$(OBJEXT): libraryexample.c
-	$(CC) $(CFLAGS) $(AM_CPPFLAGS) -fPIC -Wall -c libraryexample.c
+	$(CC) $(CFLAGS) $(AM_CPPFLAGS) -fPIC -Wall -c '$(srcdir)/libraryexample.c'
 
 libraryexample.a: libraryexample.$(OBJEXT)
 	$(CC) $(LDFLAGS) $(AM_LDFLAGS) -shared -o libraryexample.a libraryexample.$(OBJEXT) -lmpfi -lmpfr -lgmp
@@ -345,5 +356,5 @@ $(TESTS): check.proto
 	@echo "Building "$@
 	@echo "#!/bin/sh" > $@
 	@echo "TESTFILES=\""$(@:.sh=)"\"" >> $@
-	@cat check.proto >> $@
+	@cat "$(srcdir)/check.proto" >> $@
 	@chmod +x $@

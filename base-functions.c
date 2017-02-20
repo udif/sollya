@@ -1466,6 +1466,10 @@ node *simplify_integer_rounding_functions(baseFunction *f, node *g) {
     else {
       mpfr_clear(*value);
       safeFree(value);
+      if (isIntegerConstant(g)) {
+        safeFree(simplified);
+        return g;
+      }
     }
   }
   else if (isConstant(g)) {

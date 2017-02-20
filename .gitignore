@@ -42,6 +42,8 @@ tests-lib/tadd
 tests-lib/tadd.sh
 tests-lib/tand
 tests-lib/tand.sh
+tests-lib/tannotatefunction
+tests-lib/tannotatefunction.sh
 tests-lib/tappend
 tests-lib/tappend.sh
 tests-lib/tasciiplot
@@ -640,6 +642,8 @@ tests-lib/ttriple_double_obj
 tests-lib/ttriple_double_obj.sh
 tests-lib/ttrue
 tests-lib/ttrue.sh
+tests-lib/tv_annotatefunction
+tests-lib/tv_annotatefunction.sh
 tests-lib/tv_build_end_elliptic_list
 tests-lib/tv_build_end_elliptic_list.sh
 tests-lib/tv_build_list
@@ -660,10 +664,6 @@ tests-lib/tv_remez
 tests-lib/tv_remez.sh
 tests-lib/tvoid
 tests-lib/tvoid.sh
-tests-tool/foo.sol
-tests-tool/implementation.c
-tests-tool/implementation.gappa
-tests-tool/proof.txt
 tests-tool/check001.sh
 tests-tool/check002.sh
 tests-tool/check003.sh
@@ -694,5 +694,9 @@ tests-tool/check027.sh
 tests-tool/check028.sh
 tests-tool/check029.sh
 tests-tool/check030.sh
+tests-tool/foo.sol
+tests-tool/implementation.c
+tests-tool/implementation.gappa
 tests-tool/libraryexample.a
+tests-tool/proof.txt
 tests-tool/timecheck.sh

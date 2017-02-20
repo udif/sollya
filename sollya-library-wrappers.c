@@ -74,6 +74,9 @@
 #include "infnorm.h"
 #include "double.h"
 
+/* Internal initialization state */
+
+int __sollya_lib_initialized = 0;
 
 /* Some helper macros */
 
@@ -134,13 +137,31 @@ void sollya_lib_internal_double_zero_sign_normalize(double *op) {
 
 /* Actual wrapper functions */
 
+int sollya_lib_init_with_custom_memory_functions_with_arguments(void *(*myMalloc)(size_t),
+								void *(*myCalloc)(size_t, size_t),
+								void *(*myRealloc)(void *, size_t),
+								void (*myFree)(void*),
+								void *(*myReallocWithSize)(void *, size_t, size_t),
+								void (*myFreeWithSize)(void *, size_t),
+								int argc,
+								char **argv) {
+  if (__sollya_lib_initialized < 0) __sollya_lib_initialized = 0;
+  __sollya_lib_initialized++;
+  if (__sollya_lib_initialized > 1) return 0;
+  return initializeLibraryMode(myMalloc, myCalloc, myRealloc, myFree, myReallocWithSize, myFreeWithSize, argc, argv);
+}
+
 int sollya_lib_init_with_custom_memory_functions(void *(*myMalloc)(size_t),
 						 void *(*myCalloc)(size_t, size_t),
 						 void *(*myRealloc)(void *, size_t),
 						 void (*myFree)(void*),
 						 void *(*myReallocWithSize)(void *, size_t, size_t),
 						 void (*myFreeWithSize)(void *, size_t)) {
-  return initializeLibraryMode(myMalloc, myCalloc, myRealloc, myFree, myReallocWithSize, myFreeWithSize);
+  return sollya_lib_init_with_custom_memory_functions_with_arguments(myMalloc, myCalloc, myRealloc, myFree, myReallocWithSize, myFreeWithSize, 0, NULL);
+}
+
+int sollya_lib_init_with_arguments(int argc, char **argv) {
+  return sollya_lib_init_with_custom_memory_functions_with_arguments(NULL, NULL, NULL, NULL, NULL, NULL, argc, argv);
 }
 
 int sollya_lib_init() {
@@ -148,6 +169,9 @@ int sollya_lib_init() {
 }
 
 int sollya_lib_close() {
+  __sollya_lib_initialized--;
+  if (__sollya_lib_initialized < 0) __sollya_lib_initialized = 0;
+  if (__sollya_lib_initialized > 0) return 0;
   return finalizeLibraryMode();
 }
 
@@ -374,6 +398,13 @@ void sollya_lib_v_externalplot(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_
 void sollya_lib_asciiplot(sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToExecute;
   thingToExecute = makeAsciiPlot(copyThing(obj1),copyThing(obj2));
+  executeCommand(thingToExecute);
+  freeThing(thingToExecute);
+}
+
+void sollya_lib_execute(sollya_obj_t obj1) {
+  node *thingToExecute;
+  thingToExecute = makeExecute(copyThing(obj1));
   executeCommand(thingToExecute);
   freeThing(thingToExecute);
 }
@@ -855,6 +886,61 @@ sollya_obj_t sollya_lib_v_apply(sollya_obj_t obj1, sollya_obj_t obj2, va_list va
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   MAKE_THINGLIST_FROM_VA_LIST(obj2,varlist);
+  thingToEvaluate = makeApply(copyThing(obj1),thinglist);
+  evaluatedThing = evaluateThing(thingToEvaluate);
+  freeThing(thingToEvaluate);
+  return evaluatedThing;
+}
+
+sollya_obj_t sollya_lib_execute_procedure(sollya_obj_t obj1, ...) {
+  node *thingToEvaluate, *evaluatedThing;
+  va_list varlist;
+  chain *thinglist, *curr;
+  node *elem;
+
+  va_start(varlist,obj1);
+  elem = va_arg(varlist,node *);
+  if (elem == NULL) {
+    thinglist = addElement(NULL,makeUnit());
+  } else {
+    thinglist = (chain *) safeMalloc(sizeof(chain));
+    thinglist->value = copyThing(elem);
+    thinglist->next = NULL;
+    curr = thinglist;
+    while ((elem = va_arg(varlist,node *)) != NULL) {
+      curr->next = (chain *) safeMalloc(sizeof(chain));
+      curr = curr->next;
+      curr->value = copyThing(elem);
+      curr->next = NULL;
+    }
+  }
+  va_end(varlist);
+  thingToEvaluate = makeApply(copyThing(obj1),thinglist);
+  evaluatedThing = evaluateThing(thingToEvaluate);
+  freeThing(thingToEvaluate);
+  return evaluatedThing;
+}
+
+sollya_obj_t sollya_lib_v_execute_procedure(sollya_obj_t obj1, va_list varlist) {
+  node *thingToEvaluate, *evaluatedThing;
+  chain *thinglist, *curr;
+  node *elem;
+
+  elem = va_arg(varlist,node *);
+  if (elem == NULL) {
+    thinglist = addElement(NULL,makeUnit());
+  } else {
+    thinglist = (chain *) safeMalloc(sizeof(chain));
+    thinglist->value = copyThing(elem);
+    thinglist->next = NULL;
+    curr = thinglist;
+    while ((elem = va_arg(varlist,node *)) != NULL) {
+      curr->next = (chain *) safeMalloc(sizeof(chain));
+      curr = curr->next;
+      curr->value = copyThing(elem);
+      curr->next = NULL;
+    }
+  }
   thingToEvaluate = makeApply(copyThing(obj1),thinglist);
   evaluatedThing = evaluateThing(thingToEvaluate);
   freeThing(thingToEvaluate);
@@ -3553,6 +3639,10 @@ int sollya_lib_is_pi(sollya_obj_t obj1) {
 
 int sollya_lib_obj_is_structure(sollya_obj_t obj1) {
   return isStructure(obj1);
+}
+
+int sollya_lib_obj_is_procedure(sollya_obj_t obj1) {
+  return isProcedure(obj1);
 }
 
 int sollya_lib_get_structure_elements(char ***identifiers, sollya_obj_t **objects, int *num, sollya_obj_t obj1) {
