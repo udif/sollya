@@ -1444,33 +1444,18 @@ node *simplify_generic(baseFunction *f, node *g) {
 /* Algorithm for simplifying an expression of the form f(g) where f is nearestint|floor|ceil and g is already simplified */
 node *simplify_integer_rounding_functions(baseFunction *f, node *g) {
   node *simplified;
-  mpfr_t *value;
+  mpfr_t *value = NULL;
   rangetype xrange, yrange;
   mp_prec_t prec;
-  int ok = 0;
-
-  simplified = (node*) safeMalloc(sizeof(node));
+  int ok = 0; /* Boolean: stores whether we manage to exactly evaluate the value of f(g) in variable *value */
 
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     prec = mpfr_get_prec(*(accessThruMemRef(g)->value));
     prec = (tools_precision<prec)?prec:tools_precision;
     mpfr_init2(*value, prec);
-    if ( (f->point_eval(*value, *(accessThruMemRef(g)->value), GMP_RNDN) == 0) &&
-         mpfr_number_p(*value) )  {
-      simplified->nodeType = CONSTANT;
-      simplified->value = value;
-      free_memory(g);
-      return simplified;
-    }
-    else {
-      mpfr_clear(*value);
-      safeFree(value);
-      if (isIntegerConstant(g)) {
-        safeFree(simplified);
-        return g;
-      }
-    }
+    ok = ( (f->point_eval(*value, *(accessThruMemRef(g)->value), GMP_RNDN) == 0) &&
+           mpfr_number_p(*value) );
   }
   else if (isConstant(g)) {
     xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -1486,17 +1471,12 @@ node *simplify_integer_rounding_functions(baseFunction *f, node *g) {
     evaluateRangeFunction(yrange, g, xrange, 8 * tools_precision);
     f->point_eval(*(xrange.a),*(yrange.a),GMP_RNDD);
     f->point_eval(*(xrange.b),*(yrange.b),GMP_RNDU);
-    if ( mpfr_number_p(*(xrange.a)) &&
-         mpfr_number_p(*(xrange.b)) &&
-         (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0) ) {
-      simplified->nodeType = CONSTANT;
-      value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*value,tools_precision);
-      simplified->value = value;
-      mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact. TODO: why should it be exact? */
-      free_memory(g);
-      ok = 1;
-    }
+    value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
+    mpfr_init2(*value,tools_precision);
+    mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact. TODO: why should it be exact? */
+    ok = ( mpfr_number_p(*(xrange.a)) &&
+           mpfr_number_p(*(xrange.b)) &&
+           (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0) );
     mpfr_clear(*(xrange.a));
     mpfr_clear(*(xrange.b));
     mpfr_clear(*(yrange.a));
@@ -1505,10 +1485,25 @@ node *simplify_integer_rounding_functions(baseFunction *f, node *g) {
     safeFree(xrange.b);
     safeFree(yrange.a);
     safeFree(yrange.b);
-    if (ok) return simplified;
   }
 
+  if (ok) {
+    simplified = (node*) safeMalloc(sizeof(node));
+    simplified->nodeType = CONSTANT;
+    simplified->value = value;
+    free_memory(g);
+    return simplified;
+  }
+
+  /* Else... (*value cannot be used. Maybe g can be structurally recognized as an integer, even though it is not representable? */
+  if (value != NULL) {
+    mpfr_clear(*value);
+    safeFree(value);
+  }
+  if (isIntegerConstant(g)) return g;
+  
   /* Default case: we do nothing but constructing f(g) */
+  simplified = (node*) safeMalloc(sizeof(node));
   simplified->nodeType = UNARY_BASE_FUNC;
   simplified->baseFun = f;
   simplified->child1 = g;
