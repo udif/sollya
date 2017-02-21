@@ -1,16 +1,25 @@
 /*
 
-  Copyright 2006-2014 by
+  Copyright 2006-2017 by
 
-  Laboratoire de l'Informatique du Parallelisme,
-  UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
   UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
 
+  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
+
   and by
 
-  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2).
+  Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,
+  Sophia Antipolis, France.
 
   Contributors Ch. Lauter, S. Chevillard
 
@@ -169,16 +178,6 @@ struct rangetypeStruct
 
 void *safeMalloc (size_t);
 
-#if defined (HAVE_ENABLE_LEGACY_MEMORY_MANAGEMENT) && HAVE_ENABLE_LEGACY_MEMORY_MANAGEMENT
-
-static inline node* addMemRef(node *tree) { return tree; }
-
-static inline node* getMemRefChild(node *tree) { return tree->child1; }
-
-static inline node *addMemRefEvenOnNull(node *tree) { return tree; }
-
-#else
-
 static inline node* addMemRefEvenOnNull(node *tree) {
   node *res;
 
@@ -219,13 +218,10 @@ static inline node* getMemRefChild(node *tree) {
   if (tree->nodeType != MEMREF) return tree->child1;
   if (tree->child1 != NULL) return tree->child1;
   if (tree->polynomialRepresentation == NULL) return NULL;
-  tree->child1 = polynomialGetExpression(tree->polynomialRepresentation);
+  tree->child1 = polynomialGetExpressionExplicit(tree->polynomialRepresentation);
   tree->memRefChildFromPolynomial = 1;
   return tree->child1;
 }
-
-#endif
-
 
 static inline node* accessThruMemRef(node *tree) {
   node *res;
@@ -259,6 +255,7 @@ node* expand(node *tree);
 node* simplifyTreeErrorfree(node *tree);
 int isNotUniformlyZero(node *tree);
 int isNotUniformlyInfinite(node *tree);
+int isIntegerConstant(node *tree);
 int getNumeratorDenominator(node **numerator, node **denominator, node *tree);
 node *substitute(node* tree, node *t);
 node *substituteEnhanced(node* tree, node *t, int doNotEvaluate, int maySimplify);
@@ -305,7 +302,7 @@ int mpfr_to_mpz( mpz_t y, mpfr_t x);
 mp_prec_t getMpzPrecision(mpz_t x);
 int containsOnlyRealNumbers(node * tree);
 void tryCopyTreeAnnotations(node *newTree, node *oldTree);
-
+int containsNonDifferentiableSubfunctions(node *tree);
 
 node *makeVariable();
 node *makeConstant(mpfr_t x);

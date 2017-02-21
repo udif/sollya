@@ -74,6 +74,7 @@ $listOfCommands=array(
 "fullparentheses","fullparentheses",
 "function","function",
 "ge",">=",
+"getbacktrace","getbacktrace",
 "getsuppressedmessages","getsuppressedmessages",
 "gt",">",
 "guessdegree","guessdegree",
@@ -116,6 +117,7 @@ $listOfCommands=array(
 "not","!",
 "numberroots","numberroots",
 "numerator","numerator",
+"objectname","objectname",
 "object","object",
 "off","off",
 "on","on",
@@ -193,6 +195,7 @@ $listOfCommands=array(
 "verbosity","verbosity",
 "void","void",
 "worstcase","worstcase",
-"write","write"
+"write","write",
+"xfreevariable","_x_"
 );
 ?>

@@ -1,14 +1,20 @@
 /*
 
-Copyright 2006-2013 by
+Copyright 2006-2016 by
 
 Laboratoire de l'Informatique du Parallelisme,
 UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
 
 and
 
-Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France.
+Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+Sorbonne Universités
+UPMC Univ Paris 06
+UMR 7606, LIP6
+Boîte Courrier 169
+4, place Jussieu
+F-75252 Paris Cedex 05
+France
 
 Contributors Ch. Lauter, S. Chevillard
 
@@ -483,7 +489,7 @@ startsymbol:            command SEMICOLONTOKEN
                       | VERSIONTOKEN SEMICOLONTOKEN
                           {
 			    outputMode();
-			    sollyaPrintf("This is\n\n\t%s.\n\nCopyright 2006-2013 by\n\n    Laboratoire de l'Informatique du Parallelisme,\n    UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668, Lyon, France,\n\n    LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2), Nancy, France,\n\n    Laboratoire d'Informatique de Paris 6, equipe PEQUAN,\n    UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,\n\nand by\n\n    INRIA Sophia-Antipolis Mediterranee, APICS Team,\n    Sophia-Antipolis, France.\n\nAll rights reserved.\n\nContributors are S. Chevillard, N. Jourdan, M. Joldes and Ch. Lauter.\n\nThis software is governed by the CeCILL-C license under French law and\nabiding by the rules of distribution of free software.  You can  use,\nmodify and/ or redistribute the software under the terms of the CeCILL-C\nlicense as circulated by CEA, CNRS and INRIA at the following URL\n\"http://www.cecill.info\".\n\nPlease send bug reports to %s.\n\nThis program is distributed WITHOUT ANY WARRANTY; without even the\nimplied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\nThis build of %s is based on GMP %s, MPFR %s and MPFI %s.\n",PACKAGE_STRING,PACKAGE_BUGREPORT,PACKAGE_STRING,gmp_version,mpfr_get_version(),sollya_mpfi_get_version());
+			    sollyaPrintf("This is\n\n\t%s.\n\nCopyright 2006-2016 by\n\n   Laboratoire de l'Informatique du Parallelisme,\n   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,\n\n   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)\n\n   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN\n   Sorbonne Universités\n   UPMC Univ Paris 06\n   UMR 7606, LIP6\n   Boîte Courrier 169\n   4, place Jussieu\n   F-75252 Paris Cedex 05\n   France\n\n   CNRS, LIP6, UPMC\n   Sorbonne Universités, UPMC Univ Paris 06,\n   CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris\n\nand by\n\n    INRIA Sophia-Antipolis Mediterranee, APICS Team,\n    Sophia-Antipolis, France.\n\nAll rights reserved.\n\nContributors:\n              Ch. Lauter\n	      S. Chevillard\n	      M. Joldes\n              N. Jourdan\n	      M. Mezzarobba.\n\nSend bug reports to %s.\n\nThis software is governed by the CeCILL-C license under French law and\nabiding by the rules of distribution of free software.  You can  use,\nmodify and/ or redistribute the software under the terms of the CeCILL-C\nlicense as circulated by CEA, CNRS and INRIA at the following URL\n\"http://www.cecill.info\".\n\nAs a counterpart to the access to the source code and  rights to copy,\nmodify and redistribute granted by the license, users are provided only\nwith a limited warranty  and the software's author,  the holder of the\neconomic rights,  and the successive licensors  have only  limited\nliability.\n\nIn this respect, the user's attention is drawn to the risks associated\nwith loading,  using,  modifying and/or developing or reproducing the\nsoftware by the user in light of its specific status of free software,\nthat may mean  that it is complicated to manipulate,  and  that  also\ntherefore means  that it is reserved for developers  and  experienced\nprofessionals having in-depth computer knowledge. Users are therefore\nencouraged to load and test the software's suitability as regards their\nrequirements in conditions enabling the security of their systems and/or\ndata to be ensured and,  more generally, to use and operate it in the\nsame conditions as regards security.\n\nThe fact that you are presently reading this means that you have had\nknowledge of the CeCILL-C license and that you accept its terms.\n\nThis program is distributed WITHOUT ANY WARRANTY; without even the\nimplied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n\nThis build of %s is based on GMP %s, MPFR %s and MPFI %s.\n",PACKAGE_STRING,PACKAGE_BUGREPORT,PACKAGE_STRING,gmp_version,mpfr_get_version(),sollya_mpfi_get_version());
 #if defined(HAVE_FPLLL_VERSION_STRING)
 			    sollyaPrintf("%s uses FPLLL as: \"%s\"\n",PACKAGE_STRING,HAVE_FPLLL_VERSION_STRING);
 #endif
@@ -2620,12 +2626,12 @@ help:                   CONSTANTTOKEN
                           }
                       | FREEVARTOKEN
                           {
-#ifdef HELP_FREEVAR_TEXT
-			    outputMode(); sollyaPrintf(HELP_FREEVAR_TEXT);
+#ifdef HELP_XFREEVARIABLE_TEXT
+			    outputMode(); sollyaPrintf(HELP_XFREEVARIABLE_TEXT);
 #else
 			    outputMode(); sollyaPrintf("Reserved default free variable _x_.\n");
 #if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FREEVAR"
+#warning "No help text for XFREEVARIABLE"
 #endif
 #endif
                           }
@@ -4615,6 +4621,8 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- D\n");
 			    sollyaPrintf("- DD\n");
 			    sollyaPrintf("- DE\n");
+			    sollyaPrintf("- HP\n");
+			    sollyaPrintf("- QD\n");
 			    sollyaPrintf("- Pi\n");
 			    sollyaPrintf("- RD\n");
 			    sollyaPrintf("- RN\n");
@@ -4635,6 +4643,7 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- atanh\n");
 			    sollyaPrintf("- autodiff\n");
 			    sollyaPrintf("- autosimplify\n");
+			    sollyaPrintf("- bashevaluate\n");
 			    sollyaPrintf("- bashexecute\n");
 			    sollyaPrintf("- begin\n");
 			    sollyaPrintf("- binary\n");
@@ -4695,7 +4704,9 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- getsuppressedmessages\n");
 			    sollyaPrintf("- getbacktrace\n");
 			    sollyaPrintf("- guessdegree\n");
+			    sollyaPrintf("- halfprecision\n");
 			    sollyaPrintf("- head\n");
+			    sollyaPrintf("- help\n");
 			    sollyaPrintf("- hexadecimal\n");
 			    sollyaPrintf("- honorcoeffprec\n");
 			    sollyaPrintf("- hopitalrecursions\n");
@@ -4719,6 +4730,7 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- log1p\n");
 			    sollyaPrintf("- log2\n");
 			    sollyaPrintf("- mantissa\n");
+			    sollyaPrintf("- match\n");
 			    sollyaPrintf("- max\n");
 			    sollyaPrintf("- mid\n");
 			    sollyaPrintf("- midpointmode\n");
@@ -4752,6 +4764,7 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- printxml\n");
 			    sollyaPrintf("- proc\n");
 			    sollyaPrintf("- procedure\n");
+			    sollyaPrintf("- quad\n");
 			    sollyaPrintf("- quit\n");
 			    sollyaPrintf("- range\n");
 			    sollyaPrintf("- rationalapprox\n");
@@ -4800,6 +4813,7 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- version\n");
 			    sollyaPrintf("- void\n");
 			    sollyaPrintf("- while\n");
+			    sollyaPrintf("- with\n");
 			    sollyaPrintf("- worstcase\n");
 			    sollyaPrintf("- write\n");
 			    sollyaPrintf("- zerodenominators\n");

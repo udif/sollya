@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2011-2013 by
+  Copyright 2011-2015 by
 
   Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
   UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
@@ -48,6 +48,7 @@
 */
 
 #define _BSD_SOURCE
+#define _DEFAULT_SOURCE
 
 #include <stdio.h>
 #include <stdarg.h>
@@ -441,7 +442,8 @@ static inline int sollyaInternalBaseSnFprintf(FILE *fd, int useFd, char *str, si
   mpz_t tempMpzOrig;
   int correctPrecModifier, analyzedStar, correctWidthModifier, analyzedWidthStar;
   int setAnalyzedWidth;
-  uint64_t analyzedPrec, analyzedWidth, analyzedFlags;
+  uint64_t analyzedWidth, analyzedFlags;
+  uint64_t analyzedPrec;
   int precisionSpecified;
   mp_prec_t prec;
   mpfr_t tempMpfr;
@@ -450,6 +452,8 @@ static inline int sollyaInternalBaseSnFprintf(FILE *fd, int useFd, char *str, si
 
   /* Make compiler happy */
   prec = 12;
+  analyzedWidth = UINT64_C(18446744073709551615);
+  analyzedPrec = UINT64_C(18446744073709551615);
   /* End of compiler happiness */
 
   frmtLen = strlen(format);
@@ -457,7 +461,7 @@ static inline int sollyaInternalBaseSnFprintf(FILE *fd, int useFd, char *str, si
     buf = (char *) safeCalloc(frmtLen + 1, sizeof(char));
   } else {
     buf = staticBuf;
-    memset(buf, '\0', frmtLen + 1 + 7);
+    sollya_memset(buf, '\0', frmtLen + 1 + 7);
   }
 
   currBuf = buf;

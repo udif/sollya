@@ -1,9 +1,15 @@
 /*
 
-  Copyright 2014-2015 by
+  Copyright 2014-2016 by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   Contributor Ch. Lauter
 
@@ -63,6 +69,11 @@ typedef struct __polynomial_struct_t * polynomial_t;
 
 /* Operations on polynomials */
 
+/* Cache handling */
+
+void polynomialInitializeCaches();
+void polynomialFreeCaches();
+
 /* Constructors */
 polynomial_t polynomialFromMpfrConstant(mpfr_t);
 polynomial_t polynomialFromMpzConstant(mpz_t);
@@ -83,6 +94,8 @@ void polynomialFree(polynomial_t);
 /* Comparisons */
 int polynomialEqual(polynomial_t, polynomial_t, int);
 int polynomialIsIdentity(polynomial_t, int);
+int polynomialIsConstant(polynomial_t, int);
+int polynomialStructurallyEqual(polynomial_t, polynomial_t, int);
 
 /* Arithmetical operations */
 polynomial_t polynomialAdd(polynomial_t, polynomial_t);
@@ -110,6 +123,7 @@ struct nodeStruct *polynomialGetIthCoefficient(polynomial_t, mpz_t);
 struct nodeStruct *polynomialGetIthCoefficientIntIndex(polynomial_t, int);
 int polynomialGetCoefficients(struct nodeStruct ***, unsigned int *, polynomial_t); 
 struct nodeStruct *polynomialGetExpression(polynomial_t);
+struct nodeStruct *polynomialGetExpressionExplicit(polynomial_t);
 
 /* Displaying and conversion to strings */
 void polynomialFPrintf(FILE *, polynomial_t);

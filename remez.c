@@ -1,14 +1,20 @@
 /*
 
-  Copyright 2006-2013 by
+  Copyright 2006-2016 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   and by
 
@@ -641,6 +647,7 @@ void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, 
 
       if ( ((mpfr_cmp(u, x)==0) && (mpfr_cmp(v, xNew)==0)) ||
            ((mpfr_cmp(v, x)==0) && (mpfr_cmp(u, xNew)==0)) ) {
+        printMessage(5, SOLLYA_MSG_NEWTON_PERFORMING_BISECTION_STEP, "Information (Newton's algorithm): performing a bisection step\n");
         mpfr_add(xNew, u, v, GMP_RNDN);
         mpfr_div_2ui(xNew, xNew, 1, GMP_RNDN);
       }
@@ -2328,6 +2335,20 @@ rangetype guessDegree(node *func, node *weight, mpfr_t a, mpfr_t b, mpfr_t eps, 
   mpfr_t *tempMpfr;
   sollya_mpfi_t tmp1, tmp2;
   mp_prec_t prec_tmp;
+
+  if (mpfr_number_p(a) && mpfr_number_p(b) && (mpfr_cmp(a,b) == 0)) {
+    tempMpfr = (mpfr_t *)safeMalloc(sizeof(mpfr_t));
+    mpfr_init2(*tempMpfr,12);
+    mpfr_set_si(*tempMpfr, 0, GMP_RNDN);
+    range.a = tempMpfr;
+    
+    tempMpfr = (mpfr_t *)safeMalloc(sizeof(mpfr_t));
+    mpfr_init2(*tempMpfr,12);
+    mpfr_set_si(*tempMpfr, 0, GMP_RNDN);
+    range.b = tempMpfr;
+    
+    return range;
+  }
 
   mpfr_init2(h, prec);
 

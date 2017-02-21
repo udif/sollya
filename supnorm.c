@@ -1,9 +1,15 @@
 /*
 
-  Copyright 2010-2012 by
+  Copyright 2010-2016 by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
@@ -2157,6 +2163,15 @@ int supremumNormBisectInner(sollya_mpfi_t result, node *poly, node *func, mpfr_t
   return SUPNORM_NO_ERROR;
 }
 
+mp_prec_t mp_prec_abs(mp_prec_t p) {
+  int64_t t;
+  mp_prec_t pp;
+  t = (int64_t) p;
+  if (t < ((int64_t) 0)) t = -t;
+  pp = (mp_prec_t) t;
+  return pp;
+}
+
 /* Compute the supremum norm on eps = p - f resp. eps = p/f - 1 over [a,b]
 
    eps is defined according to the mode parameter:
@@ -2201,7 +2216,7 @@ int supremumNormBisect(sollya_mpfi_t result, node *poly, node *func, mpfr_t a, m
   mpfr_clear(temp);
 
   /*if the requested accuracy (p) is close to prec, increase prec*/
-  if ((mp_prec_t) abs(p-prec) < (mp_prec_t) (p/2)) {
+  if ((mp_prec_t) mp_prec_abs(p-prec) < (mp_prec_t) (p/2)) {
     if (p>prec)  prec = p + (p/2);
     if (p<=prec)  prec = prec + (p/2);
   }

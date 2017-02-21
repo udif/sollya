@@ -1,9 +1,15 @@
 /*
 
-  Copyright 2012-2015 by
+  Copyright 2012-2016 by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   and by
 
@@ -527,6 +533,6 @@
 #define SOLLYA_MSG_GUESSDEGREE_POSSIBLE_SINGULAR_WEIGHT            456
 #define SOLLYA_MSG_SAFE_ROUNDING_FOR_EXPR_THAT_SHOULD_BE_CONST     457
 #define SOLLYA_MSG_DEGREE_OF_POLYNOMIAL_LARGER_THAN_MULTIPRECISION_INT 458
-
+#define SOLLYA_MSG_ANNOTATION_INCOHERENT                           459
 
 #endif /* ifdef SOLLYA_MESSAGES_H*/

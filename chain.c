@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2006-2012 by
+  Copyright 2006-2014 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
@@ -108,6 +108,7 @@ chain *copyChain(chain *c, void *(*f) (void *)) {
 
 chain *copyChainWithoutReversal(chain *c, void * (*f) (void *)) {
   chain *curr, *copy, *prev, *elem;
+  prev = NULL; /* compiler happiness */
 
   if (c == NULL) return NULL;
 
@@ -130,6 +131,7 @@ chain *copyChainWithoutReversal(chain *c, void * (*f) (void *)) {
 
 chain *copyChainAndMap(chain *c, void *d, void * (*f) (void *, void *)) {
   chain *curr, *copy, *prev, *elem;
+  prev = NULL;  /* compiler happiness */
 
   if (c == NULL) return NULL;
 

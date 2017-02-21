@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2006-2013 by
+  Copyright 2006-2014 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -57,6 +57,7 @@
 */
 
 #define _BSD_SOURCE
+#define _DEFAULT_SOURCE
 
 #include <gmp.h>
 #include <mpfr.h>

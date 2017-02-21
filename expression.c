@@ -1,21 +1,35 @@
 /*
 
-  Copyright 2006-2015 by
+  Copyright 2006-2017 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
 
+  Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,
+  Sophia Antipolis, France,
+
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
+
   and by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France.
+  CNRS, LIP6, UPMC
+  Sorbonne Universités, UPMC Univ Paris 06,
+  CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris
 
-  Contributors Ch. Lauter, S. Chevillard
+  Contributors Ch. Lauter, S. Chevillard, M. Mezzarobba
 
   christoph.lauter@ens-lyon.org
   sylvain.chevillard@ens-lyon.org
+  marc@mezzarobba.net
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
@@ -72,9 +86,17 @@
 #include "infnorm.h"
 #include "signalhandling.h"
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #define MAXDIFFSIMPLSIZE 100
 #define MAXDIFFSIMPLDEGREE 25
 #define MAXDIFFPOLYSPECIALDEGREE 300
+
+#if (!(defined(HAVE_MP_BITCNT_T) && (HAVE_MP_BITCNT_T)))
+typedef unsigned long int mp_bitcnt_t;
+#endif
 
 static inline void copyTreeAnnotations(node *new, node *old) {
   if (new == NULL) return;
@@ -296,7 +318,7 @@ int isInfix(node *tree) {
     if (mpfr_sgn(*(tree->value)) < 0) return 1;
     if ((dyadic == 2) || (dyadic == 3)) {
       str = sprintValue(tree->value);
-      res = (strchr(str,'*') != NULL);
+      res = (sollya_strchr(str,'*') != NULL);
       safeFree(str);
       return res;
     }
@@ -552,66 +574,236 @@ char *sPrintBinary(mpfr_t x) {
   return resultStr;
 }
 
-char *sPrintHexadecimal(mpfr_t x) {
-  mpfr_t xx;
-  int negative;
-  mp_prec_t prec;
-  mp_exp_t expo;
-  char *raw, *formatted, *temp1, *temp2, *str3;
-  char *temp3 = NULL;
-  char *resultStr;
-
-  prec = mpfr_get_prec(x);
-  mpfr_init2(xx,prec);
-  mpfr_abs(xx,x,GMP_RNDN);
-  negative = 0;
-  if (mpfr_sgn(x) < 0) negative = 1;
-  raw = mpfr_get_str(NULL,&expo,16,0,xx,GMP_RNDN);
-  if (raw == NULL) {
-    sollyaFprintf(stderr,"Error: unable to get a string for the given number.\n");
-    exit(1);
-  } else {
-    formatted = safeCalloc(strlen(raw) + 3, sizeof(char));
-    temp1 = raw; temp2 = formatted;
-    *temp2 = *temp1; temp2++; temp1++;
-    *temp2 = '.'; temp2++;
-    while (*temp1 != '\0') {
-      *temp2 = *temp1;
-      temp2++; temp1++;
-    }
-    str3 = (char *) safeCalloc(strlen(formatted)+2,sizeof(char));
-    removeTrailingZeros(str3,formatted);
-    if (!mpfr_zero_p(x)) {
-      if (mpfr_number_p(x)) {
-	temp3 = (char *) safeCalloc(strlen(str3)+74,sizeof(char));
-	if (negative) {
-	  sprintf(temp3,"-0x%sp%d",str3,4 * (((int)expo)-1));
-	} else {
-	  sprintf(temp3,"0x%sp%d",str3,4 * (((int)expo)-1));
-	}
-      } else {
-	temp3 = (char *) safeCalloc(strlen(raw) + 2,sizeof(char));
-	if (negative)
-	  sprintf(temp3,"-%s",raw);
-	else
-	  sprintf(temp3,"%s",raw);
-      }
-    }
-    else {
-      temp3 = (char *) safeCalloc(2,sizeof(char));
-      sprintf(temp3,"0");
-    }
-    safeFree(formatted);
-    safeFree(str3);
-  }
-  mpfr_free_str(raw);
-  mpfr_clear(xx);
-  resultStr = (char *) safeCalloc(strlen(temp3) + 1,sizeof(char));
-  sprintf(resultStr,"%s",temp3);
-  safeFree(temp3);
-  return resultStr;
+static inline int __sprintfValue_sprintf(char *str, const char *format, ...) {
+  va_list varlist;
+  int res;
+  va_start(varlist, format);
+  deferSignalHandling();
+  res = vsprintf(str, format, varlist);
+  resumeSignalHandling();
+  va_end(varlist);
+  return res;
 }
 
+char *sPrintHexadecimal(mpfr_t x) {
+  char *res, *curr;
+  mpfr_exp_t E;
+  mpz_t m, n, z;
+  int s;
+  mp_bitcnt_t zerosRight;
+  size_t q, w, a, i;
+  long long int tmp;
+  mpfr_exp_t Et;
+
+  /* Display zero */
+  if (mpfr_zero_p(x)) {
+    res = safeCalloc(strlen("0") + 1, sizeof(char));
+    strcpy(res, "0");
+    return res;
+  }
+
+  /* Display NaN */
+  if (mpfr_nan_p(x)) {
+    res = safeCalloc(strlen("NaN") + 1, sizeof(char));
+    strcpy(res, "NaN");
+    return res;
+  }
+  
+  /* Display +/- Infinity */
+  if (mpfr_inf_p(x)) {
+    if (mpfr_sgn(x) < 0) {
+      /* Display -infty */
+      res = safeCalloc(strlen("-infty") + 1, sizeof(char));
+      strcpy(res, "-infty");
+    } else {
+      /* Display infty */
+      res = safeCalloc(strlen("infty") + 1, sizeof(char));
+      strcpy(res, "infty");
+    }
+    return res;
+  }
+
+  /* Here, the input is neither zero, nor NaN, nor an infinity 
+     
+     We can therefore split it into a sign, an exponent and an odd
+     integer mantissa.
+
+  */
+  mpz_init(m);
+  E = mpfr_get_z_2exp(m, x);
+  s = 0;
+  if (mpz_sgn(m) < 0) {
+    mpz_neg(m, m);
+    s = 1;
+  }
+  zerosRight = mpz_scan1(m, 0);
+  mpz_fdiv_q_2exp(m, m, zerosRight);
+  E += zerosRight;
+  
+  /* Here, we have x = (-1)^s * 2^E * m 
+
+     where m = 2 * k + 1, k in N 
+
+     We now compute q = floor(log2(m)) and
+     then 
+
+     n = m - 2^q.
+
+  */
+  q = mpz_sizeinbase(m, 2);
+  q--;
+
+  mpz_init(n);
+  mpz_set_si(n, 1);
+  if (q != ((size_t) 0)) {
+    mpz_mul_2exp(n, n, (mp_bitcnt_t) q);
+  }
+  mpz_sub(n, m, n);
+
+  /* Now, we have to display 
+     
+     x = (-1)^s * 2^(E + q) * (1 + n * 2^(-q))
+     
+     We start by checking if n is zero. In this
+     case m = 2^q + n is an integer power of 2.
+
+  */
+  if (mpz_sgn(n) == 0) {
+    /* Here, we have n = 0, so we have to display 
+
+       x = (-1)^s * 2^(E + q) * 1
+
+    */
+    E += q;
+    res = safeCalloc(1 + 2 + 1 + 8 * sizeof(mpfr_exp_t) + 1, sizeof(char));
+    if (s) {
+      res[0] = '-';
+      curr = res + 1;
+    } else {
+      curr = res;
+    }
+    curr[0] = '0';
+    curr[1] = 'x';
+    curr[2] = '1';
+    curr[3] = 'p';
+    curr += 4;
+    if (sizeof(mpfr_exp_t) <= sizeof(int)) {
+      __sprintfValue_sprintf(curr, "%d", (int) E);
+    } else {
+      if (sizeof(mpfr_exp_t) <= sizeof(long int)) {
+	__sprintfValue_sprintf(curr, "%ld", (long int) E);
+      } else {
+	if (sizeof(mpfr_exp_t) <= sizeof(long long int)) {
+	  __sprintfValue_sprintf(curr, "%lld", (long long int) E);
+	} else {
+	  tmp = (long long int) E;
+	  Et = (mpfr_exp_t) tmp;
+	  if (E == Et) {
+	    __sprintfValue_sprintf(curr, "%lld", tmp);
+	  } else {
+	    sollyaFprintf(stderr,"Error: sPrintHexadecimal: mpfr_exp_t variable too large to be displayed.\n");
+	    exit(1);
+	  }
+	}
+      }
+    }    
+  } else {
+    /* Here, we have n = 0, so we have to display 
+
+       x = (-1)^s * 2^(E + q) * (1 + z * 2^(-w))
+
+       where 
+
+       w = 4 * ceil(q/4)
+
+       which is an integer divisible by 4
+
+       and
+       
+       z = n * 2^(w-q)
+       
+       Hence 
+
+       w - q = 4 * ceil(q / 4) - q 
+             = 4 * (q / 4 + delta) - q 
+	     = 4 * delta 
+
+       where delta is bounded by 0 <= delta < 1
+
+       Since w - q is integer, we have 
+
+       0 <= w - q <= 3.
+
+       Further we have 
+
+       1 <= n <= 2^q - 1
+
+       and hence 
+
+       1 <= z <= 2^w - 1.
+
+    */
+    w = q >> 2;
+    if ((q & ((size_t) 3)) != ((size_t) 0)) w++;
+    w <<= 2;
+    mpz_init(z);
+    if ((w - q) != ((size_t) 0)) {
+      mpz_mul_2exp(z, n, (mp_bitcnt_t) (w - q));
+    } else {
+      mpz_set(z, n);
+    }
+    E += q;
+    res = safeCalloc(1 + 2 + 1 + 1 + ((size_t) (w >> 2)) + 1 + 1 + 8 * sizeof(mpfr_exp_t) + 1, sizeof(char));
+    if (s) {
+      res[0] = '-';
+      curr = res + 1;
+    } else {
+      curr = res;
+    }
+    curr[0] = '0';
+    curr[1] = 'x';
+    curr[2] = '1';
+    curr[3] = '.';
+    curr += 4;
+    a = mpz_sizeinbase(z, 16);
+    for (i=((size_t) 0);i<((size_t) ((w >> 2) - a));i++) {
+      curr[i] = '0';
+    }
+    curr += ((size_t) ((w >> 2) - a));
+    mpz_get_str(curr, 16, z);
+    curr += a;
+    curr[0] = 'p';
+    curr++;
+    if (sizeof(mpfr_exp_t) <= sizeof(int)) {
+      __sprintfValue_sprintf(curr, "%d", (int) E);
+    } else {
+      if (sizeof(mpfr_exp_t) <= sizeof(long int)) {
+	__sprintfValue_sprintf(curr, "%ld", (long int) E);
+      } else {
+	if (sizeof(mpfr_exp_t) <= sizeof(long long int)) {
+	  __sprintfValue_sprintf(curr, "%lld", (long long int) E);
+	} else {
+	  tmp = (long long int) E;
+	  Et = (mpfr_exp_t) tmp;
+	  if (E == Et) {
+	    __sprintfValue_sprintf(curr, "%lld", tmp);
+	  } else {
+	    sollyaFprintf(stderr,"Error: sPrintHexadecimal: mpfr_exp_t variable too large to be displayed.\n");
+	    exit(1);
+	  }
+	}
+      }
+    }
+    mpz_clear(z);
+  }
+  
+  /* Clear temporaries */
+  mpz_clear(n);
+  mpz_clear(m);
+  
+  /* Return the result */
+  return res;
+}
 
 void printBinary(mpfr_t x) {
   char *str;
@@ -627,17 +819,6 @@ void printHexadecimalValue(mpfr_t x) {
   str = sPrintHexadecimal(x);
   sollyaPrintf("%s",str);
   safeFree(str);
-}
-
-static inline int __sprintfValue_sprintf(char *str, const char *format, ...) {
-  va_list varlist;
-  int res;
-  va_start(varlist, format);
-  deferSignalHandling();
-  res = vsprintf(str, format, varlist);
-  resumeSignalHandling();
-  va_end(varlist);
-  return res;
 }
 
 static inline void __sprintfValue_init_value(mpfr_t x, mpfr_t *valPtr) {
@@ -1480,20 +1661,20 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
 	K = H + D;
 	d = (size_t) D;
 	if (d == mantLen) {
-	  memmove((void *) (((curr + mantLen) - d) + 2), (void *) ((curr + mantLen) - d), d * sizeof(char));
+	  sollya_memmove((void *) (((curr + mantLen) - d) + 2), (void *) ((curr + mantLen) - d), d * sizeof(char));
 	  ((curr + mantLen) - d)[0] = '0';
 	  ((curr + mantLen) - d)[1] = '.';
 	  curr += mantLen;
 	  curr += 2;
 	} else {
-	  memmove((void *) (((curr + mantLen) - d) + 1), (void *) ((curr + mantLen) - d), d * sizeof(char));
+	  sollya_memmove((void *) (((curr + mantLen) - d) + 1), (void *) ((curr + mantLen) - d), d * sizeof(char));
 	  ((curr + mantLen) - d)[0] = '.';
 	  curr += mantLen;
 	  curr++;
 	}
       } else {
 	d = (size_t) D;
-	memmove((void *) (((curr + mantLen) - d) + 1), (void *) ((curr + mantLen) - d), d * sizeof(char));
+	sollya_memmove((void *) (((curr + mantLen) - d) + 1), (void *) ((curr + mantLen) - d), d * sizeof(char));
 	((curr + mantLen) - d)[0] = '.';
 	curr += mantLen;
 	curr++;
@@ -3418,7 +3599,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
   node *simplChild1, *simplChild2, *simplified, *recsimplified;
   mpfr_t *value;
   mpfr_t temp;
-  mp_prec_t prec, p;
+  mp_prec_t prec, p, pppp;
   int alpha, beta;
   node *temp1, *temp2, *temp3, *temp4;
   mpq_t resMpq;
@@ -3426,8 +3607,17 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
   int numberChilds;
   int signOkay, sign;
   node *res;
+  node *kind;
   
   if (tree == NULL) return NULL;
+  if ((tree->nodeType == MEMREF) &&
+      (tree->child1 != NULL) &&
+      (tree->polynomialRepresentation == NULL)) {
+    kind = getMemRefChild(tree);
+    if (accessThruMemRef(kind)->nodeType == CONSTANT) {
+      return copyTree(tree);
+    }
+  }
   if (tree->nodeType == MEMREF) {
     if ((tree->arguments != NULL) &&
 	(*((mp_prec_t *) tree->arguments->value) >= 12) &&
@@ -3484,7 +3674,10 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       mpfr_init2(denom,getMpzPrecision(mpq_denref(resMpq)));
       mpfr_set_z(num,mpq_numref(resMpq),GMP_RNDN); /* exact */
       mpfr_set_z(denom,mpq_denref(resMpq),GMP_RNDN); /* exact */
-      mpfr_init2(resDiv,defaultprecision);
+      pppp = defaultprecision;
+      if (mpfr_get_prec(num) > pppp) pppp = mpfr_get_prec(num);
+      if (mpfr_get_prec(denom) > pppp) pppp = mpfr_get_prec(denom);
+      mpfr_init2(resDiv,pppp);
       if ((mpfr_div(resDiv,num,denom,GMP_RNDN) == 0) &&
 	  mpfr_number_p(resDiv)) {
 	mpfr_init2(resA,mpfr_get_prec(resDiv)+10);
@@ -4291,6 +4484,55 @@ node* differentiateUnsimplified(node *tree) {
   return res;
 }
 
+int containsNonDifferentiableSubfunctions(node *tree) {
+
+  /* Memory references */
+  if (tree->nodeType == MEMREF) {
+    if (tree->polynomialRepresentation != NULL) {
+      return 0; /* Polynomials are always differentiable */
+    }
+    return containsNonDifferentiableSubfunctions(getMemRefChild(tree));
+  }
+
+  /* Constant expressions are always differentiable */
+  if (isConstant(tree)) {
+    return 0;
+  }
+
+  /* Other cases */
+  switch (tree->nodeType) {
+  case VARIABLE:
+    return 0;
+    break;
+  case CONSTANT:
+  case PI_CONST:
+  case LIBRARYCONSTANT:
+    return 0;
+    break;
+  case ADD:
+  case SUB:
+  case MUL:
+  case DIV:
+  case POW:
+    return (containsNonDifferentiableSubfunctions(tree->child1) ||
+	    containsNonDifferentiableSubfunctions(tree->child2));
+    break;
+  case UNARY_BASE_FUNC:
+    if (tree->baseFun->isDifferentiableEverywhere)
+      return containsNonDifferentiableSubfunctions(tree->child1);
+    else return 1;
+    break;
+  case LIBRARYFUNCTION:
+  case PROCEDUREFUNCTION:
+    return containsNonDifferentiableSubfunctions(tree->child1);
+    break;
+  default:
+    sollyaFprintf(stderr,"Error: containsNonDifferentiableSubfunctions: unknown identifier (%d) in the tree\n", tree->nodeType);
+    exit(1);
+  }
+  return 0;
+}
+
 node* differentiateUnsimplifiedInner(node *tree) {
   node *derivative;
   mpfr_t *mpfr_temp;
@@ -4630,7 +4872,18 @@ node* simplifyTreeInnerst(node *tree) {
   sollya_mpfi_t tempI;
   int numberChilds;
   node *res;
+  node *kind;
 
+  if ((tree->nodeType == MEMREF) &&
+      (tree->child1 != NULL) &&
+      (tree->polynomialRepresentation == NULL)) {
+    kind = getMemRefChild(tree);
+    if (accessThruMemRef(kind)->nodeType == CONSTANT) {
+      if (mpfr_get_prec(*(accessThruMemRef(kind)->value)) <= tools_precision) {
+	return copyTree(tree);
+      }
+    }
+  }
   if (tree->nodeType == MEMREF) {
     if (tree->polynomialRepresentation != NULL) {
       if (((tree->child1 == NULL) || tree->memRefChildFromPolynomial) && polynomialCoefficientsAreDyadic(tree->polynomialRepresentation, 0)) {
@@ -4997,7 +5250,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
 	return res;
       }
     }
-    return addMemRef(simplifyTreeInner(getMemRefChild(tree)));
+    return addMemRef(simplifyAllButDivisionInner(getMemRefChild(tree)));
   }
 
   switch (tree->nodeType) {
@@ -5009,7 +5262,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
     simplified = (node*) safeMalloc(sizeof(node));
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(temp,tools_precision);
+    mpfr_init2(temp,((tools_precision > mpfr_get_prec(*(tree->value))) ? (tools_precision) : (mpfr_get_prec(*(tree->value)))));
     simplifyMpfrPrec(temp,*(tree->value));
     mpfr_init2(*value,mpfr_get_prec(temp));
     mpfr_set(*value,temp,GMP_RNDN);
@@ -5256,12 +5509,16 @@ node *simplifyTree(node *tree) {
 }
 
 node *simplifyAllButDivision(node *tree) {
-  node *temp, *temp2;
+  node *temp, *temp2, *temp3, *temp4;
 
-  temp = simplifyTreeErrorfree(tree);
-  temp2 = simplifyAllButDivisionInner(temp);
+  temp = addMemRef(simplifyTreeErrorfree(tree));
+  temp2 = addMemRef(simplifyRationalErrorfree(temp));
+  temp3 = addMemRef(simplifyTreeErrorfree(temp2));
+  temp4 = addMemRef(simplifyAllButDivisionInner(temp3));
   free_memory(temp);
-  return temp2;
+  free_memory(temp2);
+  free_memory(temp3);
+  return addMemRef(temp4);
 }
 
 
@@ -5358,6 +5615,7 @@ void evaluate(mpfr_t result, node *tree, mpfr_t x, mp_prec_t prec) {
     libraryConstantToInterval(stackI, tree);
     sollya_mpfi_get_fr(result, stackI);
     sollya_mpfi_clear(stackI);
+    break;
   default:
     sollyaFprintf(stderr,"Error: evaluate: unknown identifier in the tree\n");
     exit(1);

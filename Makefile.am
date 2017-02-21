@@ -4,6 +4,9 @@ EXTRA_DIST = sollya.h libsollyaexample.c externalfun.c externalproc.c
 AM_YFLAGS = -d
 AM_LFLAGS = -o$(LEX_OUTPUT_ROOT).c
 
+# The following line is added to follow a suggestion from libtoolize.
+ACLOCAL_AMFLAGS = -I m4
+
 BUILT_SOURCES = \
 miniparser.h \
 parser.h \
@@ -186,7 +189,7 @@ worstcase.h \
 xml.c \
 xml.h 
 
-libsollya_la_LDFLAGS = -version-info 4:0:0 $(AM_LDFLAGS)
+libsollya_la_LDFLAGS = -version-info 5:0:0 $(AM_LDFLAGS)
 
 LIBTOOL_DEPS = @LIBTOOL_DEPS@
 libtool: $(LIBTOOL_DEPS)

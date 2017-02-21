@@ -1,9 +1,15 @@
 /*
 
-  Copyright 2013 by
+  Copyright 2013-2016 by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   Contributors Ch. Lauter
 
@@ -48,12 +54,20 @@
 */
 
 #define _POSIX_SOURCE
+#define _POSIX_C_SOURCE (200312L)
 
-#include "signalhandling.h"
 #include <stdlib.h>
 #include <signal.h>
 #include <setjmp.h>
 #include <stdio.h>
+
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
+#include "signalhandling.h"
+
+#define UNUSED_PARAM(_unused_param_x) ((void)(_unused_param_x))
 
 extern jmp_buf recoverEnvironment;
 extern int handlingCtrlC;
@@ -69,6 +83,8 @@ int deferredSignal = 0;
 int deferredSignalIsDeferred = 0;
 
 int deferredCount = 0;
+
+int emulatedBlockedSignalCounter = 0;
 
 int sollyaFprintf(FILE *fd, const char *format, ...);
 
@@ -111,6 +127,17 @@ void signalHandler(int i) {
   }
 }
 
+RETSIGTYPE signalHandlerForSignal(int i) {
+  if (!emulatedBlockedSignalCounter) {
+    signalHandler(i);
+  }
+  return (RETSIGTYPE) 1; /* RETSIGTYPE is either int or void. When it
+			    is int, nothing happens. When it is void,
+			    C supports that cast and returns
+			    nothing. 
+			 */
+}
+
 static inline void deferSignalHandlingInner() {
   if (deferredMode) return;
   deferredMode = 1;
@@ -140,13 +167,20 @@ void resumeSignalHandling() {
 }
 
 void initSignalHandler(int nointeract) {
+#if (defined(HAVE_SIGACTION) && HAVE_SIGACTION) && (defined(HAVE_SIGADDSET) && HAVE_SIGADDSET) && (defined(HAVE_SIGEMPTYSET) && HAVE_SIGEMPTYSET) && (defined(HAVE_SIGPROCMASK) && HAVE_SIGPROCMASK) && (!defined(__CYGWIN__)) 
+
   sigset_t mask;
   struct sigaction action;
+  
+#endif
 
+  
   blockedSignalCounter = 0;
 
   if (libraryMode) return;
 
+#if (defined(HAVE_SIGACTION) && HAVE_SIGACTION) && (defined(HAVE_SIGADDSET) && HAVE_SIGADDSET) && (defined(HAVE_SIGEMPTYSET) && HAVE_SIGEMPTYSET) && (defined(HAVE_SIGPROCMASK) && HAVE_SIGPROCMASK) && (!defined(__CYGWIN__)) 
+  
   action.sa_handler = signalHandler;
   action.sa_flags = 0;
   sigemptyset(&(action.sa_mask));
@@ -168,15 +202,44 @@ void initSignalHandler(int nointeract) {
   sigaddset(&mask,SIGFPE);
   sigaddset(&mask,SIGPIPE);
   sigprocmask(SIG_UNBLOCK, &mask, NULL);
+
+#else
+  emulatedBlockedSignalCounter = 1;
+  if (!nointeract) {
+    if (signal(SIGINT, signalHandlerForSignal) == SIG_IGN) {
+      signal(SIGINT, SIG_IGN);
+    }
+  }
+  if (signal(SIGSEGV, signalHandlerForSignal) == SIG_IGN) {
+      signal(SIGSEGV, SIG_IGN);
+  }
+  if (signal(SIGBUS, signalHandlerForSignal) == SIG_IGN) {
+      signal(SIGBUS, SIG_IGN);
+  }
+  if (signal(SIGFPE, signalHandlerForSignal) == SIG_IGN) {
+      signal(SIGFPE, SIG_IGN);
+  }
+  if (signal(SIGPIPE, signalHandlerForSignal) == SIG_IGN) {
+      signal(SIGPIPE, SIG_IGN);
+  }
+  emulatedBlockedSignalCounter = 0;
+#endif
+  
 }
 
 void blockSignals(int nointeract) {
+#if (defined(HAVE_SIGACTION) && HAVE_SIGACTION) && (defined(HAVE_SIGADDSET) && HAVE_SIGADDSET) && (defined(HAVE_SIGEMPTYSET) && HAVE_SIGEMPTYSET) && (defined(HAVE_SIGPROCMASK) && HAVE_SIGPROCMASK) && (!defined(__CYGWIN__))
+  
   sigset_t mask;
 
+#endif
+  
   blockedSignalCounter = 0;
 
   if (libraryMode) return;
 
+#if (defined(HAVE_SIGACTION) && HAVE_SIGACTION) && (defined(HAVE_SIGADDSET) && HAVE_SIGADDSET) && (defined(HAVE_SIGEMPTYSET) && HAVE_SIGEMPTYSET) && (defined(HAVE_SIGPROCMASK) && HAVE_SIGPROCMASK) && (!defined(__CYGWIN__))
+  
   sigemptyset(&mask);
   if (!nointeract) sigaddset(&mask,SIGINT);
   sigaddset(&mask,SIGSEGV);
@@ -184,6 +247,13 @@ void blockSignals(int nointeract) {
   sigaddset(&mask,SIGFPE);
   sigaddset(&mask,SIGPIPE);
   sigprocmask(SIG_BLOCK, &mask, NULL);
+
+#else
+  UNUSED_PARAM(nointeract);
+  emulatedBlockedSignalCounter = 1;
+
+#endif
+  
 }
 
 void initSignalHandlerCounted(int nointeract) {

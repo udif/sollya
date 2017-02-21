@@ -104,30 +104,30 @@ t4 = time(test=(log2(10)>=1/log10(2)));
 t5 = time(test=(log2(10)>1/log10(2)));
 
 /* Non-regression of timings */
-if 1.25*t1 >= t2 then "Okay" else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
-if 1.25*t1 >= t3 then "Okay" else print("t1 = ", round(t1,12,RN), " and t3 = ", round(t3, 12, RN));
-if 1.25*t1 >= t4 then "Okay" else print("t1 = ", round(t1,12,RN), " and t4 = ", round(t4, 12, RN));
-if 1.25*t1 >= t5 then "Okay" else print("t1 = ", round(t1,12,RN), " and t5 = ", round(t5, 12, RN));
+if 1.70*t1 >= t2 then "Okay" else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
+if 1.70*t1 >= t3 then "Okay" else print("t1 = ", round(t1,12,RN), " and t3 = ", round(t3, 12, RN));
+if 1.70*t1 >= t4 then "Okay" else print("t1 = ", round(t1,12,RN), " and t4 = ", round(t4, 12, RN));
+if 1.70*t1 >= t5 then "Okay" else print("t1 = ", round(t1,12,RN), " and t5 = ", round(t5, 12, RN));
 
-if 1.25*t2 >= t1 then "Okay" else print("t2 = ", round(t2,12,RN), " and t1 = ", round(t1, 12, RN));
-if 1.25*t2 >= t3 then "Okay" else print("t2 = ", round(t2,12,RN), " and t3 = ", round(t3, 12, RN));
-if 1.25*t2 >= t4 then "Okay" else print("t2 = ", round(t2,12,RN), " and t4 = ", round(t4, 12, RN));
-if 1.25*t2 >= t5 then "Okay" else print("t2 = ", round(t2,12,RN), " and t5 = ", round(t5, 12, RN));
+if 1.70*t2 >= t1 then "Okay" else print("t2 = ", round(t2,12,RN), " and t1 = ", round(t1, 12, RN));
+if 1.70*t2 >= t3 then "Okay" else print("t2 = ", round(t2,12,RN), " and t3 = ", round(t3, 12, RN));
+if 1.70*t2 >= t4 then "Okay" else print("t2 = ", round(t2,12,RN), " and t4 = ", round(t4, 12, RN));
+if 1.70*t2 >= t5 then "Okay" else print("t2 = ", round(t2,12,RN), " and t5 = ", round(t5, 12, RN));
 
-if 1.25*t3 >= t1 then "Okay" else print("t3 = ", round(t3,12,RN), " and t1 = ", round(t1, 12, RN));
-if 1.25*t3 >= t2 then "Okay" else print("t3 = ", round(t3,12,RN), " and t2 = ", round(t2, 12, RN));
-if 1.25*t3 >= t4 then "Okay" else print("t3 = ", round(t3,12,RN), " and t4 = ", round(t4, 12, RN));
-if 1.25*t3 >= t5 then "Okay" else print("t3 = ", round(t3,12,RN), " and t5 = ", round(t5, 12, RN));
+if 1.70*t3 >= t1 then "Okay" else print("t3 = ", round(t3,12,RN), " and t1 = ", round(t1, 12, RN));
+if 1.70*t3 >= t2 then "Okay" else print("t3 = ", round(t3,12,RN), " and t2 = ", round(t2, 12, RN));
+if 1.70*t3 >= t4 then "Okay" else print("t3 = ", round(t3,12,RN), " and t4 = ", round(t4, 12, RN));
+if 1.70*t3 >= t5 then "Okay" else print("t3 = ", round(t3,12,RN), " and t5 = ", round(t5, 12, RN));
 
-if 1.25*t4 >= t1 then "Okay" else print("t4 = ", round(t4,12,RN), " and t1 = ", round(t1, 12, RN));
-if 1.25*t4 >= t2 then "Okay" else print("t4 = ", round(t4,12,RN), " and t2 = ", round(t2, 12, RN));
-if 1.25*t4 >= t3 then "Okay" else print("t4 = ", round(t4,12,RN), " and t3 = ", round(t3, 12, RN));
-if 1.25*t4 >= t5 then "Okay" else print("t4 = ", round(t4,12,RN), " and t5 = ", round(t5, 12, RN));
+if 1.70*t4 >= t1 then "Okay" else print("t4 = ", round(t4,12,RN), " and t1 = ", round(t1, 12, RN));
+if 1.70*t4 >= t2 then "Okay" else print("t4 = ", round(t4,12,RN), " and t2 = ", round(t2, 12, RN));
+if 1.70*t4 >= t3 then "Okay" else print("t4 = ", round(t4,12,RN), " and t3 = ", round(t3, 12, RN));
+if 1.70*t4 >= t5 then "Okay" else print("t4 = ", round(t4,12,RN), " and t5 = ", round(t5, 12, RN));
 
-if 1.25*t5 >= t1 then "Okay" else print("t5 = ", round(t5,12,RN), " and t1 = ", round(t1, 12, RN));
-if 1.25*t5 >= t2 then "Okay" else print("t5 = ", round(t5,12,RN), " and t2 = ", round(t2, 12, RN));
-if 1.25*t5 >= t3 then "Okay" else print("t5 = ", round(t5,12,RN), " and t3 = ", round(t3, 12, RN));
-if 1.25*t5 >= t4 then "Okay" else print("t5 = ", round(t5,12,RN), " and t4 = ", round(t4, 12, RN));
+if 1.70*t5 >= t1 then "Okay" else print("t5 = ", round(t5,12,RN), " and t1 = ", round(t1, 12, RN));
+if 1.70*t5 >= t2 then "Okay" else print("t5 = ", round(t5,12,RN), " and t2 = ", round(t2, 12, RN));
+if 1.70*t5 >= t3 then "Okay" else print("t5 = ", round(t5,12,RN), " and t3 = ", round(t3, 12, RN));
+if 1.70*t5 >= t4 then "Okay" else print("t5 = ", round(t5,12,RN), " and t4 = ", round(t4, 12, RN));
 i := i+1;
 
 /* Test #12 */
@@ -145,8 +145,8 @@ i;
 f = 5 / 48 * cos(x^(-0.625) / 2)^(-3.5) + 5 / 48 * cos((x^(-0.625) + (2 * (pi)) / 3) / 2)^(-3.5) + 5 / 48 * cos((x^(-0.625) - (2 * (pi)) / 3) / 2)^(-3.5) + 5 / 48 * cos(x^(-0.625) / 2)^(-3.5) * 5 / 48 * cos((x^(-0.625) + (2 * (pi)) / 3) / 2)^(-3.5) + 5 / 48 * cos(x^(-0.625) / 2)^(-3.5) * 5 / 48 * cos((x^(-0.625) - (2 * (pi)) / 3) / 2)^(-3.5) + 5 / 48 * cos((x^(-0.625) + (2 * (pi)) / 3) / 2)^(-3.5) * 5 / 48 * cos((x^(-0.625) - (2 * (pi)) / 3) / 2)^(-3.5) + 5 / 48 * cos(x^(-0.625) / 2)^(-3.5) * 5 / 48 * cos((x^(-0.625) + (2 * (pi)) / 3) / 2)^(-3.5) * 5 / 48 * cos((x^(-0.625) - (2 * (pi)) / 3) / 2)^(-3.5);
 t1 = time(for k from 0 to 1000 do a=horner(f))/yardstick;
 t2 = time(for k from 0 to 1000 do a=horner(f*5))/yardstick;
-if 1.25*t1 >= t2 then "Okay" else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
-if 1.25*t2 >= t1 then "Okay" else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
+if 14/10*t1 >= t2 then "Okay" else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
+if 14/10*t2 >= t1 then "Okay" else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
 i := i + 1;
 
 /* Test #14 */
@@ -168,7 +168,7 @@ n = 60000; L = [||]; for k from 0 to n do L = 1.:L;
 t1 = time(for k from 0 to n do a = L[n]);
 n = 120000; L = [||]; for k from 0 to n do L = 1.:L;
 t2 = time(for k from 0 to n do a = L[n]);
-if (1.5 <= t2/t1) && (t2/t1 <= 2.5)
+if (13/10 <= t2/t1) && (t2/t1 <= 26/10)
   then "Okay"
   else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
 i:=i+1;

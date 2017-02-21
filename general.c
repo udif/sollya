@@ -1,12 +1,18 @@
 /*
 
-  Copyright 2007-2015 by
+  Copyright 2007-2016 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   and by
 
@@ -59,6 +65,7 @@
 #include "signalhandling.h"
 
 #define _POSIX_SOURCE
+#define _POSIX_C_SOURCE 199309L
 
 #include <sys/types.h>
 #include <gmp.h>
@@ -70,6 +77,7 @@
 #include <unistd.h>
 #include <setjmp.h>
 #include <stdarg.h>
+#include <limits.h>
 #include "main.h"
 #include "plot.h"
 #include "expression.h"
@@ -81,9 +89,7 @@
 
 #include "parser.h"
 #include <termios.h>
-#include <sys/time.h>
 #include <sys/resource.h>
-#include <time.h>
 #include <unistd.h>
 #include "execute.h"
 #include "sollya-messaging.h"
@@ -91,8 +97,19 @@
 #include "printf.h"
 #include "assignment.h"
 
-#if HAVE_BACKTRACE
-#include <execinfo.h>
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
+#if TIME_WITH_SYS_TIME
+#include <sys/time.h>
+#include <time.h>
+#else
+#if HAVE_SYS_TIME_H
+#include <sys/time.h>
+#else
+#include <time.h>
+#endif
 #endif
 
 /* A constant for the global reused MPFI and MPFR variables */
@@ -111,6 +128,7 @@ mp_prec_t defaultprecision = DEFAULTPRECISION;
 mp_prec_t tools_precision = DEFAULTPRECISION;
 char *temporyDirectory = NULL;
 char *uniqueIdentifier = NULL;
+unsigned int globalSeed = 0;
 int defaultpoints = DEFAULTPOINTS;
 int taylorrecursions = DEFAULTTAYLORRECURSIONS;
 int dyadic = 0;
@@ -217,6 +235,14 @@ void *(*oldGMPMalloc)(size_t) = NULL;
 void *(*oldGMPRealloc)(void *, size_t, size_t) = NULL;
 void (*oldGMPFree)(void *, size_t) = NULL;
 
+void (*replacement_mp_set_memory_functions)(void *(*)(size_t),
+					    void *(*)(void *, size_t, size_t),
+					    void (*)(void *, size_t)) = NULL;
+void (*replacement_mp_get_memory_functions)(void *(**)(size_t),
+					    void *(**)(void *, size_t, size_t),
+					    void (**)(void *, size_t)) = NULL;
+
+
 /* END OF GLOBAL VARIABLES FOR THE MEMORY ALLOCATION FUNCTIONS */
 
 
@@ -287,11 +313,84 @@ extern int yylex(void *);
 extern void yyset_in(FILE *, void *);
 extern int parserCheckEof();
 
-#define BACKTRACELENGTH 100
-
 void freeGlobalReusedMPFIVars();
 void freeGlobalReusedMPFRVars();
 void freeTool();
+
+int sollya_gettime(sollya_time_t *t) {
+#if defined(HAVE_CLOCK_GETTIME) && HAVE_CLOCK_GETTIME
+  struct timespec ts;
+#if !defined(__CYGWIN__)
+#if defined(HAVE_GETTIMEOFDAY) && HAVE_GETTIMEOFDAY
+  struct timeval tv;
+#endif
+#endif
+  int res;
+  res = clock_gettime(CLOCK_MONOTONIC, &ts);
+  t->seconds = (int64_t) (ts.tv_sec);
+  t->nano_seconds = (int64_t) (ts.tv_nsec);
+  if (res == 0) return 1;
+#if !defined(__CYGWIN__)
+#if defined(HAVE_GETTIMEOFDAY) && HAVE_GETTIMEOFDAY
+  res = gettimeofday(&tv,NULL);
+  t->seconds = (int64_t) (tv.tv_sec);
+  t->nano_seconds = ((int64_t) (tv.tv_usec)) * ((int64_t) 1000);
+  if (res == 0) return 1;
+#endif
+#endif
+#if defined(HAVE_TIME) && HAVE_TIME
+  t->seconds = (int64_t) time(NULL);
+  t->nano_seconds = (int64_t) 0;  
+  return 1;
+#else
+  return 0;
+#endif
+#else
+#if defined(HAVE_GETTIMEOFDAY) && HAVE_GETTIMEOFDAY
+  struct timeval tv;
+  int res;
+  res = gettimeofday(&tv,NULL);
+  t->seconds = (int64_t) (tv.tv_sec);
+  t->nano_seconds = ((int64_t) (tv.tv_usec)) * ((int64_t) 1000);
+  if (res == 0) return 1;
+#if defined(HAVE_TIME) && HAVE_TIME
+  t->seconds = (int64_t) time(NULL);
+  t->nano_seconds = (int64_t) 0;  
+  return 1;
+#else
+  return 0;
+#endif  
+#else
+#if defined(HAVE_TIME) && HAVE_TIME
+  t->seconds = (int64_t) time(NULL);
+  t->nano_seconds = (int64_t) 0;
+  return 1;
+#else
+  return 0;
+#endif    
+#endif
+#endif
+}
+
+int64_t sollya_timediff_ms(sollya_time_t *before, sollya_time_t *after) {
+  int64_t secdiff, nanosecdiff, millisecdiff;
+  int64_t ten_to_nine, ten_to_six;
+  ten_to_six = (int64_t) 1000;
+  ten_to_six *= (int64_t) 1000;
+  ten_to_nine = ten_to_six * ((int64_t) 1000);
+  secdiff = after->seconds - before->seconds;
+  nanosecdiff = after->nano_seconds - before->nano_seconds;
+  while (nanosecdiff < ((int64_t) 0)) {
+    nanosecdiff += ten_to_nine;
+    secdiff--;
+  }
+  millisecdiff = (nanosecdiff / ten_to_six) + (((int64_t) 1000) * secdiff);
+  return millisecdiff;
+}
+
+sollya_time_t *sollya_gettime_var() {
+  return (sollya_time_t *) safeMalloc(sizeof(sollya_time_t));
+}
 
 size_t sollya_fwrite(const void *ptr, size_t size, size_t nmemb, FILE *fd) {
   size_t res;
@@ -577,19 +676,45 @@ void wrapSafeFree(void *ptr, size_t size) {
   safeFree(ptr);
 }
 
+/* Cling-wrap the GMP functions again */
+void *clingWrapSafeReallocWithSize(void *ptr, size_t old_size, size_t new_size) {
+  void *newPtr;
+
+  newPtr = actualReallocWithSize(ptr, old_size, new_size);
+  if ((new_size != 0) && (newPtr == NULL)) {
+    sollyaFprintf(stderr,"Error: realloc could not succeed. No more memory left.\n");
+    exit(1);
+  }
+
+  return newPtr;
+}
+
+void clingWrapSafeFreeWithSize(void *ptr, size_t size) {
+  actualFreeWithSize(ptr, size);
+}
+
+
 /* Wrap the GMP mp_set_memory_functions and mp_get_memory_functions
    once in order to enable opportunities for different memory
-   management at a later point.
+   management.
 */
 void sollya_mp_set_memory_functions(void *(*alloc_func_ptr) (size_t),
 				    void *(*realloc_func_ptr) (void *, size_t, size_t),
 				    void (*free_func_ptr) (void *, size_t)) {
+  if (replacement_mp_set_memory_functions != NULL) {
+    replacement_mp_set_memory_functions(alloc_func_ptr, realloc_func_ptr, free_func_ptr);
+    return;
+  }
   mp_set_memory_functions(alloc_func_ptr, realloc_func_ptr, free_func_ptr);
 }
 
 void sollya_mp_get_memory_functions(void *(**alloc_func_ptr) (size_t),
 				    void *(**realloc_func_ptr) (void *, size_t, size_t),
 				    void (**free_func_ptr) (void *, size_t)) {
+  if (replacement_mp_get_memory_functions != NULL) {
+    replacement_mp_get_memory_functions(alloc_func_ptr, realloc_func_ptr, free_func_ptr);
+    return;
+  }
   mp_get_memory_functions(alloc_func_ptr, realloc_func_ptr, free_func_ptr);
 }
 
@@ -771,7 +896,7 @@ void demaskString(char *dest, char *src) {
 	    internalBuf[i] = (internalBuf[i] - 'a') + 'A';
 	  }
 	}
-	*curr2++ = (char) strtol(internalBuf,NULL,16);
+	*curr2++ = (char) sollya_strtol(internalBuf,NULL,16);
 	break;
       default:
 	i = 0;
@@ -780,7 +905,7 @@ void demaskString(char *dest, char *src) {
 	  curr++; i++;
 	}
 	curr--;
-	*curr2++ = (char) strtol(internalBuf,NULL,8);
+	*curr2++ = (char) sollya_strtol(internalBuf,NULL,8);
       }
     }
   }
@@ -1014,7 +1139,7 @@ int printMessageInner(int verb, int msgNum, const char *format, va_list varlist)
   if (activateMessageNumbers && (msgNum != SOLLYA_MSG_CONTINUATION) && (msgNum != SOLLYA_MSG_NO_MSG)) {
     myFormat = format;
     res = 0;
-    if (((tempStr = strstr(format,"Warning")) != NULL) && (tempStr == format)) {
+    if (((tempStr = sollya_strstr(format,"Warning")) != NULL) && (tempStr == format)) {
       if (verb >= 0) {
 	res += sollyaFprintf(stdout,"Warning (%d)",msgNum);
       } else {
@@ -1022,7 +1147,7 @@ int printMessageInner(int verb, int msgNum, const char *format, va_list varlist)
       }
       myFormat = tempStr + strlen("Warning");
     } else {
-      if (((tempStr = strstr(format,"Error")) != NULL) && (tempStr == format)) {
+      if (((tempStr = sollya_strstr(format,"Error")) != NULL) && (tempStr == format)) {
 	if (verb >= 0) {
 	  res += sollyaFprintf(stdout,"Error (%d)",msgNum);
 	} else {
@@ -1030,7 +1155,7 @@ int printMessageInner(int verb, int msgNum, const char *format, va_list varlist)
 	}
 	myFormat = tempStr + strlen("Error");
       } else {
-	if (((tempStr = strstr(format,"Information")) != NULL) && (tempStr == format)) {
+	if (((tempStr = sollya_strstr(format,"Information")) != NULL) && (tempStr == format)) {
 	  if (verb >= 0) {
 	    res += sollyaFprintf(stdout,"Information (%d)",msgNum);
 	  } else {
@@ -1075,18 +1200,26 @@ int printMessage(int verb, int msgNum, const char *format, ...) {
   return res;
 }
 
-int sollyaLibPrintmessage(int verb, int cont, const char *format, va_list varlist) {
+int sollyaLibPrintmessage(int verb, int cont, const char *format, ...) {
+  va_list varlist;
+  int res;
+
+  va_start(varlist,format);
   if (cont) {
     if (sollyaLibPrintmessageCalled) {
       sollyaLibPrintmessageCalled = 1;
-      return printMessageInner(verb, SOLLYA_MSG_CONTINUATION, format, varlist);
+      res = printMessageInner(verb, SOLLYA_MSG_CONTINUATION, format, varlist);
+    } else {
+      sollyaLibPrintmessageCalled = 1;
+      res = printMessageInner(verb, SOLLYA_MSG_GENERIC_SOLLYA_LIBRARY_MSG, format, varlist);
     }
+  } else {
     sollyaLibPrintmessageCalled = 1;
-    return printMessageInner(verb, SOLLYA_MSG_GENERIC_SOLLYA_LIBRARY_MSG, format, varlist);
-  } 
+    res = printMessageInner(verb, SOLLYA_MSG_GENERIC_SOLLYA_LIBRARY_MSG, format, varlist);
+  }
+  va_end(varlist);
   
-  sollyaLibPrintmessageCalled = 1;
-  return printMessageInner(verb, SOLLYA_MSG_GENERIC_SOLLYA_LIBRARY_MSG, format, varlist);
+  return res;
 }
 
 int sollyaPrintf(const char *format, ...) {
@@ -1170,10 +1303,10 @@ void freeCounter(void) {
 }
 
 void pushTimeCounter(void) {
-  struct timeval *buf;
+  sollya_time_t *buf;
   if(timecounting==1) {
-    buf = safeMalloc(sizeof(struct timeval));
-    if(gettimeofday(buf,NULL)!=0)
+    buf = safeMalloc(sizeof(sollya_time_t));
+    if(!sollya_gettime(buf))
       sollyaFprintf(stderr, "Error: unable to use the timer. Measures may be untrustable\n");
     timeStack = addElement(timeStack, buf);
   }
@@ -1181,27 +1314,27 @@ void pushTimeCounter(void) {
 }
 
 void popTimeCounter(char *s) {
-  struct timeval *buf_init;
-  struct timeval *buf_final;
+  sollya_time_t *buf_init;
+  sollya_time_t *buf_final;
 
-  long int days, hours, minutes, seconds, milliseconds, microseconds;
+  long long int days, hours, minutes, seconds, milliseconds, nanoseconds;
 
   chain *prev;
   if((timecounting==1)&&(timeStack!=NULL)) {
-    buf_final = safeMalloc(sizeof(struct timeval));
-    if(gettimeofday(buf_final,NULL)!=0)
+    buf_final = safeMalloc(sizeof(sollya_time_t));
+    if(!sollya_gettime(buf_final))
       sollyaFprintf(stderr, "Error: unable to use the timer. Measures may be untrustable\n");
     buf_init = timeStack->value;
 
-    seconds = (long int)(buf_final->tv_sec) - (long int)(buf_init->tv_sec);
-    microseconds = (long int)(buf_final->tv_usec) - (long int)(buf_init->tv_usec);
+    seconds = (long long int)(buf_final->seconds) - (long long int)(buf_init->seconds);
+    nanoseconds = (long long int)(buf_final->nano_seconds) - (long long int)(buf_init->nano_seconds);
 
-    if (microseconds < 0) {
-      microseconds += 1000000l;
+    if (nanoseconds < 0) {
+      nanoseconds += 1000000000ll;
       seconds--;
     }
 
-    milliseconds = microseconds / 1000;
+    milliseconds = nanoseconds / 1000000ll;
 
     if((milliseconds>0)||(seconds>0)) {
       changeToWarningMode();
@@ -1305,6 +1438,7 @@ void freeTool() {
   freeFunctionSpecialVariables();
   freeGlobalReusedMPFIVars();
   freeGlobalReusedMPFRVars();
+  polynomialFreeCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
   mpfr_clear(statediam);
@@ -1368,6 +1502,7 @@ void initToolDefaults() {
   globalReusedMPFRVarsUsed = 0;
   globalReusedMPFRVarsInitialized = 0;
   globalReusedMPFRVarsMaxAllocated = GLOBAL_REUSED_VARS_MAX_ALLOC;
+  polynomialInitializeCaches();
   sollyaLibPrintmessageCalled = 0;
 
   if ((argsArgc < 1) || (argsArgv == NULL)) {
@@ -1383,14 +1518,24 @@ void initToolDefaults() {
   symbolTable = addEntry(symbolTable, "__argv", tempNode, copyThingOnVoid);
   freeThing(tempNode);
   pidStr = getUniqueId();
-  uniqueStr = (char *) safeCalloc(strlen(PACKAGE_STRING) + 1 + strlen(pidStr) + 1 + 8 * sizeof(int) + 1, sizeof(char));
-  mySeed = (unsigned int) time(NULL);
-  sollya_snprintf(uniqueStr, strlen(PACKAGE_STRING) + 1 + strlen(pidStr) + 1 + 8 * sizeof(int) + 1, "%s-%s-%d", PACKAGE_STRING, pidStr, rand_r(&mySeed));
+  uniqueStr = (char *) safeCalloc(4 + strlen(PACKAGE_STRING) + 1 + strlen(pidStr) + 1 + 8 * sizeof(int) + 1, sizeof(char));
+  mySeed = (unsigned int) ((unsigned int) time(NULL)) + ((unsigned int) globalSeed);
+  globalSeed = rand_r(&mySeed);
+  sollya_snprintf(uniqueStr, 4 + strlen(PACKAGE_STRING) + 1 + strlen(pidStr) + 1 + 8 * sizeof(int) + 1, "_id_%s_%s_%08d", PACKAGE_STRING, pidStr, rand_r(&mySeed));
   for (c=uniqueStr;*c!='\0';c++) {
     if ((*c == ' ') || 
 	(*c == '\t') || 
 	(*c == '\n') ||
+	(*c == '.') ||
 	(*c == '/')) {
+      *c = '_';
+    }
+  }
+  for (c=uniqueStr;*c!='\0';c++) {
+    if (!((('A' <= *c) && (*c <= 'Z')) ||
+	  (('a' <= *c) && (*c <= 'z')) ||
+	  (('0' <= *c) && (*c <= '9')) ||
+	  (*c == '_'))) {
       *c = '_';
     }
   }
@@ -1410,6 +1555,7 @@ void restartTool() {
   freeFunctionSpecialVariables();
   freeGlobalReusedMPFIVars();
   freeGlobalReusedMPFRVars();
+  polynomialFreeCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
   freeFunctionLibraries();
@@ -1639,7 +1785,7 @@ void setRationalMode(int newRationalMode) {
 }
 
 void setRecoverEnvironment(jmp_buf *env) {
-  memmove(&recoverEnvironment,env,sizeof(recoverEnvironment));
+  sollya_memmove(&recoverEnvironment,env,sizeof(recoverEnvironment));
   exitInsteadOfRecover = 0;
 }
 
@@ -1654,10 +1800,29 @@ int initializeLibraryMode(void *(*myActualMalloc)(size_t),
 			  void *(*myActualReallocWithSize)(void *, size_t, size_t),
 			  void (*myActualFreeWithSize)(void *, size_t),
 			  int argc,
-			  char **argv) {
+			  char **argv,
+			  void (*my_mp_set_func)(void *(*)(size_t),
+						 void *(*)(void *, size_t, size_t),
+						 void (*)(void *, size_t)),
+			  void (*my_mp_get_func)(void *(**)(size_t),
+						 void *(**)(void *, size_t, size_t),
+						 void (**)(void *, size_t))) {
   void *ptr;
   int k, allArgsOkay;
   libraryMode = 1;
+  oldGMPMalloc = NULL;
+  oldGMPRealloc = NULL;
+  oldGMPFree = NULL;
+  replacement_mp_set_memory_functions = NULL;
+  replacement_mp_get_memory_functions = NULL;
+  actualCalloc = calloc;
+  actualMalloc = malloc;
+  actualFree = free;
+  actualRealloc = realloc;
+  actualFreeWithSize = wrapSafeFree;
+  actualReallocWithSize = wrapSafeRealloc;  
+  if (my_mp_set_func != NULL) replacement_mp_set_memory_functions = my_mp_set_func;
+  if (my_mp_get_func != NULL) replacement_mp_get_memory_functions = my_mp_get_func;
   if (myActualMalloc != NULL) actualMalloc = myActualMalloc;
   if (myActualCalloc != NULL) actualCalloc = myActualCalloc;
   if (myActualRealloc != NULL) actualRealloc = myActualRealloc;
@@ -1674,7 +1839,7 @@ int initializeLibraryMode(void *(*myActualMalloc)(size_t),
   printMode = PRINT_MODE_LEGACY;
   warnFile = NULL;
   eliminatePromptBackup = 1;
-  wrap_mp_set_memory_functions(safeMalloc,actualReallocWithSize,actualFreeWithSize);
+  wrap_mp_set_memory_functions(safeMalloc,clingWrapSafeReallocWithSize,clingWrapSafeFreeWithSize);
   if ((argc >= 1) && (argv != NULL)) {
     for (k=0,allArgsOkay = 1;(k<argc)&&allArgsOkay;k++) {
       allArgsOkay = allArgsOkay && (argv[k] != NULL);
@@ -1745,6 +1910,7 @@ int finalizeLibraryMode() {
   freeFunctionSpecialVariables();
   freeGlobalReusedMPFIVars();
   freeGlobalReusedMPFRVars();
+  polynomialFreeCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
   mpfr_clear(statediam);
@@ -1759,6 +1925,11 @@ int finalizeLibraryMode() {
   actualRealloc = realloc;
   actualFreeWithSize = wrapSafeFree;
   actualReallocWithSize = wrapSafeRealloc;
+  replacement_mp_set_memory_functions = NULL;
+  replacement_mp_get_memory_functions = NULL;
+  oldGMPMalloc = NULL;
+  oldGMPRealloc = NULL;
+  oldGMPFree = NULL;
   libraryMode = 0;
   return 1;
 }
@@ -1892,16 +2063,278 @@ void freeGlobalReusedMPFRVars() {
   globalReusedMPFRVarsInitialized = 0;
 }
 
+/* Compatibility functions */
+
+void *sollya_memmove_impl(void *dest, const void *src, size_t n) {
+  void *tmp;
+  tmp = safeMalloc(n);
+  memcpy(tmp, src, n);
+  memcpy(dest, tmp, n);
+  safeFree(tmp);
+  return dest;
+}
+
+void *sollya_memset_impl(void *s, int c, size_t n) {
+  char b;
+  char *a;
+  size_t i;
+  b = (char) c;
+  a = (char *) s;
+  for (i=((size_t) 0);i<n;i++) {
+    a[i] = b;
+  }
+  return s;
+}
+
+char *sollya_strchr_impl(const char *s, int c) {
+  char b;
+  char *curr;
+  b = (char) c;
+  for (curr=((char *) s);*curr!='\0';curr++) {
+    if (*curr == b) return curr;
+  }
+  if (b == '\0') return curr;
+  return NULL;
+}
+
+char *sollya_strrchr_impl(const char *s, int c) {
+  char b;
+  char *curr;
+  b = (char) c;
+  for (curr=((char *) s);*curr!='\0';curr++);
+  for (;curr>=s;curr--) {
+    if (*curr == b) return curr;
+  }
+  return NULL;
+}
+
+static inline int __sollya_strtol_impl_aux(uint64_t *v, char c, int b) {
+  uint64_t t;
+  if (b < 2) return 0;
+  if (b > 36) return 0;
+  if ((c >= '0') && (c <= '9')) {
+    t = (uint64_t) (c - '0');
+    if (t >= ((uint64_t) b)) return 0;
+    *v = t;
+    return 1;
+  }
+  if ((c >= 'A') && (c <= 'Z')) {
+    t = ((uint64_t) (c - 'A')) + ((uint64_t) 10);
+    if (t >= ((uint64_t) b)) return 0;
+    *v = t;
+    return 1;
+  }
+  if ((c >= 'a') && (c <= 'z')) {
+    t = ((uint64_t) (c - 'z')) + ((uint64_t) 10);
+    if (t >= ((uint64_t) b)) return 0;
+    *v = t;
+    return 1;
+  }
+  return 0;
+}
+
+long int sollya_strtol_impl(const char *nptr, char **endptr, int base) {
+  int b;
+  char *curr;
+  int sign;
+  uint64_t v, c;
+  long int value;
+  b = base;
+  sign = 1;
+  for (curr = ((char *) nptr);*curr!='\0';curr++) {
+    if (!((*curr == ' ') ||
+	  (*curr == '\f') ||
+	  (*curr == '\n') ||
+	  (*curr == '\r') ||
+	  (*curr == '\t') ||
+	  (*curr == '\v'))) break;
+  }
+  if (*curr == '+') {
+    curr++;
+  } else {
+    if (*curr == '-') {
+      sign = -1;
+      curr++;
+    }
+  }
+  if (base == 0) {
+    if ((*curr == '0') && (*(curr + 1) == 'x')) {
+      b = 16;
+      curr += 2;
+    } else {
+      if (*curr == '0') {
+	b = 8;
+	curr++;
+      } else {
+	b = 10;
+      }
+    }
+  } else {
+    if (base == 16) {
+      if ((*curr == '0') && (*(curr + 1) == 'x')) {
+	curr += 2;
+      }
+    }
+  }
+  if ((b < 2) || (b > 36)) {
+    if (endptr != NULL) {
+      *endptr = curr;
+    }
+    return 0;
+  }
+  v = (uint64_t) 0;
+  value = (long int) 0;
+  for (;*curr!='\0';curr++) {
+    if (!__sollya_strtol_impl_aux(&c, *curr, b))
+      break;
+    v = v * ((uint64_t) b) + c;
+    if (sign > 0) {
+      if (v > ((uint64_t) LONG_MAX)) {
+	value = LONG_MAX;
+	break;
+      } else {
+	value = (long int) v;
+      }
+    } else {
+      if (v > (((uint64_t) (-(LONG_MIN + ((long int) 16)))) + ((uint64_t) 16))) {
+	value = LONG_MIN;
+	break;
+      } else {
+	value = (long int) v;
+      }
+    }
+  }
+  if (endptr != NULL) {
+    *endptr = curr;
+  }
+  return value;
+}
+
+#define __SOLLYA_DUP2_IMPL_BUF_SIZE 512
+
+/* This is a lazy reimplementation of dup2 that will not work all the
+   time
+*/
+int sollya_dup2_impl(int oldfd, int newfd) {
+  int extraFDs[__SOLLYA_DUP2_IMPL_BUF_SIZE];
+  int extraFDsCount;
+  int tmp;
+  int i;
+  int gotIt;
+  int closingExtraOkay;
+
+  /* Handle stupid input */
+  if (oldfd == newfd) return newfd;
+
+  /* Initialize index extraFDsCount of extra file descriptors */
+  extraFDsCount = 0;
+  
+  /* Get a copy of oldfd, to see if it is a valid 
+     file descriptor 
+  */
+  tmp = dup(oldfd);
+  if (tmp == -1) {
+    /* The oldfd file descriptor does not seem to be valid */
+    return -1;
+  }
+  extraFDs[extraFDsCount] = tmp;
+  extraFDsCount++;
+
+  /* Try to get a copy of the newfd file descriptor. Hence we can
+     handle closing errors on newfd.
+
+     The call may fail, which is not necessarily an issue as the newfd
+     file descriptor may also not be open.
+
+  */
+  tmp = dup(newfd);
+  if (tmp != -1) {
+    extraFDs[extraFDsCount] = tmp;
+    extraFDsCount++;
+  }
+
+  /* Close the newfd file descriptor. 
+
+     The call may fail, which is not necessarily an issue as the newfd
+     file descriptor may also not be open.
+
+  */
+  close(newfd);
+
+  /* Try several times to get the right newfd copy of oldfd. */
+  gotIt = 0;
+  for (i=0;i<__SOLLYA_DUP2_IMPL_BUF_SIZE-2;i++) {
+    tmp = dup(oldfd);
+    if (tmp != -1) {
+      if (tmp == newfd) {
+	gotIt = 1;
+	break;
+      } else {
+	extraFDs[extraFDsCount] = tmp;
+	extraFDsCount++;
+      }
+    }
+  }
+
+  /* Close the extra file descriptors */
+  closingExtraOkay = 1;
+  for (i=0;i<extraFDsCount;i++) {
+    if (close(extraFDs[i]) != 0) {
+      closingExtraOkay = 0;
+    }
+  }
+  
+  /* Handle the case when one of the extra file descriptors could not
+     be closed 
+  */
+  if (!closingExtraOkay) {
+    return -1;
+  }
+
+  /* If we got the newfd file descriptor, return it, otherwise return
+     error.
+  */
+  if (gotIt) {
+    return newfd;
+  }
+  return -1;
+}
+
+static inline char *__sollya_strstr_impl_aux(char *haystack, char *needle) {
+  char *currHaystack, *currNeedle;
+  for (currHaystack=haystack, currNeedle=needle;
+       ((*currHaystack != '\0') && (*currNeedle != '\0'));
+       currHaystack++, currNeedle++) {
+    if (*currHaystack != *currNeedle) return NULL;
+  }
+  if ((*currHaystack == '\0') && (*currNeedle != '\0')) return NULL;
+  return haystack;
+}
+
+char *sollya_strstr_impl(const char *haystack, const char *needle) {
+  char *curr, *tmp;
+  for (curr=((char *) haystack);*curr!='\0';curr++) {
+    tmp = __sollya_strstr_impl_aux(curr, ((char *) needle));
+    if (tmp != NULL) return tmp;
+  }
+  return NULL;
+}
+
+
+/* End of compatibility functions */
+
 int general(int argc, char *argv[]) {
   struct termios termAttr;
-  int parseAbort, executeAbort;
+  volatile int parseAbort, executeAbort;
   int i;
   FILE *fd = NULL;
   struct rlimit rlim;
   char *error;
   int doNotModifyStackSize;
+#if !defined(__CYGWIN__)
   int repeatSetRLimit;
-  int lastWasError;
+#endif
+  volatile int lastWasError;
   int finishedBeforeParsing;
   int argsArgRead;
   char **temp;
@@ -1909,6 +2342,17 @@ int general(int argc, char *argv[]) {
   int sollyaOptions;
   int frameCorruptionPrinted;
 
+  oldGMPMalloc = NULL;
+  oldGMPRealloc = NULL;
+  oldGMPFree = NULL;
+  replacement_mp_set_memory_functions = NULL;
+  replacement_mp_get_memory_functions = NULL;
+  actualCalloc = calloc;
+  actualMalloc = malloc;
+  actualFree = free;
+  actualRealloc = realloc;
+  actualFreeWithSize = wrapSafeFree;
+  actualReallocWithSize = wrapSafeRealloc;    
   messageCallback = NULL;
   libraryMode = 0;
   lastMessageCallbackResult = 1;
@@ -1967,7 +2411,7 @@ int general(int argc, char *argv[]) {
 	sollyaPrintf("--warnonstderr : print warning messages on error output instead on the standard output\n");
 	sollyaPrintf("\nFor help on %s commands type \"help;\" on the %s prompt\n",PACKAGE_NAME,PACKAGE_NAME);
 	sollyaPrintf("More documentation on %s is available on the %s website http://sollya.gforge.inria.fr/.\nFor bug reports send an email to %s.\n",PACKAGE_NAME,PACKAGE_NAME,PACKAGE_BUGREPORT);
-	sollyaPrintf("\n%s is Copyright 2006-2013 by\n\n    Laboratoire de l'Informatique du Parallelisme,\n    UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668, Lyon, France,\n\n    LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2), Nancy, France,\n\n    Laboratoire d'Informatique de Paris 6, equipe PEQUAN,\n    UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,\n\nand by\n\n    INRIA Sophia-Antipolis Mediterranee, APICS Team,\n    Sophia-Antipolis, France.\n\nAll rights reserved.\n\nContributors are S. Chevillard, N. Jourdan, M. Joldes and Ch. Lauter.\n\nThis software is governed by the CeCILL-C license under French law and\nabiding by the rules of distribution of free software.  You can  use,\nmodify and/ or redistribute the software under the terms of the CeCILL-C\nlicense as circulated by CEA, CNRS and INRIA at the following URL\n\"http://www.cecill.info\".\n\nThis program is distributed WITHOUT ANY WARRANTY; without even the\nimplied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\nThis build of %s is based on GMP %s, MPFR %s and MPFI %s.\n",PACKAGE_STRING,PACKAGE_STRING,gmp_version,mpfr_get_version(),sollya_mpfi_get_version());
+	sollyaPrintf("\n%s is\n\nCopyright 2006-2016 by\n\n   Laboratoire de l'Informatique du Parallelisme,\n   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,\n\n   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)\n\n   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN\n   Sorbonne Universités\n   UPMC Univ Paris 06\n   UMR 7606, LIP6\n   Boîte Courrier 169\n   4, place Jussieu\n   F-75252 Paris Cedex 05\n   France\n\n   CNRS, LIP6, UPMC\n   Sorbonne Universités, UPMC Univ Paris 06,\n   CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris\n\nand by\n\n    INRIA Sophia-Antipolis Mediterranee, APICS Team,\n    Sophia-Antipolis, France.\n\nAll rights reserved.\n\nContributors:\n              Ch. Lauter\n	      S. Chevillard\n	      M. Joldes\n              N. Jourdan\n	      M. Mezzarobba.\n\nThis software is governed by the CeCILL-C license under French law and\nabiding by the rules of distribution of free software.  You can  use,\nmodify and/ or redistribute the software under the terms of the CeCILL-C\nlicense as circulated by CEA, CNRS and INRIA at the following URL\n\"http://www.cecill.info\".\n\nAs a counterpart to the access to the source code and  rights to copy,\nmodify and redistribute granted by the license, users are provided only\nwith a limited warranty  and the software's author,  the holder of the\neconomic rights,  and the successive licensors  have only  limited\nliability.\n\nIn this respect, the user's attention is drawn to the risks associated\nwith loading,  using,  modifying and/or developing or reproducing the\nsoftware by the user in light of its specific status of free software,\nthat may mean  that it is complicated to manipulate,  and  that  also\ntherefore means  that it is reserved for developers  and  experienced\nprofessionals having in-depth computer knowledge. Users are therefore\nencouraged to load and test the software's suitability as regards their\nrequirements in conditions enabling the security of their systems and/or\ndata to be ensured and,  more generally, to use and operate it in the\nsame conditions as regards security.\n\nThe fact that you are presently reading this means that you have had\nknowledge of the CeCILL-C license and that you accept its terms.\n\nThis program is distributed WITHOUT ANY WARRANTY; without even the\nimplied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n\nThis build of %s is based on GMP %s, MPFR %s and MPFI %s.\n",PACKAGE_STRING,PACKAGE_STRING,gmp_version,mpfr_get_version(),sollya_mpfi_get_version());
 #if defined(HAVE_FPLLL_VERSION_STRING)
 	sollyaPrintf("%s uses FPLLL as: \"%s\"\n",PACKAGE_STRING,HAVE_FPLLL_VERSION_STRING);
 #endif
@@ -2117,7 +2561,7 @@ int general(int argc, char *argv[]) {
   }
   initSignalHandler(eliminatePromptBackup);
   blockSignals(eliminatePromptBackup);
-  wrap_mp_set_memory_functions(safeMalloc,actualReallocWithSize,actualFreeWithSize);
+  wrap_mp_set_memory_functions(safeMalloc,clingWrapSafeReallocWithSize,clingWrapSafeFreeWithSize);
   initToolDefaults();
 
   exitInsteadOfRecover = 0;

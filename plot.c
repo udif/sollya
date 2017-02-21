@@ -1,12 +1,18 @@
 /*
 
-  Copyright 2006-2013 by
+  Copyright 2006-2016 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
 
@@ -60,17 +66,16 @@
 */
 
 #define _BSD_SOURCE
+#define _DEFAULT_SOURCE
 
 #include <gmp.h>
 #include <mpfr.h>
 #include <stdio.h> /* fprintf, fopen, fclose, */
-#include <sys/types.h> /* pid_t */
 #include <sys/wait.h> /* wait */
 #include <unistd.h> /* execve, fork, daemon */
 #include <stdlib.h> /* exit, free, mktemp */
 #include <errno.h>
 #include <string.h>
-#include <sys/ioctl.h>
 #include "plot.h"
 #include "expression.h"
 #include "general.h"
@@ -80,6 +85,10 @@
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
+#endif
+
+#ifdef HAVE_SYS_IOCTL_H
+#include <sys/ioctl.h>
 #endif
 
 extern int fileNumber;
@@ -302,10 +311,28 @@ void plotTree(chain *treeList, mpfr_t a, mpfr_t b, unsigned long int points, mp_
   if (plotPossible) {
     if ((name==NULL) || (type==PLOTFILE)) {
       if (fork()==0) {
-	daemon(1,1);
-	execlp("gnuplot", "gnuplot", "-persist", gplotname, NULL);
-	perror("An error occurred when calling gnuplot ");
-	exit(1);
+	if (daemon(1,1) == 0) {
+	  if (fork() == 0) {
+	    execlp("gnuplot", "gnuplot", "-persist", gplotname, NULL);
+	    perror("An error occurred when calling gnuplot ");
+	    exit(1);
+	  } else {
+	    wait(NULL);
+	    remove(gplotname);
+	    remove(dataname);
+	    exit(0);
+	  }
+	} else {
+	  fprintf(stderr, "Could not create a daemon for gnuplot\n");
+	  if (fork() == 0) {
+	    execlp("gnuplot", "gnuplot", "-persist", gplotname, NULL);
+	    perror("An error occurred when calling gnuplot ");
+	    exit(1);
+	  } else {
+	    wait(NULL);
+	    exit(0);
+	  }	  
+	}
       }
       else wait(NULL);
     }
@@ -354,6 +381,7 @@ void removePlotFiles(void) {
 void asciiPlotTree(node *tree, mpfr_t a, mpfr_t b, mp_prec_t prec) {
   mpfr_t y, x, step, minValue, maxValue;
   int sizeX, sizeY, i, k, drawXAxis, drawYAxis, xAxis, yAxis;
+#if defined(TIOCGWINSZ) && defined(STDOUT_FILENO) && defined(HAVE_SYS_IOCTL_H)
 #if defined(__CYGWIN__)
   struct winsize {
     unsigned short  ws_row;     /* rows in characters */
@@ -363,6 +391,7 @@ void asciiPlotTree(node *tree, mpfr_t a, mpfr_t b, mp_prec_t prec) {
   } size;
 #else
   struct winsize size;
+#endif
 #endif
   mpfr_t *values;
   char **lines;
@@ -382,7 +411,7 @@ void asciiPlotTree(node *tree, mpfr_t a, mpfr_t b, mp_prec_t prec) {
   }
 
 
-#if defined(TIOCGWINSZ) && defined(STDOUT_FILENO)
+#if defined(TIOCGWINSZ) && defined(STDOUT_FILENO) && defined(HAVE_SYS_IOCTL_H)
   if ((eliminatePromptBackup == 1) && (!libraryMode)) {
     sizeX = 77;
     sizeY = 25;

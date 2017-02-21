@@ -1,6 +1,6 @@
 /*
 
-Copyright 2006-2013 by
+Copyright 2006-2016 by
 
 Laboratoire de l'Informatique du Parallelisme,
 UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -9,8 +9,14 @@ LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
 
 and by
 
-Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France.
+Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+Sorbonne Universités
+UPMC Univ Paris 06
+UMR 7606, LIP6
+Boîte Courrier 169
+4, place Jussieu
+F-75252 Paris Cedex 05
+France
 
 Contributors Ch. Lauter, S. Chevillard
 
@@ -101,7 +107,15 @@ extern void parserFree(void *);
 #define fwrite sollya_fwrite
 /* End of getc, feof, ferror, fwrite and fread mess */
 
+/* const mess */
+#if defined(const)
+#undef const
+#endif
+/* End of the const mess */
+
 %}
+
+%option noyyalloc noyyrealloc noyyfree
 
 %option noyywrap
 %option always-interactive
@@ -895,4 +909,29 @@ char *getCurrentLexSymbol() {
   strcpy(str,yyget_text(scanner));
 
   return str;
+}
+
+void *yyalloc (yy_size_t  size , yyscan_t yyscanner)
+{
+        UNUSED_PARAM(yyscanner);
+        return (void *) malloc( size );
+}
+
+void *yyrealloc  (void * ptr, yy_size_t  size , yyscan_t yyscanner)
+{
+        /* The cast to (char *) in the following accommodates both
+         * implementations that use char* generic pointers, and those
+         * that use void* generic pointers.  It works with the latter
+         * because both ANSI C and C++ allow castless assignment from
+         * any pointer type to void*, and deal with argument conversions
+         * as though doing an assignment.
+         */
+        UNUSED_PARAM(yyscanner);
+        return (void *) realloc( (char *) ptr, size );
+}
+
+void yyfree (void * ptr , yyscan_t yyscanner)
+{
+        UNUSED_PARAM(yyscanner);
+        free( (char *) ptr );   /* see yyrealloc() for (char *) cast */
 }

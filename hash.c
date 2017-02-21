@@ -1,9 +1,15 @@
 /*
 
-  Copyright 2015 by
+  Copyright 2015-2016 by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   Contributor Ch. Lauter
 
@@ -70,7 +76,7 @@ static inline uint64_t __hashCombine_internal(uint64_t h1, uint64_t h2) {
   uint64_t tmp1, tmp2;
   tmp1 = h1 ^ h2;
   tmp2 = __rotateLeft(tmp1, 17);
-  return tmp1;
+  return tmp2;
 }
 
 static inline uint64_t __hashUint64_internal(uint64_t x) {
@@ -230,11 +236,18 @@ static inline uint64_t __hashLong_internal(long x) {
   return __hashUnsignedLong_internal(tmp);
 }
 
+typedef union {
+  uint64_t l;
+  double d;
+} binary64_caster;
+
 static inline uint64_t __hashDouble_internal(double x) {
   double xx;
   uint64_t tmp;
+  binary64_caster caster;
   xx = x;
-  tmp = *((uint64_t *) &xx);
+  caster.d = xx;
+  tmp = caster.l;
   return __hashUint64_internal(tmp);
 }
 

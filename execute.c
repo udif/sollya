@@ -1,14 +1,20 @@
 /*
 
-  Copyright 2007-2014 by
+  Copyright 2007-2017 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   and by
 
@@ -67,8 +73,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-#include <sys/time.h>
-#include <time.h>
 #include <limits.h>
 #include "general.h"
 #include "expression.h"
@@ -97,6 +101,10 @@
 #include "hooks.h"
 #include "polynomials.h"
 #include "hash.h"
+
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
 
 #define READBUFFERSIZE 16000
 
@@ -133,6 +141,7 @@ typedef struct __backtrace_frame_struct_t * backtrace_frame_t;
 struct __backtrace_frame_struct_t {
   node *procedure;
   chain *arguments;
+  int argsAreEndElliptic;
 };
 
 /* Performs a fast check if a < b or a > b
@@ -439,6 +448,13 @@ uint64_t hashEntryWithThing(entry *e) {
   uint64_t hash;
   hash = hashString(e->name);
   hash = hashCombine(hash, hashThing((node *) (e->value)));
+  return hash;
+}
+
+uint64_t hashEntryWithThingNoPolynomialHandling(entry *e) {
+  uint64_t hash;
+  hash = hashString(e->name);
+  hash = hashCombine(hash, hashThingNoPolynomialHandling((node *) (e->value)));
   return hash;
 }
 
@@ -825,7 +841,11 @@ uint64_t hashThingInner(node *tree) {
     } else {
       tryRepresentAsPolynomial(tree);
       if (tree->polynomialRepresentation != NULL) {
-	hash = polynomialHash(tree->polynomialRepresentation);
+	if (!polynomialReferencesExpression(tree->polynomialRepresentation, tree)) {
+	  hash = polynomialHash(tree->polynomialRepresentation);
+	} else {
+	  hash = hashThingInnerst(getMemRefChild(tree));
+	}
       } else {
 	if (isPureTree(tree)) {
 	  if (polynomialFromExpressionOnlyRealCoeffs(&polynomial, tree)) {
@@ -866,6 +886,374 @@ uint64_t hashThing(node *tree) {
   }
   
   return hashThingInner(tree);
+}
+
+uint64_t hashThingNoPolynomialHandling(node *tree) {
+  uint64_t hash;
+  chain *curr;
+  
+  if (tree == NULL) return hashPointer(NULL);
+
+  hash = hashInt((int) (tree->nodeType));
+  switch (tree->nodeType) {
+    /* Memory references : trivial recursion */
+  case MEMREF:
+    hash = hashThingNoPolynomialHandling(getMemRefChild(tree));
+    break;
+    /* "Constants" : no recursion */
+  case VARIABLE:
+  case PI_CONST:
+  case QUIT:
+  case FALSEQUIT:
+  case FALSERESTART:
+  case RESTART:
+  case NOP:
+  case ON:
+  case OFF:
+  case DYADIC:
+  case POWERS:
+  case BINARY:
+  case HEXADECIMAL:
+  case FILESYM:
+  case POSTSCRIPT:
+  case POSTSCRIPTFILE:
+  case PERTURB:
+  case ROUNDDOWN:
+  case ROUNDUP:
+  case ROUNDTOZERO:
+  case ROUNDTONEAREST:
+  case HONORCOEFF:
+  case TRUE:
+  case UNIT:
+  case FALSE:
+  case DEFAULT:
+  case DECIMAL:
+  case ABSOLUTESYM:
+  case RELATIVESYM:
+  case FIXED:
+  case FLOATING:
+  case ERRORSPECIAL:
+  case DOUBLESYMBOL:
+  case SINGLESYMBOL:
+  case QUADSYMBOL:
+  case HALFPRECISIONSYMBOL:
+  case DOUBLEEXTENDEDSYMBOL:
+  case DOUBLEDOUBLESYMBOL:
+  case TRIPLEDOUBLESYMBOL:
+  case EMPTYLIST:
+  case ELLIPTIC:
+  case GETSUPPRESSEDMESSAGES:
+  case GETBACKTRACE:
+  case PRECDEREF:
+  case POINTSDEREF:
+  case DIAMDEREF:
+  case DISPLAYDEREF:
+  case VERBOSITYDEREF:
+  case CANONICALDEREF:
+  case AUTOSIMPLIFYDEREF:
+  case SHOWMESSAGENUMBERSDEREF:
+  case TAYLORRECURSDEREF:
+  case TIMINGDEREF:
+  case FULLPARENDEREF:
+  case MIDPOINTDEREF:
+  case DIEONERRORMODEDEREF:
+  case RATIONALMODEDEREF:
+  case SUPPRESSWARNINGSDEREF:
+  case HOPITALRECURSDEREF:
+    break;
+    /* Unary "functions" : recursion on child1 */
+  case UNARY_BASE_FUNC:
+  case NEG:
+  case NOPARG:
+  case PRINTHEXA:
+  case PRINTFLOAT:
+  case PRINTBINARY:
+  case PRINTEXPANSION:
+  case BASHEXECUTE:
+  case PRINTXML:
+  case PRECASSIGN:
+  case POINTSASSIGN:
+  case DIAMASSIGN:
+  case DISPLAYASSIGN:
+  case VERBOSITYASSIGN:
+  case CANONICALASSIGN:
+  case AUTOSIMPLIFYASSIGN:
+  case SHOWMESSAGENUMBERSASSIGN:
+  case TAYLORRECURSASSIGN:
+  case TIMINGASSIGN:
+  case FULLPARENASSIGN:
+  case MIDPOINTASSIGN:
+  case DIEONERRORMODEASSIGN:
+  case RATIONALMODEASSIGN:
+  case SUPPRESSWARNINGSASSIGN:
+  case HOPITALRECURSASSIGN:
+  case PRECSTILLASSIGN:
+  case POINTSSTILLASSIGN:
+  case DIAMSTILLASSIGN:
+  case DISPLAYSTILLASSIGN:
+  case VERBOSITYSTILLASSIGN:
+  case CANONICALSTILLASSIGN:
+  case AUTOSIMPLIFYSTILLASSIGN:
+  case SHOWMESSAGENUMBERSSTILLASSIGN:
+  case TAYLORRECURSSTILLASSIGN:
+  case TIMINGSTILLASSIGN:
+  case FULLPARENSTILLASSIGN:
+  case MIDPOINTSTILLASSIGN:
+  case DIEONERRORMODESTILLASSIGN:
+  case RATIONALMODESTILLASSIGN:
+  case SUPPRESSWARNINGSSTILLASSIGN:
+  case HOPITALRECURSSTILLASSIGN:
+  case NEGATION:
+  case DEBOUNDMAX:
+  case DEBOUNDMIN:
+  case DEBOUNDMID:
+  case EVALCONST:
+  case DIFF:
+  case DIRTYSIMPLIFY:
+  case SIMPLIFYSAFE:
+  case TIME:
+  case HORNER:
+  case CANONICAL:
+  case EXPAND:
+  case DEGREE:
+  case NUMERATOR:
+  case DENOMINATOR:
+  case PARSE:
+  case READXML:
+  case EXECUTE:
+  case HEAD:
+  case ROUNDCORRECTLY:
+  case READFILE:
+  case REVERT:
+  case SORT:
+  case MANTISSA:
+  case EXPONENT:
+  case PRECISION:
+  case TAIL:
+  case LENGTH:
+  case OBJECTNAME:
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    break;
+    /* Binary "functions" : recursion on child1 and child2 */
+  case ADD:
+  case SUB:
+  case MUL:
+  case DIV:
+  case POW:
+  case WHILE:
+  case IF:
+  case ASCIIPLOT:
+  case PRINTXMLNEWFILE:
+  case PRINTXMLAPPENDFILE:
+  case AND:
+  case OR:
+  case INDEX:
+  case COMPAREEQUAL:
+  case COMPAREIN:
+  case COMPARELESS:
+  case COMPAREGREATER:
+  case COMPARELESSEQUAL:
+  case COMPAREGREATEREQUAL:
+  case COMPARENOTEQUAL:
+  case CONCAT:
+  case ADDTOLIST:
+  case PREPEND:
+  case APPEND:
+  case RANGE:
+  case SUBSTITUTE:
+  case COMPOSEPOLYNOMIALS:
+  case COEFF:
+  case SUBPOLY:
+  case ROUNDCOEFFICIENTS:
+  case RATIONALAPPROX:
+  case EVALUATE:
+  case FINDZEROS:
+  case FPFINDZEROS:
+  case DIRTYINFNORM:
+  case NUMBERROOTS:
+  case INTEGRAL:
+  case DIRTYINTEGRAL:
+  case ZERODENOMINATORS:
+  case ISEVALUABLE:
+  case PROTOASSIGNMENTINSTRUCTURE:
+  case PROTOFLOATASSIGNMENTINSTRUCTURE:
+  case DIRTYFINDZEROS:
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child2));
+    break;
+    /* "Functions" with more than 2 arguments : recursion the arguments chain */
+  case COMMANDLIST:
+  case IFELSE:
+  case PRINT:
+  case SUPPRESSMESSAGE:
+  case UNSUPPRESSMESSAGE:
+  case PLOT:
+  case EXTERNALPLOT:
+  case WRITE:
+  case WORSTCASE:
+  case AUTOPRINT:
+  case BASHEVALUATE:
+  case REMEZ:
+  case ANNOTATEFUNCTION:
+  case MIN:
+  case MAX:
+  case FPMINIMAX:
+  case TAYLOR:
+  case TAYLORFORM:
+  case CHEBYSHEVFORM:
+  case AUTODIFF:
+  case ACCURATEINFNORM:
+  case ROUNDTOFORMAT:
+  case INFNORM:
+  case SUPNORM:
+  case IMPLEMENTPOLY:
+  case IMPLEMENTCONST:
+  case CHECKINFNORM:
+  case SEARCHGAL:
+  case GUESSDEGREE:
+  case ASSIGNMENTININDEXING:
+  case FLOATASSIGNMENTININDEXING:
+    for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
+      hash = hashCombine(hash, hashThingNoPolynomialHandling((node *) (curr->value)));
+    }
+    break;
+    /* "Functions" with more than 2 arguments and one special argument : recursion the arguments chain and on child1 */
+  case NEWFILEPRINT:
+  case APPENDFILEPRINT:
+  case NEWFILEWRITE:
+  case APPENDFILEWRITE:
+  case APPLY:
+  case MATCH:
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
+      hash = hashCombine(hash, hashThingNoPolynomialHandling((node *) (curr->value)));
+    }
+    break;
+    /* "Functions" with more than 2 arguments and 2 special arguments : recursion the arguments chain and on child1 and child2 */
+  case MATCHELEMENT:
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child2));
+    for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
+      hash = hashCombine(hash, hashThingNoPolynomialHandling((node *) (curr->value)));
+    }
+    break;
+    /* Constants : hashing the MPFR value */
+  case CONSTANT:
+    hash = hashCombine(hash, hashMpfr(*(tree->value)));
+    break;
+    /* "Strings" : hashing the string */
+  case STRING:
+  case TABLEACCESS:
+  case ISBOUND:
+  case DECIMALCONSTANT:
+  case MIDPOINTCONSTANT:
+  case DYADICCONSTANT:
+  case HEXCONSTANT:
+  case HEXADECIMALCONSTANT:
+  case BINARYCONSTANT:
+    hash = hashCombine(hash, hashString(tree->string));
+    break;
+    /* "Strings" + arguments with things */
+  case FOR:
+  case TABLEACCESSWITHSUBSTITUTE:
+    hash = hashCombine(hash, hashString(tree->string));
+    for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
+      hash = hashCombine(hash, hashThingNoPolynomialHandling((node *) (curr->value)));
+    }
+    break;
+    /* "Strings" + 1 child */
+  case ASSIGNMENT:
+  case FLOATASSIGNMENT:
+  case LIBRARYBINDING:
+  case LIBRARYCONSTANTBINDING:
+  case STRUCTACCESS:
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    hash = hashCombine(hash, hashString(tree->string));
+    break;
+    /* "Strings" + 2 childs */
+  case FORIN:
+  case BIND:
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child2));    
+    hash = hashCombine(hash, hashString(tree->string));
+    break;
+    /* Argument list contains strings */
+  case VARIABLEDECLARATION:
+    for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
+      hash = hashCombine(hash, hashString((char *) (curr->value)));
+    }
+    break;
+    /* "Strings" + argument list contains strings */
+  case RENAME:
+    hash = hashCombine(hash, hashString(tree->string));
+    for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
+      hash = hashCombine(hash, hashString((char *) (curr->value)));
+    }
+    break;
+    /* Argument list contains strings + 1 child */
+  case ASSIGNMENTINSTRUCTURE:
+  case FLOATASSIGNMENTINSTRUCTURE:  
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
+      hash = hashCombine(hash, hashString((char *) (curr->value)));
+    }
+    break;
+    /* Argument list contains strings + 2 childs */
+  case PROC:
+  case PROCILLIM:
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child2));
+    for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
+      hash = hashCombine(hash, hashString((char *) (curr->value)));
+    }
+    break;    
+    /* Special cases */
+  case LIBRARYFUNCTION:
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    hash = hashCombine(hash, hashInt(tree->libFunDeriv));
+    hash = hashCombine(hash, hashPointer(tree->libFun->code));
+    if (tree->libFun->hasData) {
+      hash = hashCombine(hash, hashPointer(tree->libFun->data));
+    }
+    break;
+  case LIBRARYCONSTANT:
+    hash = hashCombine(hash, hashPointer(tree->libFun->code));
+    if (tree->libFun->hasData) {
+      hash = hashCombine(hash, hashPointer(tree->libFun->data));
+    }
+    break;
+  case EXTERNALPROCEDUREUSAGE:
+    hash = hashCombine(hash, hashPointer(tree->libProc->code));
+    break;
+  case PROCEDUREFUNCTION:
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child2));
+    hash = hashCombine(hash, hashInt(tree->libFunDeriv));
+    break;
+  case EXTERNALPROC:
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    hash = hashCombine(hash, hashString(tree->string));
+    for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
+      hash = hashCombine(hash, hashInt(*((int *) (curr->value))));
+    }
+    break;
+  case LIST:
+  case FINALELLIPTICLIST:
+    for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
+      hash = hashCombine(hash, hashThingNoPolynomialHandling((node *) (curr->value)));
+    }
+    break;
+  case STRUCTURE:
+    for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
+      hash = hashCombine(hash, hashEntryWithThingNoPolynomialHandling((entry *) (curr->value)));
+    }
+    break;
+  default:
+    sollyaFprintf(stderr,"Error: hashThingNoPolynomialHandling: unknown identifier (%d) in the tree\n",tree->nodeType);
+    exit(1);
+  }
+
+  return hash;
 }
 
 node *copyThingInner(node *tree) {
@@ -4805,6 +5193,12 @@ int isExternalProcedureUsage(node *tree) {
   return 0;
 }
 
+int isLibraryConstant(node *tree) {
+  if (tree->nodeType == MEMREF) return isLibraryConstant(getMemRefChild(tree));
+  if (tree->nodeType == LIBRARYCONSTANT) return 1;
+  return 0;
+}
+
 int isProcedure(node *tree) {
   if (tree->nodeType == MEMREF) return isProcedure(getMemRefChild(tree));
   if (tree->nodeType == PROC) return 1;
@@ -4976,11 +5370,23 @@ int evaluateThingToConstant(mpfr_t result, node *tree, mpfr_t *defaultVal, int s
     mpfr_set_prec(result,mpfr_get_prec(*defaultVal));
     simplifyMpfrPrec(result, *defaultVal);
     freeThing(evaluatedResult);
-    return 1;
+    return 2;
   }
 
   if (isPureTree(evaluatedResult)) {
 
+    if ((evaluatedResult->nodeType != MEMREF) || (evaluatedResult->child1 != NULL)) {
+      if (accessThruMemRef(evaluatedResult)->nodeType == CONSTANT) {
+	if (mpfr_number_p(*(accessThruMemRef(evaluatedResult)->value))) {
+	  if (mpfr_get_prec(*(accessThruMemRef(evaluatedResult)->value)) <= mpfr_get_prec(result)) {
+	    simplifyMpfrPrec(result, *(accessThruMemRef(evaluatedResult)->value));
+	    freeThing(evaluatedResult);
+	    return 2;
+	  }
+	}
+      }
+    }
+    
     if (treeSize(evaluatedResult) <= MAXHORNERTREESIZE) {
       simplified2 = horner(evaluatedResult);
       freeThing(evaluatedResult);
@@ -8217,7 +8623,11 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 	    mpfr_number_p(*(accessThruMemRef(accessThruMemRef(tempNode2)->child1)->value)) &&
 	    mpfr_number_p(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value)) &&
 	    (!mpfr_zero_p(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value)))) {
-          printTree(tempNode2);
+	  if (mpfr_cmp_si(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value),1) == 0) {
+	    printTree(accessThruMemRef(tempNode2)->child1);
+	  } else {
+	    printTree(tempNode2);
+	  }
 	} else {
 	  mpfr_init2(a,tools_precision);
 	  mpfr_init2(b,tools_precision);
@@ -8736,7 +9146,7 @@ int tryOptimizedCommandExecution(int *res, node *tree) {
 int executeCommandInner(node *tree);
 
 int executeCommand(node *tree) {
-  int res;
+  int res = 0;
 
   if (tryOptimizedCommandExecution(&res, tree))
     return res;
@@ -8747,40 +9157,44 @@ int executeCommand(node *tree) {
 }
 
 int timeCommand(mpfr_t time, node *tree) {
-  int res;
-  struct timeval *before;
-  struct timeval *after;
-  long int seconds, microseconds;
-  unsigned int sec, usec;
+  int res = 0;
+  sollya_time_t *before;
+  sollya_time_t *after;
+  long long int seconds, nanoseconds;
+  unsigned int sec, nsec;
   mpfr_t tmp;
 
-  before = safeMalloc(sizeof(struct timeval));
-  after = safeMalloc(sizeof(struct timeval));
-  if(gettimeofday(before,NULL)!=0)
+  before = safeMalloc(sizeof(sollya_time_t));
+  after = safeMalloc(sizeof(sollya_time_t));
+  if(!sollya_gettime(before))
     printMessage(1, SOLLYA_MSG_TIMER_UNUSABLE, "Warning: unable to use the timer. Measures may be untrustable\n");
   res = executeCommand(tree);
-  if(gettimeofday(after,NULL)!=0)
+  if(!sollya_gettime(after))
     printMessage(1, SOLLYA_MSG_TIMER_UNUSABLE, "Warning: unable to use the timer. Measures may be untrustable\n");
 
-  seconds = (long int)(after->tv_sec) - (long int)(before->tv_sec);
-  microseconds = (long int)(after->tv_usec) - (long int)(before->tv_usec);
+  seconds = (long long int)(after->seconds) - (long long int)(before->seconds);
+  nanoseconds = (long long int)(after->nano_seconds) - (long long int)(before->nano_seconds);
   safeFree(before);
   safeFree(after);
 
-  if (microseconds < 0) {
-    microseconds += 1000000l;
+  if (nanoseconds < 0) {
+    nanoseconds += 1000000000l;
     seconds--;
   }
 
   sec = seconds;
-  usec = microseconds;
+  nsec = nanoseconds;
 
-  mpfr_init2(tmp,10 + 20 + 8 * sizeof(sec));
+  mpfr_init2(tmp,10 + 20 + 29 + 2 * 8 * sizeof(sec));
 
   mpfr_set_ui(tmp,sec,GMP_RNDN);
-  mpfr_mul_ui(tmp,tmp,1000000,GMP_RNDN);
-  mpfr_add_ui(tmp,tmp,usec,GMP_RNDN);
-  mpfr_div_ui(tmp,tmp,1000000,GMP_RNDN);
+  mpfr_mul_ui(tmp,tmp,1000,GMP_RNDN);
+  mpfr_mul_ui(tmp,tmp,1000,GMP_RNDN);
+  mpfr_mul_ui(tmp,tmp,1000,GMP_RNDN);
+  mpfr_add_ui(tmp,tmp,nsec,GMP_RNDN);
+  mpfr_div_ui(tmp,tmp,1000,GMP_RNDN);
+  mpfr_div_ui(tmp,tmp,1000,GMP_RNDN);
+  mpfr_div_ui(tmp,tmp,1000,GMP_RNDN);
 
   mpfr_set(time,tmp,GMP_RNDN);
   mpfr_clear(tmp);
@@ -8794,14 +9208,9 @@ void doNothing(int n) {
   volatile unsigned long int t;
   int i, j;
   gmp_randstate_t random_state;
-  struct timeval buf;
-  unsigned long int seed;
+  volatile unsigned long int seed;
 
-  if (gettimeofday(&buf, NULL) == 0) {
-    seed = (unsigned long int) (buf.tv_sec);
-  } else {
-    seed = 17;
-  }
+  seed = 17;
 
   gmp_randinit_default(random_state);
   gmp_randseed_ui(random_state, seed);
@@ -15179,6 +15588,938 @@ int isEqualThingOnVoid(void *tree, void *tree2) {
   return isEqualThing((node *) tree, (node *) tree2);
 }
 
+static inline int isEqualThingLibraryInner(node *tree, node *tree2);
+
+static inline int isEqualThingLibraryInnerOnVoid(void *tree, void *tree2) {
+  return isEqualThingLibraryInner((node *) tree, (node *) tree2);
+}
+
+static inline int finalEllipticListEndIsSuperfluousGeneral(node *last, chain *ch, int (*cmpFunc)(node *, node *)) {
+  chain *curr;
+  
+  if (last == NULL) return 0;
+  if (ch == NULL) return 1;
+  for (curr=ch;curr!=NULL;curr=curr->next) {
+    if (!cmpFunc(last, ((node *) (curr->value)))) return 0;
+  }
+  return 1;
+}
+
+static inline int finalEllipticListEndIsSuperfluousInteger(mpz_t last, chain *ch) {
+  chain *curr;
+  mpfr_t t;
+  mpz_t l, z;
+  node *cn;
+  
+  if (ch == NULL) return 1;
+  mpz_init(l);
+  mpz_add_ui(l, last, 1u);
+  mpfr_init2(t, tools_precision);
+  mpz_init(z);
+  curr = ch;
+  while (curr != NULL) {
+    cn = (node *) (curr->value);
+    if (isPureTree(cn)) {
+      if (evaluateThingToConstant(t, cn, NULL, 0, 0)) {
+	if (mpfr_number_p(t) && mpfr_integer_p(t)) {
+	  mpfr_get_z(z, t, GMP_RNDN);
+	  if (mpz_cmp(z, l) != 0) {
+	    mpfr_clear(t);
+	    mpz_clear(z);
+	    mpz_clear(l);
+	    return 0;
+	  }
+	} else {
+	  mpfr_clear(t);
+	  mpz_clear(z);
+	  mpz_clear(l);
+	  return 0;
+	}
+      } else {
+	mpfr_clear(t);
+	mpz_clear(z);
+	mpz_clear(l);
+	return 0;
+      }
+    } else {
+      mpfr_clear(t);
+      mpz_clear(z);
+      mpz_clear(l);
+      return 0;
+    }
+    curr = curr->next;
+    mpz_add_ui(l, l, 1u);
+  }
+  mpfr_clear(t);
+  mpz_clear(z);
+  mpz_clear(l);
+  return 1;
+}
+
+static inline int finalEllipticListEndIsSuperfluous(node *last, chain *ch, int (*cmpFunc)(node *, node *)) {
+  mpfr_t temp;
+  mpz_t z;
+  int res;
+  
+  if (last == NULL) return 0;
+  if (ch == NULL) return 1;
+  if (isPureTree(last)) {
+    mpfr_init2(temp, tools_precision);
+    if (evaluateThingToConstant(temp, last, NULL, 0, 0)) {
+      if (mpfr_number_p(temp) && mpfr_integer_p(temp)) {
+	mpz_init(z);
+	mpfr_get_z(z, temp, GMP_RNDN);
+	mpfr_clear(temp);
+	res = finalEllipticListEndIsSuperfluousInteger(z, ch);
+	mpz_clear(z);
+	return res;
+      } else {
+	mpfr_clear(temp);
+	return finalEllipticListEndIsSuperfluousGeneral(last, ch, cmpFunc);
+      }
+    } else {
+      mpfr_clear(temp);
+      return finalEllipticListEndIsSuperfluousGeneral(last, ch, cmpFunc);
+    }
+  } else {
+    return finalEllipticListEndIsSuperfluousGeneral(last, ch, cmpFunc);
+  }
+  return 0;
+}
+
+static inline int isEqualFinalEllipticList(chain *c1, chain *c2, int (*cmpFunc)(node *, node *)) {
+  chain *curr1, *curr2, *curr, *prev1, *prev2, *prev;
+
+  curr1=c1; curr2=c2; prev1=NULL; prev2=NULL;
+  while ((curr1!=NULL)&&(curr2!=NULL)) {
+    if (!cmpFunc(((node *) (curr1->value)), ((node *) (curr2->value)))) return 0;
+    prev1=curr1; prev2=curr2; curr1=curr1->next; curr2=curr2->next;
+  }
+  if (curr1!=NULL) {
+    curr = curr1;
+    prev = prev1;
+  } else {
+    if (curr2!=NULL) {
+      curr = curr2;
+      prev = prev2;
+    } else {
+      return 1;
+    }
+  }
+  if (prev == NULL) return 1;
+  if (curr == NULL) return 1;
+  return finalEllipticListEndIsSuperfluous((node *) (prev->value), curr, cmpFunc);
+}
+
+static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
+  chain *curri, *currj;
+  int found;
+
+  if (tree == NULL) return 0;
+  if (tree2 == NULL) return 0;
+
+  if (tree == tree2) return 1;
+
+  if (((tree->nodeType == MEMREF) &&
+       (tree2->nodeType == MEMREF)) &&
+      ((tree->hashComputed) &&
+       (tree2->hashComputed))) {
+    if (tree->hash != tree2->hash) return 0;
+  }
+
+  if ((tree->nodeType == MEMREF) && 
+      (tree2->nodeType == MEMREF) &&
+      (tree->polynomialRepresentation != NULL) &&
+      (tree2->polynomialRepresentation != NULL) &&
+      (tree->child1 == NULL) &&
+      (tree2->child2 == NULL)) {
+    return polynomialStructurallyEqual(tree->polynomialRepresentation, 
+				       tree2->polynomialRepresentation, 0);
+  }
+
+  if (tree->nodeType == MEMREF) {
+    return isEqualThingLibraryInner(getMemRefChild(tree), tree2);
+  }
+
+  if (tree2->nodeType == MEMREF) {
+    return isEqualThingLibraryInner(tree, getMemRefChild(tree2));
+  }
+
+  if (tree->nodeType != tree2->nodeType) return 0;
+
+  switch (tree->nodeType) {
+  case VARIABLE:
+    break;
+  case CONSTANT:
+    if (mpfr_nan_p(*(tree->value)) && mpfr_nan_p(*(tree2->value))) return 1;
+    if (!mpfr_equal_p(*(tree->value),*(tree2->value))) return 0;
+    break;
+  case ADD:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case SUB:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case MUL:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case DIV:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case POW:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case NEG:
+  case UNARY_BASE_FUNC:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case LIBRARYFUNCTION:
+    if (tree->libFun != tree2->libFun) return 0;
+    if (tree->libFunDeriv != tree2->libFunDeriv) return 0;
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case LIBRARYCONSTANT:
+    if (tree->libFun != tree2->libFun) return 0;
+    break;
+  case PROCEDUREFUNCTION:
+    if (tree->libFunDeriv != tree2->libFunDeriv) return 0;
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case PI_CONST:
+    break;
+  case COMMANDLIST:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case WHILE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case IFELSE:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case IF:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case FOR:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case FORIN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case QUIT:
+    break;
+  case NOP:
+    break;
+  case NOPARG:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case FALSEQUIT:
+    break;
+  case FALSERESTART:
+    break;
+  case RESTART:
+    break;
+  case VARIABLEDECLARATION:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualStringOnVoid)) return 0;
+    break;
+  case PRINT:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case SUPPRESSMESSAGE:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case UNSUPPRESSMESSAGE:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case NEWFILEPRINT:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case APPENDFILEPRINT:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case PLOT:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case PRINTHEXA:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case PRINTFLOAT:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case PRINTBINARY:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case PRINTEXPANSION:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case BASHEXECUTE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case EXTERNALPLOT:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case WRITE:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case NEWFILEWRITE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case APPENDFILEWRITE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case ASCIIPLOT:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case PRINTXML:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case PRINTXMLNEWFILE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case PRINTXMLAPPENDFILE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case WORSTCASE:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case RENAME:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualStringOnVoid)) return 0;
+    break;
+  case AUTOPRINT:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case ASSIGNMENT:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case FLOATASSIGNMENT:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case EXTERNALPROC:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualIntPtrOnVoid)) return 0;
+  case LIBRARYBINDING:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case LIBRARYCONSTANTBINDING:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case PRECASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case POINTSASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case DIAMASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case DISPLAYASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case VERBOSITYASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case CANONICALASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case AUTOSIMPLIFYASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case SHOWMESSAGENUMBERSASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case TAYLORRECURSASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case TIMINGASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case FULLPARENASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case MIDPOINTASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case DIEONERRORMODEASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case RATIONALMODEASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case SUPPRESSWARNINGSASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case HOPITALRECURSASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case PRECSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case POINTSSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case DIAMSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case DISPLAYSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case VERBOSITYSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case CANONICALSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case AUTOSIMPLIFYSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case SHOWMESSAGENUMBERSSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case TAYLORRECURSSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case TIMINGSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case FULLPARENSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case MIDPOINTSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case DIEONERRORMODESTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case RATIONALMODESTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case SUPPRESSWARNINGSSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case HOPITALRECURSSTILLASSIGN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case AND:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case OR:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case NEGATION:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case INDEX:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case COMPAREEQUAL:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case COMPAREIN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case COMPARELESS:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case COMPAREGREATER:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case COMPARELESSEQUAL:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case COMPAREGREATEREQUAL:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case COMPARENOTEQUAL:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case CONCAT:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case ADDTOLIST:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case APPEND:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case PREPEND:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case ON:
+    break;
+  case OFF:
+    break;
+  case DYADIC:
+    break;
+  case POWERS:
+    break;
+  case BINARY:
+    break;
+  case HEXADECIMAL:
+    break;
+  case FILESYM:
+    break;
+  case POSTSCRIPT:
+    break;
+  case POSTSCRIPTFILE:
+    break;
+  case PERTURB:
+    break;
+  case ROUNDDOWN:
+    break;
+  case ROUNDUP:
+    break;
+  case ROUNDTOZERO:
+    break;
+  case ROUNDTONEAREST:
+    break;
+  case HONORCOEFF:
+    break;
+  case TRUE:
+    break;
+  case UNIT:
+    break;
+  case FALSE:
+    break;
+  case DEFAULT:
+    break;
+  case DECIMAL:
+    break;
+  case ABSOLUTESYM:
+    break;
+  case RELATIVESYM:
+    break;
+  case FIXED:
+    break;
+  case FLOATING:
+    break;
+  case ERRORSPECIAL:
+    break;
+  case DOUBLESYMBOL:
+    break;
+  case SINGLESYMBOL:
+    break;
+  case HALFPRECISIONSYMBOL:
+    break;
+  case QUADSYMBOL:
+    break;
+  case DOUBLEEXTENDEDSYMBOL:
+    break;
+  case DOUBLEDOUBLESYMBOL:
+    break;
+  case TRIPLEDOUBLESYMBOL:
+    break;
+  case STRING:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case TABLEACCESS:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case ISBOUND:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case TABLEACCESSWITHSUBSTITUTE:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case STRUCTACCESS:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case APPLY:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0; break;
+  case DECIMALCONSTANT:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case MIDPOINTCONSTANT:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case DYADICCONSTANT:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case HEXCONSTANT:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case HEXADECIMALCONSTANT:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case BINARYCONSTANT:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case EMPTYLIST:
+    break;
+  case LIST:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    setupRandomAccessOnLists(tree);
+    setupRandomAccessOnLists(tree2);
+    break;
+  case STRUCTURE:
+    if (lengthChain(tree->arguments) != lengthChain(tree2->arguments)) return 0;
+    for (curri=tree->arguments;curri!=NULL;curri=curri->next) {
+      found = 0;
+      currj = tree2->arguments;
+      while ((!found) &&
+	     (currj != NULL)) {
+	if ((!strcmp(((entry *) (curri->value))->name,
+		     ((entry *) (currj->value))->name)) &&
+	    (isEqualThingLibraryInner(((node *) ((entry *) (curri->value))->value),
+			  ((node *) ((entry *) (currj->value))->value)))) {
+	  found = 1;
+	}
+	currj = currj->next;
+      }
+      if (!found) return 0;
+    }
+    break;
+  case FINALELLIPTICLIST:
+    if (!isEqualFinalEllipticList(tree->arguments,tree2->arguments,isEqualThingLibraryInner)) return 0;
+    setupRandomAccessOnLists(tree);
+    setupRandomAccessOnLists(tree2);
+    break;
+  case ELLIPTIC:
+    break;
+  case RANGE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case DEBOUNDMAX:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case EVALCONST:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case DEBOUNDMIN:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case DEBOUNDMID:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case DIFF:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case BASHEVALUATE:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case GETSUPPRESSEDMESSAGES:
+    break;
+  case GETBACKTRACE:
+    break;
+  case DIRTYSIMPLIFY:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case SIMPLIFYSAFE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case TIME:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case REMEZ:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case ANNOTATEFUNCTION:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case MATCH:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case MATCHELEMENT:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case MIN:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case MAX:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case FPMINIMAX:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case HORNER:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case CANONICAL:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case EXPAND:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case TAYLOR:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case TAYLORFORM:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case CHEBYSHEVFORM:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case AUTODIFF:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case DEGREE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case NUMERATOR:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case DENOMINATOR:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case SUBSTITUTE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case COMPOSEPOLYNOMIALS:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case COEFF:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case SUBPOLY:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case ROUNDCOEFFICIENTS:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case RATIONALAPPROX:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case ACCURATEINFNORM:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case ROUNDTOFORMAT:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case EVALUATE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case PARSE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case READXML:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case EXECUTE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case INFNORM:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case SUPNORM:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case FINDZEROS:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case FPFINDZEROS:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case DIRTYINFNORM:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case NUMBERROOTS:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case INTEGRAL:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case DIRTYINTEGRAL:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case IMPLEMENTPOLY:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case IMPLEMENTCONST:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case CHECKINFNORM:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case ZERODENOMINATORS:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case ISEVALUABLE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case SEARCHGAL:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case GUESSDEGREE:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case ASSIGNMENTININDEXING:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case FLOATASSIGNMENTININDEXING:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;
+  case ASSIGNMENTINSTRUCTURE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualStringOnVoid)) return 0;
+    break;
+  case FLOATASSIGNMENTINSTRUCTURE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualStringOnVoid)) return 0;
+    break;
+  case PROTOASSIGNMENTINSTRUCTURE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case PROTOFLOATASSIGNMENTINSTRUCTURE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case DIRTYFINDZEROS:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case HEAD:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case ROUNDCORRECTLY:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case READFILE:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case REVERT:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case SORT:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case MANTISSA:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case EXPONENT:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case PRECISION:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case TAIL:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case LENGTH:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case OBJECTNAME:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
+  case EXTERNALPROCEDUREUSAGE:
+    if (tree->libProc != tree2->libProc) return 0;
+    break;
+  case PROC:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualStringOnVoid)) return 0;
+    break;
+  case BIND:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;
+    break;
+  case PROCILLIM:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualStringOnVoid)) return 0;
+    break;
+  case PRECDEREF:
+    break;
+  case POINTSDEREF:
+    break;
+  case DIAMDEREF:
+    break;
+  case DISPLAYDEREF:
+    break;
+  case VERBOSITYDEREF:
+    break;
+  case CANONICALDEREF:
+    break;
+  case AUTOSIMPLIFYDEREF:
+    break;
+  case SHOWMESSAGENUMBERSDEREF:
+    break;
+  case TAYLORRECURSDEREF:
+    break;
+  case TIMINGDEREF:
+    break;
+  case FULLPARENDEREF:
+    break;
+  case MIDPOINTDEREF:
+    break;
+  case DIEONERRORMODEDEREF:
+    break;
+  case RATIONALMODEDEREF:
+    break;
+  case SUPPRESSWARNINGSDEREF:
+    break;
+  case HOPITALRECURSDEREF:
+    break;
+  default:
+    sollyaFprintf(stderr,"Error: isEqualThingLibraryInner: unknown identifier (%d) in the tree\n",tree->nodeType);
+    exit(1);
+  }
+
+  return 1;
+}
+
+int isEqualThingLibrary(node *tree, node *tree2) {
+  uint64_t hashTree, hashTree2;
+
+  /* Stupid inputs */
+  if (tree == NULL) return 0;
+  if (tree2 == NULL) return 0;
+
+  /* Pointer equality */
+  if (tree == tree2) return 1;
+
+  /* Decide many cases by the use of hashes */
+  hashTree = hashThing(tree);
+  hashTree2 = hashThing(tree2);
+  if (hashTree != hashTree2) return 0;
+
+  /* Call inner function */
+  return isEqualThingLibraryInner(tree, tree2);
+}
+
 int isEqualThing(node *tree, node *tree2) {
   chain *curri, *currj;
   int found;
@@ -15188,6 +16529,13 @@ int isEqualThing(node *tree, node *tree2) {
 
   if (tree == tree2) return 1;
 
+  if (((tree->nodeType == MEMREF) &&
+       (tree2->nodeType == MEMREF)) &&
+      ((tree->hashComputed) &&
+       (tree2->hashComputed))) {
+    if (tree->hash != tree2->hash) return 0;
+  }
+  
   if ((tree->nodeType == MEMREF) && 
       (tree2->nodeType == MEMREF) &&
       (tree->polynomialRepresentation != NULL) &&
@@ -15269,7 +16617,8 @@ int isEqualThing(node *tree, node *tree2) {
     if (!isEqualThing(tree->child2,tree2->child2)) return 0;
     break;
   case FOR:
-    if (strcmp(tree->string,tree2->string) != 0) return 0;    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingOnVoid)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingOnVoid)) return 0;
     break;
   case FORIN:
     if (!isEqualThing(tree->child1,tree2->child1)) return 0;
@@ -15653,7 +17002,7 @@ int isEqualThing(node *tree, node *tree2) {
     }
     break;
   case FINALELLIPTICLIST:
-    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingOnVoid)) return 0;
+    if (!isEqualFinalEllipticList(tree->arguments,tree2->arguments,isEqualThing)) return 0;
     setupRandomAccessOnLists(tree);
     setupRandomAccessOnLists(tree2);
     break;
@@ -16056,7 +17405,8 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
     if (!isEqualThingNoPoly(tree->child2,tree2->child2)) return 0;
     break;
   case FOR:
-    if (strcmp(tree->string,tree2->string) != 0) return 0;    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingNoPolyOnVoid)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingNoPolyOnVoid)) return 0;
     break;
   case FORIN:
     if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
@@ -16440,7 +17790,7 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
     }
     break;
   case FINALELLIPTICLIST:
-    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingNoPolyOnVoid)) return 0;
+    if (!isEqualFinalEllipticList(tree->arguments,tree2->arguments,isEqualThingNoPoly)) return 0;
     setupRandomAccessOnLists(tree);
     setupRandomAccessOnLists(tree2);
     break;
@@ -16749,7 +18099,24 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
 }
 
 int isEqualThingEnhanced(node *tree, node *tree2, int simplify) {
-
+  if (tree == NULL) return 0;
+  if (tree2 == NULL) return 0;
+  if (tree == tree2) {
+    switch (tree->nodeType) {
+    case MEMREF:
+      if (tree->child1 != NULL) {
+	if (accessThruMemRef(tree)->nodeType == CONSTANT) {
+	  if (mpfr_nan_p(*(accessThruMemRef(tree)->value))) return 0;
+	}
+      }
+      break;
+    case CONSTANT:
+      if (mpfr_nan_p(*(tree->value))) return 0;
+      break;
+    default:
+      break;
+    }
+  }
   if (simplify) return isEqualThing(tree, tree2);
   return isEqualThingNoPoly(tree, tree2);
 }
@@ -17343,7 +18710,7 @@ void freeBacktraceStack() {
   freeChain(backtraceStack, safeFree);
 }
 
-void backtracePushFrame(node *procedure, chain *args) {
+void backtracePushFrame(node *procedure, chain *args, int elliptic) {
   backtrace_frame_t frame;
 
   frame = (backtrace_frame_t) safeMalloc(sizeof(struct __backtrace_frame_struct_t));
@@ -17351,7 +18718,9 @@ void backtracePushFrame(node *procedure, chain *args) {
 
   if (accessThruMemRef(procedure)->nodeType == PROCILLIM) {
     frame->arguments = args;
+    frame->argsAreEndElliptic = !!elliptic;
   } else {
+    frame->argsAreEndElliptic = 0;
     if ((args != NULL) && 
 	(args->next == NULL) &&
 	(isUnit((node *) (args->value)))) {
@@ -17400,8 +18769,13 @@ node *getBacktrace() {
     if (((backtrace_frame_t) (curr->value))->arguments == NULL) {
       argumentsNode = addMemRef(makeEmptyList());
     } else {
-      argumentsNode = addMemRef(makeList(copyChainWithoutReversal(((backtrace_frame_t) (curr->value))->arguments, 
-								  copyThingOnVoid)));
+      if (((backtrace_frame_t) (curr->value))->argsAreEndElliptic) {
+	argumentsNode = addMemRef(makeFinalEllipticList(copyChainWithoutReversal(((backtrace_frame_t) (curr->value))->arguments, 
+										 copyThingOnVoid)));
+      } else {
+	argumentsNode = addMemRef(makeList(copyChainWithoutReversal(((backtrace_frame_t) (curr->value))->arguments, 
+								    copyThingOnVoid)));
+      }
     }
     tempString = "passed_args";
     structEntry->name = (char *) safeCalloc(strlen(tempString)+1,sizeof(char));
@@ -17564,7 +18938,7 @@ int executeProcedure(node **resultThing, node *proc, chain *args, int elliptic) 
   int res;
 
   pushTimeCounter();
-  backtracePushFrame(proc, args);
+  backtracePushFrame(proc, args, elliptic);
   res = executeProcedureInner(resultThing, proc, args, elliptic);
   backtracePopFrame();
   popTimeCounter("executing a procedure");
@@ -17572,7 +18946,7 @@ int executeProcedure(node **resultThing, node *proc, chain *args, int elliptic) 
   return res;
 }
 
-void computeFunctionWithProcedure(sollya_mpfi_t y, node *proc, sollya_mpfi_t x, unsigned int derivN) {
+void computeFunctionWithProcedureInner(sollya_mpfi_t y, node *proc, sollya_mpfi_t x, unsigned int derivN) {
   mpfr_t derivNAsMpfr, xleft, xright, precAsMpfr;
   chain *args;
   int res;
@@ -17623,6 +18997,24 @@ void computeFunctionWithProcedure(sollya_mpfi_t y, node *proc, sollya_mpfi_t x, 
   }
 }
 
+void computeFunctionWithProcedure(sollya_mpfi_t y, node *proc, sollya_mpfi_t x, unsigned int derivN, node *mr) {
+  if ((mr != NULL) &&
+      (mr->nodeType == MEMREF) &&
+      (mr->child1 != NULL) &&
+      (mr->child1->nodeType == PROCEDUREFUNCTION) &&
+      (mr->child1->child2 == proc) &&
+      (mr->evalCacheX != NULL) &&
+      (mr->evalCacheY != NULL) &&
+      (accessThruMemRef(mr->child1->child1)->nodeType == VARIABLE) &&
+      (sollya_mpfi_get_prec(*(mr->evalCacheY)) >= sollya_mpfi_get_prec(y)) &&
+      (mr->evalCachePrec >= sollya_mpfi_get_prec(y)) &&
+      (sollya_mpfi_equal_p(*(mr->evalCacheX), x))) {
+    sollya_mpfi_set(y, *(mr->evalCacheY));
+    return;
+  }
+  computeFunctionWithProcedureInner(y, proc, x, derivN);
+}
+
 void computeFunctionWithProcedureMpfr(mpfr_t rop, node *proc, mpfr_t op, unsigned int derivN) {
   sollya_mpfi_t opI, ropI;
 
@@ -17630,7 +19022,7 @@ void computeFunctionWithProcedureMpfr(mpfr_t rop, node *proc, mpfr_t op, unsigne
   sollya_mpfi_init2(ropI,mpfr_get_prec(rop)+2);
   sollya_mpfi_set_fr(opI,op);
 
-  computeFunctionWithProcedure(ropI,proc,opI,derivN);
+  computeFunctionWithProcedure(ropI,proc,opI,derivN,NULL);
 
   sollya_mpfi_mid(rop,ropI);
 
@@ -19946,9 +21338,11 @@ node *evaluateThingInnerFpminimax(node *tree, char *timingString) {
   /* Third argument: must be a list. Note that negative formats are allowed in FIXED mode
      but not in FLOATING mode
   */
-  if( (accessThruMemRef(thirdArg)->nodeType == LIST) || (accessThruMemRef(thirdArg)->nodeType == FINALELLIPTICLIST) )
-    evaluateFormatsListForFPminimax(&formats, thirdArg, lengthChain(monomials), fpfixedArg);
-  else {
+  if( (accessThruMemRef(thirdArg)->nodeType == LIST) || (accessThruMemRef(thirdArg)->nodeType == FINALELLIPTICLIST) ) {
+    if (!evaluateFormatsListForFPminimax(&formats, thirdArg, lengthChain(monomials), fpfixedArg)) {
+      failure = 1;
+    }
+  } else {
     printMessage(1, SOLLYA_MSG_FPMINIMAX_THIRD_ARG_MUST_BE_FORMAT_INDICATIONS, "Error in fpminimax: the third argument of fpminimax must be a list of formats indications.\n");
     failure = 1;
   }
@@ -20886,7 +22280,7 @@ node *evaluateThingInnerst(node *tree) {
       sollya_mpfi_init2(tempIA,pTemp);
       sollya_mpfi_interv_fr(tempIA,*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value),*(accessThruMemRef(accessThruMemRef(copy->child1)->child2)->value));
       sollya_mpfi_init2(tempIC,tools_precision);
-      computeFunctionWithProcedure(tempIC, copy->child2, tempIA, (unsigned int) copy->libFunDeriv);
+      computeFunctionWithProcedure(tempIC, copy->child2, tempIA, (unsigned int) copy->libFunDeriv, copy);
       freeThing(copy);
       mpfr_init2(a,tools_precision);
       mpfr_init2(b,tools_precision);
@@ -22302,6 +23696,39 @@ node *evaluateThingInnerst(node *tree) {
 			      copy = makeError();
 			    }
 			    freeThing(tempNode);
+			  } else {
+			    if (isExternalProcedureUsage(copy->child1) && isEmptyList(copy->child2)) {
+			      tempNode2 = NULL;
+			      if (executeExternalProcedure(&tempNode2, accessThruMemRef(copy->child1)->libProc, NULL)) {
+				if (tempNode2 != NULL) {
+				  freeThing(copy);
+				  copy = tempNode2;
+				} 
+			      } else {
+				printMessage(1,SOLLYA_MSG_EXTERNAL_PROCEDURE_SIGNALED_FAILURE,"Warning: external procedure has signalized failure.\n");
+				considerDyingOnError();
+				freeThing(copy);
+				copy = makeError();
+			      }
+			    } else {
+			      if (isExternalProcedureUsage(copy->child1) && isList(copy->child2)) {
+			       	tempChain = copyChainWithoutReversal(accessThruMemRef(copy->child2)->arguments, evaluateThingOnVoid);
+				tempNode2 = NULL;
+				if (executeExternalProcedure(&tempNode2, accessThruMemRef(copy->child1)->libProc, tempChain)) {
+				  if (tempNode2 != NULL) {
+				    freeThing(copy);
+				    copy = tempNode2;
+				  } 
+				  freeChain(tempChain, freeThingOnVoid);
+				} else {
+				  printMessage(1,SOLLYA_MSG_EXTERNAL_PROCEDURE_SIGNALED_FAILURE,"Warning: external procedure has signalized failure.\n");
+				  considerDyingOnError();
+				  freeThing(copy);
+				  copy = makeError();
+				  freeChain(tempChain, freeThingOnVoid);
+				}
+			      }
+			    }
 			  }
 			}
 		      }
@@ -22846,8 +24273,8 @@ node *evaluateThingInnerst(node *tree) {
   case DECIMALCONSTANT:
     if (timingString != NULL) pushTimeCounter();
     resA = 0;
-    tempString2 = strchr(tree->string,'%');
-    tempString3 = strrchr(tree->string,'%');
+    tempString2 = sollya_strchr(tree->string,'%');
+    tempString3 = sollya_strrchr(tree->string,'%');
     if ((tempString2 != NULL) &&
 	(tempString3 != NULL) &&
 	(tempString2 != tempString3) &&
@@ -22880,7 +24307,7 @@ node *evaluateThingInnerst(node *tree) {
       if (tools_precision > pTemp) pTemp = tools_precision;
       pTemp2 = tools_precision;
     }
-    if (strchr(tempString,'%') == NULL) {
+    if (sollya_strchr(tempString,'%') == NULL) {
       mpfr_init2(a,pTemp);
       mpfr_init2(b,pTemp);
       mpfr_set_str(a,tempString,10,GMP_RNDD);
@@ -23194,8 +24621,8 @@ node *evaluateThingInnerst(node *tree) {
 	}
       }
       resA = 0;
-      tempString2 = strchr(decString,'%');
-      tempString3 = strrchr(decString,'%');
+      tempString2 = sollya_strchr(decString,'%');
+      tempString3 = sollya_strrchr(decString,'%');
       if ((tempString2 != NULL) &&
           (tempString3 != NULL) &&
           (tempString2 != tempString3) &&
@@ -23228,7 +24655,7 @@ node *evaluateThingInnerst(node *tree) {
         if (tools_precision > pTemp) pTemp = tools_precision;
         pTemp2 = tools_precision;
       }
-      if (strchr(tempString,'%') == NULL) {
+      if (sollya_strchr(tempString,'%') == NULL) {
         mpfr_init2(a,pTemp);
         mpfr_init2(b,pTemp);
         mpfr_set_str(a,tempString,10,GMP_RNDD);
@@ -23288,8 +24715,8 @@ node *evaluateThingInnerst(node *tree) {
 	decString = accessThruMemRef(tree->child2)->string;
       }
       resA = 0;
-      tempString2 = strchr(decString,'%');
-      tempString3 = strrchr(decString,'%');
+      tempString2 = sollya_strchr(decString,'%');
+      tempString3 = sollya_strrchr(decString,'%');
       if ((tempString2 != NULL) &&
           (tempString3 != NULL) &&
           (tempString2 != tempString3) &&
@@ -23322,7 +24749,7 @@ node *evaluateThingInnerst(node *tree) {
         if (tools_precision > pTemp) pTemp = tools_precision;
         pTemp2 = tools_precision;
       }
-      if (strchr(tempString,'%') == NULL) {
+      if (sollya_strchr(tempString,'%') == NULL) {
         mpfr_init2(a,pTemp);
         mpfr_init2(b,pTemp);
         mpfr_set_str(a,tempString,10,GMP_RNDD);

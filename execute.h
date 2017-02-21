@@ -1,8 +1,14 @@
 /*
-  Copyright 2007-2013 by
+  Copyright 2007-2016 by
 
-  Laboratoire de l'Informatique du Parallelisme,
-  UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
 
@@ -547,9 +553,10 @@ node *makeExternalProcedureUsage(libraryProcedure *proc);
 
 node *parseString(char *str);
 
-void computeFunctionWithProcedure(sollya_mpfi_t y, node *proc, sollya_mpfi_t x, unsigned int derivN);
+void computeFunctionWithProcedure(sollya_mpfi_t y, node *proc, sollya_mpfi_t x, unsigned int derivN, node *mr);
 void computeFunctionWithProcedureMpfr(mpfr_t rop, node *proc, mpfr_t op, unsigned int derivN);
 int isEqualThing(node *tree, node *tree2);
+int isEqualThingLibrary(node *tree, node *tree2);
 void fPrintThing(FILE *fd, node *thing);
 void printThing(node *thing);
 char *sPrintThing(node *thing);
@@ -566,6 +573,8 @@ int isPureList(node *);
 int isEmptyList(node *);
 int isStructure(node *tree);
 int isProcedure(node *tree);
+int isExternalProcedureUsage(node *tree);
+int isLibraryConstant(node *tree);
 int isError(node *);
 int evaluateThingToConstant(mpfr_t result, node *tree, mpfr_t *defaultVal, int silent, int superSilent);
 int evaluateThingToRange(mpfr_t a, mpfr_t b, node *tree);
@@ -583,6 +592,7 @@ int tryRepresentAsPolynomial(node *);
 int tryRepresentAsPolynomialNoConstants(node *);
 
 uint64_t hashThing(node *);
+uint64_t hashThingNoPolynomialHandling(node *);
 
 void freeBacktraceStack();
 

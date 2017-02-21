@@ -1,14 +1,20 @@
 /*
 
-  Copyright 2006-2014 by
+  Copyright 2006-2016 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   and by
 
@@ -353,7 +359,7 @@ static inline void clearChosenMpfiPtr(sollya_mpfi_t *ptr, sollya_mpfi_t *localPt
   returnReusedGlobalMPIVars(1);
 }
 
-chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t prec, int simplifiesA, int simplifiesB, mpfr_t *hopitalPoint, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThinArg, mp_exp_t *cutoff) {
+static inline chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t prec, int simplifiesA, int simplifiesB, mpfr_t *hopitalPoint, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThinArg, int noLazyHooks, mp_exp_t *cutoff, int *lazyHookUsed) {
   sollya_mpfi_t stack1, stack2, tempI, tempI2;
   sollya_mpfi_t stack3, zI, numeratorInZI, denominatorInZI, newExcludeTemp, xMXZ, temp1, temp2, tempA, tempB;
   sollya_mpfi_t *newExclude;
@@ -380,7 +386,7 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
   workForThin = workForThinArg;
 
   if (tree->nodeType == MEMREF) {
-    if ((theo != NULL) || (!noExcludes)) return evaluateI(result, getMemRefChild(tree), x, prec, simplifiesA, simplifiesB, hopitalPoint, theo, noExcludes, fastAddSub, workForThin, cutoff);
+    if ((theo != NULL) || (!noExcludes)) return evaluateI(result, getMemRefChild(tree), x, prec, simplifiesA, simplifiesB, hopitalPoint, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
     if ((tree->arguments != NULL) &&
 	(*((mp_prec_t *) tree->arguments->value) >= prec)) {
@@ -400,14 +406,18 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
     if (evaluateWithEvaluationHook(result, x, prec, 1, tree->evaluationHook)) {
       excludes = NULL;
     } else {
-      if (evaluateWithEvaluationHook(result, x, prec, 0, tree->evaluationHook)) {
+      if ((!noLazyHooks) && (evaluateWithEvaluationHook(result, x, prec, 0, tree->evaluationHook))) {
 	excludes = NULL;
+	if (lazyHookUsed != NULL) {
+	  *lazyHookUsed |= 1;
+	  *lazyHookUsed = !!*lazyHookUsed;
+	}
       } else {
 	if (tree->polynomialRepresentation != NULL) {
 	  polynomialEvalMpfi(result, tree->polynomialRepresentation, x);
 	  excludes = NULL;
 	} else {
-	  excludes = evaluateI(result, getMemRefChild(tree), x, prec, simplifiesA, simplifiesB, hopitalPoint, theo, noExcludes, fastAddSub, workForThin, cutoff);
+	  excludes = evaluateI(result, getMemRefChild(tree), x, prec, simplifiesA, simplifiesB, hopitalPoint, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 	}
       }
     }
@@ -562,12 +572,12 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
       return NULL;
       break;
     case NEG:
-      evaluateI(result, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL, 1, fastAddSub, workForThin, cutoff);
+      evaluateI(result, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL, 1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
       sollya_mpfi_neg(result, result);
-      break;
       return NULL;
+      break;
     case UNARY_BASE_FUNC:
-      evaluateI(result, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL, 1, fastAddSub, workForThin, cutoff);
+      evaluateI(result, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL, 1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
       tree->baseFun->interval_eval(result, result);
       return NULL;
       break;
@@ -593,7 +603,7 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
     case NEG:
       reusedVars = getReusedGlobalMPFIVars(1, prec);
       if (reusedVars == NULL) break;
-      evaluateI(reusedVars[0], tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin, cutoff);
+      evaluateI(reusedVars[0], tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
       if (sollya_mpfi_has_nan(reusedVars[0]) ||
 	  sollya_mpfi_has_infinity(reusedVars[0])) {
 	returnReusedGlobalMPIVars(1);
@@ -606,7 +616,7 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
     case UNARY_BASE_FUNC:
       reusedVars = getReusedGlobalMPFIVars(1, prec);
       if (reusedVars == NULL) break;
-      evaluateI(reusedVars[0], tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin, cutoff);
+      evaluateI(reusedVars[0], tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin,  noLazyHooks, cutoff, lazyHookUsed);
       if (sollya_mpfi_has_nan(reusedVars[0]) ||
 	  sollya_mpfi_has_infinity(reusedVars[0])) {
 	returnReusedGlobalMPIVars(1);
@@ -625,8 +635,8 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
     case POW:
       reusedVars = getReusedGlobalMPFIVars(2, prec);
       if (reusedVars != NULL) {
-	evaluateI(reusedVars[0], tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin, cutoff);
-	evaluateI(reusedVars[1], tree->child2, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin, cutoff);
+	evaluateI(reusedVars[0], tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+	evaluateI(reusedVars[1], tree->child2, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 	if (sollya_mpfi_has_nan(reusedVars[0]) ||
 	    sollya_mpfi_has_infinity(reusedVars[0]) ||
 	    sollya_mpfi_has_nan(reusedVars[1]) ||
@@ -653,8 +663,8 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
       } else {
 	sollya_mpfi_init2(stack1, prec);
 	sollya_mpfi_init2(stack2, prec);
-	evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin, cutoff);
-	evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin, cutoff);
+	evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+	evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, NULL,1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 	if (sollya_mpfi_has_nan(stack1) ||
 	    sollya_mpfi_has_infinity(stack1) ||
 	    sollya_mpfi_has_nan(stack2) ||
@@ -709,8 +719,8 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
     excludes = NULL;
     break;
   case ADD:
-    leftExcludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, cutoff);
-    rightExcludes = evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, rightTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    leftExcludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    rightExcludes = evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, rightTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     sollya_mpfi_add(stack3, stack1, stack2);
     if (internalTheo != NULL) {
       sollya_mpfi_set(*(internalTheo->boundLeft),stack1);
@@ -754,16 +764,16 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
       sollya_mpfi_mid(z,x);
       sollya_mpfi_set_fr(zI,z);
 
-      leftExcludesConstant = evaluateI(leftConstantTerm, tree->child1, zI, prec, simplifiesA-1, simplifiesB, NULL, leftTheoConstant,noExcludes, fastAddSub, workForThin, cutoff);
-      rightExcludesConstant = evaluateI(rightConstantTerm, tree->child2, zI, prec, simplifiesA-1, simplifiesB, NULL, rightTheoConstant,noExcludes, fastAddSub, workForThin, cutoff);
+      leftExcludesConstant = evaluateI(leftConstantTerm, tree->child1, zI, prec, simplifiesA-1, simplifiesB, NULL, leftTheoConstant,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+      rightExcludesConstant = evaluateI(rightConstantTerm, tree->child2, zI, prec, simplifiesA-1, simplifiesB, NULL, rightTheoConstant,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
       printMessage(12,SOLLYA_MSG_DIFFERENTIATING_FOR_DECORRELATION,"Information: Differentiating while evaluating for decorrelation.\n");
 
       derivLeft = differentiate(tree->child1);
       derivRight = differentiate(tree->child2);
 
-      leftExcludesLinear = evaluateI(leftLinearTerm, derivLeft, x, prec, simplifiesA-1, simplifiesB, NULL, leftTheoLinear,noExcludes, fastAddSub, workForThin, cutoff);
-      rightExcludesLinear = evaluateI(rightLinearTerm, derivRight, x, prec, simplifiesA-1, simplifiesB, NULL, rightTheoLinear,noExcludes, fastAddSub, workForThin, cutoff);
+      leftExcludesLinear = evaluateI(leftLinearTerm, derivLeft, x, prec, simplifiesA-1, simplifiesB, NULL, leftTheoLinear,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+      rightExcludesLinear = evaluateI(rightLinearTerm, derivRight, x, prec, simplifiesA-1, simplifiesB, NULL, rightTheoLinear,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
       sollya_mpfi_add(tempA,leftConstantTerm,rightConstantTerm);
       sollya_mpfi_add(tempB,leftLinearTerm,rightLinearTerm);
@@ -848,8 +858,8 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
     }
     break;
   case SUB:
-    leftExcludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, cutoff);
-    rightExcludes = evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, rightTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    leftExcludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    rightExcludes = evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, rightTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     sollya_mpfi_sub(stack3, stack1, stack2);
     if (internalTheo != NULL) {
       sollya_mpfi_set(*(internalTheo->boundLeft),stack1);
@@ -894,16 +904,16 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
       sollya_mpfi_mid(z,x);
       sollya_mpfi_set_fr(zI,z);
 
-      leftExcludesConstant = evaluateI(leftConstantTerm, tree->child1, zI, prec, simplifiesA-1, simplifiesB, NULL, leftTheoConstant,noExcludes, fastAddSub, workForThin, cutoff);
-      rightExcludesConstant = evaluateI(rightConstantTerm, tree->child2, zI, prec, simplifiesA-1, simplifiesB, NULL, rightTheoConstant,noExcludes, fastAddSub, workForThin, cutoff);
+      leftExcludesConstant = evaluateI(leftConstantTerm, tree->child1, zI, prec, simplifiesA-1, simplifiesB, NULL, leftTheoConstant,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+      rightExcludesConstant = evaluateI(rightConstantTerm, tree->child2, zI, prec, simplifiesA-1, simplifiesB, NULL, rightTheoConstant,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
       printMessage(12,SOLLYA_MSG_DIFFERENTIATING_FOR_DECORRELATION,"Information: Differentiating while evaluating for decorrelation.\n");
 
       derivLeft = differentiate(tree->child1);
       derivRight = differentiate(tree->child2);
 
-      leftExcludesLinear = evaluateI(leftLinearTerm, derivLeft, x, prec, simplifiesA-1, simplifiesB, NULL, leftTheoLinear,noExcludes, fastAddSub, workForThin, cutoff);
-      rightExcludesLinear = evaluateI(rightLinearTerm, derivRight, x, prec, simplifiesA-1, simplifiesB, NULL, rightTheoLinear,noExcludes, fastAddSub, workForThin, cutoff);
+      leftExcludesLinear = evaluateI(leftLinearTerm, derivLeft, x, prec, simplifiesA-1, simplifiesB, NULL, leftTheoLinear,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+      rightExcludesLinear = evaluateI(rightLinearTerm, derivRight, x, prec, simplifiesA-1, simplifiesB, NULL, rightTheoLinear,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
       sollya_mpfi_sub(tempA,leftConstantTerm,rightConstantTerm);
       sollya_mpfi_sub(tempB,leftLinearTerm,rightLinearTerm);
@@ -988,8 +998,8 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
     }
     break;
   case MUL:
-    leftExcludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, cutoff);
-    rightExcludes = evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, rightTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    leftExcludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    rightExcludes = evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, rightTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     if (xIsPoint &&
 	(theo == NULL) && 
 	((sollya_mpfi_has_infinity(stack1) && sollya_mpfi_is_zero(stack2)) ||
@@ -1008,7 +1018,7 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
 				 copyTree(accessThruMemRef(tC1)->child2)));
 	freeChain(leftExcludes,freeMpfiPtr);
 	freeChain(rightExcludes,freeMpfiPtr);
-	excludes = evaluateI(stack3, temp, x, prec, simplifiesA, simplifiesB, NULL, theo, noExcludes, fastAddSub, workForThin, cutoff);
+	excludes = evaluateI(stack3, temp, x, prec, simplifiesA, simplifiesB, NULL, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 	free_memory(temp);
       } else {
 	/* There's nothing we can do */
@@ -1029,8 +1039,8 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
     }
     break;
   case DIV:
-    leftExcludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, cutoff);
-    rightExcludes = evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, rightTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    leftExcludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    rightExcludes = evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, rightTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
     if (internalTheo != NULL) {
       sollya_mpfi_set(*(internalTheo->boundLeft),stack1);
@@ -1070,8 +1080,8 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
 	  rightTheoLinear = NULL;
 	}
 
-	leftExcludes = evaluateI(stack1, derivNumerator, x, prec, simplifiesA, simplifiesB-1, NULL, leftTheoLinear,noExcludes, fastAddSub, workForThin, cutoff);
-	rightExcludes = evaluateI(stack2, derivDenominator, x, prec, simplifiesA, simplifiesB-1, NULL, rightTheoLinear,noExcludes, fastAddSub, workForThin, cutoff);
+	leftExcludes = evaluateI(stack1, derivNumerator, x, prec, simplifiesA, simplifiesB-1, NULL, leftTheoLinear,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+	rightExcludes = evaluateI(stack2, derivDenominator, x, prec, simplifiesA, simplifiesB-1, NULL, rightTheoLinear,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
 	free_memory(derivNumerator);
 	free_memory(derivDenominator);
@@ -1136,8 +1146,8 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
 	      rightTheoConstant = NULL;
 	    }
 
-	    t1 = evaluateI(numeratorInZI, tree->child1, zI, prec, simplifiesA, simplifiesB-1, newHopitalPoint, leftTheoConstant,1, fastAddSub, workForThin, cutoff);
-	    t2 = evaluateI(denominatorInZI, tree->child2, zI, prec, simplifiesA, simplifiesB-1, newHopitalPoint, rightTheoConstant,1, fastAddSub, workForThin, cutoff);
+	    t1 = evaluateI(numeratorInZI, tree->child1, zI, prec, simplifiesA, simplifiesB-1, newHopitalPoint, leftTheoConstant,1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+	    t2 = evaluateI(denominatorInZI, tree->child2, zI, prec, simplifiesA, simplifiesB-1, newHopitalPoint, rightTheoConstant,1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
 	    freeChain(t1,freeMpfiPtr);
 	    freeChain(t2,freeMpfiPtr);
@@ -1193,7 +1203,7 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
 		printMessage(8,SOLLYA_MSG_RECURSION_ON_USE_OF_HOPITALS_RULE,"Information: recursion on use of Hopital's rule\n");
 	      }
 
-	      excludes = evaluateI(stack3, tempNode, x, prec, simplifiesA, simplifiesB-1, newHopitalPoint, leftTheoLinear,noExcludes, fastAddSub, workForThin, cutoff);
+	      excludes = evaluateI(stack3, tempNode, x, prec, simplifiesA, simplifiesB-1, newHopitalPoint, leftTheoLinear,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
 	      if (internalTheo != NULL) sollya_mpfi_set(*(internalTheo->boundLeftLinear),stack3);
 
@@ -1228,8 +1238,8 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
 		  rightTheoConstant = NULL;
 		}
 
-		t1 = evaluateI(numeratorInZI, tree->child1, zI, prec, simplifiesA, simplifiesB-1, newHopitalPoint, leftTheoConstant,1, fastAddSub, workForThin, cutoff);
-		t2 = evaluateI(denominatorInZI, tree->child2, zI, prec, simplifiesA, simplifiesB-1, newHopitalPoint, rightTheoConstant,1, fastAddSub, workForThin, cutoff);
+		t1 = evaluateI(numeratorInZI, tree->child1, zI, prec, simplifiesA, simplifiesB-1, newHopitalPoint, leftTheoConstant,1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+		t2 = evaluateI(denominatorInZI, tree->child2, zI, prec, simplifiesA, simplifiesB-1, newHopitalPoint, rightTheoConstant,1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
 		freeChain(t1,freeMpfiPtr);
 		freeChain(t2,freeMpfiPtr);
@@ -1281,7 +1291,7 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
 		    printMessage(8,SOLLYA_MSG_RECURSION_ON_USE_OF_HOPITALS_RULE,"Information: recursion on use of Hopital's rule\n");
 		  }
 
-		  excludes = evaluateI(stack3, tempNode, x, prec, simplifiesA, simplifiesB-1, newHopitalPoint, leftTheoLinear,noExcludes, fastAddSub, workForThin, cutoff);
+		  excludes = evaluateI(stack3, tempNode, x, prec, simplifiesA, simplifiesB-1, newHopitalPoint, leftTheoLinear,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
 		  if (internalTheo != NULL) sollya_mpfi_set(*(internalTheo->boundLeftLinear),stack3);
 
@@ -1349,22 +1359,22 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
     }
     break;
   case NEG:
-    excludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    excludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     sollya_mpfi_neg(stack3, stack1);
     if (internalTheo != NULL) {
       sollya_mpfi_set(*(internalTheo->boundLeft),stack1);
     }
     break;
   case UNARY_BASE_FUNC:
-    excludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    excludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     tree->baseFun->interval_eval(stack3, stack1);
     if (internalTheo != NULL) {
       sollya_mpfi_set(*(internalTheo->boundLeft),stack1);
     }
     break;
   case POW:
-    leftExcludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, cutoff);
-    rightExcludes = evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, rightTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    leftExcludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    rightExcludes = evaluateI(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, rightTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     sollya_mpfi_pow(stack3, stack1, stack2);
     if (internalTheo != NULL) {
       sollya_mpfi_set(*(internalTheo->boundLeft),stack1);
@@ -1373,7 +1383,7 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
     excludes = concatChains(leftExcludes,rightExcludes);
     break;
   case LIBRARYFUNCTION:
-    excludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    excludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     mpfi_init2(tempI, sollya_mpfi_get_prec(stack3));
     if (tree->libFun->hasData) {
       ((int (*)(mpfi_t, mpfi_t, int, void *)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv, tree->libFun->data);
@@ -1389,8 +1399,8 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
     }
     break;
   case PROCEDUREFUNCTION:
-    excludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, cutoff);
-    computeFunctionWithProcedure(stack3, tree->child2, stack1, (unsigned int) tree->libFunDeriv);
+    excludes = evaluateI(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    computeFunctionWithProcedure(stack3, tree->child2, stack1, (unsigned int) tree->libFunDeriv, tree);
     if (internalTheo != NULL) {
       sollya_mpfi_set(*(internalTheo->boundLeft),stack1);
     }
@@ -1425,9 +1435,9 @@ chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t pr
   return excludes;
 }
 
-chain* evaluateITaylor(sollya_mpfi_t result, node *func, node *deriv, sollya_mpfi_t x, mp_prec_t prec, int recurse, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThin, mp_exp_t *cutoff);
+static inline chain* evaluateITaylor(sollya_mpfi_t result, node *func, node *deriv, sollya_mpfi_t x, mp_prec_t prec, int recurse, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThin, int noLazyHooks, mp_exp_t *cutoff, int *lazyHookUsed);
 
-chain* evaluateITaylorOnDiv(sollya_mpfi_t result, node *func, sollya_mpfi_t x, mp_prec_t prec, int recurse, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThin, mp_exp_t *cutoff) {
+static inline chain* evaluateITaylorOnDiv(sollya_mpfi_t result, node *func, sollya_mpfi_t x, mp_prec_t prec, int recurse, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThin, int noLazyHooks, mp_exp_t *cutoff, int *lazyHookUsed) {
   node *numerator, *denominator, *derivNumerator, *derivDenominator;
   chain *excludes, *numeratorExcludes, *denominatorExcludes;
   exprBoundTheo *numeratorTheo, *denominatorTheo;
@@ -1453,8 +1463,8 @@ chain* evaluateITaylorOnDiv(sollya_mpfi_t result, node *func, sollya_mpfi_t x, m
       denominatorTheo = NULL;
     }
 
-    numeratorExcludes = evaluateITaylor(resultNumerator, numerator, derivNumerator, x, prec, recurse, numeratorTheo,noExcludes, fastAddSub, workForThin, cutoff);
-    denominatorExcludes = evaluateITaylor(resultDenominator, denominator, derivDenominator, x, prec, recurse, denominatorTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    numeratorExcludes = evaluateITaylor(resultNumerator, numerator, derivNumerator, x, prec, recurse, numeratorTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    denominatorExcludes = evaluateITaylor(resultDenominator, denominator, derivDenominator, x, prec, recurse, denominatorTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     excludes = concatChains(numeratorExcludes,denominatorExcludes);
     sollya_mpfi_div(resultIndirect, resultNumerator, resultDenominator);
     if (sollya_mpfi_bounded_p(resultIndirect)) {
@@ -1483,7 +1493,7 @@ chain* evaluateITaylorOnDiv(sollya_mpfi_t result, node *func, sollya_mpfi_t x, m
 	freeExprBoundTheo(numeratorTheo);
 	freeExprBoundTheo(denominatorTheo);
       }
-      excludes = evaluateI(result, func, x, prec, 0, hopitalrecursions+1, NULL, theo,noExcludes, fastAddSub, workForThin, cutoff);
+      excludes = evaluateI(result, func, x, prec, 0, hopitalrecursions+1, NULL, theo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
       sollya_mpfi_nan_normalize(result);
     }
 
@@ -1496,22 +1506,22 @@ chain* evaluateITaylorOnDiv(sollya_mpfi_t result, node *func, sollya_mpfi_t x, m
     return excludes;
   }
   else {
-    excludes = evaluateI(result, func, x, prec, 0, hopitalrecursions+1, NULL, theo,noExcludes, fastAddSub, workForThin, cutoff);
+    excludes = evaluateI(result, func, x, prec, 0, hopitalrecursions+1, NULL, theo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     sollya_mpfi_nan_normalize(result);
     mpfr_clear(tempNaN);
     return excludes;
   }
 }
 
-chain* evaluateITaylorInner(sollya_mpfi_t, node *, node *, sollya_mpfi_t, mp_prec_t, int, exprBoundTheo *, int, int, int, mp_exp_t *);
+static inline chain* evaluateITaylorInner(sollya_mpfi_t, node *, node *, sollya_mpfi_t, mp_prec_t, int, exprBoundTheo *, int, int, int, int, mp_exp_t *, int *);
 
-chain* evaluateITaylor(sollya_mpfi_t result, node *func, node *deriv, sollya_mpfi_t x, mp_prec_t prec, int recurse, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThin, mp_exp_t *cutoff) {
+static inline chain* evaluateITaylorWrapped(sollya_mpfi_t result, node *func, node *deriv, sollya_mpfi_t x, mp_prec_t prec, int recurse, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThin, int noLazyHooks, mp_exp_t *cutoff, int *lazyHookUsed) {
   chain *excludes;
   mp_prec_t *precPtr;
   sollya_mpfi_t *intervalPtr;
   sollya_mpfi_t tempInterval;
 
-  if ((theo != NULL) || (!noExcludes)) return evaluateITaylorInner(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, cutoff);
+  if ((theo != NULL) || (!noExcludes)) return evaluateITaylorInner(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
   if ((func->nodeType == MEMREF) &&
       (func->arguments != NULL) &&
@@ -1527,10 +1537,15 @@ chain* evaluateITaylor(sollya_mpfi_t result, node *func, node *deriv, sollya_mpf
   } else {
     if ((func->nodeType == MEMREF) &&
 	(func->evaluationHook != NULL) &&
+	(!noLazyHooks) &&
 	evaluateWithEvaluationHook(result, x, prec, 0, func->evaluationHook)) {
       excludes = NULL;
+      if (lazyHookUsed != NULL) {
+	*lazyHookUsed |= 1;
+	*lazyHookUsed = !!*lazyHookUsed;
+      }
     } else {
-      excludes = evaluateITaylorInner(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, cutoff);
+      excludes = evaluateITaylorInner(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     }
   }
 
@@ -1559,7 +1574,27 @@ chain* evaluateITaylor(sollya_mpfi_t result, node *func, node *deriv, sollya_mpf
   return excludes;
 }
 
-chain* evaluateITaylorInner(sollya_mpfi_t result, node *func, node *deriv, sollya_mpfi_t x, mp_prec_t prec, int recurse, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThin, mp_exp_t *cutoff) {
+static inline chain* evaluateITaylor(sollya_mpfi_t result, node *func, node *deriv, sollya_mpfi_t x, mp_prec_t prec, int recurse, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThin, int noLazyHooks, mp_exp_t *cutoff, int *lazyHookUsed) {
+  if (deriv == NULL) {
+    return evaluateITaylorWrapped(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+  }
+  if (containsNonDifferentiableSubfunctions(func)) {
+    return evaluateITaylorWrapped(result, func, NULL, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+  }
+  return evaluateITaylorWrapped(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+}
+
+static inline chain* evaluateITaylorStart(sollya_mpfi_t result, node *func, node *deriv, sollya_mpfi_t x, mp_prec_t prec, int recurse, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThin, int noLazyHooks, mp_exp_t *cutoff, int *lazyHookUsed) {
+  if (deriv == NULL) {
+    return evaluateITaylor(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+  }
+  if (accessThruMemRef(func)->nodeType == DIV) {
+    return evaluateITaylorOnDiv(result, func, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+  }
+  return evaluateITaylor(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+}
+
+static inline chain* evaluateITaylorInner(sollya_mpfi_t result, node *func, node *deriv, sollya_mpfi_t x, mp_prec_t prec, int recurse, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThin, int noLazyHooks, mp_exp_t *cutoff, int *lazyHookUsed) {
   mpfr_t xZ, rTl, rTr, leftX, rightX;
   sollya_mpfi_t xZI, xZI2, constantTerm, linearTerm, resultTaylor, resultDirect, temp, temp2;
   chain *excludes, *directExcludes, *taylorExcludes, *taylorExcludesLinear, *taylorExcludesConstant;
@@ -1576,7 +1611,7 @@ chain* evaluateITaylorInner(sollya_mpfi_t result, node *func, node *deriv, solly
     else
       printMessage(25,SOLLYA_MSG_NO_TAYLOR_EVALUATION_AS_NO_DERIVATIVE_GIVEN,"Warning: no Taylor evaluation is possible because no derivative has been given.\n");
 
-    excludes = evaluateI(result, func, x, prec, 1, hopitalrecursions+1, NULL, theo,noExcludes, fastAddSub, workForThin, cutoff);
+    excludes = evaluateI(result, func, x, prec, 1, hopitalrecursions+1, NULL, theo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     sollya_mpfi_nan_normalize(result);
 
     return excludes;
@@ -1644,14 +1679,14 @@ chain* evaluateITaylorInner(sollya_mpfi_t result, node *func, node *deriv, solly
       printMessage(1,SOLLYA_MSG_CONTINUATION,"as great that it contains more than %d nodes.\n",DIFFSIZE);
       printMessage(1,SOLLYA_MSG_CONTINUATION,"Will now stop recursive Taylor evaluation on this expression.\n");
       printMessage(2,SOLLYA_MSG_CONTINUATION,"Information: the size of the derivative is %d, we had %d recursion(s) left.\n",size,recurse-1);
-      taylorExcludesLinear = evaluateI(linearTerm, deriv, x, prec, 1, hopitalrecursions+1, NULL, linearTheo,noExcludes, fastAddSub, workForThin, cutoff);
+      taylorExcludesLinear = evaluateI(linearTerm, deriv, x, prec, 1, hopitalrecursions+1, NULL, linearTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     } else {
-      taylorExcludesLinear = evaluateITaylor(linearTerm, deriv, nextderiv, x, prec, recurse - 1, linearTheo,noExcludes, fastAddSub, workForThin, cutoff);
+      taylorExcludesLinear = evaluateITaylor(linearTerm, deriv, nextderiv, x, prec, recurse - 1, linearTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     }
 
     free_memory(nextderiv);
   } else {
-    taylorExcludesLinear = evaluateI(linearTerm, deriv, x, prec, 1, hopitalrecursions+1, NULL, linearTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    taylorExcludesLinear = evaluateI(linearTerm, deriv, x, prec, 1, hopitalrecursions+1, NULL, linearTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
   }
 
   if ((sollya_mpfi_is_nonneg(linearTerm) || sollya_mpfi_is_nonpos(linearTerm)) && sollya_mpfi_bounded_p(linearTerm)) {
@@ -1665,8 +1700,8 @@ chain* evaluateITaylorInner(sollya_mpfi_t result, node *func, node *deriv, solly
     sollya_mpfi_set_fr(xZI,leftX);
     sollya_mpfi_set_fr(xZI2,rightX);
 
-    directExcludes = evaluateI(resultDirect, func, xZI, prec, 0, hopitalrecursions+1, NULL, directTheo,noExcludes, fastAddSub, workForThin, cutoff);
-    taylorExcludesConstant = evaluateI(constantTerm, func, xZI2, prec, 1, hopitalrecursions+1, NULL, constantTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    directExcludes = evaluateI(resultDirect, func, xZI, prec, 0, hopitalrecursions+1, NULL, directTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    taylorExcludesConstant = evaluateI(constantTerm, func, xZI2, prec, 1, hopitalrecursions+1, NULL, constantTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
     sollya_mpfi_union(result,resultDirect,constantTerm);
 
@@ -1697,7 +1732,7 @@ chain* evaluateITaylorInner(sollya_mpfi_t result, node *func, node *deriv, solly
 
   } else {
 
-    taylorExcludesConstant = evaluateI(constantTerm, func, xZI, prec, 1, hopitalrecursions+1, NULL, constantTheo,noExcludes, fastAddSub, workForThin, cutoff);
+    taylorExcludesConstant = evaluateI(constantTerm, func, xZI, prec, 1, hopitalrecursions+1, NULL, constantTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
     sollya_mpfi_sub(temp, x, xZI);
     sollya_mpfi_mul(temp2, temp, linearTerm);
@@ -1705,9 +1740,9 @@ chain* evaluateITaylorInner(sollya_mpfi_t result, node *func, node *deriv, solly
     taylorExcludes = concatChains(taylorExcludesConstant, taylorExcludesLinear);
 
     if (deriv != NULL)
-      directExcludes = evaluateITaylorOnDiv(resultDirect, func, x, prec, recurse, directTheo,noExcludes, fastAddSub, workForThin, cutoff);
+      directExcludes = evaluateITaylorOnDiv(resultDirect, func, x, prec, recurse, directTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     else
-      directExcludes = evaluateI(resultDirect, func, x, prec, 0, hopitalrecursions+1, NULL, directTheo,noExcludes, fastAddSub, workForThin, cutoff);
+      directExcludes = evaluateI(resultDirect, func, x, prec, 0, hopitalrecursions+1, NULL, directTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 
     sollya_mpfi_get_left(rTl,resultTaylor);
     sollya_mpfi_get_right(rTr,resultTaylor);
@@ -1823,7 +1858,7 @@ chain *findZerosUnsimplified(node *func, node *deriv, sollya_mpfi_t range, mp_pr
     if (theo != NULL) freeExprBoundTheo(theo);
   } else {
     sollya_mpfi_init2(y,prec);
-    excludes = evaluateITaylor(y, func, deriv, range, prec, taylorrecursions, theo,1,0,0,NULL);
+    excludes = evaluateITaylor(y, func, deriv, range, prec, taylorrecursions, theo,1,0,0,0,NULL,NULL);
     freeChain(excludes,freeMpfiPtr);
     if (!sollya_mpfi_bounded_p(y)) {
       printMessage(1,SOLLYA_MSG_NAN_OR_INF_ON_DERIVATIVE,"Warning: during zero-search the derivative of the function evaluated to NaN or Inf in the interval %w.\nThe function might not be continuously differentiable in this interval.\n",range);
@@ -2303,12 +2338,12 @@ void infnormI(sollya_mpfi_t infnormval, node *func, node *deriv,
   sollya_mpfi_set_fr(rInterv,r);
   sollya_mpfi_set_fr(lInterv,l);
 
-  excludes = evaluateITaylor(evalFuncOnInterval, func, deriv, lInterv, prec, taylorrecursions, evalLeftBound,0,0,0,NULL);
+  excludes = evaluateITaylor(evalFuncOnInterval, func, deriv, lInterv, prec, taylorrecursions, evalLeftBound,0,0,0,0,NULL,NULL);
   sollya_mpfi_get_left(outerLeft,evalFuncOnInterval);
   sollya_mpfi_get_right(outerRight,evalFuncOnInterval);
   mpfr_set(innerLeft,outerRight,GMP_RNDU);
   mpfr_set(innerRight,outerLeft,GMP_RNDD);
-  excludesTemp = evaluateITaylor(evalFuncOnInterval, func, deriv, rInterv, prec, taylorrecursions, evalRightBound,0,0,0,NULL);
+  excludesTemp = evaluateITaylor(evalFuncOnInterval, func, deriv, rInterv, prec, taylorrecursions, evalRightBound,0,0,0,0,NULL,NULL);
   excludes = concatChains(excludes,excludesTemp);
   sollya_mpfi_get_left(tl,evalFuncOnInterval);
   sollya_mpfi_get_right(tr,evalFuncOnInterval);
@@ -2346,7 +2381,7 @@ void infnormI(sollya_mpfi_t infnormval, node *func, node *deriv,
       currZeroTheo = NULL;
     }
     currInterval = ((sollya_mpfi_t *) (curr->value));
-    excludesTemp = evaluateITaylor(evalFuncOnInterval, func, deriv, *currInterval, prec, taylorrecursions, currZeroTheo,0,0,0,NULL);
+    excludesTemp = evaluateITaylor(evalFuncOnInterval, func, deriv, *currInterval, prec, taylorrecursions, currZeroTheo,0,0,0,0,NULL,NULL);
 
     excludes = concatChains(excludes,excludesTemp);
     sollya_mpfi_get_left(tl,evalFuncOnInterval);
@@ -2902,7 +2937,7 @@ void evaluateRangeFunctionFast(rangetype yrange, node *func, node *deriv, ranget
   sollya_mpfi_init2(y,prec);
   sollya_mpfi_interv_fr(x,*(xrange.a),*(xrange.b));
 
-  tempChain = evaluateITaylor(y, func, deriv, x, prec, taylorrecursions, NULL, 1,0,0,NULL);
+  tempChain = evaluateITaylorStart(y, func, deriv, x, prec, taylorrecursions, NULL, 1,0,0,0,NULL,NULL);
 
   sollya_mpfi_get_left(*(yrange.a),y);
   sollya_mpfi_get_right(*(yrange.b),y);
@@ -2920,14 +2955,14 @@ void evaluateInterval(sollya_mpfi_t y, node *func, node *deriv, sollya_mpfi_t x)
   /* We need more precision in the first steps to get the precision in the end. */
   prec += 10;
 
-  evaluateITaylor(y, func, deriv, x, prec, taylorrecursions, NULL, 1,0,0,NULL);
+  evaluateITaylorStart(y, func, deriv, x, prec, taylorrecursions, NULL, 1,0,0,0,NULL,NULL);
 }
 
 void evaluateIntervalPlain(sollya_mpfi_t y, node *func, sollya_mpfi_t x) {
-  evaluateITaylor(y, func, NULL, x, sollya_mpfi_get_prec(y), taylorrecursions, NULL, 1,0,0,NULL);
+  evaluateITaylorStart(y, func, NULL, x, sollya_mpfi_get_prec(y), taylorrecursions, NULL, 1,0,0,0,NULL,NULL);
 }
 
-void evaluateIntervalInternalFast(sollya_mpfi_t y, node *func, node *deriv, sollya_mpfi_t x, int adaptPrecision, mp_exp_t *cutoff) {
+static inline void evaluateIntervalInternalFast(sollya_mpfi_t y, node *func, node *deriv, sollya_mpfi_t x, int adaptPrecision, int noLazyHooks, mp_exp_t *cutoff, int *lazyHookUsed) {
   mp_prec_t prec;
 
   prec = sollya_mpfi_get_prec(y);
@@ -2935,7 +2970,7 @@ void evaluateIntervalInternalFast(sollya_mpfi_t y, node *func, node *deriv, soll
   /* We need more precision in the first steps to get the precision in the end. */
   prec += 10;
 
-  evaluateITaylor(y, func, deriv, x, prec, taylorrecursions, NULL, 1,1,adaptPrecision,cutoff);
+  evaluateITaylorStart(y, func, deriv, x, prec, taylorrecursions, NULL, 1,1,adaptPrecision,noLazyHooks,cutoff,lazyHookUsed);
 }
 
 void evaluateConstantExpressionToInterval(sollya_mpfi_t y, node *func) {
@@ -3001,6 +3036,11 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
   rangetype myrange;
   node *myderiv;
 
+  if (containsNonDifferentiableSubfunctions(func)) {
+    evaluateRangeFunctionFast(yrange,func,NULL,xrange,prec);
+    return;
+  }
+  
   temp = differentiate(func);
   deriv = horner(temp);
 
@@ -3165,7 +3205,7 @@ int checkInfnormI(node *func, node *deriv, sollya_mpfi_t infnormval, sollya_mpfi
 
   sollya_mpfi_init2(evaluateOnRange,prec);
 
-  tempChain = evaluateITaylor(evaluateOnRange, func, deriv, range, prec, taylorrecursions, NULL, 1,0,0,NULL);
+  tempChain = evaluateITaylorStart(evaluateOnRange, func, deriv, range, prec, taylorrecursions, NULL, 1,0,0,0,NULL,NULL);
 
   freeChain(tempChain,freeMpfiPtr);
 
@@ -3974,7 +4014,7 @@ static inline void clearChosenMpfrPtr(mpfr_t *ptr, mpfr_t *localPtr) {
   returnReusedGlobalMPFRVars(1);
 }
 
-static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t, node *, mpfr_t, mp_exp_t, mp_prec_t, mp_prec_t *);
+static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t, node *, mpfr_t, mp_exp_t, mp_prec_t, mp_prec_t *, node *);
 
 static inline void __tryFaithEvaluationOptimizedUpdateMaxPrec(mp_prec_t *maxPrec, mp_prec_t prec) {
   if (maxPrec == NULL) return;
@@ -4022,7 +4062,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
 
   gy = chooseAndInitMpfrPtr(&v_gy, precG);
   recMaxPrecUsedG = 0;
-  resG = __tryFaithEvaluationOptimizedDoIt(*gy, g, x, recCutoffG, minPrec, &recMaxPrecUsedG);
+  resG = __tryFaithEvaluationOptimizedDoIt(*gy, g, x, recCutoffG, minPrec, &recMaxPrecUsedG, g);
   switch (resG) {
   case POINT_EVAL_EXACT:
   case POINT_EVAL_CORRECTLY_ROUNDED:
@@ -4040,7 +4080,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
   }
   hy = chooseAndInitMpfrPtr(&v_hy, precH);
   recMaxPrecUsedH = 0;
-  resH = __tryFaithEvaluationOptimizedDoIt(*hy, h, x, recCutoffH, minPrec, &recMaxPrecUsedH);
+  resH = __tryFaithEvaluationOptimizedDoIt(*hy, h, x, recCutoffH, minPrec, &recMaxPrecUsedH, h);
   if (resG == POINT_EVAL_FAILURE) {
     switch (resH) {
     case POINT_EVAL_EXACT:
@@ -4054,7 +4094,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
 	if (recCutoffGP > recCutoffG) { 
 	  recCutoffG = recCutoffGP;
 	  recMaxPrecUsedH = 0;
-	  resG = __tryFaithEvaluationOptimizedDoIt(*gy, g, x, recCutoffG, minPrec, &recMaxPrecUsedG);
+	  resG = __tryFaithEvaluationOptimizedDoIt(*gy, g, x, recCutoffG, minPrec, &recMaxPrecUsedG, g);
 	}
       }
       break;
@@ -4449,7 +4489,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDivInner(int *retry, 
   gy = chooseAndInitMpfrPtr(&v_gy, precG);
   hy = chooseAndInitMpfrPtr(&v_hy, precH);
   recMaxPrecUsed = 0;
-  resG = __tryFaithEvaluationOptimizedDoIt(*gy, g, x, recCutoff, minPrec, &recMaxPrecUsed); 
+  resG = __tryFaithEvaluationOptimizedDoIt(*gy, g, x, recCutoff, minPrec, &recMaxPrecUsed, g); 
   __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, recMaxPrecUsed);
   if (resG == POINT_EVAL_FAILURE) {
     clearChosenMpfrPtr(hy, &v_hy);
@@ -4459,7 +4499,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDivInner(int *retry, 
     return POINT_EVAL_FAILURE;
   }
   recMaxPrecUsed = 0;
-  resH = __tryFaithEvaluationOptimizedDoIt(*hy, h, x, (divide ? mpfr_get_emin_min() : recCutoff), minPrec, &recMaxPrecUsed); 
+  resH = __tryFaithEvaluationOptimizedDoIt(*hy, h, x, (divide ? mpfr_get_emin_min() : recCutoff), minPrec, &recMaxPrecUsed, h); 
   __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, recMaxPrecUsed);
   if (resH == POINT_EVAL_FAILURE) {
     clearChosenMpfrPtr(hy, &v_hy);
@@ -4698,7 +4738,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPow(mpfr_t y, node *g, n
   gy = chooseAndInitMpfrPtr(&v_gy, precG);
   hy = chooseAndInitMpfrPtr(&v_hy, precH);
   recMaxPrecUsed = 0;
-  resG = __tryFaithEvaluationOptimizedDoIt(*gy, g, x, mpfr_get_emin_min(), minPrec, &recMaxPrecUsed);
+  resG = __tryFaithEvaluationOptimizedDoIt(*gy, g, x, mpfr_get_emin_min(), minPrec, &recMaxPrecUsed, g);
   __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, recMaxPrecUsed);
   if ((resG == POINT_EVAL_FAILURE) ||
       (resG == POINT_EVAL_BELOW_CUTOFF)) {
@@ -4709,7 +4749,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPow(mpfr_t y, node *g, n
   cutoffH = -(2 * mpfr_get_prec(y) + 25);
   if ((cutoffH >= 0) || (cutoffH < mpfr_get_emin_min())) cutoffH = mpfr_get_emin_min();
   recMaxPrecUsed = 0;
-  resH = __tryFaithEvaluationOptimizedDoIt(*hy, h, x, cutoffH, minPrec, &recMaxPrecUsed);
+  resH = __tryFaithEvaluationOptimizedDoIt(*hy, h, x, cutoffH, minPrec, &recMaxPrecUsed, h);
   __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, recMaxPrecUsed);
   if (resH == POINT_EVAL_FAILURE) {
     clearChosenMpfrPtr(hy, &v_hy);
@@ -4905,12 +4945,13 @@ static inline mp_prec_t __tryFaithEvaluationOptimizedUnivariateGetRecursePrec(no
   return prec + 10; 
 }
 
-static inline point_eval_t __tryFaithEvaluationOptimizedUnivariateImpreciseArg(mpfr_t y, node *f, mpfr_t x, point_eval_t err, mp_exp_t cutoffY, mp_exp_t cutoffX) {
+static inline point_eval_t __tryFaithEvaluationOptimizedUnivariateImpreciseArg(mpfr_t y, node *f, mpfr_t x, point_eval_t err, mp_exp_t cutoffY, mp_exp_t cutoffX, node *mr) {
   sollya_mpfi_t v_X, v_Y;
   sollya_mpfi_t *X, *Y;
   point_eval_t res;
   int tern1, tern2;
   mpfi_t temp; /* The type is not a mistake, we use a library function */
+  X = NULL;
 
   if (err == POINT_EVAL_FAILURE) return POINT_EVAL_FAILURE;
   if (!mpfr_number_p(x)) return POINT_EVAL_FAILURE;
@@ -4956,7 +4997,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariateImpreciseArg(m
     mpfi_clear(temp);
     break;
   case PROCEDUREFUNCTION:
-    computeFunctionWithProcedure(*Y, f->child2, *X, (unsigned int) f->libFunDeriv);
+    computeFunctionWithProcedure(*Y, f->child2, *X, (unsigned int) f->libFunDeriv, mr);
     break;
   default:
     clearChosenMpfiPtr(Y, &v_Y);
@@ -5021,7 +5062,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariateImpreciseArg(m
   return res;
 }
 
-static inline point_eval_t __tryFaithEvaluationOptimizedUnivariate(mpfr_t y, node *f, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_exp_t *maxPrecUsed) {
+static inline point_eval_t __tryFaithEvaluationOptimizedUnivariate(mpfr_t y, node *f, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_exp_t *maxPrecUsed, node *mr) {
   mpfr_srcptr gyptr;
   int ternary;
   mp_prec_t prec;
@@ -5073,7 +5114,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariate(mpfr_t y, nod
   if ((cutoffX >= 0) || (cutoffX < mpfr_get_emin_min())) cutoffX = mpfr_get_emin_min();
   t = chooseAndInitMpfrPtr(&v_t, prec);
   recMaxPrecUsed = 0;
-  resG = __tryFaithEvaluationOptimizedDoIt(*t, g, x, cutoffX, minPrec, &recMaxPrecUsed);
+  resG = __tryFaithEvaluationOptimizedDoIt(*t, g, x, cutoffX, minPrec, &recMaxPrecUsed, g);
   __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, recMaxPrecUsed);
   switch (resG) {
   case POINT_EVAL_FAILURE:
@@ -5089,7 +5130,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariate(mpfr_t y, nod
       break;
     case LIBRARYFUNCTION:
     case PROCEDUREFUNCTION:
-      res = __tryFaithEvaluationOptimizedUnivariateImpreciseArg(y, f, *t, resG, cutoff, cutoffX);
+      res = __tryFaithEvaluationOptimizedUnivariateImpreciseArg(y, f, *t, resG, cutoff, cutoffX, mr);
       clearChosenMpfrPtr(t, &v_t);
       return res;
       break;
@@ -5107,7 +5148,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariate(mpfr_t y, nod
   case POINT_EVAL_FAITHFULLY_ROUNDED:
   case POINT_EVAL_FAITHFULLY_ROUNDED_PROVEN_INEXACT:
   case POINT_EVAL_BELOW_CUTOFF:
-    res = __tryFaithEvaluationOptimizedUnivariateImpreciseArg(y, f, *t, resG, cutoff, cutoffX);
+    res = __tryFaithEvaluationOptimizedUnivariateImpreciseArg(y, f, *t, resG, cutoff, cutoffX, mr);
     clearChosenMpfrPtr(t, &v_t);
     return res;
     break;
@@ -5232,7 +5273,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPolynomialRepresentation
   return res;
 }
 
-static inline point_eval_t __tryFaithEvaluationOptimizedHooksInner(mpfr_t y, eval_hook_t *hook, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed, int tight, mp_prec_t extraPrec, int *hookWorked) { 
+static inline point_eval_t __tryFaithEvaluationOptimizedHooksInner(mpfr_t y, eval_hook_t *hook, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed, int tight, mp_prec_t extraPrec, int *hookWorked, mp_prec_t *estimatePrec, int *knowEstimatePrec) { 
   sollya_mpfi_t v_Y, v_X;
   sollya_mpfi_t *Y, *X;
   mp_prec_t prec;
@@ -5241,6 +5282,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedHooksInner(mpfr_t y, eva
   mpfr_t *t;
   int tern1, tern2;
   int hookRes;
+  mp_exp_t mER, mEL, mE, tE;
 
   *hookWorked = 0;
 
@@ -5262,13 +5304,35 @@ static inline point_eval_t __tryFaithEvaluationOptimizedHooksInner(mpfr_t y, eva
     clearChosenMpfiPtr(Y, &v_Y);
     return POINT_EVAL_FAILURE;
   }
-  
   *hookWorked = 1;
 
-  t = chooseAndInitMpfrPtr(&v_t, mpfr_get_prec(y));
+  t = chooseAndInitMpfrPtr(&v_t, 12);
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
   */
+  if ((estimatePrec != NULL) &&
+      (knowEstimatePrec != NULL)) {
+    *knowEstimatePrec = 0;
+    if (!(sollya_mpfi_has_zero(*Y) ||
+	  sollya_mpfi_has_infinity(*Y) ||
+	  sollya_mpfi_has_nan(*Y) ||
+	  sollya_mpfi_is_empty(*Y))) {
+      /* Try to get an idea of the accuracy of the result */
+      mpfr_sub(*t, &((*Y)->right), &((*Y)->left), GMP_RNDU);
+      if (mpfr_number_p(*t) && (!mpfr_zero_p(*t))) {
+	mEL = mpfr_get_exp(&((*Y)->left));
+	mER = mpfr_get_exp(&((*Y)->right));
+	mE = mEL; if (mER < mE) mE = mER;
+	tE = mpfr_get_exp(*t);
+	if (mE >= tE) {
+	  *estimatePrec = (mp_prec_t) (mE - tE);
+	  *knowEstimatePrec = 1;
+	} 
+      }
+    }
+  }
+
+  mpfr_set_prec(*t, mpfr_get_prec(y));
   tern1 = mpfr_set(y, &((*Y)->left), GMP_RNDN); /* rounds to final precision */
   tern2 = mpfr_set(*t, &((*Y)->right), GMP_RNDN); /* rounds to final precision */
 
@@ -5325,55 +5389,117 @@ static inline point_eval_t __tryFaithEvaluationOptimizedHooksInner(mpfr_t y, eva
 static inline point_eval_t __tryFaithEvaluationOptimizedHooks(mpfr_t y, eval_hook_t *hook, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed, int *hookGivesSomeAccuracy) { 
   int hookWorked;
   point_eval_t res;
-  mp_prec_t extraPrec;
+  mp_prec_t extraPrec, estimatePrec, firstPrec;
+  int knowEstimatePrec, knowFirstPrec;
 
   *hookGivesSomeAccuracy = 0;
 
   if (hook == NULL) return POINT_EVAL_FAILURE;
 
   extraPrec = 0;
+  firstPrec = 0;
   hookWorked = 0;
-  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 1, extraPrec, &hookWorked);
+  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 1, extraPrec, &hookWorked, NULL, NULL);
   if (res != POINT_EVAL_FAILURE) return res;
 
   extraPrec = 0;
   hookWorked = 0;
-  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked);
+  knowEstimatePrec = 0;
+  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked, &estimatePrec, &knowEstimatePrec);
   if (res != POINT_EVAL_FAILURE) return res;
   if (!hookWorked) return res;
   *hookGivesSomeAccuracy = 1;
+  if (knowEstimatePrec) {
+    knowFirstPrec = 1;
+    firstPrec = estimatePrec;
+  }
 
+    
   extraPrec = 10;
   hookWorked = 0;
-  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked);
+  knowEstimatePrec = 0;
+  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked, &estimatePrec, &knowEstimatePrec);
   if (res != POINT_EVAL_FAILURE) return res;
   if (!hookWorked) return res;
+  if (knowEstimatePrec) {
+    if (knowFirstPrec) {
+      if (estimatePrec <= firstPrec) return res;
+      firstPrec = estimatePrec;
+    } else {
+      knowFirstPrec = 1;
+      firstPrec = estimatePrec;
+    }
+  }
+
 
   extraPrec = 20;
   hookWorked = 0;
-  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked);
+  knowEstimatePrec = 0;
+  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked, &estimatePrec, &knowEstimatePrec);
   if (res != POINT_EVAL_FAILURE) return res;
   if (!hookWorked) return res;
+  if (knowEstimatePrec) {
+    if (knowFirstPrec) {
+      if (estimatePrec <= firstPrec) return res;
+      firstPrec = estimatePrec;
+    } else {
+      knowFirstPrec = 1;
+      firstPrec = estimatePrec;
+    }
+  }
+
 
   extraPrec = 40;
   hookWorked = 0;
-  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked);
+  knowEstimatePrec = 0;
+  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked, &estimatePrec, &knowEstimatePrec);
   if (res != POINT_EVAL_FAILURE) return res;
   if (!hookWorked) return res;
+  if (knowEstimatePrec) {
+    if (knowFirstPrec) {
+      if (estimatePrec <= firstPrec) return res;
+      firstPrec = estimatePrec;
+    } else {
+      knowFirstPrec = 1;
+      firstPrec = estimatePrec;
+    }
+  }
+
 
   extraPrec = 60;
   hookWorked = 0;
-  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked);
+  knowEstimatePrec = 0;
+  res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked, &estimatePrec, &knowEstimatePrec);
   if (res != POINT_EVAL_FAILURE) return res;
   if (!hookWorked) return res;
+  if (knowEstimatePrec) {
+    if (knowFirstPrec) {
+      if (estimatePrec <= firstPrec) return res;
+      firstPrec = estimatePrec;
+    } else {
+      knowFirstPrec = 1;
+      firstPrec = estimatePrec;
+    }
+  }
+
 
   extraPrec = mpfr_get_prec(y) + 10;
   if (extraPrec < 80) extraPrec = 80;
   while (extraPrec <= 5 * mpfr_get_prec(y)) {
     hookWorked = 0;
-    res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked);
+    knowEstimatePrec = 0;
+    res = __tryFaithEvaluationOptimizedHooksInner(y, hook, x, cutoff, minPrec, maxPrecUsed, 0, extraPrec, &hookWorked, &estimatePrec, &knowEstimatePrec);
     if (res != POINT_EVAL_FAILURE) return res;
     if (!hookWorked) return res;
+    if (knowEstimatePrec) {
+      if (knowFirstPrec) {
+	if (estimatePrec <= firstPrec) return res;
+	firstPrec = estimatePrec;
+      } else {
+	knowFirstPrec = 1;
+	firstPrec = estimatePrec;
+      }
+    }    
     extraPrec += ((extraPrec >> 2) > 10 ? (extraPrec >> 2) : 10);
   }
   
@@ -5481,7 +5607,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedDeducedLowerPrecResult(m
   return res;
 }
 
-static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed) { 
+static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed, node *mr) { 
   point_eval_t res;
   int hookGivesSomeAccuracy;
 
@@ -5511,7 +5637,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, 
       res = __tryFaithEvaluationOptimizedHooks(y, f->evaluationHook, x, cutoff, minPrec, maxPrecUsed, &hookGivesSomeAccuracy);
       if (hookGivesSomeAccuracy) return res;
       if (res == POINT_EVAL_FAILURE) {
-	res = __tryFaithEvaluationOptimizedDoIt(y, getMemRefChild(f), x, cutoff, minPrec, maxPrecUsed);
+	res = __tryFaithEvaluationOptimizedDoIt(y, getMemRefChild(f), x, cutoff, minPrec, maxPrecUsed, f);
       }
     } 
     if ((res != POINT_EVAL_FAILURE) && (f->libFunDeriv >= 2) && mpfr_number_p(y)) {
@@ -5560,7 +5686,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, 
     break;
   case NEG:
     /* So terribly trivial that we do it here */
-    res = __tryFaithEvaluationOptimizedDoIt(y, f->child1, x, cutoff, minPrec, maxPrecUsed);
+    res = __tryFaithEvaluationOptimizedDoIt(y, f->child1, x, cutoff, minPrec, maxPrecUsed, f->child1);
     if (res != POINT_EVAL_FAILURE) {
       mpfr_neg(y, y, GMP_RNDN); /* exact */
     }
@@ -5568,11 +5694,11 @@ static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, 
     break;
   case UNARY_BASE_FUNC:
     if (f->baseFun->faithEvaluationOptimizedSupported)
-      return __tryFaithEvaluationOptimizedUnivariate(y, f, x, cutoff, minPrec, maxPrecUsed);
+      return __tryFaithEvaluationOptimizedUnivariate(y, f, x, cutoff, minPrec, maxPrecUsed, mr);
     break;
   case LIBRARYFUNCTION:
   case PROCEDUREFUNCTION:
-    return __tryFaithEvaluationOptimizedUnivariate(y, f, x, cutoff, minPrec, maxPrecUsed);
+    return __tryFaithEvaluationOptimizedUnivariate(y, f, x, cutoff, minPrec, maxPrecUsed, mr);
     break;
   default:
     return POINT_EVAL_FAILURE;
@@ -5593,7 +5719,7 @@ static inline int __tryFaithEvaluationOptimized(int *retVal, mpfr_t y, node *fun
   if (!mpfr_number_p(x)) return 0;
   
   /* Call inner function and translate the success information */
-  res = __tryFaithEvaluationOptimizedDoIt(y, func, x, cutoff, minPrec, maxPrecUsed);
+  res = __tryFaithEvaluationOptimizedDoIt(y, func, x, cutoff, minPrec, maxPrecUsed, func);
   switch (res) {
   case POINT_EVAL_FAILURE:
     return 0;
@@ -5669,7 +5795,6 @@ static inline int firstTryEvaluateFaithfulWithCutOffFastInternalImplementation(i
       
       return 1;
     }
-    // sollyaFprintf(stderr, "Optimized faithful evaluation: failure: f = %b, x = %v, prec(y) = %lld, cutoff = %lld: maxPrecUsed = %lld\n", func, x, mpfr_get_prec(y), myCutoff, maxPrecUsed);
   }    
 
   /* Get the precisions of the x and y arguments */
@@ -5710,7 +5835,7 @@ static inline int firstTryEvaluateFaithfulWithCutOffFastInternalImplementation(i
   sollya_mpfi_set_fr(__firstTryEvaluateFaithfulWithCutOffFastInternalImplementation_x, x); /* exact, same precision */
 
   /* Perform an interval evaluation of f over the interval x, yielding an interval y */
-  evaluateIntervalInternalFast(__firstTryEvaluateFaithfulWithCutOffFastInternalImplementation_y, func, NULL, __firstTryEvaluateFaithfulWithCutOffFastInternalImplementation_x, 1, cutoff);
+  evaluateIntervalInternalFast(__firstTryEvaluateFaithfulWithCutOffFastInternalImplementation_y, func, NULL, __firstTryEvaluateFaithfulWithCutOffFastInternalImplementation_x, 1, 0, cutoff, NULL);
 
   /* If the interval we got is not bounded, we simply indicate failure
      and let the usual evaluation function do the work.
@@ -5814,7 +5939,7 @@ static inline int firstTryEvaluateFaithfulWithCutOffFastInternalImplementation(i
    is inexact
 
 */
-int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t result, node *func, node *deriv, mpfr_t x, mpfr_t cutoff, mp_prec_t startprecOrig, node *altX) {
+static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t result, node *func, node *deriv, mpfr_t x, mpfr_t cutoff, mp_prec_t startprecOrig, node *altX) {
   mp_prec_t p, prec, pTemp, pRes;
   sollya_mpfi_t yI, xI, cutoffI, dummyI;
   int okay;
@@ -5828,6 +5953,7 @@ int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t result, node *fu
   int res;
   int retry;
   mp_exp_t expoCutoff;
+  int lazyHookUsed;
 
   /* Determine some sensible starting precision */
   startprec = startprecOrig;
@@ -5931,6 +6057,7 @@ int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t result, node *fu
   retry = 0;
   while (p < prec * 512) {
     correctlyRounded = 0;
+    lazyHookUsed = 0;
 
     sollya_mpfi_set_prec(yI,p);
 
@@ -5940,12 +6067,12 @@ int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t result, node *fu
     */
     if (altX != NULL) {
       sollya_mpfi_set_prec(xI,p);
-      evaluateIntervalInternalFast(xI, altX, NULL, dummyI, (retry < 2), &expoCutoff);
+      evaluateIntervalInternalFast(xI, altX, NULL, dummyI, (retry < 2), (retry < 4), &expoCutoff, &lazyHookUsed);
     }
 
     mpfr_set_prec(yILeft,p);
     mpfr_set_prec(yIRight,p);
-    evaluateIntervalInternalFast(yI, func, deriv, xI, (retry < 2), &expoCutoff);
+    evaluateIntervalInternalFast(yI, func, deriv, xI, (retry < 2), (retry < 4), &expoCutoff, &lazyHookUsed);
     sollya_mpfi_get_left(yILeft,yI);
     sollya_mpfi_get_right(yIRight,yI);
     mpfr_set(resDown,yILeft,GMP_RNDN);
@@ -6008,12 +6135,12 @@ int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t result, node *fu
 	  */
 	  if (altX != NULL) {
 	    sollya_mpfi_set_prec(xI,pTemp);
-	    evaluateIntervalInternalFast(xI, altX, NULL, dummyI, (retry < 2), &expoCutoff);
+	    evaluateIntervalInternalFast(xI, altX, NULL, dummyI, (retry < 2), (retry < 4), &expoCutoff, &lazyHookUsed);
 	  }
 
 	  mpfr_set_prec(yILeft,pTemp);
 	  mpfr_set_prec(yIRight,pTemp);
-	  evaluateIntervalInternalFast(yI, func, deriv, xI, (retry < 2), &expoCutoff);
+	  evaluateIntervalInternalFast(yI, func, deriv, xI, (retry < 2), (retry < 4), &expoCutoff, &lazyHookUsed);
 	  sollya_mpfi_get_left(yILeft,yI);
 	  sollya_mpfi_get_right(yIRight,yI);
 	  mpfr_set(resDown,yILeft,GMP_RNDN);
@@ -6077,12 +6204,12 @@ int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t result, node *fu
 	    */
 	    if (altX != NULL) {
 	      sollya_mpfi_set_prec(xI,pTemp);
-	      evaluateIntervalInternalFast(xI, altX, NULL, dummyI, (retry < 2), &expoCutoff);
+	      evaluateIntervalInternalFast(xI, altX, NULL, dummyI, (retry < 2), (retry < 4), &expoCutoff, &lazyHookUsed);
 	    }
 
 	    mpfr_set_prec(yILeft,pTemp);
 	    mpfr_set_prec(yIRight,pTemp);
-	    evaluateIntervalInternalFast(yI, func, deriv, xI, (retry < 2), &expoCutoff);
+	    evaluateIntervalInternalFast(yI, func, deriv, xI, (retry < 2), (retry < 4), &expoCutoff, &lazyHookUsed);
 	    sollya_mpfi_get_left(yILeft,yI);
 	    sollya_mpfi_get_right(yIRight,yI);
 	    mpfr_set(resDown,yILeft,GMP_RNDN);
@@ -6148,35 +6275,44 @@ int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t result, node *fu
     */
     retry++;
     precisionIncreased = 0;
-    if (p < pRes + 10) {
-      /* The working precision is less than the precision of the
-	 result. This makes sense only if there is still hope that the
-	 final result may fall below the cutoff.
-
-	 There is still hope if the cutoff interval and the 
-	 current evaluation interval have a point in common.
-
-	 When we loose faith that we still could do the cutoff with
-	 low precision, we can directly jump to the current working
-	 precision + precision of the result. The fact that we are
-	 here means that we could not acheive enough precision for the
-	 cutoff, hence that the expression cancelled on all bits (the
-	 current precision).
-
+    if (lazyHookUsed) {
+      /* In the case when the result we got was computed with a lazy
+	 hook evaluation, it makes sense to increase the precision
+	 only in very small steps 
       */
-      if (testCutOff) {
-	if (!sollya_mpfi_have_common_real_point(yI, cutoffI)) {
-	  p = (p + 10 > pRes + p + 10? p + 10 : pRes + p + 10);
-	  precisionIncreased = 1;
-	} else {
-	  if ((p << 1) > (pRes + p + 10)) {
+      p += 7;
+      precisionIncreased = 1;
+    } else {
+      if (p < pRes + 10) {
+	/* The working precision is less than the precision of the
+	   result. This makes sense only if there is still hope that the
+	   final result may fall below the cutoff.
+
+	   There is still hope if the cutoff interval and the 
+	   current evaluation interval have a point in common.
+
+	   When we loose faith that we still could do the cutoff with
+	   low precision, we can directly jump to the current working
+	   precision + precision of the result. The fact that we are
+	   here means that we could not acheive enough precision for the
+	   cutoff, hence that the expression cancelled on all bits (the
+	   current precision).
+
+	*/
+	if (testCutOff) {
+	  if (!sollya_mpfi_have_common_real_point(yI, cutoffI)) {
 	    p = (p + 10 > pRes + p + 10? p + 10 : pRes + p + 10);
 	    precisionIncreased = 1;
-	  } 
+	  } else {
+	    if ((p << 1) > (pRes + p + 10)) {
+	      p = (p + 10 > pRes + p + 10? p + 10 : pRes + p + 10);
+	      precisionIncreased = 1;
+	    } 
+	  }
+	} else {
+	  p = (p + 10 > pRes + p + 10? p + 10 : pRes + p + 10);
+	  precisionIncreased = 1;
 	}
-      } else {
-	p = (p + 10 > pRes + p + 10? p + 10 : pRes + p + 10);
-	precisionIncreased = 1;
       }
     }
 
@@ -6444,6 +6580,8 @@ int compareConstant(int *cmp, node *func1, node *func2, node *difference, int do
   int freeDiff = 1;
 
   okay = 0;
+  res = -17; /* Makes compiler happy */
+
   if (difference == NULL) {
     rawDiff = addMemRef(makeSub(copyTree(func1),copyTree(func2)));
     rawDiff2 = simplifyRationalErrorfree(rawDiff);
@@ -6638,6 +6776,8 @@ int evaluateSign(int *s, node *rawFunc) {
 	okay = compareConstant(&sign, accessThruMemRef(func)->child1, accessThruMemRef(func)->child2, func, 0);
 	break;
       case MUL:
+	signA = 0;
+	signB = 0;
 	okay = (evaluateSign(&signA, accessThruMemRef(func)->child1) && evaluateSign(&signB, accessThruMemRef(func)->child2));
 	sign = signA * signB;
 	break;

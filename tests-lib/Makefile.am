@@ -82,6 +82,7 @@ tconstant_from_mpq.c \
 tconstant_from_mpz.c \
 tconstant_from_uint64.c \
 tconstant_list_ops.c \
+tconstruct_function.c \
 tcopy_obj.c \
 tcos.c \
 tcosh.c \
@@ -150,6 +151,7 @@ tget_hopitalrecursions.c \
 tget_interval_from_range.c \
 tget_list_elements.c \
 tget_midpointmode.c \
+tget_nth_subfunction.c \
 tget_points.c \
 tget_prec.c \
 tget_rationalmode.c \
@@ -171,9 +173,7 @@ thonorcoeffprec.c \
 thorner.c \
 timplementpoly.c \
 tinf.c \
-tinit_with_arguments.c \
 tinit_with_custom_memory_functions.c \
-tinit_with_custom_memory_functions_with_arguments.c \
 tint_list_ops.c \
 tintegral.c \
 tinterval_list_ops.c \
@@ -236,6 +236,8 @@ tobj_is_end_elliptic_list.c \
 tobj_is_error.c \
 tobj_is_function.c \
 tobj_is_list.c \
+tobj_is_externalprocedure.c \
+tobj_is_procedure.c \
 tobj_is_range.c \
 tobj_is_string.c \
 tobj_is_structure.c \
@@ -322,6 +324,7 @@ ttrue.c \
 tv_annotatefunction.c \
 tv_build_end_elliptic_list.c \
 tv_build_list.c \
+tv_construct_function.c \
 tv_decompose_function.c \
 tv_execute_procedure.c \
 tv_fpminimax.c \
@@ -334,12 +337,6 @@ tvoid.c
 
 EXTRA_DIST = check.proto $(TESTFILES) $(TESTFILES:.c=.reference)
 
-# Notice that the following line will overwrite any previous content in AM_CPPFLAGS
-# This is not a problem as there is currently nothing in this variable and we do not
-# see any reason why it should change soon. Just for the record, more information
-# about this changeset is available in the resolution comments of bug #17197.
-AM_CPPFLAGS = -I$(top_srcdir)
-
 check_PROGRAMS = force_compilation $(TESTFILES:.c=)
 check_LIBRARIES = libraryexample.a # libraryexample.a will be a shared library actually,
                                    # but we do not know how to explain it to automake.
@@ -351,7 +348,7 @@ LDADD = $(top_builddir)/.libs/libsollya.la -lstdc++
 MOSTLYCLEANFILES = $(TESTS) libraryexample.a
 
 libraryexample.$(OBJEXT): libraryexample.c
-	$(CC) $(CFLAGS) $(AM_CPPFLAGS) -fPIC -Wall -c '$(srcdir)/libraryexample.c'
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(AM_CPPFLAGS) -fPIC -Wall -c '$(srcdir)/libraryexample.c'
 
 libraryexample.a: libraryexample.$(OBJEXT)
 	$(CC) $(LDFLAGS) $(AM_LDFLAGS) -shared -o libraryexample.a libraryexample.$(OBJEXT) -lmpfi -lmpfr -lgmp

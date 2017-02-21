@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2006-2013 by
+  Copyright 2006-2015 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
@@ -54,6 +54,7 @@
 */
 
 #define _BSD_SOURCE
+#define _DEFAULT_SOURCE
 
 #include <unistd.h> /* execve, fork, daemon */
 #include <stdio.h>
@@ -148,11 +149,11 @@ char *evaluateStringAsBashCommand(char *command, char *input) {
 	  /* Connect my input and output to the pipe
 	   */
 	  if (input != NULL) {
-	    if (dup2(pipesToBash[0],0) == -1) {
+	    if (sollya_dup2(pipesToBash[0],0) == -1) {
 	      _exit(1);
 	    }
 	  }
-	  if (dup2(pipesFromBash[1],1) == -1) {
+	  if (sollya_dup2(pipesFromBash[1],1) == -1) {
 	    _exit(1);
 	  }
 
@@ -414,10 +415,28 @@ void externalPlot(char *library, mpfr_t a, mpfr_t b, mp_prec_t samplingPrecision
 
   if ((name==NULL) || (type==PLOTFILE)) {
     if (fork()==0) {
-      daemon(1,1);
-      execlp("gnuplot", "gnuplot", "-persist", gplotname, NULL);
-      perror("An error occurred when calling gnuplot ");
-      exit(1);
+      if (daemon(1,1) == 0) {
+	if (fork() == 0) {
+	  execlp("gnuplot", "gnuplot", "-persist", gplotname, NULL);
+	  perror("An error occurred when calling gnuplot ");
+	  exit(1);
+	} else {
+	  wait(NULL);
+	  remove(gplotname);
+	  remove(dataname);
+	  exit(0);
+	}
+      } else {
+	fprintf(stderr, "Could not create a daemon for gnuplot\n");
+	if (fork() == 0) {
+	  execlp("gnuplot", "gnuplot", "-persist", gplotname, NULL);
+	  perror("An error occurred when calling gnuplot ");
+	  exit(1);
+	} else {
+	  wait(NULL);
+	  exit(0);
+	}	  
+      }
     }
     else wait(NULL);
   }

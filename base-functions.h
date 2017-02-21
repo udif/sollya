@@ -112,6 +112,7 @@ struct baseFunctionStruct
   char *mpfrName;       /* The name of the function in mpfr. Used to generate code, e.g. as in implementconstant */
   int handledByImplementconst; /* A boolean. Functions that must not be handled by implementconstant are those functions having a discontinuity at a representable point */
   int isDefinedEverywhere; /* A boolean. True if the function is defined and finite on the whole real line */
+  int isDifferentiableEverywhere; /* A boolean. True if the function is differentiable at every interior point of its domain */
   int onlyZeroIsZero; /* A boolean. True if the only real zero of the function is zero */
   int doesNotVanish; /* A boolean. True if the function never takes the value zero on the real line */
   int monotonicity; /* One of the monotonicity code, indicating the behavior of the function on its domain */

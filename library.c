@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2007-2015 by
+  Copyright 2007-2016 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -9,8 +9,14 @@
 
   and by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France.
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   Contributors Ch. Lauter, S. Chevillard
 
@@ -118,6 +124,7 @@ static const char* sollyaKeywords[] = { "D",
 					"bashexecute",
 					"begin",
 					"binary",
+					"bind",
 					"boolean",
 					"by",
 					"canonical",
@@ -125,6 +132,7 @@ static const char* sollyaKeywords[] = { "D",
 					"chebyshevform",
 					"checkinfnorm",
 					"coeff",
+					"composepolynomials",
 					"constant",
 					"cos",
 					"cosh",
@@ -282,6 +290,15 @@ static const char* sollyaKeywords[] = { "D",
 					"worstcase",
 					"write",
 					"zerodenominators",
+					"_x_",
+					"quad",
+					"halfprecision",
+					"QD",
+					"HP",
+					"bashevaluate",
+					"help",
+					"match",
+					"with",
 					NULL }; /* The last entry must be NULL */
 
 chain *openedFunctionLibraries = NULL;
@@ -352,12 +369,20 @@ char *getBaseFunctionName(void *func, const char *base, int hasData, void *data)
     errorOccurred = 1;
   }
   if (errorOccurred) {
-    myFuncName = (char *) safeCalloc(strlen(base) + 3 + 8 * sizeof(void *) + 1 + 8 * sizeof(void *) + 1,sizeof(char));
-    sprintf(myFuncName, "%s_%p", base, func);
+    myFuncName = (char *) safeCalloc(strlen(base) + 3 + 8 * sizeof(void *) + 1 + 8 * sizeof(void *) + 1 + 8 * sizeof(void *) + 1,sizeof(char));
+    if (hasData) {
+      sprintf(myFuncName, "%s_%p_%p", base, func, data);
+    } else {
+      sprintf(myFuncName, "%s_%p", base, func);
+    }
   }
 #else
-  myFuncName = (char *) safeCalloc(strlen(base) + 3 + 8 * sizeof(void *) + 1 + 8 * sizeof(void *) + 1,sizeof(char));
-  sprintf(myFuncName, "%s_%p", base, func);
+  myFuncName = (char *) safeCalloc(strlen(base) + 3 + 8 * sizeof(void *) + 1 + 8 * sizeof(void *) + 1 + 8 * sizeof(void *) + 1,sizeof(char));
+  if (hasData) {
+    sprintf(myFuncName, "%s_%p_%p", base, func, data);
+  } else {
+    sprintf(myFuncName, "%s_%p", base, func);
+  }
 #endif
   funcName = (char *) safeCalloc(strlen(myFuncName)+1,sizeof(char));
   strcpy(funcName, myFuncName);
@@ -570,6 +595,7 @@ libraryFunction *bindFunction(char* libraryName, char *functionName) {
   currFunct->code = (void *) myFunction;
   currFunct->hasData = 0;
   currFunct->data = NULL;
+  currFunct->dealloc = NULL;
 
   libHandle->functionList = addElement(libHandle->functionList,currFunct);
 
@@ -630,13 +656,22 @@ libraryFunction *getFunctionByPtr(void *func, int hasData, void *data) {
   return NULL;
 }
 
-static libraryFunction *__bindFunctionByPtrImpl(char *suggestedName, void *func, int hasData, void *data) {
+static libraryFunction *__bindFunctionByPtrImpl(char *suggestedName, void *func, int hasData, void *data, void *dealloc) {
   libraryFunction *res;
   char *unifiedName, *basename, *filteredSuggestedName, *filteredBaseName;
 
   res = getFunctionByPtr(func, hasData, data);
-  if (res != NULL) return res;
-
+  if (res != NULL) {
+    if (hasData) {
+      if (res->hasData) {
+	if (res->dealloc != dealloc) {
+	  res->dealloc = dealloc;
+	}
+      }
+    }
+    return res;
+  }
+    
   if (suggestedName != NULL) {
     filteredSuggestedName = filterSymbolName(suggestedName);
     if (filteredSuggestedName[0] == '\0') {
@@ -670,6 +705,7 @@ static libraryFunction *__bindFunctionByPtrImpl(char *suggestedName, void *func,
   res->code = func;
   res->hasData = hasData;
   res->data = data;
+  res->dealloc = dealloc;
 
   globalLibraryFunctions = addElement(globalLibraryFunctions, res);
 
@@ -677,11 +713,11 @@ static libraryFunction *__bindFunctionByPtrImpl(char *suggestedName, void *func,
 }
 
 libraryFunction *bindFunctionByPtr(char *suggestedName, int (*func)(mpfi_t, mpfi_t, int)) {
-  return __bindFunctionByPtrImpl(suggestedName, ((void *) func), 0, NULL);
+  return __bindFunctionByPtrImpl(suggestedName, ((void *) func), 0, NULL, NULL);
 }
 
-libraryFunction *bindFunctionByPtrWithData(char *suggestedName, int (*func)(mpfi_t, mpfi_t, int, void *), void *data) {
-  return __bindFunctionByPtrImpl(suggestedName, ((void *) func), 1, data);
+libraryFunction *bindFunctionByPtrWithData(char *suggestedName, int (*func)(mpfi_t, mpfi_t, int, void *), void *data, void (*dealloc)(void *)) {
+  return __bindFunctionByPtrImpl(suggestedName, ((void *) func), 1, data, ((void *) dealloc));
 }
 
 void freeFunctionLibraries() {
@@ -694,6 +730,13 @@ void freeFunctionLibraries() {
   currFunList = globalLibraryFunctions;
   while (currFunList != NULL) {
     currFunct = (libraryFunction *) currFunList->value;
+    if (currFunct->dealloc != NULL) {
+      if (currFunct->hasData) {
+	((void (*)(void *)) currFunct->dealloc)(currFunct->data);
+      } else {
+	((void (*)()) currFunct->dealloc)();
+      }
+    }
     safeFree(currFunct->functionName);
     safeFree(currFunList->value);
     prevFunList = currFunList;
@@ -717,6 +760,13 @@ void freeFunctionLibraries() {
     currFunList = currLibHandle->functionList;
     while (currFunList != NULL) {
       currFunct = (libraryFunction *) currFunList->value;
+      if (currFunct->dealloc != NULL) {
+	if (currFunct->hasData) {
+	  ((void (*)(void *)) currFunct->dealloc)(currFunct->data);
+	} else {
+	  ((void (*)()) currFunct->dealloc)();
+	}
+      }
       safeFree(currFunct->functionName);
       safeFree(currFunList->value);
       prevFunList = currFunList;
@@ -777,6 +827,7 @@ libraryFunction *bindConstantFunction(char* libraryName, char *functionName) {
   currFunct->code = (void *) myFunction;
   currFunct->hasData = 0;
   currFunct->data = NULL;
+  currFunct->dealloc = NULL;
 
   libHandle->functionList = addElement(libHandle->functionList,currFunct);
 
@@ -837,12 +888,21 @@ libraryFunction *getConstantFunctionByPtr(void *func, int hasData, void *data) {
   return NULL;
 }
 
-static libraryFunction *__bindConstantFunctionByPtrImpl(char *suggestedName, void *func, int hasData, void *data) {
+static libraryFunction *__bindConstantFunctionByPtrImpl(char *suggestedName, void *func, int hasData, void *data, void *dealloc) {
   libraryFunction *res;
   char *unifiedName, *basename, *filteredBaseName, *filteredSuggestedName;
 
   res = getConstantFunctionByPtr(func, hasData, data);
-  if (res != NULL) return res;
+  if (res != NULL) {
+    if (hasData) {
+      if (res->hasData) {
+	if (res->dealloc != dealloc) {
+	  res->dealloc = dealloc;
+	}
+      }
+    }
+    return res;
+  }
 
   if (suggestedName != NULL) {
     filteredSuggestedName = filterSymbolName(suggestedName);
@@ -877,6 +937,8 @@ static libraryFunction *__bindConstantFunctionByPtrImpl(char *suggestedName, voi
   res->code = func;
   res->hasData = hasData;
   res->data = data;
+  res->dealloc = dealloc;
+  
 
   globalLibraryConstants = addElement(globalLibraryConstants, res);
 
@@ -884,11 +946,11 @@ static libraryFunction *__bindConstantFunctionByPtrImpl(char *suggestedName, voi
 }
 
 libraryFunction *bindConstantFunctionByPtr(char *suggestedName, void (*func)(mpfr_t, mp_prec_t)) {
-  return __bindConstantFunctionByPtrImpl(suggestedName, ((void *) func), 0, NULL);
+  return __bindConstantFunctionByPtrImpl(suggestedName, ((void *) func), 0, NULL, NULL);
 }
 
-libraryFunction *bindConstantFunctionByPtrWithData(char *suggestedName, void (*func)(mpfr_t, mp_prec_t, void *), void *data) {
-  return __bindConstantFunctionByPtrImpl(suggestedName, ((void *) func), 1, data);
+libraryFunction *bindConstantFunctionByPtrWithData(char *suggestedName, void (*func)(mpfr_t, mp_prec_t, void *), void *data, void (*dealloc)(void *)) {
+  return __bindConstantFunctionByPtrImpl(suggestedName, ((void *) func), 1, data, ((void *) dealloc));
 }
 
 void freeConstantLibraries() {
@@ -901,6 +963,13 @@ void freeConstantLibraries() {
   currFunList = globalLibraryConstants;
   while (currFunList != NULL) {
     currFunct = (libraryFunction *) currFunList->value;
+    if (currFunct->dealloc != NULL) {
+      if (currFunct->hasData) {
+	((void (*)(void *)) currFunct->dealloc)(currFunct->data);
+      } else {
+	((void (*)()) currFunct->dealloc)();
+      }
+    }
     safeFree(currFunct->functionName);
     safeFree(currFunList->value);
     prevFunList = currFunList;
@@ -924,6 +993,13 @@ void freeConstantLibraries() {
     currFunList = currLibHandle->functionList;
     while (currFunList != NULL) {
       currFunct = (libraryFunction *) currFunList->value;
+      if (currFunct->dealloc != NULL) {
+	if (currFunct->hasData) {
+	  ((void (*)(void *)) currFunct->dealloc)(currFunct->data);
+	} else {
+	  ((void (*)()) currFunct->dealloc)();
+	}
+      }
       safeFree(currFunct->functionName);
       safeFree(currFunList->value);
       prevFunList = currFunList;
@@ -977,6 +1053,7 @@ libraryProcedure *bindProcedure(char* libraryName, char *procedureName, chain *s
   currProc->signature = copyChainWithoutReversal(signature, copyIntPtrOnVoid);
   currProc->hasData = 0;
   currProc->data = NULL;
+  currProc->dealloc = NULL;
 
 
   libHandle->functionList = addElement(libHandle->functionList,currProc);
@@ -1038,7 +1115,7 @@ libraryProcedure *getProcedureByPtr(void *ptr, int hasData, void *data) {
   return NULL;
 }
 
-static libraryProcedure *__bindProcedureByPtrImpl(int resType, int *argTypes, int arity, char *suggestedName, void *func, int hasData, void *data) {
+static libraryProcedure *__bindProcedureByPtrImpl(int resType, int *argTypes, int arity, char *suggestedName, void *func, int hasData, void *data, void *dealloc) {
   libraryProcedure *res;
   char *unifiedName, *basename, *filteredBaseName, *filteredSuggestedName;
   chain *signature, *temp;
@@ -1054,7 +1131,16 @@ static libraryProcedure *__bindProcedureByPtrImpl(int resType, int *argTypes, in
   }
   
   res = getProcedureByPtr(func, hasData, data);
-  if (res != NULL) return res;
+  if (res != NULL) {
+    if (hasData) {
+      if (res->hasData) {
+	if (res->dealloc != dealloc) {
+	  res->dealloc = dealloc;
+	}
+      }
+    }
+    return res;
+  }
 
   signature = NULL;
   t = (int *) safeMalloc(sizeof(int));
@@ -1109,6 +1195,7 @@ static libraryProcedure *__bindProcedureByPtrImpl(int resType, int *argTypes, in
   res->signature = signature;
   res->hasData = hasData;
   res->data = data;
+  res->dealloc = dealloc;
 
   globalLibraryProcedures = addElement(globalLibraryProcedures, res);
 
@@ -1116,11 +1203,11 @@ static libraryProcedure *__bindProcedureByPtrImpl(int resType, int *argTypes, in
 }
 
 libraryProcedure *bindProcedureByPtr(int resType, int *argTypes, int arity, char *suggestedName, void *func) {
-  return __bindProcedureByPtrImpl(resType, argTypes, arity, suggestedName, func, 0, NULL);
+  return __bindProcedureByPtrImpl(resType, argTypes, arity, suggestedName, func, 0, NULL, NULL);
 }
 
-libraryProcedure *bindProcedureByPtrWithData(int resType, int *argTypes, int arity, char *suggestedName, void *func, void *data) {
-  return __bindProcedureByPtrImpl(resType, argTypes, arity, suggestedName, func, 1, data);
+libraryProcedure *bindProcedureByPtrWithData(int resType, int *argTypes, int arity, char *suggestedName, void *func, void *data, void (*dealloc)(void *)) {
+  return __bindProcedureByPtrImpl(resType, argTypes, arity, suggestedName, func, 1, data, ((void *) dealloc));
 }
 
 void freeProcLibraries() {
@@ -1133,6 +1220,13 @@ void freeProcLibraries() {
   currProcList = globalLibraryProcedures;
   while (currProcList != NULL) {
     currProc = (libraryProcedure *) currProcList->value;
+    if (currProc->dealloc != NULL) {
+      if (currProc->hasData) {
+	((void (*)(void *)) currProc->dealloc)(currProc->data);
+      } else {
+	((void (*)()) currProc->dealloc)();
+      }
+    }
     safeFree(currProc->procedureName);
     freeChain(currProc->signature,freeIntPtr);
     safeFree(currProcList->value);
@@ -1157,6 +1251,13 @@ void freeProcLibraries() {
     currProcList = currLibHandle->functionList;
     while (currProcList != NULL) {
       currProc = (libraryProcedure *) currProcList->value;
+      if (currProc->dealloc != NULL) {
+	if (currProc->hasData) {
+	  ((void (*)(void *)) currProc->dealloc)(currProc->data);
+	} else {
+	  ((void (*)()) currProc->dealloc)();
+	}
+      }
       safeFree(currProc->procedureName);
       freeChain(currProc->signature,freeIntPtr);
       safeFree(currProcList->value);

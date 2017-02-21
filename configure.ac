@@ -1,8 +1,9 @@
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
-
+# Skeleton initially generated with autoscan
 AC_PREREQ(2.59)
-AC_INIT([sollya], [git-devel], [christoph.lauter@ens-lyon.org, sylvain.chevillard@ens-lyon.org, joldes@laas.fr])
+AC_INIT([sollya], [git-devel], [sollya-devl@lists.gforge.inria.fr])
+AC_CONFIG_SRCDIR([sollya-library-wrappers.h]) # Checks that we are really trying to configure Sollya and not something else...
 AC_CONFIG_HEADER([config.h])
 AM_INIT_AUTOMAKE([1.6 no-define dist-zip dist-bzip2])
 
@@ -10,9 +11,12 @@ AM_INIT_AUTOMAKE([1.6 no-define dist-zip dist-bzip2])
 # Checks for programs.
 AC_PROG_YACC
 AC_PROG_CC
+AC_PROG_CPP
 AC_PROG_CXX
-AC_PROG_SED
-AM_PROG_CC_C_O
+AC_PROG_AWK  # Used by ltmain.sh
+AC_PROG_SED  # Used in some tests (although we do not currently use its replacement variable $SED)
+AM_PROG_CC_C_O  # To please autoconf. See 68da652992422c073b8bd2fe0814cd1cf37ee1fc
+
 AC_LANG_PUSH([C++])
 AC_MSG_CHECKING([whether C++ compiler works])
 AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]], [[exit(0);]])],
@@ -28,21 +32,16 @@ if test "$LEX" != flex; then
   AC_SUBST(LEX_OUTPUT_ROOT, lex.yy)
   AC_SUBST(LEXLIB, '')
 fi
+AC_PROG_INSTALL
+AC_PROG_LN_S
+AC_PROG_MAKE_SET
+AC_PROG_MKDIR_P
 AC_LIBTOOL_DLOPEN
-AC_PROG_LIBTOOL
+LT_INIT([dlopen shared])   # AC_PROG_RANLIB is superseeded by LT_INIT
 AC_SUBST(LIBTOOL_DEPS)
-AC_CONFIG_MACRO_DIR([m4])
+AC_CONFIG_MACRO_DIR([m4])  # To please autoconf. See c8fd07aa1d2bd54f8c1b519052849aed1ec39663
+AC_SUBST(AR_FLAGS, "cr")   # To prevent a warning on some Ubuntu. See fbb8016beff7b45734e53ef8b80d2c306334c248
 
-#Enable
-ENABLE_LEGACY_MEMORY_MANAGEMENT=no
-AC_ARG_ENABLE(legacy-memory-management,
-              [[  --enable-legacy-memory-management enables legacy memory management without reference counting [default=no]]],
-              [ENABLE_LEGACY_MEMORY_MANAGEMENT=yes],
-              [ENABLE_LEGACY_MEMORY_MANAGEMENT=no])
-
-if test "x${ENABLE_LEGACY_MEMORY_MANAGEMENT}y" = "xyesy" ; then
-AC_DEFINE([HAVE_ENABLE_LEGACY_MEMORY_MANAGEMENT],[1],[Enabling legacy memory management w/o reference counting])
-fi
 
 
 #Check whether flex and bison support interactive and pure parsers
@@ -65,7 +64,7 @@ else
 fi
 
 AC_MSG_CHECKING([bison supports interactive and pure parsers])
-if test `echo -e "%{\n#define YYERROR_VERBOSE 1\n#define YYPARSE_PARAM scanner\n#define YYLEX_PARAM scanner\n%}\n\n%defines\n%pure_parser\n\n%%\nstart: \".\"\n{ }\n;\n\n" > conftest.y ; $YACC conftest.y > /dev/null 2> /dev/null ; echo $?; rm -f y.tab.*` -eq 0
+if test `echo -e "%{\n#define YYERROR_VERBOSE 1\n#define YYPARSE_PARAM scanner\n#define YYLEX_PARAM scanner\n%}\n\n%defines\n%name-prefix \"internyy\"\n%pure-parser\n\n%%\nstart: \".\"\n{ }\n;\n\n" > conftest.y ; $YACC conftest.y > /dev/null 2> /dev/null ; echo $?; rm -f y.tab.*` -eq 0
 then
   AC_MSG_RESULT(yes)
 else
@@ -135,7 +134,7 @@ AC_ARG_WITH(fplll-include,
             [if test "x$withval" != "xyes" -a "x$withval" != "x"
              then
 	       AM_CPPFLAGS="$AM_CPPFLAGS -I$withval"
-               FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING--with-fplll-include given as '$withval',"
+               FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING--with-fplll-include given as '$withval', "
 	     fi
             ])
 AC_ARG_WITH(fplll-lib,
@@ -144,7 +143,7 @@ AC_ARG_WITH(fplll-lib,
              then
                AM_LDFLAGS="$AM_LDFLAGS -L$withval"
                SO_LIB_PATH="${SO_LIB_PATH:+$SO_LIB_PATH:}$withval"
-               FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING--with-fplll-lib given as '$withval',"
+               FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING--with-fplll-lib given as '$withval', "
 	     fi
             ])
 AC_ARG_WITH(fplll,
@@ -154,7 +153,7 @@ AC_ARG_WITH(fplll,
                AM_CPPFLAGS="$AM_CPPFLAGS -I$withval/include"
                AM_LDFLAGS="$AM_LDFLAGS -L$withval/lib"
                SO_LIB_PATH="${SO_LIB_PATH:+$SO_LIB_PATH:}$withval/lib"
-               FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING--with-fplll given as '$withval',"
+               FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING--with-fplll given as '$withval', "
 	     fi
             ])
 
@@ -309,10 +308,11 @@ AC_CHECK_LIB([gmp], [__gmpz_fac_ui], [true], AC_MSG_ERROR([libgmp version too ol
 AC_CHECK_LIB([gmp], [__gmpz_bin_uiui], [true], AC_MSG_ERROR([libgmp version too old]))
 AC_CHECK_LIB([gmp], [__gmpz_export], [], AC_MSG_ERROR([libgmp version too old])) # This one adds -lgmp in case of success
 AC_CHECK_LIB([mpfr], [mpfr_init], [true], AC_MSG_ERROR([libmpfr unusable]))
+AC_CHECK_LIB([mpfr], [mpfr_set_z_2exp], [true], AC_MSG_ERROR([libmpfr version too old]))
 AC_CHECK_LIB([mpfr], [mpfr_erfc], [], AC_MSG_ERROR([libmpfr version too old])) # This one adds -lmpfr in case of success
 AC_CHECK_LIB([mpfi], [mpfi_init], [], AC_MSG_ERROR([libmpfi unusable]))
 AC_CHECK_LIB([z], [gzdopen], [], [])
-AC_CHECK_LIB([iconv], [libiconv_open], [], [])
+AC_CHECK_LIB([iconv], [libiconv_open], [], []) # This for providing a statically linked program under Cygwin. See e0d7171f9daf0027e075723d21fb40a864578cd5
 AC_CHECK_LIB([m],[cos])
 AC_CHECK_LIB([xml2], [xmlTextReaderIsEmptyElement], [], AC_MSG_ERROR([libxml2 unusable]))
 
@@ -414,20 +414,20 @@ fi
 
 if test "x${FPLLLISREALLIB}y" = "xyesy"
 then
-  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING linkage with -lfplll is compatible. Header file"
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""linkage with -lfplll is compatible. Header file "
 else
-  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING linkage with -lfplll is not compatible. Header file"
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""linkage with -lfplll is not compatible. Header file "
 fi
 
 if test "x${FPLLLSPECIALINCLUDE}y" = "xyesy"
 then
   FPLLL_GOOD_HEADER="$FPLLL_SPECIAL_HEADER"
   AC_DEFINE([HAVE_SPECIAL_FPLLL_INCLUDE],[1],[Define for determining a special version of FPLLL])
-  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING in a subdirectory of the include directory (Debian-like)."
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""in a subdirectory of the include directory (Debian-like)."
 else
   FPLLL_GOOD_HEADER="$FPLLL_NORMAL_HEADER"
   AC_DEFINE([HAVE_SPECIAL_FPLLL_INCLUDE],[0],[Define for determining a special version of FPLLL])
-  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING directly in include directory."
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""directly in include directory."
 fi
 
 AC_DEFINE_UNQUOTED([HAVE_FPLLL_VERSION_STRING],["$FPLLLVERSIONSTRING"],[Define a kind of a version string for FPLLL])
@@ -466,27 +466,27 @@ AC_LANG_POP([C++])
 
 
 #Check for -Wl,-export-dynamic etc.
-CFLAGS="$AM_CFLAGS -fPIC $USER_CFLAGS"
+CFLAGS="$AM_CFLAGS -fPIC -Werror $USER_CFLAGS"
 AC_MSG_CHECKING([for -fPIC support])
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
                   [
                      AC_MSG_RESULT(yes)
                      AM_CFLAGS="$AM_CFLAGS -fPIC"
+		     CFLAGS="$AM_CFLAGS -fPIC $USER_CFLAGS"
                   ],
                   [
                      AC_MSG_RESULT(no)
                      CFLAGS="$AM_CFLAGS $USER_CFLAGS"
                   ])
 
-
-LDFLAGS="$AM_LDFLAGS -Wl,-export-dynamic $USER_LDFLAGS"
-AC_MSG_CHECKING([for -export-dynamic support])
+LDFLAGS="$AM_LDFLAGS -Wl,--export-dynamic $USER_LDFLAGS"
+AC_MSG_CHECKING([for --export-dynamic support])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]],
                                [[exit(0);]]
                               )],
               [
                  AC_MSG_RESULT(yes)
-                 AM_LDFLAGS="$AM_LDFLAGS -Wl,-export-dynamic"
+                 AM_LDFLAGS="$AM_LDFLAGS -Wl,--export-dynamic"
               ],
               [
                  AC_MSG_RESULT(no)
@@ -546,38 +546,64 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdint.h>]],
 AC_FUNC_ALLOCA
 AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
-AC_CHECK_HEADERS([inttypes.h libintl.h malloc.h stddef.h stdlib.h string.h sys/ioctl.h sys/time.h termios.h unistd.h limits.h wchar.h])
+
+# If we do not have these ones, we consider that we cannot work properly.
+# As for termios.h we might do something even if it is missing (e.g., build the
+# library and provide the tool able to read files but not working
+# interactively). The current position is: we do not.
+AC_CHECK_HEADERS([inttypes.h stddef.h stdint.h stdlib.h string.h termios.h unistd.h limits.h wchar.h], [ ], AC_MSG_ERROR([Necessary header is missing]))
+# If we do not have these ones, we can survive, protecting corresponding calls by a #ifdef HAVE_....
+AC_CHECK_HEADERS([sys/ioctl.h sys/time.h])
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_CONST
 AC_HEADER_STDBOOL
+AC_TYPE_INT8_T
+AC_TYPE_INT16_T
 AC_TYPE_INT32_T
 AC_TYPE_INT64_T
-AC_TYPE_SSIZE_T
-AC_TYPE_UINT64_T
-AC_TYPE_SIZE_T
-AC_HEADER_TIME
-AC_TYPE_INT16_T
-AC_TYPE_INT8_T
-AC_TYPE_SIZE_T
-AC_HEADER_TIME
+AC_TYPE_UINT8_T
 AC_TYPE_UINT16_T
 AC_TYPE_UINT32_T
-AC_TYPE_UINT8_T
+AC_TYPE_UINT64_T
+AC_HEADER_TIME
+AC_TYPE_PID_T
+AC_TYPE_SIZE_T
+AC_TYPE_SSIZE_T
 AC_C_VOLATILE
 AC_C_INLINE
-AC_C_CONST
 AC_CHECK_TYPES([ptrdiff_t])
 
 # Checks for library functions.
-AC_FUNC_ERROR_AT_LINE
 AC_FUNC_FORK
-AC_PROG_GCC_TRADITIONAL
+AC_PROG_GCC_TRADITIONAL  # To support very old versions of gcc
 AC_TYPE_SIGNAL
 AC_FUNC_VPRINTF
 AC_FUNC_MALLOC
 AC_FUNC_REALLOC
-AC_CHECK_FUNCS([gettimeofday memmove memset strchr strerror strrchr strtol backtrace dup2 strstr dladdr])
+
+# If we do not have these functions we should survive because they shall be reimplemented in Sollya if necessaray if they are not provided by the system. In any case a test #ifdef HAVE_ shall protect any call to a function listed here.
+AC_CHECK_FUNCS(gettimeofday memmove memset strchr strerror strrchr strtol dup2 strstr dladdr clock_gettime time sigaction sigaddset sigemptyset sigprocmask)
+
+AC_MSG_CHECKING([if the system allows %n in a writable segment])
+AC_RUN_IFELSE([AC_LANG_PROGRAM([[#define _BSD_SOURCE
+				 #define _DEFAULT_SOURCE
+                                 #include <stdio.h>
+                                 #include <stdlib.h>]],
+                               [[ char *str;
+                                  int count;
+                                  str = malloc(20*sizeof(char));
+                                  sprintf(str, "%%n");
+                                  printf(str, &count);
+                                  free(str);
+                                  return 0;]]
+                              )],
+	      [ AC_MSG_RESULT(yes) ],
+              [
+                AC_MSG_RESULT(no)
+		AC_DEFINE([SYSTEM_DOES_NOT_ALLOW_COMPLETE_PRINTF],[1],[The system does not allow %n in malloced strings])
+              ])
+
 
 AC_MSG_CHECKING([if the Dl_info type is usable])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#define _GNU_SOURCE 1
@@ -594,9 +620,17 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[#define _GNU_SOURCE 1
               ],
               AC_MSG_RESULT(no))
 
+
+AC_CHECK_TYPES([mp_bitcnt_t], [], [], [[#include <gmp.h>]])
+
 CPPFLAGS="$USER_CPPFLAGS"
 CFLAGS="$USER_CFLAGS"
 LDFLAGS="$USER_LDFLAGS"
+
+
+# The following two lines are supposed to fix bug #17197.
+SRC_DIR=$(if readlink -f "${srcdir}" > /dev/null 2>&1; then readlink -f "${srcdir}"; else echo "${srcdir}"; fi)
+AM_CPPFLAGS="-I$SRC_DIR $AM_CPPFLAGS"
 
 AC_SUBST(AM_CPPFLAGS)
 AC_SUBST(AM_CFLAGS)

@@ -1,12 +1,18 @@
 /*
 
-  Copyright 2007-2013 by
+  Copyright 2007-2016 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   and by
 
@@ -175,6 +181,11 @@ extern int    __sparsePolynomialEvalMpfi_var_used;
 extern int    __sparsePolynomialEvalMpfi_scratch_initialized;
 extern sollya_mpfi_t __sparsePolynomialEvalMpfi_scratch;
 
+struct __sollya_time_struct_t {
+  int64_t seconds;
+  int64_t nano_seconds;
+};
+typedef struct __sollya_time_struct_t sollya_time_t;
 
 int general(int argc, char *argv[]);
 void printPrompt(void);
@@ -225,7 +236,13 @@ int initializeLibraryMode(void *(*)(size_t),
 			  void *(*)(void *, size_t, size_t),
 			  void (*)(void *, size_t),
 			  int,
-			  char **);
+			  char **,
+			  void (*)(void *(*)(size_t),
+				   void *(*)(void *, size_t, size_t),
+				   void (*)(void *, size_t)),
+			  void (*)(void *(**)(size_t),
+				   void *(**)(void *, size_t, size_t),
+				   void (**)(void *, size_t)));
 int finalizeLibraryMode();
 mp_prec_t getToolPrecision();
 void setToolPrecision(mp_prec_t prec);
@@ -264,13 +281,63 @@ sollya_mpfi_t *getReusedGlobalMPFIVars(unsigned int, mp_prec_t);
 void returnReusedGlobalMPIVars(unsigned int);
 mpfr_t *getReusedGlobalMPFRVars(unsigned int, mp_prec_t);
 void returnReusedGlobalMPFRVars(unsigned int);
-int sollyaLibPrintmessage(int, int, const char *, va_list);
+int sollyaLibPrintmessage(int, int, const char *, ...);
 int sollya_getc(FILE *);
 int sollya_feof(FILE *);
 int sollya_ferror(FILE *);
 size_t sollya_fread(void *, size_t, size_t, FILE *);
 size_t sollya_fwrite(const void *, size_t, size_t, FILE *);
+int sollya_gettime(sollya_time_t *);
 
+/* Compatibility macros */
 
+#if defined(HAVE_MEMMOVE) && HAVE_MEMMOVE
+#define sollya_memmove(dest, src, n) memmove((dest),(src),(n))
+#else
+void *sollya_memmove_impl(void *, const void *, size_t);
+#define sollya_memmove(dest, src, n) sollya_memmove_impl((dest),(src),(n))
+#endif
+
+#if defined(HAVE_MEMSET) && HAVE_MEMSET
+#define sollya_memset(s, c, n) memset((s),(c),(n))
+#else
+void *sollya_memset_impl(void *, int, size_t);
+#define sollya_memset(s, c, n) sollya_memset_impl((s),(c),(n))
+#endif
+
+#if defined(HAVE_STRCHR) && HAVE_STRCHR
+#define sollya_strchr(s, c) strchr((s),(c))
+#else
+char *sollya_strchr_impl(const char *, int);
+#define sollya_strchr(s, c) sollya_strchr_impl((s),(c))
+#endif
+
+#if defined(HAVE_STRRCHR) && HAVE_STRRCHR
+#define sollya_strrchr(s, c) strrchr((s),(c))
+#else
+char *sollya_strrchr_impl(const char *, int);
+#define sollya_strrchr(s, c) sollya_strrchr_impl((s),(c))
+#endif
+
+#if defined(HAVE_STRTOL) && HAVE_STRTOL
+#define sollya_strtol(nptr, endptr, base) strtol((nptr),(endptr),(base))
+#else
+long int sollya_strtol_impl(const char *, char **, int);
+#define sollya_strtol(nptr, endptr, base) sollya_strtol_impl((nptr),(endptr),(base))
+#endif
+
+#if defined(HAVE_DUP2) && HAVE_DUP2
+#define sollya_dup2(oldfd, newfd) dup2((oldfd), (newfd))
+#else
+int sollya_dup2_impl(int, int);
+#define sollya_dup2(oldfd, newfd) sollya_dup2_impl((oldfd), (newfd))
+#endif
+
+#if defined(HAVE_STRSTR) && HAVE_STRSTR
+#define sollya_strstr(haystack, needle) strstr((haystack),(needle))
+#else
+char *sollya_strstr_impl(const char *, const char *);
+#define sollya_strstr(haystack, needle) sollya_strstr_impl((haystack),(needle))
+#endif
 
 #endif /* ifdef GENERAL_H*/

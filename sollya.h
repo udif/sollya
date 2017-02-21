@@ -1,22 +1,33 @@
 /*
 
-  Copyright 2007-2015 by
+  Copyright 2007-2016 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
 
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
+
   and by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France.
+  CNRS, LIP6, UPMC
+  Sorbonne Universités, UPMC Univ Paris 06,
+  CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris
 
-  Contributors Ch. Lauter, S. Chevillard, M. Joldes
+  Contributors Ch. Lauter, S. Chevillard, M. Joldes, M. Mezzarobba
 
   christoph.lauter@ens-lyon.org
   sylvain.chevillard@ens-lyon.org
   joldes@laas.fr
+  marc@mezzarobba.net
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
@@ -244,29 +255,45 @@ extern "C" {
   typedef enum sollya_externalprocedure_type_enum_t sollya_externalprocedure_type_t;
 
   /* Initialization and finalization functions */
-  int sollya_lib_init();
-  int sollya_lib_init_with_arguments(int, char **);
+  int sollya_lib_init(void);
   int sollya_lib_init_with_custom_memory_functions(void *(*)(size_t),
 						   void *(*)(size_t, size_t),
 						   void *(*)(void *, size_t),
 						   void (*)(void *),
 						   void *(*)(void *, size_t, size_t),
 						   void (*)(void *, size_t));
-  int sollya_lib_init_with_custom_memory_functions_with_arguments(void *(*)(size_t),
-								  void *(*)(size_t, size_t),
-								  void *(*)(void *, size_t),
-								  void (*)(void*),
-								  void *(*)(void *, size_t, size_t),
-								  void (*)(void *, size_t),
-								  int,
-								  char **);
-  int sollya_lib_close();
+  int sollya_lib_init_with_custom_memory_function_modifiers(void (*)(void *(*)(size_t),
+								     void *(*)(void *, size_t, size_t),
+								     void (*)(void *, size_t)),
+							    void (*)(void *(**)(size_t),
+								     void *(**)(void *, size_t, size_t),
+								     void (**)(void *, size_t)));
+  int sollya_lib_init_with_arguments_with_custom_memory_function_modifiers(int, char **,
+									   void (*)(void *(*)(size_t),
+										    void *(*)(void *, size_t, size_t),
+										    void (*)(void *, size_t)),
+									   void (*)(void *(**)(size_t),
+										    void *(**)(void *, size_t, size_t),
+										    void (**)(void *, size_t)));
+  int sollya_lib_init_with_custom_memory_functions_with_custom_memory_function_modifiers(void *(*)(size_t),
+											 void *(*)(size_t, size_t),
+											 void *(*)(void *, size_t),
+											 void (*)(void *),
+											 void *(*)(void *, size_t, size_t),
+											 void (*)(void *, size_t),
+											 void (*)(void *(*)(size_t),
+												  void *(*)(void *, size_t, size_t),
+												  void (*)(void *, size_t)),
+											 void (*)(void *(**)(size_t),
+												  void *(**)(void *, size_t, size_t),
+												  void (**)(void *, size_t)));
+  int sollya_lib_close(void);
 
   /* Functions to install and uninstall a call-back for the messages
      emitted by the Sollya core.
   */
   int sollya_lib_install_msg_callback(int (*) (sollya_msg_t, void *), void *);
-  int sollya_lib_uninstall_msg_callback();
+  int sollya_lib_uninstall_msg_callback(void);
   void sollya_lib_get_msg_callback(int (**)(sollya_msg_t, void *), void **);
 
   /* A function to get a numerical message id out of the opaque
@@ -292,8 +319,8 @@ extern "C" {
   int sollya_lib_snprintf(char *, size_t, const char *, ...);
   int sollya_lib_v_snprintf(char *, size_t, const char *, va_list);
 
-  /* A function to display Sollya messages */
-  int sollya_lib_printmessage(int, int, const char *, ...);
+  /* A function to display Sollya message out of library code */
+  void sollya_lib_printlibrarymessage(int, const char *);
 
   /* A function to clear Sollya_objects */
   void sollya_lib_clear_obj(sollya_obj_t);
@@ -337,7 +364,7 @@ extern "C" {
 
   */
   void sollya_lib_name_free_variable(const char *);
-  char *sollya_lib_get_free_variable_name();
+  char *sollya_lib_get_free_variable_name(void);
 
   /* Functions corresponding to Sollya commands */
   void sollya_lib_plot(sollya_obj_t, sollya_obj_t, ...);
@@ -397,7 +424,7 @@ extern "C" {
   void sollya_lib_set_hopitalrecursions(sollya_obj_t);
 
   /* Functions corresponding to Sollya built-in procedures */
-  sollya_obj_t sollya_lib_free_variable();
+  sollya_obj_t sollya_lib_free_variable(void);
   sollya_obj_t sollya_lib_and(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_or(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_negate(sollya_obj_t);
@@ -413,8 +440,8 @@ extern "C" {
   sollya_obj_t sollya_lib_concat(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_append(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_prepend(sollya_obj_t, sollya_obj_t);
-  sollya_obj_t sollya_lib_apply(sollya_obj_t, sollya_obj_t, ...);
-  sollya_obj_t sollya_lib_v_apply(sollya_obj_t, sollya_obj_t, va_list);
+  sollya_obj_t sollya_lib_apply(sollya_obj_t, ...);
+  sollya_obj_t sollya_lib_v_apply(sollya_obj_t, va_list);
   sollya_obj_t sollya_lib_approx(sollya_obj_t);
   sollya_obj_t sollya_lib_mul(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_div(sollya_obj_t, sollya_obj_t);
@@ -426,8 +453,8 @@ extern "C" {
   sollya_obj_t sollya_lib_diff(sollya_obj_t);
   sollya_obj_t sollya_lib_bashevaluate(sollya_obj_t, ...);
   sollya_obj_t sollya_lib_v_bashevaluate(sollya_obj_t, va_list);
-  sollya_obj_t sollya_lib_getsuppressedmessages();
-  sollya_obj_t sollya_lib_getbacktrace();
+  sollya_obj_t sollya_lib_getsuppressedmessages(void);
+  sollya_obj_t sollya_lib_getbacktrace(void);
   sollya_obj_t sollya_lib_remez(sollya_obj_t, sollya_obj_t, sollya_obj_t, ...);
   sollya_obj_t sollya_lib_v_remez(sollya_obj_t, sollya_obj_t, sollya_obj_t, va_list);
   sollya_obj_t sollya_lib_annotatefunction(sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, ...);
@@ -443,7 +470,6 @@ extern "C" {
   sollya_obj_t sollya_lib_expand(sollya_obj_t);
   sollya_obj_t sollya_lib_dirtysimplify(sollya_obj_t);
   sollya_obj_t sollya_lib_simplify(sollya_obj_t);
-  sollya_obj_t sollya_lib_simplifysafe(sollya_obj_t);
   sollya_obj_t sollya_lib_taylor(sollya_obj_t, sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_taylorform(sollya_obj_t, sollya_obj_t, sollya_obj_t, ...);
   sollya_obj_t sollya_lib_v_taylorform(sollya_obj_t, sollya_obj_t, sollya_obj_t, va_list);
@@ -473,7 +499,6 @@ extern "C" {
   sollya_obj_t sollya_lib_implementpoly(sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, ...);
   sollya_obj_t sollya_lib_v_implementpoly(sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, va_list);
   sollya_obj_t sollya_lib_checkinfnorm(sollya_obj_t, sollya_obj_t, sollya_obj_t);
-  sollya_obj_t sollya_lib_zerodenominators(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_searchgal(sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_guessdegree(sollya_obj_t, sollya_obj_t, sollya_obj_t, ...);
   sollya_obj_t sollya_lib_v_guessdegree(sollya_obj_t, sollya_obj_t, sollya_obj_t, va_list);
@@ -521,63 +546,63 @@ extern "C" {
   sollya_obj_t sollya_lib_nearestint(sollya_obj_t);
   sollya_obj_t sollya_lib_length(sollya_obj_t);
   sollya_obj_t sollya_lib_objectname(sollya_obj_t);
-  sollya_obj_t sollya_lib_get_prec();
-  sollya_obj_t sollya_lib_get_points();
-  sollya_obj_t sollya_lib_get_diam();
-  sollya_obj_t sollya_lib_get_display();
-  sollya_obj_t sollya_lib_get_verbosity();
-  sollya_obj_t sollya_lib_get_canonical();
-  sollya_obj_t sollya_lib_get_autosimplify();
-  sollya_obj_t sollya_lib_get_fullparentheses();
-  sollya_obj_t sollya_lib_get_showmessagenumbers();
-  sollya_obj_t sollya_lib_get_taylorrecursions();
-  sollya_obj_t sollya_lib_get_timing();
-  sollya_obj_t sollya_lib_get_midpointmode();
-  sollya_obj_t sollya_lib_get_dieonerrormode();
-  sollya_obj_t sollya_lib_get_rationalmode();
-  sollya_obj_t sollya_lib_get_roundingwarnings();
-  sollya_obj_t sollya_lib_get_hopitalrecursions();
+  sollya_obj_t sollya_lib_get_prec(void);
+  sollya_obj_t sollya_lib_get_points(void);
+  sollya_obj_t sollya_lib_get_diam(void);
+  sollya_obj_t sollya_lib_get_display(void);
+  sollya_obj_t sollya_lib_get_verbosity(void);
+  sollya_obj_t sollya_lib_get_canonical(void);
+  sollya_obj_t sollya_lib_get_autosimplify(void);
+  sollya_obj_t sollya_lib_get_fullparentheses(void);
+  sollya_obj_t sollya_lib_get_showmessagenumbers(void);
+  sollya_obj_t sollya_lib_get_taylorrecursions(void);
+  sollya_obj_t sollya_lib_get_timing(void);
+  sollya_obj_t sollya_lib_get_midpointmode(void);
+  sollya_obj_t sollya_lib_get_dieonerrormode(void);
+  sollya_obj_t sollya_lib_get_rationalmode(void);
+  sollya_obj_t sollya_lib_get_roundingwarnings(void);
+  sollya_obj_t sollya_lib_get_hopitalrecursions(void);
 
   /* Functions creating Sollya objects */
-  sollya_obj_t sollya_lib_on();
-  sollya_obj_t sollya_lib_off();
-  sollya_obj_t sollya_lib_dyadic();
-  sollya_obj_t sollya_lib_powers();
-  sollya_obj_t sollya_lib_binary();
-  sollya_obj_t sollya_lib_hexadecimal();
-  sollya_obj_t sollya_lib_file();
-  sollya_obj_t sollya_lib_postscript();
-  sollya_obj_t sollya_lib_postscriptfile();
-  sollya_obj_t sollya_lib_perturb();
-  sollya_obj_t sollya_lib_round_down();
-  sollya_obj_t sollya_lib_round_up();
-  sollya_obj_t sollya_lib_round_towards_zero();
-  sollya_obj_t sollya_lib_round_to_nearest();
-  sollya_obj_t sollya_lib_honorcoeffprec();
-  sollya_obj_t sollya_lib_true();
-  sollya_obj_t sollya_lib_false();
-  sollya_obj_t sollya_lib_void();
-  sollya_obj_t sollya_lib_default();
-  sollya_obj_t sollya_lib_decimal();
-  sollya_obj_t sollya_lib_absolute();
-  sollya_obj_t sollya_lib_relative();
-  sollya_obj_t sollya_lib_fixed();
-  sollya_obj_t sollya_lib_floating();
-  sollya_obj_t sollya_lib_error();
-  sollya_obj_t sollya_lib_double_obj();
-  sollya_obj_t sollya_lib_single_obj();
-  sollya_obj_t sollya_lib_quad_obj();
-  sollya_obj_t sollya_lib_halfprecision_obj();
-  sollya_obj_t sollya_lib_doubleextended_obj();
-  sollya_obj_t sollya_lib_double_double_obj();
-  sollya_obj_t sollya_lib_triple_double_obj();
-  sollya_obj_t sollya_lib_pi();
+  sollya_obj_t sollya_lib_on(void);
+  sollya_obj_t sollya_lib_off(void);
+  sollya_obj_t sollya_lib_dyadic(void);
+  sollya_obj_t sollya_lib_powers(void);
+  sollya_obj_t sollya_lib_binary(void);
+  sollya_obj_t sollya_lib_hexadecimal(void);
+  sollya_obj_t sollya_lib_file(void);
+  sollya_obj_t sollya_lib_postscript(void);
+  sollya_obj_t sollya_lib_postscriptfile(void);
+  sollya_obj_t sollya_lib_perturb(void);
+  sollya_obj_t sollya_lib_round_down(void);
+  sollya_obj_t sollya_lib_round_up(void);
+  sollya_obj_t sollya_lib_round_towards_zero(void);
+  sollya_obj_t sollya_lib_round_to_nearest(void);
+  sollya_obj_t sollya_lib_honorcoeffprec(void);
+  sollya_obj_t sollya_lib_true(void);
+  sollya_obj_t sollya_lib_false(void);
+  sollya_obj_t sollya_lib_void(void);
+  sollya_obj_t sollya_lib_default(void);
+  sollya_obj_t sollya_lib_decimal(void);
+  sollya_obj_t sollya_lib_absolute(void);
+  sollya_obj_t sollya_lib_relative(void);
+  sollya_obj_t sollya_lib_fixed(void);
+  sollya_obj_t sollya_lib_floating(void);
+  sollya_obj_t sollya_lib_error(void);
+  sollya_obj_t sollya_lib_double_obj(void);
+  sollya_obj_t sollya_lib_single_obj(void);
+  sollya_obj_t sollya_lib_quad_obj(void);
+  sollya_obj_t sollya_lib_halfprecision_obj(void);
+  sollya_obj_t sollya_lib_doubleextended_obj(void);
+  sollya_obj_t sollya_lib_double_double_obj(void);
+  sollya_obj_t sollya_lib_triple_double_obj(void);
+  sollya_obj_t sollya_lib_pi(void);
   sollya_obj_t sollya_lib_libraryconstant(char *, void (*)(mpfr_t, mp_prec_t));
   sollya_obj_t sollya_lib_libraryfunction(sollya_obj_t, char *, int (*)(mpfi_t, mpfi_t, int));
   sollya_obj_t sollya_lib_externalprocedure(sollya_externalprocedure_type_t, sollya_externalprocedure_type_t *, int, char *, void *);
-  sollya_obj_t sollya_lib_libraryconstant_with_data(char *, void (*)(mpfr_t, mp_prec_t, void *), void *);
-  sollya_obj_t sollya_lib_libraryfunction_with_data(sollya_obj_t, char *, int (*)(mpfi_t, mpfi_t, int, void *), void *);
-  sollya_obj_t sollya_lib_externalprocedure_with_data(sollya_externalprocedure_type_t, sollya_externalprocedure_type_t *, int, char *, void *, void *);
+  sollya_obj_t sollya_lib_libraryconstant_with_data(char *, void (*)(mpfr_t, mp_prec_t, void *), void *, void (*)(void *));
+  sollya_obj_t sollya_lib_libraryfunction_with_data(sollya_obj_t, char *, int (*)(mpfi_t, mpfi_t, int, void *), void *, void (*)(void *));
+  sollya_obj_t sollya_lib_externalprocedure_with_data(sollya_externalprocedure_type_t, sollya_externalprocedure_type_t *, int, char *, void *, void *, void (*)(void *));
   sollya_obj_t sollya_lib_procedurefunction(sollya_obj_t, sollya_obj_t);
 
 
@@ -648,6 +673,7 @@ extern "C" {
   int sollya_lib_obj_is_error(sollya_obj_t);
   int sollya_lib_obj_is_structure(sollya_obj_t);
   int sollya_lib_obj_is_procedure(sollya_obj_t);
+  int sollya_lib_obj_is_externalprocedure(sollya_obj_t);
 
   /* Functions to decompose Sollya objects that represent mathematical
      functions.
@@ -671,7 +697,7 @@ extern "C" {
   */
   int sollya_lib_get_subfunctions(sollya_obj_t, int *, ...);
   int sollya_lib_v_get_subfunctions(sollya_obj_t, int *, va_list);
-  int sollya_lib_get_subfunction(sollya_obj_t *, sollya_obj_t, int);
+  int sollya_lib_get_nth_subfunction(sollya_obj_t *, sollya_obj_t, int);
 
   /* A one-does-it-all function */
   int sollya_lib_decompose_function(sollya_obj_t, sollya_base_function_t *, int *, ...);
@@ -689,9 +715,9 @@ extern "C" {
   int sollya_lib_decompose_libraryfunction(int (**)(mpfi_t, mpfi_t, int), int *, sollya_obj_t *, sollya_obj_t);
   int sollya_lib_decompose_libraryconstant(void (**)(mpfr_t, mp_prec_t), sollya_obj_t);
   int sollya_lib_decompose_externalprocedure(sollya_externalprocedure_type_t *, sollya_externalprocedure_type_t **, int *, void **, sollya_obj_t);
-  int sollya_lib_decompose_libraryfunction_with_data(int (**)(mpfi_t, mpfi_t, int, void *), int *, sollya_obj_t *, void **, sollya_obj_t);
-  int sollya_lib_decompose_libraryconstant_with_data(void (**)(mpfr_t, mp_prec_t, void *), void **, sollya_obj_t);
-  int sollya_lib_decompose_externalprocedure_with_data(sollya_externalprocedure_type_t *, sollya_externalprocedure_type_t **, int *, void **, void **, sollya_obj_t);
+  int sollya_lib_decompose_libraryfunction_with_data(int (**)(mpfi_t, mpfi_t, int, void *), int *, sollya_obj_t *, void **, void (**)(void *), sollya_obj_t);
+  int sollya_lib_decompose_libraryconstant_with_data(void (**)(mpfr_t, mp_prec_t, void *), void **, void (**)(void *), sollya_obj_t);
+  int sollya_lib_decompose_externalprocedure_with_data(sollya_externalprocedure_type_t *, sollya_externalprocedure_type_t **, int *, void **, void **, void (**)(void *), sollya_obj_t);
   int sollya_lib_decompose_procedurefunction(sollya_obj_t *, int *, sollya_obj_t *, sollya_obj_t);
   
   /* A function to compute a hash value on Sollya objects 
@@ -775,11 +801,6 @@ extern "C" {
   sollya_fp_result_t sollya_lib_evaluate_function_at_point(mpfr_t, sollya_obj_t, mpfr_t, mpfr_t *);
   sollya_fp_result_t sollya_lib_evaluate_function_at_constant_expression(mpfr_t, sollya_obj_t, sollya_obj_t, mpfr_t *);
   int sollya_lib_evaluate_function_over_interval(mpfi_t, sollya_obj_t, mpfi_t);
-
-  /* A short-cut function for "evaluation" of functions represented as
-     Sollya objects at points (or intervals) represented as Sollya objects 
-  */
-  sollya_obj_t sollya_lib_evaluate_function_at_object(sollya_obj_t, sollya_obj_t);
   
   /* Functions to manipulate lists
 
@@ -856,7 +877,7 @@ extern "C" {
   sollya_obj_t sollya_lib_v_build_list(va_list);
   sollya_obj_t sollya_lib_v_build_end_elliptic_list(va_list);
 
-  sollya_obj_t sollya_lib_build_function_free_variable();
+  sollya_obj_t sollya_lib_build_function_free_variable(void);
   sollya_obj_t sollya_lib_build_function_add(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_build_function_sub(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_build_function_mul(sollya_obj_t, sollya_obj_t);
@@ -895,11 +916,11 @@ extern "C" {
   sollya_obj_t sollya_lib_build_function_asinh(sollya_obj_t);
   sollya_obj_t sollya_lib_build_function_acosh(sollya_obj_t);
   sollya_obj_t sollya_lib_build_function_atanh(sollya_obj_t);
-  sollya_obj_t sollya_lib_build_function_pi();
+  sollya_obj_t sollya_lib_build_function_pi(void);
   sollya_obj_t sollya_lib_build_function_libraryconstant(char *, void (*)(mpfr_t, mp_prec_t));
   sollya_obj_t sollya_lib_build_function_libraryfunction(sollya_obj_t, char *, int (*)(mpfi_t, mpfi_t, int));
-  sollya_obj_t sollya_lib_build_function_libraryconstant_with_data(char *, void (*)(mpfr_t, mp_prec_t, void *), void *);
-  sollya_obj_t sollya_lib_build_function_libraryfunction_with_data(sollya_obj_t, char *, int (*)(mpfi_t, mpfi_t, int, void *), void *);
+  sollya_obj_t sollya_lib_build_function_libraryconstant_with_data(char *, void (*)(mpfr_t, mp_prec_t, void *), void *, void (*)(void *));
+  sollya_obj_t sollya_lib_build_function_libraryfunction_with_data(sollya_obj_t, char *, int (*)(mpfi_t, mpfi_t, int, void *), void *, void (*)(void *));
   sollya_obj_t sollya_lib_build_function_procedurefunction(sollya_obj_t, sollya_obj_t);
 
   /* Macros provided as shortcuts to functions sollya_lib_build_function_* */

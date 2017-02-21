@@ -1,14 +1,20 @@
 /*
 
-  Copyright 2008-2012 by
+  Copyright 2008-2016 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   and by
 
@@ -375,7 +381,7 @@ void procedureFunction_diff(sollya_mpfi_t *res, node *f, sollya_mpfi_t x, int n,
   sollya_mpfi_set_ui(fact, 1);
 
   for(i=0;i<=n;i++) {
-    computeFunctionWithProcedure(res[i], accessThruMemRef(f)->child2, x, (unsigned int) (accessThruMemRef(f)->libFunDeriv + i));
+    computeFunctionWithProcedure(res[i], accessThruMemRef(f)->child2, x, (unsigned int) (accessThruMemRef(f)->libFunDeriv + i), f);
     sollya_mpfi_div(res[i], res[i], fact);
     sollya_mpfi_mul_ui(fact, fact, i+1);
   }

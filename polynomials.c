@@ -1,9 +1,15 @@
 /*
 
-  Copyright 2014-2015 by
+  Copyright 2014-2016 by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   Contributor Ch. Lauter
 
@@ -50,6 +56,11 @@
 #include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
+
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #include "general.h"
 #include "execute.h"
 #include "infnorm.h"
@@ -57,6 +68,10 @@
 #include "polynomials.h"
 #include "printf.h"
 #include "hash.h"
+
+#if (!(defined(HAVE_MP_BITCNT_T) && (HAVE_MP_BITCNT_T)))
+typedef unsigned long int mp_bitcnt_t;
+#endif
 
 
 /* Helper types */
@@ -157,6 +172,26 @@ struct __polynomial_struct_t {
     } powering;
   } value;
 };
+
+/* Globally defined constants and caches */
+
+#define CONSTANT_INTEGER_CACHE_MIN (-16384)
+#define CONSTANT_INTEGER_CACHE_MAX (16383)
+#define CONSTANT_INTEGER_CACHE_SIZE ((CONSTANT_INTEGER_CACHE_MAX) - (CONSTANT_INTEGER_CACHE_MIN) + 1)
+
+#define CONSTANT_MALLOC_CACHE_SIZE (4096)
+
+typedef struct __cached_constant_struct_t __cached_constant_t;
+struct __cached_constant_struct_t {
+  constant_t constant;
+  int initialized;
+};
+
+static int __constant_cache_initialized = 0;
+static __cached_constant_t __constant_integer_cache[CONSTANT_INTEGER_CACHE_SIZE];
+
+static constant_t __constant_malloc_cache[CONSTANT_MALLOC_CACHE_SIZE];
+static int __constant_malloc_cache_index = 0;
 
 /* Helper functions */
 
@@ -1806,7 +1841,10 @@ static inline int try_mpfr_pow_exact(mpfr_t c, mpfr_t a, unsigned long int b) {
 /* Part for constants */
 
 static inline constant_t __polynomialGetIthCoefficientAsConstantIntIndex(polynomial_t, int);
+static inline constant_t __polynomialGetIthCoefficientAsConstant(polynomial_t, mpz_t);
 
+static inline void constantFree(constant_t);
+static inline constant_t constantFromCopy(constant_t);
 static inline void constantEvalMpfi(sollya_mpfi_t, constant_t); 
 static inline constant_t constantAdd(constant_t, constant_t);
 static inline constant_t constantSub(constant_t, constant_t);
@@ -1815,42 +1853,76 @@ static inline constant_t constantDiv(constant_t, constant_t);
 static inline constant_t constantPow(constant_t, constant_t);
 static inline constant_t constantNeg(constant_t);
 
+static inline int constantIsNonNegativeInteger(constant_t, int);
+static inline int tryConstantToUnsignedInt(unsigned int *, constant_t);
+static inline int tryConstantToMpz(mpz_t, constant_t);
+static inline int constantIsGreater(constant_t, constant_t, int);
+
+static inline void constantInitializeCaches() {
+  int i;
+  
+  if (__constant_cache_initialized) return;
+  for (i=0;i<CONSTANT_INTEGER_CACHE_SIZE;i++) {
+    __constant_integer_cache[i].constant = NULL;
+    __constant_integer_cache[i].initialized = 0;
+  }
+  __constant_malloc_cache_index = 0;
+  __constant_cache_initialized = 1;
+}
+
+static inline void constantFreeCaches() {
+  int i;
+
+  if (!__constant_cache_initialized) return;
+  for (i=0;i<CONSTANT_INTEGER_CACHE_SIZE;i++) {
+    if (__constant_integer_cache[i].initialized) {
+      constantFree(__constant_integer_cache[i].constant);
+      __constant_integer_cache[i].initialized = 0;
+    }
+  }
+  for (i=0;i<__constant_malloc_cache_index;i++) {
+    safeFree(__constant_malloc_cache[i]);
+  }
+  __constant_malloc_cache_index = 0;
+  __constant_cache_initialized = 0;
+}
+
 static inline constant_t __constantAllocate() {
+  constantInitializeCaches();
+  if (__constant_cache_initialized) {
+    if ((0 < __constant_malloc_cache_index) && (__constant_malloc_cache_index <= CONSTANT_MALLOC_CACHE_SIZE)) {
+      __constant_malloc_cache_index--;
+      return __constant_malloc_cache[__constant_malloc_cache_index];
+    }
+  }
   return (constant_t) safeMalloc(sizeof(struct __constant_struct_t));
 }
 
 static inline void __constantFreeMem(constant_t c) {
+  if (__constant_cache_initialized) {
+    if ((0 <= __constant_malloc_cache_index) && (__constant_malloc_cache_index < CONSTANT_MALLOC_CACHE_SIZE)) {
+      __constant_malloc_cache[__constant_malloc_cache_index] = c;
+      __constant_malloc_cache_index++;
+      return;
+    }
+  }
   safeFree(c);
 }
 
-static inline constant_t constantFromMpfr(mpfr_t c) {
-  constant_t res;
-  int intval;
-
-  res = __constantAllocate();
-  res->refCount = 1;
-  res->isZero.cached = 0;
-  res->isOne.cached = 0;
-  res->isNonNegativeInteger.cached = 0;
-  res->isPositive.cached = 0;
-  res->isDyadic.cached = 0;
-  res->isRational.cached = 0;
-  res->hash.hasHash = 0;
-  if (mpfr_is_machine_integer(&intval, c)) {
-    res->type = INTEGER;
-    res->value.integer = intval;
-    return res;
-  } 
-  res->type = MPFR;
-  mpfr_init2(res->value.mpfr, mpfr_get_prec(c));
-  mpfr_set(res->value.mpfr, c, GMP_RNDN); /* exact, same precision */
-  
-  return res;
+static inline constant_t __constantAllocatePostTreatment(constant_t c) {
+  return c;
 }
 
 static inline constant_t constantFromInt(int c) {
   constant_t res;
 
+  if ((CONSTANT_INTEGER_CACHE_MIN <= c) && (c <= CONSTANT_INTEGER_CACHE_MAX)) {
+    constantInitializeCaches();
+    if (__constant_integer_cache[c - (CONSTANT_INTEGER_CACHE_MIN)].initialized) {
+      return constantFromCopy(__constant_integer_cache[c - (CONSTANT_INTEGER_CACHE_MIN)].constant);
+    }
+  }
+  
   res = __constantAllocate();
   res->refCount = 1;
   res->isZero.cached = 0;
@@ -1862,8 +1934,50 @@ static inline constant_t constantFromInt(int c) {
   res->type = INTEGER;
   res->value.integer = c;
   res->hash.hasHash = 0;
+  res = __constantAllocatePostTreatment(res);
+
+  if ((CONSTANT_INTEGER_CACHE_MIN <= c) && (c <= CONSTANT_INTEGER_CACHE_MAX)) {
+    constantInitializeCaches();
+    if (!(__constant_integer_cache[c - (CONSTANT_INTEGER_CACHE_MIN)].initialized)) {
+      __constant_integer_cache[c - (CONSTANT_INTEGER_CACHE_MIN)].constant = constantFromCopy(res);
+      __constant_integer_cache[c - (CONSTANT_INTEGER_CACHE_MIN)].initialized = 1;
+    }
+  }
   
   return res;
+}
+
+static inline mp_prec_t mpfr_get_needed_prec(mpfr_t c) {
+  mp_prec_t p;
+
+  p = mpfr_min_prec(c);
+  if (p < ((mp_prec_t) 12)) p = ((mp_prec_t) 12);
+
+  return p;
+}
+
+static inline constant_t constantFromMpfr(mpfr_t c) {
+  constant_t res;
+  int intval;
+
+  if (mpfr_is_machine_integer(&intval, c)) {
+    return constantFromInt(intval);
+  }
+  
+  res = __constantAllocate();
+  res->refCount = 1;
+  res->isZero.cached = 0;
+  res->isOne.cached = 0;
+  res->isNonNegativeInteger.cached = 0;
+  res->isPositive.cached = 0;
+  res->isDyadic.cached = 0;
+  res->isRational.cached = 0;
+  res->hash.hasHash = 0;
+  res->type = MPFR;
+  mpfr_init2(res->value.mpfr, mpfr_get_needed_prec(c));
+  mpfr_set(res->value.mpfr, c, GMP_RNDN); /* exact, enough precision */
+  
+  return __constantAllocatePostTreatment(res);
 }
 
 static inline constant_t constantFromUnsignedInt(unsigned int c) {
@@ -1945,7 +2059,7 @@ static inline constant_t constantFromScaledMpq(mp_exp_t e, mpq_t c) {
   mpz_clear(den);
   mpz_clear(num);
   
-  return res;
+  return __constantAllocatePostTreatment(res);
 }
 
 static inline constant_t constantFromMpq(mpq_t c) {
@@ -1974,6 +2088,96 @@ static inline constant_t constantFromBinomialUnsignedInt(unsigned int n, unsigne
   mpz_clear(bin);
 
   return res;
+}
+
+static inline int __constantFromBinomialConstantAndUnsignedIntUnsafe(constant_t *res, constant_t n, unsigned int k) {
+  mpz_t nz, bin;
+
+  mpz_init(nz);
+  if (!tryConstantToMpz(nz, n)) {
+    mpz_clear(nz);
+    return 0;
+  }
+
+  mpz_init(bin);
+  mpz_bin_ui(bin, nz, k);
+  *res = constantFromMpz(bin);
+  mpz_clear(bin);
+  mpz_clear(nz);
+  return 1;
+}
+
+static inline int __constantFromBinomialUnsafe(constant_t *bin, constant_t n, constant_t k) {
+  unsigned int nu, ku, ju;
+  constant_t j;
+  
+  /* Check whether both n and k are representable as unsigned machine
+     integers. 
+  */
+  
+  if (tryConstantToUnsignedInt(&nu, n) &&
+      tryConstantToUnsignedInt(&ku, k)) {
+    /* Here we can use the special function on machine integers. */
+    *bin = constantFromBinomialUnsignedInt(nu, ku);
+    return 1;
+  }
+
+  /* Here, at least one of n or k is not representable as an unsigned
+     machine integer. 
+
+     Continue by checking whether at least k is representable as an
+     unsigned machine integer.
+
+  */
+  if (tryConstantToUnsignedInt(&ku, k)) {
+    /* Use the special function for bin(n, k) with k unsigned int */
+    return __constantFromBinomialConstantAndUnsignedIntUnsafe(bin, n, ku);
+  }
+
+  /* Compute j = n - k and check if j (and n) are representable as
+     unsigned machine integers. 
+  */
+  j = constantSub(n, k);
+  if (!constantIsNonNegativeInteger(j, 0)) {
+    constantFree(j);
+    return 0;
+  }
+
+  if (!tryConstantToUnsignedInt(&ju, j)) {
+    constantFree(j);
+    return 0;    
+  }
+  constantFree(j);
+  
+  if (tryConstantToUnsignedInt(&nu, n)) {
+    *bin = constantFromBinomialUnsignedInt(nu, ju);
+    return 1;
+  }
+
+  return __constantFromBinomialConstantAndUnsignedIntUnsafe(bin, n, ju);
+}
+
+static inline int constantFromBinomial(constant_t *bin, constant_t n, constant_t k) {
+
+  /* Handle stupid input */
+  if (n == NULL) return 0;
+  if (k == NULL) return 0;
+
+  /* Check if n and k are both non-negative integers and if k is no
+     greater than n. 
+  */
+  if (constantIsNonNegativeInteger(n, 0) &&
+      constantIsNonNegativeInteger(k, 0) &&
+      (!constantIsGreater(k, n, 1))) {
+    /* Both n and k are non-negative integers.
+
+       Use an auxilliary function and return its return value.
+    */
+    return __constantFromBinomialUnsafe(bin, n, k);
+  }
+
+  /* Here one of n or k is negative or no integer. Signal failure. */  
+  return 0;
 }
 
 static inline constant_t constantFromCopy(constant_t c) {
@@ -2031,7 +2235,7 @@ static inline constant_t constantFromExpression(node *c) {
   res->value.expr = simplified;
   res->hash.hasHash = 0;
   
-  return res;
+  return __constantAllocatePostTreatment(res);
 }
 
 
@@ -2327,10 +2531,16 @@ static inline int constantIsEqual(constant_t a, constant_t b, int defVal) {
   int res, sa, sb;
   mpq_t t;
   mp_exp_t G;
-  
+
+  /* Trivial answers */
   if (a == NULL) return defVal;
   if (b == NULL) return defVal;
   if (a == b) return 1;
+
+  /* Using a hash here is actually a bad idea as we are talking about 
+     mathematical identity not the structural one.
+  */
+  
   if (a->type != b->type) {
     /* If the constants are not of the same type, compute their
        difference and compare to zero. 
@@ -2871,7 +3081,7 @@ void constantFPrintf(FILE *fd, constant_t c) {
   }
 }
 
-static inline char *constantToString(constant_t c) {
+char *constantToString(constant_t c) {
   char staticStr[8];
   char *str;
   int size, r;
@@ -4100,7 +4310,7 @@ static inline uint64_t constantHash(constant_t c) {
     hash = hashCombine(hash, hashInt(c->value.integer));
     break;
   case EXPRESSION:
-    hash = hashCombine(hash, hashThing(c->value.expr));
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(c->value.expr));
     break;
   case MPFR:
     hash = hashCombine(hash, hashMpfr(c->value.mpfr));
@@ -4136,6 +4346,14 @@ static inline sparse_polynomial_t __sparsePolynomialAllocate() {
 
 static inline void __sparsePolynomialFreeMem(sparse_polynomial_t p) {
   safeFree(p);
+}
+
+static inline void sparsePolynomialInitializeCaches() {
+  constantInitializeCaches();
+}
+
+static inline void sparsePolynomialFreeCaches() {
+  constantFreeCaches();
 }
 
 static inline void __sparsePolynomialAdjustDegree(sparse_polynomial_t p) {
@@ -4892,6 +5110,9 @@ static inline int sparsePolynomialEqual(sparse_polynomial_t p, sparse_polynomial
   if (p == NULL) return defVal;
   if (q == NULL) return defVal;
   if (p == q) return 1;
+  if (p->hash.hasHash && q->hash.hasHash) {
+    if (p->hash.hash != q->hash.hash) return 0;
+  }
   if (p->monomialCount == 0u) {
     return sparsePolynomialIsConstantZero(q, defVal);
   }
@@ -5388,6 +5609,34 @@ static inline void __sparsePolynomialCutIntoHalves(sparse_polynomial_t *r, spars
   *q = res;
 }
 
+/* If p is of the form p(x) = x^m * (c + d * x^n) then decompose p into
+   c, m, d and n and return a non-zero value.
+   
+   Otherwise return 0 and don't touch the pointers c, m, d and n.
+*/
+static inline int sparsePolynomialDecomposeTwoMonomials(constant_t *c, constant_t *m, constant_t *d, constant_t *n,
+							sparse_polynomial_t p) {
+
+  /* Handle stupid input */
+  if (p == NULL) return 0;
+
+  /* Check if there are really just two monomials */
+  if (p->monomialCount != 2u) return 0;
+
+  /* Here we are sure that we only have two monomials.
+
+     Do the decomposition work.
+
+  */
+  *c = constantFromCopy(p->coeffs[0]);
+  *d = constantFromCopy(p->coeffs[1]);
+  *m = constantFromCopy(p->monomialDegrees[0]);
+  *n = constantSub(p->monomialDegrees[1],p->monomialDegrees[0]);
+
+  /* Signal success */
+  return 1;
+}
+
 static inline sparse_polynomial_t __sparsePolynomialPowUnsignedIntAlternate(sparse_polynomial_t p, unsigned int n) {
   constant_t nC, bin;
   unsigned int i;
@@ -5677,7 +5926,7 @@ static inline sparse_polynomial_t sparsePolynomialDeriv(sparse_polynomial_t p) {
   return res;
 }
 
-static inline int sparsePolynomialFromExpression(sparse_polynomial_t *r, node *p) {
+int sparsePolynomialFromExpression(sparse_polynomial_t *r, node *p) {
   sparse_polynomial_t a, b, quot, rest;
   int res;
 
@@ -5791,22 +6040,21 @@ static inline int sparsePolynomialGetDegreeAsInt(sparse_polynomial_t p) {
   return deg;
 }
 
-static inline node *sparsePolynomialGetIthCoefficient(sparse_polynomial_t p, mpz_t i) {
+static inline constant_t sparsePolynomialGetIthCoefficientAsConstant(sparse_polynomial_t p, mpz_t i) {
   constant_t ic, coeffsum, t;
   unsigned int j, k;
-  node *res;
 
   /* Handle stupid inputs */
   if (p == NULL) return NULL;
 
   /* The index must be non-negative */
   if (mpz_sgn(i) < 0) {
-    return addMemRef(makeConstantInt(0));
+    return constantFromInt(0);
   }
 
   /* Handle the strange case when p has no monomials */
   if (p->monomialCount == 0u) {
-    return addMemRef(makeConstantInt(0));
+    return constantFromInt(0);
   }
 
   /* Construct a constant from i */
@@ -5815,7 +6063,7 @@ static inline node *sparsePolynomialGetIthCoefficient(sparse_polynomial_t p, mpz
   /* The index must be no greater than the degree of p */
   if (constantIsGreater(ic, p->deg, 0)) {
     constantFree(ic);
-    return addMemRef(makeConstantInt(0));
+    return constantFromInt(0);
   }
 
   /* Get the index j where the coefficients for degree i might
@@ -5828,7 +6076,7 @@ static inline node *sparsePolynomialGetIthCoefficient(sparse_polynomial_t p, mpz
   */
   if (j >= p->monomialCount) {
     constantFree(ic);
-    return addMemRef(makeConstantInt(0));
+    return constantFromInt(0);
   }
 
   /* Here, we know that 0 <= j <= n - 1.
@@ -5845,13 +6093,28 @@ static inline node *sparsePolynomialGetIthCoefficient(sparse_polynomial_t p, mpz
     coeffsum = t;
   }
   constantFree(ic);
-  res = constantToExpression(coeffsum);
-  constantFree(coeffsum);
-  
+  return coeffsum;
+}
+
+node *sparsePolynomialGetIthCoefficient(sparse_polynomial_t p, mpz_t i) {
+  constant_t c;
+  node *res;
+
+  /* Handle stupid inputs */
+  if (p == NULL) return NULL;
+
+  /* Get coefficient as a constant */
+  c = sparsePolynomialGetIthCoefficientAsConstant(p, i);
+
+  /* Convert to an expression */
+  res = addMemRef(constantToExpression(c));
+  constantFree(c);
+
+  /* Return the result */
   return res;
 }
 
-static inline node *sparsePolynomialGetIthCoefficientIntIndex(sparse_polynomial_t p, int i) {
+node *sparsePolynomialGetIthCoefficientIntIndex(sparse_polynomial_t p, int i) {
   constant_t ic, coeffsum, t;
   unsigned int j, k;
   node *res;
@@ -6061,6 +6324,17 @@ static inline int sparsePolynomialGetCoefficients(node ***coeffs, unsigned int *
   *coeffs = coefficients;
   *deg = degree;
   return 1;
+}
+
+static inline unsigned int sparsePolynomialGetNumberOfNonZeroCoefficients(sparse_polynomial_t p) {
+
+  /* Handle stupid inputs */
+  if (p == NULL) {
+    return 0u;
+  }
+
+  /* General case */
+  return p->monomialCount;
 }
 
 static inline void __sparsePolynomialEvalMpfr(mpfr_t y, sparse_polynomial_t p, mpfr_t x, mpfr_t scratch) {
@@ -6569,7 +6843,7 @@ static inline node *sparsePolynomialGetExpression(sparse_polynomial_t p, int can
   return __sparsePolynomialGetExpressionHorner(p);
 }
 
-static inline void sparsePolynomialFPrintf(FILE *fd, sparse_polynomial_t p, int canonical) {
+void sparsePolynomialFPrintf(FILE *fd, sparse_polynomial_t p, int canonical) {
   node *t;
 
   /* Handle stupid cases */
@@ -6587,7 +6861,7 @@ static inline void sparsePolynomialFPrintf(FILE *fd, sparse_polynomial_t p, int 
   freeThing(t);
 }
 
-static inline char *sparsePolynomialToString(sparse_polynomial_t p, int canonical) {
+char *sparsePolynomialToString(sparse_polynomial_t p, int canonical) {
   node *t;
   char *str;
   char staticStr[8];
@@ -6933,6 +7207,14 @@ static inline polynomial_t __polynomialAllocate() {
 
 static inline void __polynomialFreeMem(polynomial_t p) {
   safeFree(p);
+}
+
+void polynomialInitializeCaches() {
+  sparsePolynomialInitializeCaches();
+}
+
+void polynomialFreeCaches() {
+  sparsePolynomialFreeCaches();
 }
 
 static inline polynomial_t __polynomialBuildFromSparse(sparse_polynomial_t p) {
@@ -7405,6 +7687,34 @@ static inline int __polynomialEqualCheap(polynomial_t p, polynomial_t q) {
   return 0;
 }
 
+static inline int __polynomialStructurallyEqualCheap(polynomial_t p, polynomial_t q) {
+  if (p == NULL) return 0;
+  if (q == NULL) return 0;
+  if (p == q) return 1;
+  if (p->type != q->type) return 0;
+  if (p->outputType != q->outputType) return 0;
+  switch (p->type) {
+  case SPARSE:
+    return sparsePolynomialEqual(p->value.sparse, q->value.sparse, 0);
+    break;
+  case ADDITION:
+  case SUBTRACTION:
+  case MULTIPLICATION:
+  case COMPOSITION:
+    return (__polynomialStructurallyEqualCheap(p->value.pair.g, q->value.pair.g) &&
+	    __polynomialStructurallyEqualCheap(p->value.pair.h, q->value.pair.h));
+    break;
+  case NEGATE:
+    return __polynomialStructurallyEqualCheap(p->value.g, q->value.g);
+    break;
+  case POWER:
+    return (__polynomialStructurallyEqualCheap(p->value.powering.g, q->value.powering.g) &&
+	    constantIsEqual(p->value.powering.c, q->value.powering.c, 0));    
+    break;
+  }
+  return 0;
+}
+
 static inline int __polynomialIsConstantCheap(polynomial_t p) {
   if (p == NULL) return 0;
   switch (p->type) {
@@ -7545,6 +7855,156 @@ int polynomialEqual(polynomial_t p, polynomial_t q, int defVal) {
   return 1;
 }
 
+unsigned int polynomialGetNumberOfNonZeroCoefficients(polynomial_t p) {
+
+  /* Handle stupid inputs */
+  if (p == NULL) return 0u;
+
+  /* General case */
+  __polynomialSparsify(p);
+  return sparsePolynomialGetNumberOfNonZeroCoefficients(p->value.sparse);
+}
+
+int polynomialStructurallyEqual(polynomial_t p, polynomial_t q, int defVal) {
+  constant_t c0, cd;
+  mpz_t deg;
+  unsigned int nzc;
+  
+  /* Handle stupid inputs */
+  if (p == NULL) return defVal;
+  if (q == NULL) return defVal;
+
+  /* Pointer equality */
+  if (p == q) return 1;
+
+  /* Use hashes if we have them already computed */
+  if (p->hash.hasHash && q->hash.hasHash) {
+    /* Both polynomials have a hash.
+       
+       If the hashes are different, they are structurally different.
+       
+    */
+    if (p->hash.hash != q->hash.hash) return 0;
+  }
+
+  /* Do a first check using a cheap function */
+  if (__polynomialStructurallyEqualCheap(p, q)) return 1;
+  
+  /* If the polynomials are not mathematically equal, they cannot be
+     structurally equal.
+  */
+  if (!polynomialEqual(p, q, 1)) return 0;
+
+  /* Try with the other default value */
+  if (!polynomialEqual(p, q, 0)) {
+	__polynomialSparsify(p);
+	__polynomialSparsify(q);    
+  }
+
+  /* Retry */
+  if (!polynomialEqual(p, q, 1)) return 0;
+  
+  /* Here the polynomials are mathematically equal or their
+     mathematical equality cannot be decided.
+
+     Start by assuring us that we know that they are mathematically
+     equal.
+     
+  */
+  if (polynomialEqual(p, q, 0)) {
+    /* Here, the polynomials are mathematically equal. 
+
+       If they have the same output form and that output form 
+       is canonical or hornerized, they are structurally equal.
+       
+       If they have the same output form and that output form is
+       ANY_FORM, we sparsify both polynomials and can then answer that
+       they are structurally equal.
+
+    */
+    if (p->outputType == q->outputType) {
+      if (p->outputType == ANY_FORM) {
+	__polynomialSparsify(p);
+	__polynomialSparsify(q);
+      }
+      return 1;
+    }
+
+    /* Here, the polynomials have different output forms.
+
+       Start by checking if one of them is constant. As the other one
+       is mathematically equal, it is constant, too.
+
+       If the polynomials are constant, they are structurally the
+       same.
+
+    */
+    if (polynomialIsConstant(p, 0)) return 1;
+
+    /* Now check if the polynomials (testing one is sufficient as they
+       are mathematically equal) have a non-zero constant coefficient, 
+       a leading coefficient equal to 1 and only two non-zero coefficients.
+       
+       In this particular case the hornerized form c_0 + x^d is
+       structurally the same as the canonical form c_0 + x^d.
+    */
+    c0 = __polynomialGetIthCoefficientAsConstantIntIndex(p, 0);
+    if (!constantIsZero(c0, 1)) {
+      mpz_init(deg);
+      polynomialGetDegree(deg, p);
+      cd = __polynomialGetIthCoefficientAsConstant(p, deg);
+      mpz_clear(deg);
+      if (constantIsOne(cd, 0)) {
+	nzc = polynomialGetNumberOfNonZeroCoefficients(p);
+	if (nzc == 2u) {
+	  constantFree(cd);
+	  constantFree(c0);
+	  return 1;
+	}
+      }
+      constantFree(cd);
+    }
+    constantFree(c0);
+
+    /* Here, the polynomials have different output forms and are not
+       constant.
+
+       If none of these output forms is ANY_FORM, they are
+       structurally different.
+    */
+    if ((p->outputType != ANY_FORM) &&
+	(q->outputType != ANY_FORM)) {
+      return 0;
+    }
+
+    /* Here at least one of the output forms is ANY_FORM and
+       the other output form is not ANY_FORM.
+
+       We sparsify both polynomials. Then they are structurally equal
+       iff none of them is in CANONICAL_FORM as the output for
+       sparsified ANY_FORMS is HORNER_FORM.
+
+    */
+    __polynomialSparsify(p);
+    __polynomialSparsify(q);
+    if ((p->outputType != CANONICAL_FORM) &&
+	(q->outputType != CANONICAL_FORM)) {
+      return 1;
+    }
+    
+    /* Here the polynomials are structurally different */
+    return 0;
+  }
+
+  /* Here, we don't know if the polynomials are 
+     mathematically the same and we already retried. 
+
+     We return the default answer.
+
+  */
+  return defVal;
+}
+
 int polynomialIsIdentity(polynomial_t p, int defVal) {
   int dp;
 
@@ -7558,7 +8018,7 @@ int polynomialIsIdentity(polynomial_t p, int defVal) {
     return sparsePolynomialIsIdentity(p->value.sparse, defVal);
   
   /* If the polynomial is constant, it is not the identity function */
-  if (__polynomialIsConstantCheap(p)) return 1;
+  if (__polynomialIsConstantCheap(p)) return 0;
 
   /* If the degree of the polynomial can be computed easily and it is
      not 1, the polynomial can't be the identity function. 
@@ -7573,6 +8033,83 @@ int polynomialIsIdentity(polynomial_t p, int defVal) {
   */
   __polynomialSparsify(p);
   return sparsePolynomialIsIdentity(p->value.sparse, defVal);  
+}
+
+int polynomialIsConstant(polynomial_t p, int defVal) {
+  int deg;
+  constant_t c;
+  
+  /* Handle stupid inputs */
+  if (p == NULL) return defVal;
+
+  /* If the polynomial is sparse, just use the test function on sparse
+     polynomials.
+  */
+  if (p->type == SPARSE) 
+    return sparsePolynomialIsConstant(p->value.sparse, defVal);
+  
+  /* Try a cheap function to determine if the polynomial is
+     constant 
+  */
+  if (__polynomialIsConstantCheap(p)) return 1;
+
+  /* Here, we still do not know if the polynomial is constant.
+
+     We compute its degree.
+
+     If the degree is larger than the largest machine integer, the
+     function will return a negative value instead of the degree. 
+
+     In this case, we sparsify the polynomial and call the test 
+     function on the sparsified polynomial.
+
+     Otherwise, 
+
+     * if the degree is zero, we are sure the polynomial is 
+       constant,
+
+     * otherwise, we get the coefficient corresponding to the 
+       degree and check if it is non-zero. If we cannot show it 
+       is non-zero, we return the default answer. Otherwise, we
+       are sure that the polynomial is not constant.
+
+  */
+  deg = polynomialGetDegreeAsInt(p);
+  if (deg < 0) {
+    __polynomialSparsify(p);    
+    return sparsePolynomialIsConstant(p->value.sparse, defVal);
+  }
+
+  /* Here the degree of the polynomial holds on a machine integer. 
+
+     If it is zero, the polynomial is constant.
+  */
+  if (deg == 0) return 1;
+
+  /* Get the coefficient of the degree of the polynomial */
+  c = __polynomialGetIthCoefficientAsConstantIntIndex(p, deg);
+
+  /* Check if coefficient of degree is zero. */
+  if (constantIsZero(c, 1)) {
+    /* Here the coefficient of the polynomial corresponding 
+       to its degree is said to be zero. This means it cannot
+       be shown to be non-zero.
+
+       We return the default value, as we do not know if the 
+       polynomial is constant or not.
+
+    */
+    constantFree(c);
+    return defVal;
+  }
+
+  /* Free the constant corresponding to coefficient */
+  constantFree(c);
+  
+  /* Here the coefficient of degree deg != 0 is shown to be
+     non-zero. Hence, the polynomial is not constant.
+  */
+  return 0;
 }
 
 void polynomialDiv(polynomial_t *quot, polynomial_t *rest, polynomial_t a, polynomial_t b) {
@@ -7996,15 +8533,238 @@ int polynomialGetDegreeAsInt(polynomial_t p) {
   return res;
 }
 
-node *polynomialGetIthCoefficient(polynomial_t p, mpz_t i) {
+/* Try to compute the i-th coefficient c of p^k, fail if this
+   computation is not easy to perform.
+*/
+static inline int __polynomialGetIthCoefficientAsConstantIntIndexPowerCheap(constant_t *c, polynomial_t p, constant_t k, int i) {
+  constant_t ic, mk, t, j, a, b, m, n, r, bin, aPowj, bPowr, prod;
+
+  /* Make compiler happy */
+  bin = NULL;
+  
+  /* Handle stupid inputs */
+  if (p == NULL) return 0;
+  if (k == NULL) return 0;
+  if (i < 0) return 0;
+
+  /* Sparsify the polynomial p */
+  __polynomialSparsify(p);
+
+  /* Try to decompose p into p = x^m * (a + b * x^n) */
+  if (!sparsePolynomialDecomposeTwoMonomials(&a, &m, &b, &n, p->value.sparse))
+    return 0;
+
+  /* Here we have to compute the coefficient of degree i of 
+
+     x^(m * k) * (a + b * x^n)^k
+
+     This means we have to get the coefficient of degree
+
+     t = i - m * k
+
+     of the polynomial 
+
+     (a + b * x^n)^k.
+
+     If t = i - m * k is less than 0, we can simply return 0.
+
+  */
+  ic = constantFromInt(i);
+  mk = constantMul(m, k);
+  t = constantSub(ic, mk);
+
+  /* Check if t is less than 0 */
+  if (!(constantIsPositive(t, 1) || constantIsZero(t, 1))) {
+    /* Here t = i - m * k is less than 0. 
+       
+       Assign 0 to c and return success.
+       
+    */
+    *c = constantFromInt(0);
+    constantFree(ic);
+    constantFree(mk);
+    constantFree(t);
+    constantFree(a);
+    constantFree(m);
+    constantFree(b);
+    constantFree(n);
+    return 1;
+  }
+
+  /* Here t = i - m * k is greater than or equal to 0 
+
+     We have to compute the coefficient of degree t of the polynomial
+
+     (a + b * x^n)^k.
+
+     Since 
+
+     (a + b * x^n)^k = sum_j=0^k bin(k,j) * a^j * b^(k - j) * x^(n * j)
+
+     the coefficient of degree t is 
+
+     * equal to bin(k,j) * a^j * b^(k - j) if t is divisible by n and j = t / n
+     * equal to 0                          if t is not divisible by n.
+
+     We start by computing j = t / n and then test if j is a
+     non-negative integer (hence if t is divisible by n).
+
+  */
+  j = constantDiv(t, n);
+
+  /* Check if j is integer */
+  if (constantIsNonNegativeInteger(j, 0)) {
+    /* The value j = t / n is a non-negative integer. Hence t is divisible by n.
+
+       We have to return c = bin(k,j) * a^j * b^(k - j).
+
+       We first start by computing r = k - j. 
+
+       We then check if r is positive or zero. 
+       In this case we compute and return
+
+       c = bin(k,j) * a^j * b^(k - j).
+
+       Otherwise we return c = 0.
+
+    */
+    r = constantSub(k, j);
+    if (constantIsZero(r, 0) || constantIsPositive(r,0)) {
+      /* Here r >= 0 and we have to return 
+
+	 c = bin(k,j) * a^j * b^r.
+
+	 If we can compute the binomial coefficient bin(k,j)
+	 we use it, otherwise we simply signal failure.
+      */
+      if (constantFromBinomial(&bin, k, j)) {
+	/* We have 
+
+	   bin = bin(k, j).
+	   
+	   Compute 
+
+	   c = bin * a^j * b^r.
+
+	*/
+	aPowj = constantPow(a, j);
+	bPowr = constantPow(b, r);
+	prod = constantMul(aPowj, bPowr);
+	*c = constantMul(bin, prod);
+	constantFree(bin);
+	constantFree(aPowj);
+	constantFree(bPowr);
+	constantFree(prod);
+      } else {
+	/* Signal failure. */
+	constantFree(ic);
+	constantFree(mk);
+	constantFree(t);
+	constantFree(a);
+	constantFree(m);
+	constantFree(b);
+	constantFree(n);
+	constantFree(j);
+	constantFree(r);
+	return 0;
+      }
+    } else {
+      /* Here, r < 0 and we have to return c = 0. */
+      *c = constantFromInt(0);
+    }
+    constantFree(r);
+  } else {
+    /* The value j = t / n is no non-negative integer. Hence t is not
+       divisible by n and the coefficient of degree t of (a + b * x^n)^k is zero. 
+    */
+    *c = constantFromInt(0);
+  }
+
+  /* Free the intermediate values */
+  constantFree(ic);
+  constantFree(mk);
+  constantFree(t);
+  constantFree(a);
+  constantFree(m);
+  constantFree(b);
+  constantFree(n);
+  constantFree(j);
+
+  /* Return success */
+  return 1;
+}
+
+static inline constant_t __polynomialGetIthCoefficientAsConstantIntIndex(polynomial_t p, int i) {
+  int deg;
+  constant_t a, b, res;
+
+  /* Handle stupid input */
+  if (p == NULL) return NULL;
+
+  /* Handle case when i < 0 */
+  if (i < 0) {
+    return constantFromInt(0);
+  }
+
+  /* Handle case when i > degree */
+  deg = polynomialGetDegreeAsInt(p);
+  if ((deg >= 0) && 
+      (i > deg)) {
+    return constantFromInt(0);
+  }
+
+  /* General case */
+  switch (p->type) {
+  case SPARSE:
+    return sparsePolynomialGetIthCoefficientAsConstantIntIndex(p->value.sparse, i);
+    break;
+  case ADDITION:
+  case SUBTRACTION:
+    a = __polynomialGetIthCoefficientAsConstantIntIndex(p->value.pair.g,i);
+    b = __polynomialGetIthCoefficientAsConstantIntIndex(p->value.pair.h,i);
+    if (p->type == ADDITION) {
+      res = constantAdd(a, b);
+    } else {
+      res = constantSub(a, b);
+    }
+    constantFree(a);
+    constantFree(b);
+    return res;
+    break;
+  case NEGATE:
+    a = __polynomialGetIthCoefficientAsConstantIntIndex(p->value.g,i);
+    res = constantNeg(a);
+    constantFree(a);
+    return res;
+    break;
+  case POWER:
+    if (__polynomialGetIthCoefficientAsConstantIntIndexPowerCheap(&res,
+								  p->value.powering.g,
+								  p->value.powering.c,
+								  i)) {
+      return res;
+    }
+    break;
+  default:
+    break;
+  }
+    
+  /* Fall-back case */
+  __polynomialSparsify(p);
+  return sparsePolynomialGetIthCoefficientAsConstantIntIndex(p->value.sparse, i);
+}
+
+static inline constant_t __polynomialGetIthCoefficientAsConstant(polynomial_t p, mpz_t i) {
   mpz_t deg;
+  signed long int t, ttt;
+  int tt;
 
   /* Handle stupid input */
   if (p == NULL) return NULL;
 
   /* Handle case when i < 0 */
   if (mpz_sgn(i) < 0) {
-    return addMemRef(makeConstantInt(0));
+    return constantFromInt(0);
   }
 
   /* Handle case when i > degree */
@@ -8013,58 +8773,61 @@ node *polynomialGetIthCoefficient(polynomial_t p, mpz_t i) {
   if ((mpz_sgn(deg) >= 0) && 
       (mpz_cmp(i,deg) > 0)) {
     mpz_clear(deg);
-    return addMemRef(makeConstantInt(0));
+    return constantFromInt(0);
   }
-  
+
+  /* Check if index i holds on a machine int */
+  if (mpz_fits_slong_p(i)) {
+    t = mpz_get_si(i);
+    tt = (int) t;
+    ttt = (signed long int) tt;
+    if (ttt == t) {
+      /* Here i holds on a signed long int and is equal t, which is
+	 equal to tt. 
+      */
+      return __polynomialGetIthCoefficientAsConstantIntIndex(p, tt);
+    }
+  }
+
   /* General case */
   __polynomialSparsify(p);
-  return sparsePolynomialGetIthCoefficient(p->value.sparse, i);
+  return sparsePolynomialGetIthCoefficientAsConstant(p->value.sparse, i);
+}
+
+node *polynomialGetIthCoefficient(polynomial_t p, mpz_t i) {
+  constant_t c;
+  node *res;
+
+  /* Handle stupid inputs */
+  if (p == NULL) return NULL;
+
+  /* Get coefficient as a constant */
+  c = __polynomialGetIthCoefficientAsConstant(p, i);
+
+  /* Convert to an expression */
+  res = addMemRef(constantToExpression(c));
+  constantFree(c);
+
+  /* Return the result */
+  return res;
 }
 
 node *polynomialGetIthCoefficientIntIndex(polynomial_t p, int i) {
-  int deg;
+  constant_t c;
+  node *res;
 
-  /* Handle stupid input */
+  /* Handle stupid inputs */
   if (p == NULL) return NULL;
 
-  /* Handle case when i < 0 */
-  if (i < 0) {
-    return addMemRef(makeConstantInt(0));
-  }
+  /* Get coefficient as a constant */
+  c = __polynomialGetIthCoefficientAsConstantIntIndex(p, i);
 
-  /* Handle case when i > degree */
-  deg = polynomialGetDegreeAsInt(p);
-  if ((deg >= 0) && 
-      (i > deg)) {
-    return addMemRef(makeConstantInt(0));
-  }
-  
-  /* General case */
-  __polynomialSparsify(p);
-  return sparsePolynomialGetIthCoefficientIntIndex(p->value.sparse, i);
-}
+  /* Convert to an expression */
+  res = addMemRef(constantToExpression(c));
+  constantFree(c);
 
-static inline constant_t __polynomialGetIthCoefficientAsConstantIntIndex(polynomial_t p, int i) {
-  int deg;
-
-  /* Handle stupid input */
-  if (p == NULL) return NULL;
-
-  /* Handle case when i < 0 */
-  if (i < 0) {
-    return constantFromInt(0);
-  }
-
-  /* Handle case when i > degree */
-  deg = polynomialGetDegreeAsInt(p);
-  if ((deg >= 0) && 
-      (i > deg)) {
-    return constantFromInt(0);
-  }
-  
-  /* General case */
-  __polynomialSparsify(p);
-  return sparsePolynomialGetIthCoefficientAsConstantIntIndex(p->value.sparse, i);
+  /* Return the result */
+  return res;
 }
 
 int polynomialGetCoefficients(node ***coeffs, unsigned int *deg, polynomial_t p) {
@@ -8090,7 +8853,7 @@ static inline node *__polynomialGetExpressionAnyForm(polynomial_t p) {
   /* General case */
   switch (p->type) {
   case SPARSE:
-    return sparsePolynomialGetExpression(p->value.sparse, 0);
+    return sparsePolynomialGetExpression(p->value.sparse, 0); /* This must be Horner form */
     break;
   case ADDITION:
     return addMemRef(makeAdd(__polynomialGetExpressionAnyForm(p->value.pair.g),
@@ -8119,7 +8882,7 @@ static inline node *__polynomialGetExpressionAnyForm(polynomial_t p) {
   return NULL;
 }
 
-node *polynomialGetExpression(polynomial_t p) {
+node *polynomialGetExpressionExplicit(polynomial_t p) {
 
   /* Handle stupid input */
   if (p == NULL) return NULL;
@@ -8138,6 +8901,27 @@ node *polynomialGetExpression(polynomial_t p) {
 				       (p->outputType == CANONICAL_FORM));
 }
 
+node *polynomialGetExpression(polynomial_t p) {
+  node *res;
+
+  /* Handle stupid input */
+  if (p == NULL) return polynomialGetExpressionExplicit(p);
+
+  /* Try to build a lazy memrefed expression */
+  res = addMemRefEvenOnNull(NULL);
+  if (res != NULL) {
+    if (res->nodeType == MEMREF) {
+      res->polynomialRepresentation = polynomialFromCopy(p);
+      return res;
+    } else {
+      freeThing(res);
+    }
+  }
+
+  /* Could not create a lazy memrefed expression */
+  return polynomialGetExpressionExplicit(p);
+}
+
 void polynomialFPrintf(FILE *fd, polynomial_t p) {
   node *t;
 
@@ -8151,7 +8935,7 @@ void polynomialFPrintf(FILE *fd, polynomial_t p) {
      Can be optimized.
 
   */
-  t = polynomialGetExpression(p);
+  t = polynomialGetExpressionExplicit(p);
   sollyaFprintf(fd, "%b", t);
   freeThing(t);
 }
@@ -8170,7 +8954,7 @@ char *polynomialToString(polynomial_t p) {
      Can be optimized.
 
   */
-  t = polynomialGetExpression(p);
+  t = polynomialGetExpressionExplicit(p);
   size = sollya_snprintf(staticStr,8,"%b",t);
   if (size < 0) {
     freeThing(t);
@@ -8404,41 +9188,6 @@ static inline int __polynomialCheapCheckConstantZero(polynomial_t p) {
     break;
   case POWER:
     return __polynomialCheapCheckConstantZero(p->value.powering.g);
-    break;
-  }
-  return 0;
-}
-
-static inline int __polynomialCheapCheckConstantOne(polynomial_t p) {
-  
-  /* Handle stupid inputs */
-  if (p == NULL) return 0;
-  
-  /* General case */
-  switch (p->type) {
-  case SPARSE:
-    return sparsePolynomialIsConstantOne(p->value.sparse, 0);
-    break;
-  case ADDITION:
-  case SUBTRACTION:
-    /* We don't know easily */
-    return 0;
-    break;
-  case MULTIPLICATION:
-    return (__polynomialCheapCheckConstantOne(p->value.pair.g) &&
-	    __polynomialCheapCheckConstantOne(p->value.pair.h));
-    break;
-  case NEGATE:
-    /* We don't know easily */
-    return 0;    
-    break;
-  case COMPOSITION:
-    /* We don't know easily */
-    return 0;    
-    break;
-  case POWER:
-    if (constantIsZero(p->value.powering.c,0)) return 1;
-    return __polynomialCheapCheckConstantOne(p->value.powering.g);
     break;
   }
   return 0;
