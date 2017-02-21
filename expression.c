@@ -4522,6 +4522,7 @@ int containsNonDifferentiableSubfunctions(node *tree) {
       return containsNonDifferentiableSubfunctions(tree->child1);
     else return 1;
     break;
+  case NEG:
   case LIBRARYFUNCTION:
   case PROCEDUREFUNCTION:
     return containsNonDifferentiableSubfunctions(tree->child1);
