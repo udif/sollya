@@ -532,7 +532,6 @@ uint64_t hashThingInnerst(node *tree) {
   case HOPITALRECURSDEREF:
     break;
     /* Unary "functions" : recursion on child1 */
-  case UNARY_BASE_FUNC:
   case NEG:
   case NOPARG:
   case PRINTHEXA:
@@ -602,6 +601,11 @@ uint64_t hashThingInnerst(node *tree) {
   case TAIL:
   case LENGTH:
   case OBJECTNAME:
+    hash = hashCombine(hash, hashThing(tree->child1));
+    break;
+    /* Case of a unary base function: we recurse on its baseFunctionCode and its child */
+  case UNARY_BASE_FUNC:
+    hash = hashCombine(hash, hashInt((int) (tree->baseFun->baseFunctionCode)));
     hash = hashCombine(hash, hashThing(tree->child1));
     break;
     /* Binary "functions" : recursion on child1 and child2 */
