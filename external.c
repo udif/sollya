@@ -1,14 +1,20 @@
 /*
 
-  Copyright 2006-2015 by
+  Copyright 2006-2016 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
 
   and by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   Contributors Ch. Lauter, S. Chevillard
 
@@ -17,7 +23,7 @@
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
-  particularily targeted to the automatized implementation of
+  particularly targeted to the automated implementation of
   mathematical floating-point libraries (libm). Amongst other features,
   it offers a certified infinity norm, an automatic polynomial
   implementer and a fast Remez algorithm.
@@ -132,6 +138,7 @@ char *evaluateStringAsBashCommand(char *command, char *input) {
       */
       deferSignalHandling();
       fflush(NULL);
+      parserFlushInput();
       resumeSignalHandling();
       if ((pid = fork()) == -1) {
 	/* Error forking */
@@ -268,6 +275,7 @@ char *evaluateStringAsBashCommand(char *command, char *input) {
 
   deferSignalHandling();
   fflush(NULL);
+  parserFlushInput();
   resumeSignalHandling();
 
   return res;
@@ -413,6 +421,10 @@ void externalPlot(char *library, mpfr_t a, mpfr_t b, mp_prec_t samplingPrecision
   mpfr_clear(ulp);
   mpfr_clear(min_value);
 
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
   if ((name==NULL) || (type==PLOTFILE)) {
     if (fork()==0) {
       if (daemon(1,1) == 0) {
@@ -422,8 +434,10 @@ void externalPlot(char *library, mpfr_t a, mpfr_t b, mp_prec_t samplingPrecision
 	  exit(1);
 	} else {
 	  wait(NULL);
+	  sleep(1);
 	  remove(gplotname);
 	  remove(dataname);
+	  sleep(1);
 	  exit(0);
 	}
       } else {
@@ -434,11 +448,15 @@ void externalPlot(char *library, mpfr_t a, mpfr_t b, mp_prec_t samplingPrecision
 	  exit(1);
 	} else {
 	  wait(NULL);
+	  sleep(2);
 	  exit(0);
 	}	  
       }
     }
-    else wait(NULL);
+    else {
+      wait(NULL);
+      sleep(1);
+    }
   }
   else { /* Case we have an output: no daemon */
     if (fork()==0) {
@@ -452,9 +470,15 @@ void externalPlot(char *library, mpfr_t a, mpfr_t b, mp_prec_t samplingPrecision
 	remove(gplotname);
 	remove(dataname);
       }
+      sleep(1);
     }
   }
-
+  wait(NULL);
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
+  
   safeFree(gplotname);
   safeFree(dataname);
   safeFree(outputname);

@@ -1,5 +1,5 @@
 SUBDIRS = doc tests-tool tests-lib
-EXTRA_DIST = sollya.h libsollyaexample.c externalfun.c externalproc.c 
+EXTRA_DIST = externalfun.c externalproc.c sollya.h2m sollya.1 sollya.map
 
 AM_YFLAGS = -d
 AM_LFLAGS = -o$(LEX_OUTPUT_ROOT).c
@@ -13,101 +13,24 @@ parser.h \
 internparser.h \
 lexer.c \
 minilexer.c \
-internlexer.c 
-
-bin_PROGRAMS = sollya
-sollya_SOURCES = \
-sollya.h \
-mpfi-compat.c \
-mpfi-compat.h \
-hooks.c \
-hooks.h \
-hash.c \
-hash.h \
-polynomials.c \
-polynomials.h \
-sollya-messaging.h \
-sollya-messages.h \
-sollya-messaging.c \
-bitfields.h \
-bitfields.c \
-sollya-library-wrappers.c \
-sollya-library-wrappers.h \
-printf.c \
-printf.h \
-internparser.y \
-miniparser.y \
-parser.y \
-internlexer.l \
-lexer.l \
-minilexer.l \
-help.h \
-assignment.c \
-assignment.h \
-autodiff.c \
-autodiff.h \
-base-functions.c \
-base-functions.h \
-chain.c \
-chain.h \
-double.c \
-double.h \
-execute.c \
-execute.h \
-expression.c \
-expression.h \
-external.c \
-external.h \
-general.c \
-general.h \
-signalhandling.c \
-signalhandling.h \
-implement.c \
-implement.h \
-implementconst.c \
-implementconst.h \
-infnorm.c \
-infnorm.h \
-integral.c \
-integral.h \
-library.c \
-library.h \
-main.c \
-main.h \
-plot.c \
-plot.h \
-proof.c \
-proof.h \
-fpminimax.cpp \
-fpminimax.h \
-remez.c \
-remez.h \
-match.c \
-match.h \
-taylor.c \
-taylor.h \
-taylorform.c \
-taylorform.h \
-chebyshevform.c \
-chebyshevform.h \
-chebyshevformaux.c \
-chebyshevformaux.h \
-supnorm.c \
-supnorm.h \
-sturm.c \
-sturm.h \
-worstcase.c \
-worstcase.h \
-xml.c \
-xml.h 
-sollya_CFLAGS = $(AM_CFLAGS)
-sollya_CXXFLAGS = $(AM_CXXFLAGS)
+internlexer.c
 
 include_HEADERS = sollya.h sollya-messages.h
 
-lib_LTLIBRARIES     = libsollya.la
+lib_LTLIBRARIES = libsollya.la
+
+libsollya_la_LT_INFO = -version-info 5:0:0
+
+libsollya_la_LD_VERSION_SCRIPT =
+if HAVE_LD_VERSION_SCRIPT
+  libsollya_la_LD_VERSION_SCRIPT += -Wl,--version-script=$(top_srcdir)/sollya.map
+endif
+
+
 libsollya_la_SOURCES = \
 sollya.h \
+base-functions.c \
+base-functions.h \
 mpfi-compat.h \
 mpfi-compat.c \
 hash.c \
@@ -132,6 +55,7 @@ internlexer.l \
 lexer.l \
 minilexer.l \
 help.h \
+version.h \
 assignment.c \
 assignment.h \
 autodiff.c \
@@ -166,7 +90,9 @@ plot.c \
 plot.h \
 proof.c \
 proof.h \
-fpminimax.cpp \
+fplll_wrapper.cpp \
+fplll_wrapper.h \
+fpminimax.c \
 fpminimax.h \
 remez.c \
 remez.h \
@@ -187,13 +113,17 @@ taylor.h \
 worstcase.c \
 worstcase.h \
 xml.c \
-xml.h 
+xml.h
 
-libsollya_la_LDFLAGS = -version-info 5:0:0 $(AM_LDFLAGS)
+bin_PROGRAMS = sollya
+sollya_SOURCES = main.c
 
-LIBTOOL_DEPS = @LIBTOOL_DEPS@
-libtool: $(LIBTOOL_DEPS)
-	$(SHELL) ./config.status --recheck
+sollya_LDADD = $(lib_LTLIBRARIES)
+
+libsollya_la_LDFLAGS = \
+	$(libsollya_la_LT_INFO) \
+	$(libsollya_la_LD_VERSION_SCRIPT) \
+	$(AM_LDFLAGS)
 
 check-lib: $(BUILT_SOURCES)
 	@fail= failcom='exit 1'; \
@@ -222,3 +152,29 @@ check-tool: $(BUILT_SOURCES)
 	|| eval $$failcom; \
 	$(MAKE) $(AM_MAKEFLAGS) check-am || exit 1; \
 	test -z "$$fail"
+
+man_MANS = sollya.1
+
+if HAVE_HELP2MAN
+
+AM_H2MFLAGS = \
+	--locale=C.UTF-8 \
+	--libtool \
+	--no-info
+
+# Short descriptions for manpages
+sollya_DESCRIPTION =  "tool environment for safe floating-point code development -- command-line interface"
+
+sollyaman_verbose = $(sollyaman_verbose_@AM_V@)
+sollyaman_verbose_ = $(sollyaman_verbose_@AM_DEFAULT_V@)
+sollyaman_verbose_0 = @echo "  H2M      "$@;
+
+sollya.1: sollya sollya.h2m
+	 $(sollyaman_verbose) SOLLYA_BANNER_OFF=YES $(HELP2MAN) \
+			-s 1 \
+			$(AM_H2MFLAGS) \
+			-I $(top_srcdir)/sollya.h2m \
+			-n $(sollya_DESCRIPTION) \
+			-o $@ \
+		$(top_builddir)/$<
+endif

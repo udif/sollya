@@ -3,10 +3,16 @@
 # Skeleton initially generated with autoscan
 AC_PREREQ(2.59)
 AC_INIT([sollya], [git-devel], [sollya-devl@lists.gforge.inria.fr])
+AC_CONFIG_MACRO_DIR([m4])  # To please autoconf. See c8fd07aa1d2bd54f8c1b519052849aed1ec39663
+AC_CONFIG_AUX_DIR([build-aux]) # Put auxiliary files of autoconf into a specific directory
 AC_CONFIG_SRCDIR([sollya-library-wrappers.h]) # Checks that we are really trying to configure Sollya and not something else...
 AC_CONFIG_HEADER([config.h])
 AM_INIT_AUTOMAKE([1.6 no-define dist-zip dist-bzip2])
+AM_MAINTAINER_MODE([]) # Disables automatic call to ./configure after a modification has been made to configure.ac, Makefile.am, etc.
+                       # This simplifies the life of Debian maintainers when they apply patches.
+                       # The default behavior (automatic call to ./configure when necessary), that is probably desired for every-day developers is achieved by passing the option --enable-maintainer-mode to configure.
 
+m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES([yes])]) # On systems with a recent version of automake, produces a more synthetic output when compiling
 
 # Checks for programs.
 AC_PROG_YACC
@@ -39,8 +45,47 @@ AC_PROG_MKDIR_P
 AC_LIBTOOL_DLOPEN
 LT_INIT([dlopen shared])   # AC_PROG_RANLIB is superseeded by LT_INIT
 AC_SUBST(LIBTOOL_DEPS)
-AC_CONFIG_MACRO_DIR([m4])  # To please autoconf. See c8fd07aa1d2bd54f8c1b519052849aed1ec39663
 AC_SUBST(AR_FLAGS, "cr")   # To prevent a warning on some Ubuntu. See fbb8016beff7b45734e53ef8b80d2c306334c248
+AC_PATH_PROG([HELP2MAN],[help2man],[no])
+AM_CONDITIONAL([HAVE_HELP2MAN], [test "x$HELP2MAN" != "xno"])
+
+#Checking for pdflatex with the required packages
+AC_PATH_PROG([PDFLATEX],[pdflatex],[no])
+if test "x$PDFLATEX" != "xno"
+then
+  AC_MSG_CHECKING([that pdflatex comes with the necessary packages])
+  rm -rf .tmp_sollya_ac_pdflatex
+  mkdir .tmp_sollya_ac_pdflatex
+  cd .tmp_sollya_ac_pdflatex
+  echo "\documentclass@<:@a4paper@:>@{article}" > conftest.tex
+  echo "\usepackage@<:@T1@:>@{fontenc}" >> conftest.tex
+  echo "\usepackage@<:@utf8@:>@{inputenc}" >> conftest.tex
+  echo "\usepackage@<:@english@:>@{babel}" >> conftest.tex
+  echo "\usepackage@<:@naturalnames@:>@{hyperref}" >> conftest.tex
+  echo "\usepackage{fullpage}" >> conftest.tex
+  echo "\usepackage{xspace}" >> conftest.tex
+  echo "\usepackage{amssymb}" >> conftest.tex
+  echo "\usepackage{fancyvrb}" >> conftest.tex
+  echo "\usepackage{cmap}" >> conftest.tex
+  echo "\usepackage{lmodern}" >> conftest.tex
+  echo "\usepackage{color}" >> conftest.tex
+  echo "\usepackage{tocloft}" >> conftest.tex
+  echo "\begin{document}" >> conftest.tex
+  echo "Test" >> conftest.tex
+  echo "\end{document}" >> conftest.tex
+  PDFLATEX_WITH_PACKAGES="no"
+  $PDFLATEX -interaction=batchmode conftest.tex 2>&1 1>/dev/null && PDFLATEX_WITH_PACKAGES="$PDFLATEX"
+  PDFLATEX="$PDFLATEX_WITH_PACKAGES"
+  cd ..
+  rm -rf .tmp_sollya_ac_pdflatex
+fi
+if test "x$PDFLATEX" != "xno"
+then
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+AM_CONDITIONAL([HAVE_PDFLATEX], [test "x$PDFLATEX" != "xno"])
 
 
 
@@ -290,9 +335,11 @@ fi
 
 # Save user flags and set flags given by configure for the rest of the tests
 USER_CFLAGS="$CFLAGS"
+USER_CXXFLAGS="$CXXFLAGS"
 USER_CPPFLAGS="$CPPFLAGS"
 USER_LDFLAGS="$LDFLAGS"
 CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
 CPPFLAGS="$AM_CPPFLAGS $USER_CPPFLAGS"
 LDFLAGS="$AM_LDFLAGS $USER_LDFLAGS"
 export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$SO_LIB_PATH"
@@ -349,10 +396,38 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <libxml/xmlreader.h>]],
 #Special check for fplll
 AC_LANG_PUSH([C++])
 
-FPLLLSPECIALINCLUDE="no"
-FPLLLISREALLIB="no"
+#Check for -std=c++11 or -std=gnu++11
+CXXFLAGS="$AM_CXXFLAGS -std=c++11 $USER_CXXFLAGS"
+AC_MSG_CHECKING([for -std=c++11 or -std=gnu++11 support])
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+                  [
+                     AC_MSG_RESULT(yes)
+                     STDCXX11="-std=c++11"
+                  ],
+                  [
+		     CXXFLAGS="$AM_CXXFLAGS -std=gnu++11 $USER_CXXFLAGS"
+		     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+                     		       [
+                                          AC_MSG_RESULT(yes)
+					  STDCXX11="-std=gnu++11"
+				       ],
+				       [
+				          AC_MSG_RESULT(no)
+					  STDCXX11=""
+				       ])
+		  ])
 
-FPLLL_PROG=`printf "\
+# We currently have 4 parameters that can take two values and depending on the version of fplll and g++, a given combination of them might work or not:
+#  - include <fplll.h> or <fplll/fplll.h>
+#  - link with -lfplll flag or not
+#  - use -std=c+11 or not
+#  - use the old or new API of fplll
+# It seems reasonable to filter the 16 possible cases by noticing that the the necessity of including the -std option is quite recent, whereas the include <fplll/fplll.h> actually corresponds to fairly old versions of fplll. Also, the compilation with -lfplll is required for quite a while now.
+# We first assume a relatively recent vers of fplll: trying include <fplll.h> and linking with -lfplll, we explore the 4 remaining possibilities.
+# If none of these possibilities worked, we assume a fairly old version of fplll: trying the old API and without the -std option, we explore the 3 remaining possibilitie.
+# If nothing worked of these 7 possibilities, we give up.
+
+FPLLL_PROGV3=`printf "\
   ZZ_mat<mpz_t> *M; Z_NR<mpz_t>  zval; mpz_t mpzval; wrapper *LLLwrapper; int i,j;\n\
   mpz_init(mpzval);\n\
   M = new ZZ_mat<mpz_t>(3, 3);\n\
@@ -366,6 +441,20 @@ FPLLL_PROG=`printf "\
   LLLwrapper = new wrapper(M);\n\
   LLLwrapper->LLL();\
 "`
+FPLLL_PROG=`printf "\
+  ZZ_mat<mpz_t> *M; Z_NR<mpz_t>  zval; mpz_t mpzval; int i,j;\n\
+  mpz_init(mpzval);\n\
+  M = new ZZ_mat<mpz_t>(3, 3);\n\
+  for(i=0;i<=2;i++) {\n\
+    for(j=0;j<=2;j++) {\n\
+      mpz_set_ui(mpzval, (i+1)*(j+2));\n\
+      zval = mpzval;\n\
+      (*M)@<:@i@:>@@<:@j@:>@ = zval;\n\
+    }\n\
+  }\n\
+  lll_reduction(*M);\
+"`
+
 FPLLL_NORMAL_HEADER=`printf "\
   #include <stdlib.h>\n\
   #include <fplll.h>\n\
@@ -378,56 +467,122 @@ FPLLL_SPECIAL_HEADER=`printf "\
   #include <gmp.h>\
 "`
 
-AC_MSG_CHECKING([if fplll is a real library to be linked in])
-OLD_LIBS="$LIBS"; LIBS="-lfplll $LIBS"
+FPLLLSPECIALINCLUDE="no"
+FPLLLISREALLIB="no"
+FPLLLCXX11="no"
+FPLLLMODERNAPI="no"
+
+AC_MSG_CHECKING([for a suitable installation of fplll])
+OLD_LIBS="$LIBS";
+
+LIBS="-lfplll $LIBS";
+CXXFLAGS="$AM_CXXFLAGS $STDCXX11 $USER_CXXFLAGS"
 AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER]], [[$FPLLL_PROG]])],
                [
+                  FPLLLSPECIALINCLUDE="no"
                   FPLLLISREALLIB="yes"
+                  FPLLLCXX11="yes"
+                  FPLLLMODERNAPI="yes"
 		  AC_MSG_RESULT(yes)
                ],
-               [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_SPECIAL_HEADER]], [[$FPLLL_PROG]])],
-                               [
-                                 FPLLLISREALLIB="yes"
-                                 FPLLLSPECIALINCLUDE="yes"
-             		         AC_MSG_RESULT(yes)
-                               ],
-              	               [
-                                 LIBS="$OLD_LIBS"
-                                 AC_MSG_RESULT(no)
-              	               ])
-               ])
-
-if test "x${FPLLLISREALLIB}y" = "xnoy"
-then
-  AC_MSG_CHECKING([for fplll support, fplll being just a header file])
-  AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER]], [[$FPLLL_PROG]])],
-                 [AC_MSG_RESULT(yes)],
-                 [
-                   AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_SPECIAL_HEADER]], [[$FPLLL_PROG]])],
-                                  [
-                                    FPLLLSPECIALINCLUDE="yes"
-                                    AC_MSG_RESULT(yes)
-                                  ],
-                                  [AC_MSG_ERROR([fplll unusable])])
-                 ])
-fi
-
-if test "x${FPLLLISREALLIB}y" = "xyesy"
-then
-  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""linkage with -lfplll is compatible. Header file "
-else
-  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""linkage with -lfplll is not compatible. Header file "
-fi
+  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER]], [[$FPLLL_PROGV3]])],
+                  [
+                     FPLLLSPECIALINCLUDE="no"
+                     FPLLLISREALLIB="yes"
+                     FPLLLCXX11="yes"
+                     FPLLLMODERNAPI="no"
+		     AC_MSG_RESULT(yes)
+		  ],
+    [CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
+     AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER]], [[$FPLLL_PROGV3]])],
+                                     [
+                                        FPLLLSPECIALINCLUDE="no"
+                                        FPLLLISREALLIB="yes"
+                                        FPLLLCXX11="no"
+                                        FPLLLMODERNAPI="no"
+                                        AC_MSG_RESULT(yes)
+                                     ],
+      [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER]], [[$FPLLL_PROG]])],
+                                       [
+                                          FPLLLSPECIALINCLUDE="no"
+                                          FPLLLISREALLIB="yes"
+                                          FPLLLCXX11="no"
+                                          FPLLLMODERNAPI="yes"
+                                          AC_MSG_RESULT(yes)
+                                       ],
+        [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_SPECIAL_HEADER]], [[$FPLLL_PROGV3]])],
+                                         [
+                                            FPLLLSPECIALINCLUDE="yes"
+                                            FPLLLISREALLIB="yes"
+                                            FPLLLCXX11="no"
+                                            FPLLLMODERNAPI="no"
+                                            AC_MSG_RESULT(yes)
+                                         ],
+          [LIBS="$OLD_LIBS"
+	   AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_SPECIAL_HEADER]], [[$FPLLL_PROGV3]])],
+                                           [
+                                              FPLLLSPECIALINCLUDE="yes"
+                                              FPLLLISREALLIB="no"
+                                              FPLLLCXX11="no"
+                                              FPLLLMODERNAPI="no"
+                                              AC_MSG_RESULT(yes)
+                                           ],
+            [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER]], [[$FPLLL_PROGV3]])],
+                                             [
+                                                FPLLLSPECIALINCLUDE="no"
+                                                FPLLLISREALLIB="no"
+                                                FPLLLCXX11="no"
+                                                FPLLLMODERNAPI="no"
+                                                AC_MSG_RESULT(yes)
+                                             ],
+                                             [AC_MSG_RESULT(no)]
+            )]
+          )]
+        )]
+      )]
+    )]
+  )]
+)
 
 if test "x${FPLLLSPECIALINCLUDE}y" = "xyesy"
 then
   FPLLL_GOOD_HEADER="$FPLLL_SPECIAL_HEADER"
   AC_DEFINE([HAVE_SPECIAL_FPLLL_INCLUDE],[1],[Define for determining a special version of FPLLL])
-  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""in a subdirectory of the include directory (Debian-like)."
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""fplll.h lies inside a subdirectory of the include directory (Debian-like), "
 else
   FPLLL_GOOD_HEADER="$FPLLL_NORMAL_HEADER"
   AC_DEFINE([HAVE_SPECIAL_FPLLL_INCLUDE],[0],[Define for determining a special version of FPLLL])
-  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""directly in include directory."
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""fplll.h lies directly in the include directory, "
+fi
+
+
+if test "x${FPLLLISREALLIB}y" = "xyesy"
+then
+  LIBS="-lfplll $OLD_LIBS"
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""linkage with -lfplll is compatible, "
+else
+  LIBS="$OLD_LIBS"
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""linkage with -lfplll is not compatible, "
+fi
+
+if test "x${FPLLLCXX11}y" = "xyesy"
+then
+  AM_CXXFLAGS="$AM_CXXFLAGS $STDCXX11"
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""-std option is passed (""$STDCXX11""), "
+else
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""no -std option is passed, "
+fi
+CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
+
+if test "x${FPLLLMODERNAPI}y" = "xyesy"
+then
+  FPLLL_GOOD_PROG="$FPLLL_PROG"
+  AC_DEFINE([HAVE_FPLLL_OLD_API],[0],[Define for determining what API to use with FPLLL])
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""using standard API."
+else
+  FPLLL_GOOD_PROG="$FPLLL_PROGV3"
+  AC_DEFINE([HAVE_FPLLL_OLD_API],[1],[Define for determining what API to use with FPLLL])
+  FPLLLVERSIONSTRING="$FPLLLVERSIONSTRING""using the FPLLL_V3_COMPAT API."
 fi
 
 AC_DEFINE_UNQUOTED([HAVE_FPLLL_VERSION_STRING],["$FPLLLVERSIONSTRING"],[Define a kind of a version string for FPLLL])
@@ -456,7 +611,7 @@ AC_MSG_CHECKING([if libfplll is found at runtime])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[ #undef malloc
                                   #undef realloc
                                   $FPLLL_GOOD_HEADER]],
-                               [[$FPLLL_PROG]])
+                               [[$FPLLL_GOOD_PROG]])
               ],
               [AC_MSG_RESULT(yes)],
               [AC_MSG_WARN([libfplll is found at compile time but not at run time. Checking /etc/ld.so.conf and running ldconfig could fix the problem.])])
@@ -472,7 +627,7 @@ AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
                   [
                      AC_MSG_RESULT(yes)
                      AM_CFLAGS="$AM_CFLAGS -fPIC"
-		     CFLAGS="$AM_CFLAGS -fPIC $USER_CFLAGS"
+		     CFLAGS="$AM_CFLAGS $USER_CFLAGS"
                   ],
                   [
                      AC_MSG_RESULT(no)
@@ -541,6 +696,8 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdint.h>]],
                                ])
               ])
 
+# Checks for linker script support:
+gl_LD_VERSION_SCRIPT
 
 # Checks for header files.
 AC_FUNC_ALLOCA
@@ -629,8 +786,7 @@ LDFLAGS="$USER_LDFLAGS"
 
 
 # The following two lines are supposed to fix bug #17197.
-SRC_DIR=$(if readlink -f "${srcdir}" > /dev/null 2>&1; then readlink -f "${srcdir}"; else echo "${srcdir}"; fi)
-AM_CPPFLAGS="-I$SRC_DIR $AM_CPPFLAGS"
+AM_CPPFLAGS="-I\${abs_top_srcdir} $AM_CPPFLAGS"
 
 AC_SUBST(AM_CPPFLAGS)
 AC_SUBST(AM_CFLAGS)

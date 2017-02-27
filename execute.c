@@ -29,7 +29,7 @@
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
-  particularily targeted to the automatized implementation of
+  particularly targeted to the automated implementation of
   mathematical floating-point libraries (libm). Amongst other features,
   it offers a certified infinity norm, an automatic polynomial
   implementer and a fast Remez algorithm.
@@ -269,6 +269,7 @@ int parseStringCheckExcessCharacters(char *str) {
   for (curr=str; *curr != '\0'; curr++) {
     if (!((*curr == ' ') ||
 	  (*curr == '\n') ||
+	  (*curr == '\r') ||
 	  (*curr == '\t'))) return 0;
   }
 
@@ -7461,7 +7462,7 @@ char *sRawPrintThingInner(node *tree, int forceDyadic) {
     break;
   case MATCHELEMENT:
     res = concatAndFree(sRawPrintThingInner(tree->child1, forceDyadic),newString(" : {\n"));
-    curr = ((node *) (tree->arguments->value))->arguments;
+    curr = tree->arguments;
     while (curr != NULL) {
       res = concatAndFree(res, sRawPrintThingInner((node *) (curr->value), forceDyadic));
       res = concatAndFree(res, newString(";\n"));
@@ -18103,6 +18104,8 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
 }
 
 int isEqualThingEnhanced(node *tree, node *tree2, int simplify) {
+  int equal;
+  
   if (tree == NULL) return 0;
   if (tree2 == NULL) return 0;
   if (tree == tree2) {
@@ -18121,8 +18124,13 @@ int isEqualThingEnhanced(node *tree, node *tree2, int simplify) {
       break;
     }
   }
-  if (simplify) return isEqualThing(tree, tree2);
-  return isEqualThingNoPoly(tree, tree2);
+  if (simplify) {
+    equal = isEqualThing(tree, tree2);
+  } else {
+    equal = isEqualThingNoPoly(tree, tree2);
+  }
+
+  return equal;
 }
 
 int isCorrectlyTypedBaseSymbol(node *tree) {
@@ -22085,6 +22093,17 @@ node *evaluateThingInnerst(node *tree) {
       mpfr_clear(b);
       sollya_mpfi_clear(tempIA);
       sollya_mpfi_clear(tempIC);
+    } else {
+      if (accessThruMemRef(copy->child1)->nodeType == CONSTANT) {
+	if (!mpfr_nan_p(*((accessThruMemRef(copy->child1))->value))) {
+	  mpfr_init2(a, mpfr_get_prec(*((accessThruMemRef(copy->child1))->value)));
+	  mpfr_neg(a, *((accessThruMemRef(copy->child1))->value), GMP_RNDN); /* exact */
+	  tempNode = makeConstant(a);
+	  mpfr_clear(a);
+	  freeThing(copy);
+	  copy = tempNode;
+	}
+      }
     }
     break;
   case UNARY_BASE_FUNC:
@@ -22243,6 +22262,7 @@ node *evaluateThingInnerst(node *tree) {
       }
     }
     break;
+
   case LIBRARYFUNCTION:
     copy->libFun = tree->libFun;
     copy->libFunDeriv = tree->libFunDeriv;
@@ -22822,7 +22842,7 @@ node *evaluateThingInnerst(node *tree) {
 		  }
 		}
                 resC = ((mpfr_cmp(a,b) < 0) && (!mpfr_unordered_p(a,b)));
-		resG = mpfr_number_p(b);
+		resG = mpfr_number_p(b) || ((resB == 2) && mpfr_inf_p(b));
 		resH = (mpfr_number_p(a) && mpfr_number_p(b));
                 if ((resA == 1) || (resB == 1)) {
                   if (resC) {
@@ -22928,7 +22948,7 @@ node *evaluateThingInnerst(node *tree) {
 		  }
 		}
                 resC = ((mpfr_cmp(a,b) < 0) && (!mpfr_unordered_p(a,b)));
-		resG = mpfr_number_p(b);
+		resG = mpfr_number_p(b) || ((resB == 2) && mpfr_inf_p(b));
 		resH = (mpfr_number_p(a) && mpfr_number_p(b));
                 if ((resA == 1) || (resB == 1)) {
                   if (resC) {
@@ -23041,7 +23061,7 @@ node *evaluateThingInnerst(node *tree) {
 		  }
 		}
                 resC = ((mpfr_cmp(a,b) < 0) || (mpfr_unordered_p(a,b)));
-		resG = mpfr_number_p(b);
+		resG = mpfr_number_p(b) || ((resB == 2) && mpfr_inf_p(b));
 		resH = (mpfr_number_p(a) && mpfr_number_p(b));
                 if ((resA == 1) || (resB == 1)) {
                   if (resC) {
@@ -23147,7 +23167,7 @@ node *evaluateThingInnerst(node *tree) {
 		  }
 		}
                 resC = ((mpfr_cmp(a,b) < 0) || (mpfr_unordered_p(a,b)));
-		resG = mpfr_number_p(b);
+		resG = mpfr_number_p(b) || ((resB == 2) && mpfr_inf_p(b));
 		resH = (mpfr_number_p(a) && mpfr_number_p(b));
                 if ((resA == 1) || (resB == 1)) {
                   if (resC) {
@@ -26375,7 +26395,7 @@ node *evaluateThingInnerst(node *tree) {
       if (evaluateThingToRange(a,b,copy->child2)) {
 	mpfr_init2(c,tools_precision);
 	if (timingString != NULL) pushTimeCounter();
-	uncertifiedInfnorm(c, copy->child1, a, b, defaultpoints, tools_precision);
+	uncertifiedInfnorm(c, NULL, copy->child1, a, b, defaultpoints, tools_precision);
 	if (timingString != NULL) popTimeCounter(timingString);
 	tempNode = makeConstant(c);
 	mpfr_clear(c);

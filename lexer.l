@@ -25,7 +25,7 @@ sylvain.chevillard@ens-lyon.org
 
 This software is a computer program whose purpose is to provide an
 environment for safe floating-point code development. It is
-particularily targeted to the automatized implementation of
+particularly targeted to the automated implementation of
 mathematical floating-point libraries (libm). Amongst other features,
 it offers a certified infinity norm, an automatic polynomial
 implementer and a fast Remez algorithm.
@@ -526,12 +526,17 @@ NOP             "nop"
                        if (newReadFilename != NULL) safeFree(newReadFilename);
 		       newReadFilename = NULL;
 		       newReadFilename = (char*) safeCalloc(yyleng - 1,sizeof(char));
-		       strncpy(newReadFilename,yytext+1,yyleng-2);
+                       strncpy(newReadFilename,yytext+1,yyleng-2);
+                       readManipulate();
 		       BEGIN(readstate2);
                 }
 
 <readstate>[ \t]     { /* Eat up spaces and tabulators */
 		}
+
+<readstate>[\r]     { /* Eat up carriage return for compatibility with DOS-like systems */
+		}
+
 
 <readstate>.         { /* otherwise */
 			printMessage(1,SOLLYA_MSG_A_CHARACTER_COULD_NOT_BE_RECOGNIZED,"The character \"%s\" cannot be recognized. Will ignore it.\n",
@@ -550,21 +555,26 @@ NOP             "nop"
                         }
                         promptToBePrinted = 1;
 		      } else {
-			newReadFileStarted();
+                        fflush(yyin);
+                        newReadFileStarted();
 			currStatePtr = (YY_BUFFER_STATE *) safeMalloc(sizeof(YY_BUFFER_STATE));
 			*currStatePtr = YY_CURRENT_BUFFER;
 			readStack = addElement(readStack, (void *) currStatePtr);
 			tempFDPtr = (FILE **) safeMalloc(sizeof(FILE *));
 			*tempFDPtr = yyin;
 			readStack2 = addElement(readStack2, (void *) tempFDPtr);
-			yyin = temp_fd;
+                        yyin = temp_fd;
 			yy_switch_to_buffer(yy_create_buffer(yyin, YY_BUF_SIZE, scanner), scanner);
 		      }
-		      safeFree(newReadFilenameTemp);
+                      safeFree(newReadFilenameTemp);
+                      readManipulate();
 		      BEGIN(INITIAL);
                 }
 
 <readstate2>[ \t]     { /* Eat up spaces and tabulators */
+		}
+
+<readstate2>[\r]     { /* Eat up carriage return for compatibility with DOS-like systems */
 		}
 
 <readstate2>.         { /* otherwise */
@@ -578,7 +588,8 @@ NOP             "nop"
 			yyterminate();
 		      } else {
 			fclose(yyin);
-			yyin = *((FILE **) (readStack2->value));
+                        yyin = *((FILE **) (readStack2->value));
+                        fflush(yyin);
 			safeFree(readStack2->value);
 			readStackTemp = readStack2->next;
 			safeFree(readStack2);
@@ -588,7 +599,8 @@ NOP             "nop"
 			safeFree(readStack->value);
 			readStackTemp = readStack->next;
 			safeFree(readStack);
-			readStack = readStackTemp;
+                        readStack = readStackTemp;
+                        readManipulate();
 		      }
                 }
 
@@ -885,6 +897,9 @@ NOP             "nop"
 [ \t]		{ /* Eat up spaces and tabulators */
 		}
 
+[\r]            { /* Eat up carriage return for compatibility with DOS-like systems */
+                }
+
 [\n]		{
                      carriageReturnLexed();
 		}
@@ -901,6 +916,9 @@ NOP             "nop"
 
 %%
 
+FILE *getCurrentLexerStream() {
+  return yyget_in(scanner);
+}
 
 char *getCurrentLexSymbol() {
   char *str;

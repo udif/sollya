@@ -1,18 +1,17 @@
 /*
 
-  Copyright 2006-2009 by
+  Copyright 2016 by
 
-  Laboratoire de l'Informatique du Parallelisme,
-  UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
+  Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,
+  Sophia Antipolis, France.
 
-  Contributors Ch. Lauter, S. Chevillard
+  Contributor S. Chevillard
 
-  christoph.lauter@ens-lyon.org
   sylvain.chevillard@ens-lyon.org
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
-  particularily targeted to the automatized implementation of
+  particularly targeted to the automated implementation of
   mathematical floating-point libraries (libm). Amongst other features,
   it offers a certified infinity norm, an automatic polynomial
   implementer and a fast Remez algorithm.
@@ -48,9 +47,10 @@
 
 */
 
-#ifndef MAIN_H
-#define MAIN_H
+#ifndef FPLLL_WRAPPER_H
+#define FPLLL_WRAPPER_H
 
-#include "general.h"
+void fplll_wrapper(mpq_t *reducedVect, mpq_t *exactMatrix, int dim, int nbpoints);
 
-#endif /* ifdef MAIN_H*/
+
+#endif /* ifdef FPLLL_WRAPPER */

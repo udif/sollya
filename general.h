@@ -26,7 +26,7 @@
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
-  particularily targeted to the automatized implementation of
+  particularly targeted to the automated implementation of
   mathematical floating-point libraries (libm). Amongst other features,
   it offers a certified infinity norm, an automatic polynomial
   implementer and a fast Remez algorithm.
@@ -187,7 +187,6 @@ struct __sollya_time_struct_t {
 };
 typedef struct __sollya_time_struct_t sollya_time_t;
 
-int general(int argc, char *argv[]);
 void printPrompt(void);
 void recoverFromError(void);
 void demaskString(char*, char*);
@@ -288,6 +287,8 @@ int sollya_ferror(FILE *);
 size_t sollya_fread(void *, size_t, size_t, FILE *);
 size_t sollya_fwrite(const void *, size_t, size_t, FILE *);
 int sollya_gettime(sollya_time_t *);
+void readManipulate();
+void parserFlushInput();
 
 /* Compatibility macros */
 

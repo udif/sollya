@@ -1,9 +1,20 @@
 /*
 
-  Copyright 2006-2009 by
+  Copyright 2006-2016 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
+
+  and by
+
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France
 
   Contributors Ch. Lauter, S. Chevillard
 
@@ -12,7 +23,7 @@
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
-  particularily targeted to the automatized implementation of
+  particularly targeted to the automated implementation of
   mathematical floating-point libraries (libm). Amongst other features,
   it offers a certified infinity norm, an automatic polynomial
   implementer and a fast Remez algorithm.
@@ -48,10 +59,9 @@
 
 */
 
-#include "general.h"
-
+int sollya_tool_main(int, char *[]);
 
 int main(int argc, char *argv[]) {
-  return general(argc,argv);
+  return sollya_tool_main(argc, argv);
 }
 

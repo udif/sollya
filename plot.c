@@ -29,7 +29,7 @@
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
-  particularily targeted to the automatized implementation of
+  particularly targeted to the automated implementation of
   mathematical floating-point libraries (libm). Amongst other features,
   it offers a certified infinity norm, an automatic polynomial
   implementer and a fast Remez algorithm.
@@ -82,6 +82,7 @@
 #include "infnorm.h"
 #include "chain.h"
 #include "printf.h"
+#include "signalhandling.h"
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -307,7 +308,10 @@ void plotTree(chain *treeList, mpfr_t a, mpfr_t b, unsigned long int points, mp_
 
   mpfr_clear(x); mpfr_clear(y); mpfr_clear(step);
 
-
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
   if (plotPossible) {
     if ((name==NULL) || (type==PLOTFILE)) {
       if (fork()==0) {
@@ -318,8 +322,10 @@ void plotTree(chain *treeList, mpfr_t a, mpfr_t b, unsigned long int points, mp_
 	    exit(1);
 	  } else {
 	    wait(NULL);
+	    sleep(1);
 	    remove(gplotname);
 	    remove(dataname);
+	    sleep(1);
 	    exit(0);
 	  }
 	} else {
@@ -330,11 +336,15 @@ void plotTree(chain *treeList, mpfr_t a, mpfr_t b, unsigned long int points, mp_
 	    exit(1);
 	  } else {
 	    wait(NULL);
+	    sleep(2);
 	    exit(0);
 	  }	  
 	}
       }
-      else wait(NULL);
+      else {
+	wait(NULL);
+	sleep(1);
+      }
     }
     else { /* Case we have an output: no daemon */
       if (fork()==0) {
@@ -348,9 +358,16 @@ void plotTree(chain *treeList, mpfr_t a, mpfr_t b, unsigned long int points, mp_
 	  remove(gplotname);
 	  remove(dataname);
 	}
+	sleep(1);
       }
     }
   }
+  wait(NULL);
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
+
 
   safeFree(gplotname);
   safeFree(dataname);
@@ -419,8 +436,12 @@ void asciiPlotTree(node *tree, mpfr_t a, mpfr_t b, mp_prec_t prec) {
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, (char *) &size) >= 0) {
       sizeX = size.ws_col;
       sizeY = size.ws_row;
-      if (sizeX > 5000) sizeX = 5000;
-      if (sizeY > 5000) sizeY = 5000;
+      if ((sizeX < 2) || (sizeY < 2)) {
+	sizeX = 77;
+	sizeY = 25;
+      }
+      if (sizeX > 500) sizeX = 500;
+      if (sizeY > 500) sizeY = 500;
     } else {
       sizeX = 77;
       sizeY = 25;

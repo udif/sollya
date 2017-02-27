@@ -23,7 +23,7 @@ sylvain.chevillard@ens-lyon.org
 
 This software is a computer program whose purpose is to provide an
 environment for safe floating-point code development. It is
-particularily targeted to the automatized implementation of
+particularly targeted to the automated implementation of
 mathematical floating-point libraries (libm). Amongst other features,
 it offers a certified infinity norm, an automatic polynomial
 implementer and a fast Remez algorithm.
@@ -811,6 +811,10 @@ NOP             "nop"
 [ \t]		{ /* Eat up spaces and tabulators */
                   miniparserCharactersRead += yyleng;
 		}
+
+[\r]            { /* Eat up carriage return for compatibility with DOS-like systems */
+                  miniparserCharactersRead += yyleng;
+                }
 
 [\n]		{
                   miniparserCharactersRead += yyleng;

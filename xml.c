@@ -17,7 +17,7 @@
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
-  particularily targeted to the automatized implementation of
+  particularly targeted to the automated implementation of
   mathematical floating-point libraries (libm). Amongst other features,
   it offers a certified infinity norm, an automatic polynomial
   implementer and a fast Remez algorithm.
@@ -251,7 +251,7 @@ void fPrintXml(FILE *fd, node *tree) {
  * usage: reader1 <filename>
  * test: reader1 test2.xml > reader1.tmp ; diff reader1.tmp reader1.res ; rm reader1.tmp
  * author: Daniel Veillard
- * copy: see Copyright for the status of this software.
+ * copy: see the copyright notice for the status of this software.
  */
 
 #include <stdio.h>

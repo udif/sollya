@@ -17,7 +17,7 @@
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
-  particularily targeted to the automatized implementation of
+  particularly targeted to the automated implementation of
   mathematical floating-point libraries (libm). Amongst other features,
   it offers a certified infinity norm, an automatic polynomial
   implementer and a fast Remez algorithm.
@@ -159,6 +159,7 @@ struct __polynomial_struct_t {
   polynomial_type_t type;
   polynomial_output_type_t outputType;
   hash_result_t hash;
+  boolean_result_cache_t usesExpressionConstant;
   union { 
     sparse_polynomial_t sparse;
     polynomial_t g;
@@ -226,6 +227,11 @@ static inline int mpfr_is_machine_unsigned_integer(unsigned int *intval, mpfr_t 
   return 1;
 }
 
+/* This function supposes that op is canonicalized, i.e. zero is
+   represented as 0/1, that the numerator and the denominator have no
+   common factors and that the denominator is positive. The function
+   guarantees that op is canonicalized in output as well.
+*/
 static inline mp_exp_t mpq_remove_powers_of_two(mpq_t op) {
   mp_bitcnt_t dyadNum, dyadDen;
   mp_exp_t expo;
@@ -236,7 +242,6 @@ static inline mp_exp_t mpq_remove_powers_of_two(mpq_t op) {
   dyadDen = mpz_scan1(mpq_denref(op), 0);
   mpz_tdiv_q_2exp(mpq_numref(op), mpq_numref(op), dyadNum);
   mpz_tdiv_q_2exp(mpq_denref(op), mpq_denref(op), dyadDen);
-  mpq_canonicalize(op);
   expo = dyadNum - dyadDen;
 
   return expo;
@@ -316,7 +321,6 @@ static inline void scaledMpqMul(mp_exp_t *EC, mpq_t c,
 				mp_exp_t EB, mpq_t b) {
   *EC = EA + EB; /* Exponent overflow possible */
   mpq_mul(c, a, b);
-  mpq_canonicalize(c);
   *EC += mpq_remove_powers_of_two(c); /* Exponent overflow possible */
 }
 
@@ -383,6 +387,7 @@ static inline int scaledMpqIsInteger(mp_exp_t E, mpq_t a) {
   mpq_set(aa, a);
   EE = E;
 
+  mpq_canonicalize(aa);
   EE += mpq_remove_powers_of_two(aa); /* Exponent overflow possible */
 
   /* Now we have 2^EE * aa = 2^E * a, aa in least factors and all
@@ -427,6 +432,7 @@ static inline int scaledMpqIsDyadic(mp_exp_t E, mpq_t a) {
   */
   mpq_init(aa);
   mpq_set(aa, a);
+  mpq_canonicalize(aa);
   mpq_remove_powers_of_two(aa);
 
   /* Now we have 2^EE * aa = 2^E * a, aa in least factors and all
@@ -1000,6 +1006,7 @@ static inline int tryScaledMpqPowInt(mp_exp_t *EC, mpq_t c,
   if (n == 1u) {
     *EC = EA;
     mpq_set(c, a);
+    mpq_canonicalize(c);
     *EC += mpq_remove_powers_of_two(c); /* Exponent overflow possible */
     return 1;
   }
@@ -1999,7 +2006,11 @@ static inline constant_t constantFromUnsignedInt(unsigned int c) {
   return constantFromInt(cI);
 }
 
-
+/* The argument c must be a canonicalized mpq_t number, i.e. zero 
+   needs to be represented as 0/1, the numerator and the denominator 
+   of c must not have any common factor and the denominator must be 
+   positive.
+*/
 static inline constant_t constantFromScaledMpq(mp_exp_t e, mpq_t c) {
   mpz_t num, den;
   constant_t res;
@@ -2072,6 +2083,7 @@ static inline constant_t constantFromMpz(mpz_t c) {
   
   mpq_init(q);
   mpq_set_z(q, c);
+  mpq_canonicalize(q);
   res = constantFromMpq(q);
   mpq_clear(q);
   
@@ -2205,6 +2217,7 @@ static inline constant_t constantFromExpression(node *c) {
   }
   mpq_init(rational);
   if (tryEvaluateConstantTermToMpq(rational, c)) {
+    mpq_canonicalize(rational);
     res = constantFromMpq(rational);
     mpq_clear(rational);
     return res;
@@ -2360,7 +2373,6 @@ static inline int constantIsOne(constant_t a, int defVal) {
       return a->isOne.res;
     }
     /* Here E != 0 */
-    mpq_canonicalize(a->value.scaledMpq.significand);
     a->value.scaledMpq.expo += mpq_remove_powers_of_two(a->value.scaledMpq.significand); /* Exponent overflow possible */
     if (a->value.scaledMpq.expo != ((mp_exp_t) 0)) {
       a->isOne.cached = 1;
@@ -2899,6 +2911,7 @@ static inline int tryConstantToScaledMpq(mp_exp_t *E, mpq_t rop, constant_t a) {
     mpq_canonicalize(rop);
     *E = expo + mpq_remove_powers_of_two(rop);  /* Exponent overflow possible */
     mpz_clear(mant);
+    return 1;
     break;
   case SCALEDMPQ:
     *E = a->value.scaledMpq.expo;
@@ -4292,6 +4305,15 @@ static inline int constantReferencesExpression(constant_t c, node *expr) {
   return 0;
 }
 
+static inline int constantUsesExpressionConstant(constant_t c) {
+  /* Handle stupid input */
+  if (c == NULL) return 0;
+
+  /* Evaluation depending on the representation type */
+  return (c->type == EXPRESSION);
+}
+
+
 static inline uint64_t constantHash(constant_t c) {
   uint64_t hash;
   
@@ -4581,6 +4603,7 @@ static inline sparse_polynomial_t sparsePolynomialFromMpqConstant(mpq_t c) {
   res->refCount = 1;
   res->monomialCount = 1;
   res->coeffs = (constant_t *) safeCalloc(res->monomialCount, sizeof(constant_t));
+  mpq_canonicalize(c);
   res->coeffs[0] = constantFromMpq(c);
   res->monomialDegrees = (constant_t *) safeCalloc(res->monomialCount, sizeof(constant_t));
   res->monomialDegrees[0] = constantFromInt(0);
@@ -7147,11 +7170,38 @@ static inline unsigned int sparsePolynomialGetReferenceCount(sparse_polynomial_t
   return p->refCount;
 }
 
+static inline int sparsePolynomialUsesExpressionConstant(sparse_polynomial_t p) {
+  unsigned int i;
+  
+  /* Handle stupid input */
+  if (p == NULL) return 0;
+
+  /* Handle the case when the polynomial has no monomials */
+  if (p->monomialCount == 0u) return 0;
+
+  /* Go over all monomials and check the constants */
+  for (i=0u;i<p->monomialCount;i++) {
+    if (constantUsesExpressionConstant(p->coeffs[i])) return 1;
+    if (constantUsesExpressionConstant(p->monomialDegrees[i])) return 1;
+  }
+  if (constantUsesExpressionConstant(p->deg)) return 1;
+
+  /* The expression has nowhere been found */
+  return 0;
+}
+
 static inline int sparsePolynomialReferencesExpression(sparse_polynomial_t p, node *expr) {
   unsigned int i;
   
   /* Handle stupid input */
   if (p == NULL) return 0;
+
+  /* If the polynomial does not use any expression, it cannot
+     reference the given expression 
+  */
+  if (!sparsePolynomialUsesExpressionConstant(p)) {
+    return 0;
+  }
 
   /* Handle the case when the polynomial has no monomials */
   if (p->monomialCount == 0u) return 0;
@@ -7200,6 +7250,7 @@ static inline uint64_t sparsePolynomialHash(sparse_polynomial_t p) {
 /* Start of part for general (composed) polynomials */
 
 static inline void __polynomialSparsify(polynomial_t);
+int polynomialUsesExpressionConstant(polynomial_t p);
 
 static inline polynomial_t __polynomialAllocate() {
   return (polynomial_t) safeMalloc(sizeof(struct __polynomial_struct_t));
@@ -7230,6 +7281,7 @@ static inline polynomial_t __polynomialBuildFromSparse(sparse_polynomial_t p) {
   res->outputType = ANY_FORM;
   res->value.sparse = p;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
 
   /* Return the newly built polynomial */
   return res;
@@ -7367,6 +7419,11 @@ static inline void __polynomialSparsify(polynomial_t p) {
     p->value.sparse = sp;
     break;
   }
+  if (p->usesExpressionConstant.cached) {
+    if (p->usesExpressionConstant.res) {
+      p->usesExpressionConstant.cached = 0;
+    }
+  }
   p->type = SPARSE;
 }
 
@@ -7388,6 +7445,7 @@ static inline polynomial_t __polynomialExecuteCompositionCompose(polynomial_t p,
     res = __polynomialAllocate();
     res->refCount = 1u;
     res->hash.hasHash = 0;
+    res->usesExpressionConstant.cached = 0;
     res->outputType = ANY_FORM;
     res->value.sparse = sparsePolynomialCompose(p->value.sparse,  
 						q->value.sparse);
@@ -7399,6 +7457,7 @@ static inline polynomial_t __polynomialExecuteCompositionCompose(polynomial_t p,
     res = __polynomialAllocate();
     res->refCount = 1u;
     res->hash.hasHash = 0;
+    res->usesExpressionConstant.cached = 0;
     res->outputType = ANY_FORM;
     res->type = p->type;
     res->value.pair.g = __polynomialExecuteCompositionCompose(p->value.pair.g, q);
@@ -7413,6 +7472,7 @@ static inline polynomial_t __polynomialExecuteCompositionCompose(polynomial_t p,
     res = __polynomialAllocate();
     res->refCount = 1u;
     res->hash.hasHash = 0;
+    res->usesExpressionConstant.cached = 0;
     res->outputType = ANY_FORM;
     res->type = NEGATE;
     res->value.g = __polynomialExecuteCompositionCompose(p->value.g, q);
@@ -7421,6 +7481,7 @@ static inline polynomial_t __polynomialExecuteCompositionCompose(polynomial_t p,
     res = __polynomialAllocate();
     res->refCount = 1u;
     res->hash.hasHash = 0;
+    res->usesExpressionConstant.cached = 0;
     res->outputType = ANY_FORM;
     res->type = POWER;
     res->value.powering.g = __polynomialExecuteCompositionCompose(p->value.powering.g, q);
@@ -8256,6 +8317,7 @@ polynomial_t polynomialHornerize(polynomial_t p) {
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = p->type;
   res->outputType = HORNER_FORM;
   switch (p->type) {
@@ -8297,6 +8359,7 @@ polynomial_t polynomialCanonicalize(polynomial_t p) {
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = p->type;
   res->outputType = CANONICAL_FORM;
   switch (p->type) {
@@ -9220,6 +9283,7 @@ polynomial_t polynomialAdd(polynomial_t p, polynomial_t q) {
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = ADDITION;
   res->outputType = ANY_FORM;
   res->value.pair.g = polynomialFromCopy(p);
@@ -9256,6 +9320,7 @@ polynomial_t polynomialSub(polynomial_t p, polynomial_t q) {
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = SUBTRACTION;
   res->outputType = ANY_FORM;
   res->value.pair.g = polynomialFromCopy(p);
@@ -9304,6 +9369,7 @@ polynomial_t polynomialMul(polynomial_t p, polynomial_t q) {
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = MULTIPLICATION;
   res->outputType = ANY_FORM;
   res->value.pair.g = polynomialFromCopy(p);
@@ -9328,6 +9394,7 @@ polynomial_t polynomialNeg(polynomial_t p) {
     res = __polynomialAllocate();
     res->refCount = 1u;
     res->hash.hasHash = 0;
+    res->usesExpressionConstant.cached = 0;
     res->type = SUBTRACTION;
     res->outputType = ANY_FORM;
     res->value.pair.g = polynomialFromCopy(p->value.pair.h);
@@ -9345,6 +9412,7 @@ polynomial_t polynomialNeg(polynomial_t p) {
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = NEGATE;
   res->outputType = ANY_FORM;
   res->value.g = polynomialFromCopy(p);
@@ -9368,6 +9436,7 @@ polynomial_t polynomialCompose(polynomial_t p, polynomial_t q) {
     res = __polynomialAllocate();
     res->refCount = 1u;
     res->hash.hasHash = 0;
+    res->usesExpressionConstant.cached = 0;
     res->type = COMPOSITION;
     res->outputType = ANY_FORM;
     res->value.pair.g = polynomialFromCopy(p);
@@ -9398,6 +9467,7 @@ polynomial_t polynomialCompose(polynomial_t p, polynomial_t q) {
     res = __polynomialAllocate();
     res->refCount = 1u;
     res->hash.hasHash = 0;
+    res->usesExpressionConstant.cached = 0;
     res->type = POWER;
     res->outputType = ANY_FORM;
     res->value.powering.g = polynomialCompose(p->value.powering.g, q);
@@ -9452,6 +9522,7 @@ polynomial_t polynomialCompose(polynomial_t p, polynomial_t q) {
       res = __polynomialAllocate();
       res->refCount = 1u;
       res->hash.hasHash = 0;
+      res->usesExpressionConstant.cached = 0;
       res->type = POWER;
       res->outputType = ANY_FORM;
       res->value.powering.g = polynomialCompose(p->value.powering.g, q);
@@ -9467,6 +9538,7 @@ polynomial_t polynomialCompose(polynomial_t p, polynomial_t q) {
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = COMPOSITION;
   res->outputType = ANY_FORM;
   res->value.pair.g = polynomialFromCopy(p);
@@ -9498,6 +9570,7 @@ polynomial_t polynomialDeriv(polynomial_t p) {
     res = __polynomialAllocate();
     res->refCount = 1u;
     res->hash.hasHash = 0;
+    res->usesExpressionConstant.cached = 0;
     res->type = p->type;
     res->outputType = ANY_FORM;
     res->value.pair.g = polynomialDeriv(p->value.pair.h);
@@ -9508,6 +9581,7 @@ polynomial_t polynomialDeriv(polynomial_t p) {
     res = __polynomialAllocate();
     res->refCount = 1u;
     res->hash.hasHash = 0;
+    res->usesExpressionConstant.cached = 0;
     res->type = NEGATE;
     res->outputType = ANY_FORM;
     res->value.g = polynomialDeriv(p->value.g);
@@ -9520,12 +9594,14 @@ polynomial_t polynomialDeriv(polynomial_t p) {
       res = __polynomialAllocate();
       res->refCount = 1u;
       res->hash.hasHash = 0;
+      res->usesExpressionConstant.cached = 0;
       res->type = MULTIPLICATION;
       res->outputType = ANY_FORM;
       res->value.pair.g = __polynomialFromConstant(p->value.powering.c);
       res->value.pair.h = __polynomialAllocate();
       res->value.pair.h->refCount = 1u;
       res->value.pair.h->hash.hasHash = 0;
+      res->value.pair.h->usesExpressionConstant.cached = 0;
       res->value.pair.h->type = POWER;
       res->value.pair.h->outputType = ANY_FORM;
       res->value.pair.h->value.powering.g = polynomialFromCopy(p->value.powering.g);
@@ -9816,6 +9892,7 @@ polynomial_t polynomialPowUnsignedInt(polynomial_t p, unsigned int n) {
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = POWER;
   res->outputType = ANY_FORM;
   res->value.powering.g = polynomialFromCopy(p);
@@ -9897,6 +9974,7 @@ int polynomialPow(polynomial_t *r, polynomial_t p, polynomial_t q) {
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = POWER;
   res->outputType = ANY_FORM;
   res->value.powering.g = polynomialFromCopy(p);
@@ -10025,6 +10103,7 @@ static inline polynomial_t __polynomialRoundDyadicAnyForm(polynomial_t p, mp_pre
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = p->type;
   res->outputType = ANY_FORM;
   switch (p->type) {
@@ -10097,6 +10176,7 @@ static inline polynomial_t __polynomialRoundRationalAnyForm(polynomial_t p, mp_p
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = p->type;
   res->outputType = ANY_FORM;
   switch (p->type) {
@@ -10169,6 +10249,7 @@ static inline polynomial_t __polynomialRoundAnyForm(polynomial_t p, mp_prec_t pr
   res = __polynomialAllocate();
   res->refCount = 1u;
   res->hash.hasHash = 0;
+  res->usesExpressionConstant.cached = 0;
   res->type = p->type;
   res->outputType = ANY_FORM;
   switch (p->type) {
@@ -10237,10 +10318,69 @@ static inline sparse_polynomial_t __polynomialGetSparsePolynomial(polynomial_t p
   return sparsePolynomialFromCopy(p->value.sparse);
 }
 
+static inline int __polynomialUsesExpressionConstantInner(polynomial_t p) {
+
+  /* Handle stupid input */
+  if (p == NULL) return 0;
+  
+  /* Handle the problem recursively */
+  switch (p->type) {
+  case SPARSE:
+    return sparsePolynomialUsesExpressionConstant(p->value.sparse);
+    break;
+  case ADDITION:
+  case SUBTRACTION:
+  case MULTIPLICATION:
+  case COMPOSITION:
+    if (polynomialUsesExpressionConstant(p->value.pair.g)) return 1;
+    if (polynomialUsesExpressionConstant(p->value.pair.h)) return 1;
+    return 0;
+    break;
+  case NEGATE:
+    return polynomialUsesExpressionConstant(p->value.g);
+    break;
+  case POWER:
+    if (constantUsesExpressionConstant(p->value.powering.c)) return 1;
+    if (polynomialUsesExpressionConstant(p->value.powering.g)) return 1;
+    return 0;
+    break;
+  }
+  return 0;
+}
+
+int polynomialUsesExpressionConstant(polynomial_t p) {
+  int res;
+  
+  /* Handle stupid input */
+  if (p == NULL) return 0;
+
+  /* Check if the result is in the cache */
+  if (p->usesExpressionConstant.cached) {
+    return p->usesExpressionConstant.res;
+  }
+
+  /* Call inner function */
+  res = __polynomialUsesExpressionConstantInner(p);
+
+  /* Put the result into the cache */
+  p->usesExpressionConstant.res = res;
+  p->usesExpressionConstant.cached = 1;
+  
+  /* Return the result */
+  return res;
+}
+
 int polynomialReferencesExpression(polynomial_t p, node *expr) {
 
   /* Handle stupid input */
   if (p == NULL) return 0;
+
+  /* If the polynomial does not use any expression, it cannot
+     reference the given expression 
+  */
+  if (!polynomialUsesExpressionConstant(p)) {
+    return 0;
+  }
 
   /* Handle the problem recursively */
   switch (p->type) {

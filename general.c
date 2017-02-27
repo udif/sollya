@@ -19,14 +19,14 @@
   Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,
   Sophia Antipolis, France.
 
-  Contributors Ch. Lauter, S. Chevillard
+  Contributors Ch. Lauter, S. Chevillard and J. Benoit
 
   christoph.lauter@ens-lyon.org
   sylvain.chevillard@ens-lyon.org
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
-  particularily targeted to the automatized implementation of
+  particularly targeted to the automated implementation of
   mathematical floating-point libraries (libm). Amongst other features,
   it offers a certified infinity norm, an automatic polynomial
   implementer and a fast Remez algorithm.
@@ -78,7 +78,7 @@
 #include <setjmp.h>
 #include <stdarg.h>
 #include <limits.h>
-#include "main.h"
+#include "general.h"
 #include "plot.h"
 #include "expression.h"
 #include "remez.h"
@@ -90,6 +90,7 @@
 #include "parser.h"
 #include <termios.h>
 #include <sys/resource.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include "execute.h"
 #include "sollya-messaging.h"
@@ -111,6 +112,8 @@
 #include <time.h>
 #endif
 #endif
+
+#include "version.h"
 
 /* A constant for the global reused MPFI and MPFR variables */
 #define GLOBAL_REUSED_VARS_MAX_ALLOC 2048
@@ -306,6 +309,13 @@ int inside_sollya_ferror = 0;
 int inside_sollya_fwrite = 0;
 /* End of global variables for sollya_getc */
 
+/* Global variable for the lexer/parser when the input stream needs to
+   be rewound before/during/after a fork 
+*/
+int parserAlreadyRunning = 0;
+/* End of global variable */
+
+
 extern int yyparse(void *); 
 extern void yylex_destroy(void *);
 extern int yylex_init(void **);
@@ -313,9 +323,28 @@ extern int yylex(void *);
 extern void yyset_in(FILE *, void *);
 extern int parserCheckEof();
 
+extern FILE *getCurrentLexerStream();
+
 void freeGlobalReusedMPFIVars();
 void freeGlobalReusedMPFRVars();
 void freeTool();
+
+void parserFlushInput() {
+  if (!parserAlreadyRunning) return;
+  fflush(getCurrentLexerStream());
+}
+
+void readManipulate() {
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
+  wait(NULL);
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
+}
 
 int sollya_gettime(sollya_time_t *t) {
 #if defined(HAVE_CLOCK_GETTIME) && HAVE_CLOCK_GETTIME
@@ -372,25 +401,6 @@ int sollya_gettime(sollya_time_t *t) {
 #endif
 }
 
-int64_t sollya_timediff_ms(sollya_time_t *before, sollya_time_t *after) {
-  int64_t secdiff, nanosecdiff, millisecdiff;
-  int64_t ten_to_nine, ten_to_six;
-  ten_to_six = (int64_t) 1000;
-  ten_to_six *= (int64_t) 1000;
-  ten_to_nine = ten_to_six * ((int64_t) 1000);
-  secdiff = after->seconds - before->seconds;
-  nanosecdiff = after->nano_seconds - before->nano_seconds;
-  while (nanosecdiff < ((int64_t) 0)) {
-    nanosecdiff += ten_to_nine;
-    secdiff--;
-  }
-  millisecdiff = (nanosecdiff / ten_to_six) + (((int64_t) 1000) * secdiff);
-  return millisecdiff;
-}
-
-sollya_time_t *sollya_gettime_var() {
-  return (sollya_time_t *) safeMalloc(sizeof(sollya_time_t));
-}
 
 size_t sollya_fwrite(const void *ptr, size_t size, size_t nmemb, FILE *fd) {
   size_t res;
@@ -1426,6 +1436,7 @@ void freeTool() {
     safeFree(readStack);
     readStack = readStackTemp;
   }
+  parserAlreadyRunning = 0;
   yylex_destroy(scanner);
   freeFunctionLibraries();
   freeConstantLibraries();
@@ -1520,8 +1531,9 @@ void initToolDefaults() {
   pidStr = getUniqueId();
   uniqueStr = (char *) safeCalloc(4 + strlen(PACKAGE_STRING) + 1 + strlen(pidStr) + 1 + 8 * sizeof(int) + 1, sizeof(char));
   mySeed = (unsigned int) ((unsigned int) time(NULL)) + ((unsigned int) globalSeed);
-  globalSeed = rand_r(&mySeed);
-  sollya_snprintf(uniqueStr, 4 + strlen(PACKAGE_STRING) + 1 + strlen(pidStr) + 1 + 8 * sizeof(int) + 1, "_id_%s_%s_%08d", PACKAGE_STRING, pidStr, rand_r(&mySeed));
+  srand(mySeed);
+  globalSeed = rand();
+  sollya_snprintf(uniqueStr, 4 + strlen(PACKAGE_STRING) + 1 + strlen(pidStr) + 1 + 8 * sizeof(int) + 1, "_id_%s_%s_%08d", PACKAGE_STRING, pidStr, (mySeed = rand()));
   for (c=uniqueStr;*c!='\0';c++) {
     if ((*c == ' ') || 
 	(*c == '\t') || 
@@ -2323,7 +2335,7 @@ char *sollya_strstr_impl(const char *haystack, const char *needle) {
 
 /* End of compatibility functions */
 
-int general(int argc, char *argv[]) {
+static int general(int argc, char *argv[]) {
   struct termios termAttr;
   volatile int parseAbort, executeAbort;
   int i;
@@ -2341,6 +2353,9 @@ int general(int argc, char *argv[]) {
   int k;
   int sollyaOptions;
   int frameCorruptionPrinted;
+  const char *sollya_banner_off;
+  int printBanner;
+  int printBuiltInfo;
 
   oldGMPMalloc = NULL;
   oldGMPRealloc = NULL;
@@ -2382,7 +2397,10 @@ int general(int argc, char *argv[]) {
       argsArgv[argsArgc-1] = (char *) safeCalloc(strlen(argv[i])+1, sizeof(char));
       strcpy(argsArgv[argsArgc-1], argv[i]);
     } else {
-      if (strcmp(argv[i],"--help") == 0) {
+      if ((strcmp(argv[i],"--help") == 0) || (strcmp(argv[i],"--version") == 0)) {
+	sollya_banner_off = getenv("SOLLYA_BANNER_OFF");
+	printBanner = 1;
+	printBuiltInfo = 1;
 	if ((!inputFileOpened) && (!eliminatePromptBackup)) {
 	  if (tcgetattr(0,&termAttr) == -1) {
 	    eliminatePromptBackup = 1;
@@ -2391,32 +2409,49 @@ int general(int argc, char *argv[]) {
 	      eliminatePromptBackup = 1;
 	    }
 	  }
-	} 
-	sollyaPrintf("This is %s connected to ",PACKAGE_STRING);
-	if (eliminatePromptBackup)
-	  sollyaPrintf("a regular file");
-	else
-	  sollyaPrintf("a terminal");
-	sollyaPrintf(".\n\nUsage: %s [options]\n\nPossible options are:\n",PACKAGE_NAME);
-	sollyaPrintf("--args : Transmit the following arguments verbatim to the interpreter\n");
-	sollyaPrintf("--donotmodifystacksize : do not attempt to set the maximal stack size to the maximum size allowed on the system\n");
-	sollyaPrintf("--flush : flush standard output and standard error after each command\n");
-	sollyaPrintf("--help : print this help text\n");
-	sollyaPrintf("--nocolor : do not color the output using ANSI escape sequences\n");
-	sollyaPrintf("--noprompt : do not print a prompt symbol\n");
-	sollyaPrintf("--oldautoprint : print commas between autoprinted elements separated by commas\n");
-	sollyaPrintf("--oldexternalprocprint : print the signature of an external procedure when autoprinting\n");
-	sollyaPrintf("--oldrlwrapcompatible : acheive some compatibilty with old rlwrap versions by emitting wrong ANSI sequences (deprecated)\n");
-	sollyaPrintf("--warninfile[append] <file> : print warning messages into a file instead on the standard output\n");
-	sollyaPrintf("--warnonstderr : print warning messages on error output instead on the standard output\n");
-	sollyaPrintf("\nFor help on %s commands type \"help;\" on the %s prompt\n",PACKAGE_NAME,PACKAGE_NAME);
-	sollyaPrintf("More documentation on %s is available on the %s website http://sollya.gforge.inria.fr/.\nFor bug reports send an email to %s.\n",PACKAGE_NAME,PACKAGE_NAME,PACKAGE_BUGREPORT);
-	sollyaPrintf("\n%s is\n\nCopyright 2006-2016 by\n\n   Laboratoire de l'Informatique du Parallelisme,\n   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,\n\n   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)\n\n   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN\n   Sorbonne Universités\n   UPMC Univ Paris 06\n   UMR 7606, LIP6\n   Boîte Courrier 169\n   4, place Jussieu\n   F-75252 Paris Cedex 05\n   France\n\n   CNRS, LIP6, UPMC\n   Sorbonne Universités, UPMC Univ Paris 06,\n   CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris\n\nand by\n\n    INRIA Sophia-Antipolis Mediterranee, APICS Team,\n    Sophia-Antipolis, France.\n\nAll rights reserved.\n\nContributors:\n              Ch. Lauter\n	      S. Chevillard\n	      M. Joldes\n              N. Jourdan\n	      M. Mezzarobba.\n\nThis software is governed by the CeCILL-C license under French law and\nabiding by the rules of distribution of free software.  You can  use,\nmodify and/ or redistribute the software under the terms of the CeCILL-C\nlicense as circulated by CEA, CNRS and INRIA at the following URL\n\"http://www.cecill.info\".\n\nAs a counterpart to the access to the source code and  rights to copy,\nmodify and redistribute granted by the license, users are provided only\nwith a limited warranty  and the software's author,  the holder of the\neconomic rights,  and the successive licensors  have only  limited\nliability.\n\nIn this respect, the user's attention is drawn to the risks associated\nwith loading,  using,  modifying and/or developing or reproducing the\nsoftware by the user in light of its specific status of free software,\nthat may mean  that it is complicated to manipulate,  and  that  also\ntherefore means  that it is reserved for developers  and  experienced\nprofessionals having in-depth computer knowledge. Users are therefore\nencouraged to load and test the software's suitability as regards their\nrequirements in conditions enabling the security of their systems and/or\ndata to be ensured and,  more generally, to use and operate it in the\nsame conditions as regards security.\n\nThe fact that you are presently reading this means that you have had\nknowledge of the CeCILL-C license and that you accept its terms.\n\nThis program is distributed WITHOUT ANY WARRANTY; without even the\nimplied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n\nThis build of %s is based on GMP %s, MPFR %s and MPFI %s.\n",PACKAGE_STRING,PACKAGE_STRING,gmp_version,mpfr_get_version(),sollya_mpfi_get_version());
+	}
+	if ((sollya_banner_off != NULL) && (strcmp(sollya_banner_off,"YES") == 0)) {
+	  printBanner = 0;
+          printBuiltInfo = 0;
+	}
+	if (printBanner) {
+	  sollyaPrintf("This is %s connected to ",PACKAGE_STRING);
+	  if (eliminatePromptBackup) {
+	    sollyaPrintf("a regular file.\n\n");
+	  } else {
+	    sollyaPrintf("a terminal.\n\n");
+	  }
+	}
+	if (strcmp(argv[i],"--help") == 0) {
+	  sollyaPrintf("Usage: %s [options]\n\nOptions:\n",PACKAGE_NAME);
+	  sollyaPrintf("  --args                       transmit the following arguments verbatim to the interpreter\n");
+	  sollyaPrintf("  --donotmodifystacksize       do not attempt to set the maximal stack size to the maximum size allowed on the system\n");
+	  sollyaPrintf("  --flush                      flush standard output and standard error after each command\n");
+	  sollyaPrintf("  --help                       print this help text\n");
+	  sollyaPrintf("  --nocolor                    do not color the output using ANSI escape sequences\n");
+	  sollyaPrintf("  --noprompt                   do not print a prompt symbol\n");
+	  sollyaPrintf("  --oldautoprint               print commas between autoprinted elements separated by commas\n");
+	  sollyaPrintf("  --oldexternalprocprint       print the signature of an external procedure when autoprinting\n");
+	  sollyaPrintf("  --oldrlwrapcompatible        achieve some compatibility with old rlwrap versions by emitting wrong ANSI sequences (deprecated)\n");
+	  sollyaPrintf("  --version                    print the version of Sollya, plus the copyright, the list of authors and the no warranty notice\n");
+	  sollyaPrintf("  --warninfile[append] <file>  print warning messages into a file instead on the standard output\n");
+	  sollyaPrintf("  --warnonstderr               print warning messages on error output instead on the standard output\n");
+	  sollyaPrintf("\nFor help on %s commands type \"help;\" on the %s prompt.\n",PACKAGE_NAME,PACKAGE_NAME);
+	  sollyaPrintf("A complete documentation on %s is available on the %s website <http://sollya.gforge.inria.fr/>.\n",PACKAGE_NAME,PACKAGE_NAME);
+          sollyaPrintf("\nReport bugs to <%s>\n",PACKAGE_BUGREPORT);
+	} else { /* argv[i] is "--version" */
+          if (!printBanner) sollyaPrintf("%s\n\n",PACKAGE_STRING); /* For help2man to recognize the name of the tool */
+  	  sollyaPrintf(VERSION_COPYRIGHT_TEXT);
+          if (printBuiltInfo) {
+            sollyaPrintf("\nSend bug reports to <%s>\n\n", PACKAGE_BUGREPORT);
+            sollyaPrintf("This build of %s is based on GMP %s, MPFR %s and MPFI %s.\n",PACKAGE_STRING,gmp_version,mpfr_get_version(),sollya_mpfi_get_version());
 #if defined(HAVE_FPLLL_VERSION_STRING)
-	sollyaPrintf("%s uses FPLLL as: \"%s\"\n",PACKAGE_STRING,HAVE_FPLLL_VERSION_STRING);
+            sollyaPrintf("It uses FPLLL as: \"%s\"\n",HAVE_FPLLL_VERSION_STRING);
 #endif
-	sollyaPrintf("\n");
-	return 1;
+          }
+	  sollyaPrintf("\n");
+	}
+ 	return 1;
       } else
 	if (strcmp(argv[i],"--args") == 0) argsArgRead = 1; else
 	  if (strcmp(argv[i],"--nocolor") == 0) noColor = 1; else
@@ -2484,6 +2519,7 @@ int general(int argc, char *argv[]) {
 				    (strcmp(argv[k], "--oldautoprint") == 0) ||
 				    (strcmp(argv[k], "--oldexternalprocprint") == 0) ||
 				    (strcmp(argv[k], "--oldrlwrapcompatible") == 0) ||
+				    (strcmp(argv[k], "--version") == 0) ||
 				    (strcmp(argv[k], "--warninfile") == 0) ||
 				    (strcmp(argv[k], "--warninfileappend") == 0) ||
 				    (strcmp(argv[k], "--warnonstderr") == 0)) {
@@ -2527,7 +2563,8 @@ int general(int argc, char *argv[]) {
   if (inputFileOpened) {
     yyset_in(inputFile, scanner);
   }
-
+  parserAlreadyRunning = 1;
+  
   if (!doNotModifyStackSize) {
 #if defined(RLIMIT_STACK)
     if (getrlimit(RLIMIT_STACK,&rlim) == 0) {
@@ -2606,13 +2643,13 @@ int general(int argc, char *argv[]) {
 	recoverEnvironmentReady = 1;
 	frameCorruptionPrinted = 0;
 	if (declaredSymbolTable != NULL) {
-	  printMessage(1,SOLLYA_MSG_FRAME_STACK_HAS_BEEN_CORRUPTED,"Warning: a preceeding command interruption corrupted the variable frame stack.\n");
+	  printMessage(1,SOLLYA_MSG_FRAME_STACK_HAS_BEEN_CORRUPTED,"Warning: a preceding command interruption corrupted the variable frame stack.\n");
 	  frameCorruptionPrinted = 1;
 	  freeDeclaredSymbolTable(declaredSymbolTable, freeThingOnVoid);
 	  declaredSymbolTable = NULL;
 	}
 	if (backtraceStack != NULL) {
-	  if (!frameCorruptionPrinted) printMessage(1,SOLLYA_MSG_FRAME_STACK_HAS_BEEN_CORRUPTED,"Warning: a preceeding command interruption corrupted the variable frame stack.\n");
+	  if (!frameCorruptionPrinted) printMessage(1,SOLLYA_MSG_FRAME_STACK_HAS_BEEN_CORRUPTED,"Warning: a preceding command interruption corrupted the variable frame stack.\n");
 	  freeBacktraceStack();
 	  backtraceStack = NULL;
 	}
@@ -2626,6 +2663,8 @@ int general(int argc, char *argv[]) {
 	  deferSignalHandling();
           fflush(stdout);
           fflush(stderr);
+	  fflush(NULL);
+	  parserFlushInput();
 	  resumeSignalHandling();
         }
 	libraryMode = 0;
@@ -2640,6 +2679,8 @@ int general(int argc, char *argv[]) {
 	  deferSignalHandling();
           fflush(stdout);
           fflush(stderr);
+	  fflush(NULL);
+	  parserFlushInput();
 	  resumeSignalHandling();
         }
 	blockSignals(eliminatePromptBackup);
@@ -2743,6 +2784,10 @@ int general(int argc, char *argv[]) {
   } else {
     return 0;
   }
+}
+
+int sollya_tool_main(int argc, char *argv[]) {
+  return general(argc, argv);
 }
 
 #undef malloc

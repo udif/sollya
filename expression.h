@@ -28,7 +28,7 @@
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
-  particularily targeted to the automatized implementation of
+  particularly targeted to the automated implementation of
   mathematical floating-point libraries (libm). Amongst other features,
   it offers a certified infinity norm, an automatic polynomial
   implementer and a fast Remez algorithm.
@@ -147,6 +147,8 @@ struct nodeStruct
   point_eval_t pointEvalCacheResultType;
   uint64_t hash;
   int hashComputed;
+  int treeSizeCache;
+  int treeSizeCacheFilled;
 };
 
 /* HELPER TYPE FOR THE PARSER */
@@ -204,6 +206,8 @@ static inline node* addMemRefEvenOnNull(node *tree) {
   res->pointEvalCacheX = NULL;
   res->pointEvalCacheY = NULL;
   res->hashComputed = 0;
+  res->treeSizeCache = -1;
+  res->treeSizeCacheFilled = 0;
 
   return res;
 }

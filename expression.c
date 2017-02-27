@@ -33,7 +33,7 @@
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
-  particularily targeted to the automatized implementation of
+  particularly targeted to the automated implementation of
   mathematical floating-point libraries (libm). Amongst other features,
   it offers a certified infinity norm, an automatic polynomial
   implementer and a fast Remez algorithm.
@@ -9723,10 +9723,21 @@ node *makePolynomial(mpfr_t *coefficients, int degree) {
 
 
 int treeSize(node *tree) {
+  int size;
+  
   if (tree == NULL) return 0;
   switch (tree->nodeType) {
   case MEMREF:
-    return treeSize(getMemRefChild(tree));
+    if (tree->treeSizeCacheFilled) {
+      return tree->treeSizeCache;
+    }
+    
+    size = treeSize(getMemRefChild(tree));
+
+    tree->treeSizeCache = size;
+    tree->treeSizeCacheFilled = 1;
+    
+    return size;
     break;
 
   case VARIABLE:
