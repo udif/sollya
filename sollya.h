@@ -486,6 +486,9 @@ extern "C" {
   sollya_obj_t sollya_lib_supnorm(sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_findzeros(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_dirtyinfnorm(sollya_obj_t, sollya_obj_t);
+  sollya_obj_t sollya_lib_gcd(sollya_obj_t, sollya_obj_t);
+  sollya_obj_t sollya_lib_euclidian_div(sollya_obj_t, sollya_obj_t);
+  sollya_obj_t sollya_lib_euclidian_mod(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_numberroots(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_integral(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_dirtyintegral(sollya_obj_t, sollya_obj_t);
@@ -633,6 +636,7 @@ extern "C" {
   int sollya_lib_get_prec_of_constant(mp_prec_t *, sollya_obj_t);
   int sollya_lib_get_prec_of_range(mp_prec_t *, sollya_obj_t);
   int sollya_lib_get_constant_as_mpz(mpz_t, sollya_obj_t);
+  int sollya_lib_get_constant_as_uint64_array(int *, uint64_t **, size_t *, sollya_obj_t);
   int sollya_lib_get_constant_as_mpq(mpq_t, sollya_obj_t);
 
   /* Functions to build up Sollya lists from arrays of objects and

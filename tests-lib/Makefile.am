@@ -115,6 +115,8 @@ tend_elliptic_list.c \
 terf.c \
 terfc.c \
 terror.c \
+teuclidian_div.c \
+teuclidian_mod.c \
 tevaluate_function_at_constant_expression.c \
 tevaluate_function_at_point.c \
 texecute.c \
@@ -131,6 +133,7 @@ tfloating.c \
 tfloor.c \
 tfpminimax.c \
 tfree_variable.c \
+tgcd.c \
 tget_autosimplify.c \
 tget_bounds_from_range.c \
 tget_canonical.c \

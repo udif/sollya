@@ -645,6 +645,9 @@ uint64_t hashThingInnerst(node *tree) {
   case FINDZEROS:
   case FPFINDZEROS:
   case DIRTYINFNORM:
+  case GCD:
+  case EUCLDIV:
+  case EUCLMOD:
   case NUMBERROOTS:
   case INTEGRAL:
   case DIRTYINTEGRAL:
@@ -1075,6 +1078,9 @@ uint64_t hashThingNoPolynomialHandling(node *tree) {
   case FINDZEROS:
   case FPFINDZEROS:
   case DIRTYINFNORM:
+  case GCD:
+  case EUCLDIV:
+  case EUCLMOD:
   case NUMBERROOTS:
   case INTEGRAL:
   case DIRTYINTEGRAL:
@@ -1904,6 +1910,18 @@ node *copyThingInner(node *tree) {
     copy->child1 = copyThingInner(tree->child1);
     copy->child2 = copyThingInner(tree->child2);
     break;
+  case GCD:
+    copy->child1 = copyThingInner(tree->child1);
+    copy->child2 = copyThingInner(tree->child2);
+    break;
+  case EUCLDIV:
+    copy->child1 = copyThingInner(tree->child1);
+    copy->child2 = copyThingInner(tree->child2);
+    break;
+  case EUCLMOD:
+    copy->child1 = copyThingInner(tree->child1);
+    copy->child2 = copyThingInner(tree->child2);
+    break;    
   case NUMBERROOTS:
     copy->child1 = copyThingInner(tree->child1);
     copy->child2 = copyThingInner(tree->child2);
@@ -2704,6 +2722,18 @@ node *deepCopyThing(node *tree) {
     copy->child1 = deepCopyThing(tree->child1);
     copy->child2 = deepCopyThing(tree->child2);
     break;
+  case GCD:
+    copy->child1 = deepCopyThing(tree->child1);
+    copy->child2 = deepCopyThing(tree->child2);
+    break;
+  case EUCLDIV:
+    copy->child1 = deepCopyThing(tree->child1);
+    copy->child2 = deepCopyThing(tree->child2);
+    break;
+  case EUCLMOD:
+    copy->child1 = deepCopyThing(tree->child1);
+    copy->child2 = deepCopyThing(tree->child2);
+    break;
   case NUMBERROOTS:
     copy->child1 = deepCopyThing(tree->child1);
     copy->child2 = deepCopyThing(tree->child2);
@@ -3050,6 +3080,9 @@ node *tryFindMemRefOccurrence(node *subtree, node *tree) {
   case FINDZEROS:
   case FPFINDZEROS:
   case DIRTYINFNORM:
+  case GCD:
+  case EUCLDIV:
+  case EUCLMOD:
   case NUMBERROOTS:
   case INTEGRAL:
   case DIRTYINTEGRAL:
@@ -3898,6 +3931,18 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
     copy->child1 = copyThingWithMemRefReuseInner(tree->child1,reuse, didReuse);
     copy->child2 = copyThingWithMemRefReuseInner(tree->child2,reuse, didReuse);
     break;
+  case GCD:
+    copy->child1 = copyThingWithMemRefReuseInner(tree->child1,reuse, didReuse);
+    copy->child2 = copyThingWithMemRefReuseInner(tree->child2,reuse, didReuse);
+    break;
+  case EUCLDIV:
+    copy->child1 = copyThingWithMemRefReuseInner(tree->child1,reuse, didReuse);
+    copy->child2 = copyThingWithMemRefReuseInner(tree->child2,reuse, didReuse);
+    break;
+  case EUCLMOD:
+    copy->child1 = copyThingWithMemRefReuseInner(tree->child1,reuse, didReuse);
+    copy->child2 = copyThingWithMemRefReuseInner(tree->child2,reuse, didReuse);
+    break;
   case NUMBERROOTS:
     copy->child1 = copyThingWithMemRefReuseInner(tree->child1,reuse, didReuse);
     copy->child2 = copyThingWithMemRefReuseInner(tree->child2,reuse, didReuse);
@@ -4670,6 +4715,15 @@ char *getTimingStringForThing(node *tree) {
     break;
   case DIRTYINFNORM:
     constString = "computing an infinity norm dirtily";
+    break;
+  case GCD:
+    constString = "computing the greatest common divisor";
+    break;
+  case EUCLDIV:
+    constString = "computing euclidian division (quotient)";
+    break;
+  case EUCLMOD:
+    constString = "computing euclidian division (rest)";
     break;
   case NUMBERROOTS:
     constString = "computing the number of real roots of a polynomial";
@@ -7692,6 +7746,27 @@ char *sRawPrintThingInner(node *tree, int forceDyadic) {
     break;
   case DIRTYINFNORM:
     res = newString("dirtyinfnorm(");
+    res = concatAndFree(res, sRawPrintThingInner(tree->child1, forceDyadic));
+    res = concatAndFree(res, newString(", "));
+    res = concatAndFree(res, sRawPrintThingInner(tree->child2, forceDyadic));
+    res = concatAndFree(res, newString(")"));
+    break;
+  case GCD:
+    res = newString("gcd(");
+    res = concatAndFree(res, sRawPrintThingInner(tree->child1, forceDyadic));
+    res = concatAndFree(res, newString(", "));
+    res = concatAndFree(res, sRawPrintThingInner(tree->child2, forceDyadic));
+    res = concatAndFree(res, newString(")"));
+    break;
+  case EUCLDIV:
+    res = newString("div(");
+    res = concatAndFree(res, sRawPrintThingInner(tree->child1, forceDyadic));
+    res = concatAndFree(res, newString(", "));
+    res = concatAndFree(res, sRawPrintThingInner(tree->child2, forceDyadic));
+    res = concatAndFree(res, newString(")"));
+    break;
+  case EUCLMOD:
+    res = newString("mod(");
     res = concatAndFree(res, sRawPrintThingInner(tree->child1, forceDyadic));
     res = concatAndFree(res, newString(", "));
     res = concatAndFree(res, sRawPrintThingInner(tree->child2, forceDyadic));
@@ -13948,6 +14023,42 @@ node *makeDirtyInfnorm(node *thing1, node *thing2) {
 
 }
 
+node *makeGcd(node *thing1, node *thing2) {
+  node *res;
+
+  res = (node *) safeMalloc(sizeof(node));
+  res->nodeType = GCD;
+  res->child1 = thing1;
+  res->child2 = thing2;
+
+  return res;
+
+}
+
+node *makeEuclDiv(node *thing1, node *thing2) {
+  node *res;
+
+  res = (node *) safeMalloc(sizeof(node));
+  res->nodeType = EUCLDIV;
+  res->child1 = thing1;
+  res->child2 = thing2;
+
+  return res;
+
+}
+
+node *makeEuclMod(node *thing1, node *thing2) {
+  node *res;
+
+  res = (node *) safeMalloc(sizeof(node));
+  res->nodeType = EUCLMOD;
+  res->child1 = thing1;
+  res->child2 = thing2;
+
+  return res;
+
+}
+
 node *makeNumberRoots(node *thing1, node *thing2) {
   node *res;
 
@@ -15374,6 +15485,21 @@ void freeThing(node *tree) {
     freeThing(tree->child2);
     safeFree(tree);
     break;
+  case GCD:
+    freeThing(tree->child1);
+    freeThing(tree->child2);
+    safeFree(tree);
+    break;
+  case EUCLDIV:
+    freeThing(tree->child1);
+    freeThing(tree->child2);
+    safeFree(tree);
+    break;
+  case EUCLMOD:
+    freeThing(tree->child1);
+    freeThing(tree->child2);
+    safeFree(tree);
+    break;    
   case NUMBERROOTS:
     freeThing(tree->child1);
     freeThing(tree->child2);
@@ -16354,6 +16480,18 @@ static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
     if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
     if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
     break;
+  case GCD:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case EUCLDIV:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
+  case EUCLMOD:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
+    break;
   case NUMBERROOTS:
     if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
     if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
@@ -17163,6 +17301,18 @@ int isEqualThing(node *tree, node *tree2) {
     if (!isEqualThing(tree->child1,tree2->child1)) return 0;
     if (!isEqualThing(tree->child2,tree2->child2)) return 0;
     break;
+  case GCD:
+    if (!isEqualThing(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThing(tree->child2,tree2->child2)) return 0;
+    break;
+  case EUCLDIV:
+    if (!isEqualThing(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThing(tree->child2,tree2->child2)) return 0;
+    break;
+  case EUCLMOD:
+    if (!isEqualThing(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThing(tree->child2,tree2->child2)) return 0;
+    break;
   case NUMBERROOTS:
     if (!isEqualThing(tree->child1,tree2->child1)) return 0;
     if (!isEqualThing(tree->child2,tree2->child2)) return 0;
@@ -17948,6 +18098,18 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
     if (!isEqualThingNoPoly(tree->child2,tree2->child2)) return 0;
     break;
   case DIRTYINFNORM:
+    if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingNoPoly(tree->child2,tree2->child2)) return 0;
+    break;
+  case GCD:
+    if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingNoPoly(tree->child2,tree2->child2)) return 0;
+    break;
+  case EUCLDIV:
+    if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
+    if (!isEqualThingNoPoly(tree->child2,tree2->child2)) return 0;
+    break;
+  case EUCLMOD:
     if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
     if (!isEqualThingNoPoly(tree->child2,tree2->child2)) return 0;
     break;
@@ -19123,24 +19285,28 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
       safeFree(resultSpace);
       break;
     case FUNCTION_TYPE:
+      resultSpace = safeMalloc(sizeof(node *));
       if (proc->hasData) {
-	externalResult = ((int (*)(node **, void **, void *))(proc->code))((node **) (&resultSpace),arguments, proc->data);
+	externalResult = ((int (*)(node **, void **, void *))(proc->code))((node **) resultSpace,arguments, proc->data);
       } else {
-	externalResult = ((int (*)(node **, void **))(proc->code))((node **) (&resultSpace),arguments);
+	externalResult = ((int (*)(node **, void **))(proc->code))((node **) resultSpace,arguments);
       }
       if (externalResult) {
-	*resultThing = (node *) resultSpace;
+	*resultThing = (node *) *((node **) resultSpace);
       }
+      safeFree(resultSpace);
       break;
     case OBJECT_TYPE:
+      resultSpace = safeMalloc(sizeof(node *));
       if (proc->hasData) {
-	externalResult = ((int (*)(node **, void **, void *))(proc->code))((node **) (&resultSpace),arguments, proc->data);
+	externalResult = ((int (*)(node **, void **, void *))(proc->code))((node **) resultSpace,arguments, proc->data);
       } else {
-	externalResult = ((int (*)(node **, void **))(proc->code))((node **) (&resultSpace),arguments);
+	externalResult = ((int (*)(node **, void **))(proc->code))((node **) resultSpace,arguments);
       }
       if (externalResult) {
-	*resultThing = (node *) resultSpace;
+	*resultThing = (node *) *((node **) resultSpace);
       }
+      safeFree(resultSpace);
       break;
     case RANGE_TYPE:
       resultSpace = safeMalloc(sizeof(sollya_mpfi_t));
@@ -19178,15 +19344,17 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
       safeFree(resultSpace);
       break;
     case STRING_TYPE:
+      resultSpace = safeMalloc(sizeof(char *));      
       if (proc->hasData) {
-	externalResult = ((int (*)(char **, void **, void *))(proc->code))((char **) (&resultSpace),arguments, proc->data);
+	externalResult = ((int (*)(char **, void **, void *))(proc->code))((char **) resultSpace,arguments, proc->data);
       } else {
-	externalResult = ((int (*)(char **, void **))(proc->code))((char **) (&resultSpace),arguments);
+	externalResult = ((int (*)(char **, void **))(proc->code))((char **) resultSpace,arguments);
       }
       if (externalResult) {
-	*resultThing = makeString((char *) resultSpace);
-	safeFree(resultSpace);
+	*resultThing = makeString((char *) *((char **) resultSpace));
+	safeFree((char *) *((char **) resultSpace));
       }
+      safeFree(resultSpace);
       break;
     case BOOLEAN_TYPE:
       resultSpace = safeMalloc(sizeof(int));
@@ -19205,13 +19373,14 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
       safeFree(resultSpace);
       break;
     case CONSTANT_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) (&resultSpace),arguments, proc->data);
+	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
       } else {
-	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) (&resultSpace),arguments);
+	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
       }
       if (externalResult) {
-	curr = (chain *) resultSpace;
+	curr = (chain *) *((chain **) resultSpace);
 	if (curr == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
@@ -19222,46 +19391,52 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
 	  }
 	  *resultThing = makeList(copyChain(curr2, copyThingOnVoid));
 	  freeChain(curr2, freeThingOnVoid);
-	  freeChain((chain *) resultSpace, freeMpfrPtr);
+	  freeChain((chain *) *((chain **) resultSpace), freeMpfrPtr);
 	}
       }
+      safeFree(resultSpace);
       break;
     case FUNCTION_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) (&resultSpace),arguments, proc->data);
+	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
       } else {
-	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) (&resultSpace),arguments);
+	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
       }
       if (externalResult) {
-	if (((chain *) resultSpace) == NULL) {
+	if (((chain *) *((chain **) resultSpace)) == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
-	  *resultThing = makeList((chain *) resultSpace);
+	  *resultThing = makeList((chain *) *((chain **) resultSpace));
 	}
       }
+      safeFree(resultSpace);
       break;
     case OBJECT_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) (&resultSpace),arguments, proc->data);
+	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
       } else {
-	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) (&resultSpace),arguments);
+	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
       }
       if (externalResult) {
-	if (((chain *) resultSpace) == NULL) {
+	if (((chain *) *((chain **) resultSpace)) == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
-	  *resultThing = makeList((chain *) resultSpace);
+	  *resultThing = makeList((chain *) *((chain **) resultSpace));
 	}
       }
+      safeFree(resultSpace);
       break;
     case RANGE_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) (&resultSpace),arguments, proc->data);
+	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
       } else {
-	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) (&resultSpace),arguments);
+	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
       }
       if (externalResult) {
-	curr = (chain *) resultSpace;
+	curr = (chain *) *((chain **) resultSpace);
 	if (curr == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
@@ -19279,18 +19454,20 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
 	  }
 	  *resultThing = makeList(copyChain(curr2, copyThingOnVoid));
 	  freeChain(curr2, freeThingOnVoid);
-	  freeChain((chain *) resultSpace, freeMpfiPtr);
+	  freeChain((chain *) *((chain **) resultSpace), freeMpfiPtr);
 	}
       }
+      safeFree(resultSpace);
       break;
     case INTEGER_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) (&resultSpace),arguments, proc->data);
+	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
       } else {
-	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) (&resultSpace),arguments);
+	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
       }
       if (externalResult) {
-	curr = (chain *) resultSpace;
+	curr = (chain *) *((chain **) resultSpace);
 	if (curr == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
@@ -19304,18 +19481,20 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
 	  mpfr_clear(a);
 	  *resultThing = makeList(copyChain(curr2, copyThingOnVoid));
 	  freeChain(curr2, freeThingOnVoid);
-	  freeChain((chain *) resultSpace, freeIntPtr);
+	  freeChain((chain *) *((chain **) resultSpace), freeIntPtr);
 	}
       }
+      safeFree(resultSpace);
       break;
     case STRING_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) (&resultSpace),arguments, proc->data);
+	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
       } else {
-	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) (&resultSpace),arguments);
+	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
       }
       if (externalResult) {
-	curr = (chain *) resultSpace;
+	curr = (chain *) *((chain **) resultSpace);
 	if (curr == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
@@ -19326,18 +19505,20 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
 	  }
 	  *resultThing = makeList(copyChain(curr2, copyThingOnVoid));
 	  freeChain(curr2, freeThingOnVoid);
-	  freeChain((chain *) resultSpace, safeFree);
+	  freeChain((chain *) *((chain **) resultSpace), safeFree);
 	}
       }
+      safeFree(resultSpace);
       break;
     case BOOLEAN_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) (&resultSpace),arguments, proc->data);
+	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
       } else {
-	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) (&resultSpace),arguments);
+	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
       }
       if (externalResult) {
-	curr = (chain *) resultSpace;
+	curr = (chain *) *((chain **) resultSpace);
 	if (curr == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
@@ -19353,9 +19534,10 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
 	  }
 	  *resultThing = makeList(copyChain(curr2, copyThingOnVoid));
 	  freeChain(curr2, freeThingOnVoid);
-	  freeChain((chain *) resultSpace, freeIntPtr);
+	  freeChain((chain *) *((chain **) resultSpace), freeIntPtr);
 	}
       }
+      safeFree(resultSpace);
       break;
     default:
       sollyaFprintf(stderr, "Error in executeExternalProcedure: unknown type.\n");
@@ -19388,24 +19570,28 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
       safeFree(resultSpace);
       break;
     case FUNCTION_TYPE:
+      resultSpace = safeMalloc(sizeof(node *));
       if (proc->hasData) {
-	externalResult = ((int (*)(node **, void *))(proc->code))((node **) (&resultSpace), proc->data);
+	externalResult = ((int (*)(node **, void *))(proc->code))((node **) resultSpace, proc->data);
       } else {
-	externalResult = ((int (*)(node **))(proc->code))((node **) (&resultSpace));
+	externalResult = ((int (*)(node **))(proc->code))((node **) resultSpace);
       }
       if (externalResult) {
-	*resultThing = (node *) resultSpace;
+	*resultThing = (node *) *((node **) resultSpace);
       }
+      safeFree(resultSpace);
       break;
     case OBJECT_TYPE:
+      resultSpace = safeMalloc(sizeof(node *));
       if (proc->hasData) {
-	externalResult = ((int (*)(node **, void *))(proc->code))((node **) (&resultSpace), proc->data);
+	externalResult = ((int (*)(node **, void *))(proc->code))((node **) resultSpace, proc->data);
       } else {
-	externalResult = ((int (*)(node **))(proc->code))((node **) (&resultSpace));
+	externalResult = ((int (*)(node **))(proc->code))((node **) resultSpace);
       }
       if (externalResult) {
-	*resultThing = (node *) resultSpace;
+	*resultThing = (node *) *((node **) resultSpace);
       }
+      safeFree(resultSpace);
       break;
     case RANGE_TYPE:
       resultSpace = safeMalloc(sizeof(sollya_mpfi_t));
@@ -19443,15 +19629,17 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
       safeFree(resultSpace);
       break;
     case STRING_TYPE:
+      resultSpace = safeMalloc(sizeof(char *));
       if (proc->hasData) {
-	externalResult = ((int (*)(char **, void *))(proc->code))((char **) (&resultSpace), proc->data);
+	externalResult = ((int (*)(char **, void *))(proc->code))((char **) resultSpace, proc->data);
       } else {
-	externalResult = ((int (*)(char **))(proc->code))((char **) (&resultSpace));
+	externalResult = ((int (*)(char **))(proc->code))((char **) resultSpace);
       }
       if (externalResult) {
-	*resultThing = makeString((char *) resultSpace);
-	safeFree(resultSpace);
+	*resultThing = makeString((char *) *((char **) resultSpace));
+	safeFree((char *) *((char **) resultSpace));
       }
+      safeFree(resultSpace);
       break;
     case BOOLEAN_TYPE:
       resultSpace = safeMalloc(sizeof(int));
@@ -19470,13 +19658,14 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
       safeFree(resultSpace);
       break;
     case CONSTANT_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) (&resultSpace), proc->data);
+	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
       } else {
-	externalResult = ((int (*)(chain **))(proc->code))((chain **) (&resultSpace));
+	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
       }
       if (externalResult) {
-	curr = (chain *) resultSpace;
+	curr = (chain *) *((chain **) resultSpace);
 	if (curr == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
@@ -19487,46 +19676,52 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
 	  }
 	  *resultThing = makeList(copyChain(curr2, copyThingOnVoid));
 	  freeChain(curr2, freeThingOnVoid);
-	  freeChain((chain *) resultSpace, freeMpfrPtr);
+	  freeChain((chain *) *((chain **) resultSpace), freeMpfrPtr);
 	}
       }
+      safeFree(resultSpace);
       break;
     case FUNCTION_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) (&resultSpace), proc->data);
+	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
       } else {
-	externalResult = ((int (*)(chain **))(proc->code))((chain **) (&resultSpace));
+	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
       }
       if (externalResult) {
-	if (((chain *) resultSpace) == NULL) {
+	if (((chain *) *((chain **) resultSpace)) == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
-	  *resultThing = makeList((chain *) resultSpace);
+	  *resultThing = makeList((chain *) *((chain **) resultSpace));
 	}
       }
+      safeFree(resultSpace);
       break;
     case OBJECT_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) (&resultSpace), proc->data);
+	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
       } else {
-	externalResult = ((int (*)(chain **))(proc->code))((chain **) (&resultSpace));
+	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
       }
       if (externalResult) {
-	if (((chain *) resultSpace) == NULL) {
+	if (((chain *) *((chain **) resultSpace)) == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
-	  *resultThing = makeList((chain *) resultSpace);
+	  *resultThing = makeList((chain *) *((chain **) resultSpace));
 	}
       }
+      safeFree(resultSpace);
       break;
     case RANGE_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) (&resultSpace), proc->data);
+	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
       } else {
-	externalResult = ((int (*)(chain **))(proc->code))((chain **) (&resultSpace));
+	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
       }
       if (externalResult) {
-	curr = (chain *) resultSpace;
+	curr = (chain *) *((chain **) resultSpace);
 	if (curr == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
@@ -19544,18 +19739,20 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
 	  }
 	  *resultThing = makeList(copyChain(curr2, copyThingOnVoid));
 	  freeChain(curr2, freeThingOnVoid);
-	  freeChain((chain *) resultSpace, freeMpfiPtr);
+	  freeChain((chain *) *((chain **) resultSpace), freeMpfiPtr);
 	}
       }
+      safeFree(resultSpace);
       break;
     case INTEGER_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) (&resultSpace), proc->data);
+	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
       } else {
-	externalResult = ((int (*)(chain **))(proc->code))((chain **) (&resultSpace));
+	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
       }
       if (externalResult) {
-	curr = (chain *) resultSpace;
+	curr = (chain *) *((chain **) resultSpace);
 	if (curr == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
@@ -19569,18 +19766,20 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
 	  mpfr_clear(a);
 	  *resultThing = makeList(copyChain(curr2, copyThingOnVoid));
 	  freeChain(curr2, freeThingOnVoid);
-	  freeChain((chain *) resultSpace, freeIntPtr);
+	  freeChain((chain *) *((chain **) resultSpace), freeIntPtr);
 	}
       }
+      safeFree(resultSpace);
       break;
     case STRING_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) (&resultSpace), proc->data);
+	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
       } else {
-	externalResult = ((int (*)(chain **))(proc->code))((chain **) (&resultSpace));
+	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
       }
       if (externalResult) {
-	curr = (chain *) resultSpace;
+	curr = (chain *) *((chain **) resultSpace);
 	if (curr == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
@@ -19591,18 +19790,20 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
 	  }
 	  *resultThing = makeList(copyChain(curr2, copyThingOnVoid));
 	  freeChain(curr2, freeThingOnVoid);
-	  freeChain((chain *) resultSpace, safeFree);
+	  freeChain((chain *) *((chain **) resultSpace), safeFree);
 	}
       }
+      safeFree(resultSpace);
       break;
     case BOOLEAN_LIST_TYPE:
+      resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
-	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) (&resultSpace), proc->data);
+	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
       } else {
-	externalResult = ((int (*)(chain **))(proc->code))((chain **) (&resultSpace));
+	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
       }
       if (externalResult) {
-	curr = (chain *) resultSpace;
+	curr = (chain *) *((chain **) resultSpace);
 	if (curr == NULL) {
 	  *resultThing = makeEmptyList();
 	} else {
@@ -19618,9 +19819,10 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
 	  }
 	  *resultThing = makeList(copyChain(curr2, copyThingOnVoid));
 	  freeChain(curr2, freeThingOnVoid);
-	  freeChain((chain *) resultSpace, freeIntPtr);
+	  freeChain((chain *) *((chain **) resultSpace), freeIntPtr);
 	}
       }
+      safeFree(resultSpace);
       break;
     default:
       sollyaFprintf(stderr, "Error in executeExternalProcedure: unknown type.\n");
@@ -19812,6 +20014,9 @@ int variableUsePreventsPreevaluation(node *tree) {
   case FINDZEROS:
   case FPFINDZEROS:
   case DIRTYINFNORM:
+  case GCD:
+  case EUCLDIV:
+  case EUCLMOD:
   case NUMBERROOTS:
   case INTEGRAL:
   case DIRTYINTEGRAL:
@@ -20744,6 +20949,18 @@ node *preevaluateMatcher(node *tree) {
     copy->child2 = preevaluateMatcher(tree->child2);
     break;
   case DIRTYINFNORM:
+    copy->child1 = preevaluateMatcher(tree->child1);
+    copy->child2 = preevaluateMatcher(tree->child2);
+    break;
+  case GCD:
+    copy->child1 = preevaluateMatcher(tree->child1);
+    copy->child2 = preevaluateMatcher(tree->child2);
+    break;
+  case EUCLDIV:
+    copy->child1 = preevaluateMatcher(tree->child1);
+    copy->child2 = preevaluateMatcher(tree->child2);
+    break;
+  case EUCLMOD:
     copy->child1 = preevaluateMatcher(tree->child1);
     copy->child2 = preevaluateMatcher(tree->child2);
     break;
@@ -26404,6 +26621,42 @@ node *evaluateThingInnerst(node *tree) {
       }
       mpfr_clear(a);
       mpfr_clear(b);
+    }
+    break;
+  case GCD:
+    copy->child1 = evaluateThingInner(tree->child1);
+    copy->child2 = evaluateThingInner(tree->child2);
+    if (isPureTree(copy->child1) &&
+	isPureTree(copy->child2)) {
+      if (timingString != NULL) pushTimeCounter();
+      tempNode = addMemRef(gcd(copy->child1, copy->child2));
+      if (timingString != NULL) popTimeCounter(timingString);
+      freeThing(copy);
+      copy = tempNode;
+    }
+    break;
+  case EUCLDIV:
+    copy->child1 = evaluateThingInner(tree->child1);
+    copy->child2 = evaluateThingInner(tree->child2);
+    if (isPureTree(copy->child1) &&
+	isPureTree(copy->child2)) {
+      if (timingString != NULL) pushTimeCounter();
+      tempNode = addMemRef(eucldiv(copy->child1, copy->child2));
+      if (timingString != NULL) popTimeCounter(timingString);
+      freeThing(copy);
+      copy = tempNode;
+    }
+    break;
+  case EUCLMOD:
+    copy->child1 = evaluateThingInner(tree->child1);
+    copy->child2 = evaluateThingInner(tree->child2);
+    if (isPureTree(copy->child1) &&
+	isPureTree(copy->child2)) {
+      if (timingString != NULL) pushTimeCounter();
+      tempNode = addMemRef(euclmod(copy->child1, copy->child2));
+      if (timingString != NULL) popTimeCounter(timingString);
+      freeThing(copy);
+      copy = tempNode;
     }
     break;
   case INTEGRAL:

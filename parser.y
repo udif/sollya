@@ -354,6 +354,9 @@ int parserCheckEof() {
 %token  FINDZEROSTOKEN "findzeros"
 %token  FPFINDZEROSTOKEN "fpfindzeros"
 %token  DIRTYINFNORMTOKEN "dirtyinfnorm"
+%token  GCDTOKEN "gcd"
+%token  EUCLDIVTOKEN "div"
+%token  EUCLMODTOKEN "mod"
 %token  NUMBERROOTSTOKEN "numberroots"
 %token  INTEGRALTOKEN "integral"
 %token  DIRTYINTEGRALTOKEN "dirtyintegral"
@@ -1850,6 +1853,18 @@ headfunction:           DIFFTOKEN LPARTOKEN thing RPARTOKEN
                       | DIRTYINFNORMTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
                           {
 			    $$ = makeDirtyInfnorm($3, $5);
+			  }
+                      | GCDTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
+                          {
+			    $$ = makeGcd($3, $5);
+			  }
+                      | EUCLDIVTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
+                          {
+			    $$ = makeEuclDiv($3, $5);
+			  }
+                      | EUCLMODTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
+                          {
+			    $$ = makeEuclMod($3, $5);
 			  }
                       | NUMBERROOTSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
                           {
@@ -4144,7 +4159,40 @@ help:                   CONSTANTTOKEN
 #warning "No help text for DIRTYINFNORM"
 #endif
 #endif
-                          }
+			  }
+                      | GCDTOKEN
+                          {
+#ifdef HELP_GCD_TEXT
+			    outputMode(); sollyaPrintf(HELP_GCD_TEXT);
+#else
+			    outputMode(); sollyaPrintf("Greatest common divisor: gcd(a, b).\n");
+#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
+#warning "No help text for GCD"
+#endif
+#endif
+			  }
+                      | EUCLDIVTOKEN
+                          {
+#ifdef HELP_EUCLDIV_TEXT
+			    outputMode(); sollyaPrintf(HELP_EUCLDIV_TEXT);
+#else
+			    outputMode(); sollyaPrintf("Euclidian division (quotient): div(a, b).\n");
+#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
+#warning "No help text for EUCLDIV"
+#endif
+#endif
+			  }
+                      | EUCLMODTOKEN
+                          {
+#ifdef HELP_EUCLMOD_TEXT
+			    outputMode(); sollyaPrintf(HELP_EUCLMOD_TEXT);
+#else
+			    outputMode(); sollyaPrintf("Euclidian division (rest): mod(a, b).\n");
+#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
+#warning "No help text for EUCLMOD"
+#endif
+#endif
+			  }
                       | NUMBERROOTSTOKEN
                           {
 #ifdef HELP_NUMBERROOTS_TEXT
@@ -4672,6 +4720,7 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- dirtyintegral\n");
 			    sollyaPrintf("- dirtysimplify\n");
 			    sollyaPrintf("- display\n");
+			    sollyaPrintf("- div\n");
 			    sollyaPrintf("- do\n");
 			    sollyaPrintf("- double\n");
 			    sollyaPrintf("- doubledouble\n");
@@ -4702,6 +4751,7 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- from\n");
 			    sollyaPrintf("- fullparentheses\n");
 			    sollyaPrintf("- function\n");
+			    sollyaPrintf("- gcd\n");
 			    sollyaPrintf("- getsuppressedmessages\n");
 			    sollyaPrintf("- getbacktrace\n");
 			    sollyaPrintf("- guessdegree\n");
@@ -4736,6 +4786,7 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- mid\n");
 			    sollyaPrintf("- midpointmode\n");
 			    sollyaPrintf("- min\n");
+			    sollyaPrintf("- mod\n");
 			    sollyaPrintf("- nearestint\n");
 			    sollyaPrintf("- numberroots\n");
 			    sollyaPrintf("- nop\n");
