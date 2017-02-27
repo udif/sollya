@@ -1160,24 +1160,24 @@ void quickFindZeros(mpfr_t *res, mpfr_t *curr_points,
   else {
     /* in this branch test=1 */
     if (i==deg) {
-      mpfr_set(res[deg], a, GMP_RNDN);
-      mpfr_set(res[deg+1], b, GMP_RNDN);
+      mpfr_set(res[deg], a, GMP_RNDU);
+      mpfr_set(res[deg+1], b, GMP_RNDD);
       mpfr_sort(res, deg+2, prec);
     }
     else {
       if (i==deg+1) {
 	evaluateFaithfulWithCutOffFast(y1, error, tree, a, zero_mpfr, prec);
 	evaluateFaithfulWithCutOffFast(y2, error, tree, res[0], zero_mpfr, prec);
-	if (mpfr_sgn(y1)==mpfr_sgn(y2))  mpfr_set(res[deg+1], b, GMP_RNDN);
+	if (mpfr_sgn(y1)==mpfr_sgn(y2))  mpfr_set(res[deg+1], b, GMP_RNDD);
 	else {
 	  evaluateFaithfulWithCutOffFast(y1,  error, tree, b, zero_mpfr, prec);
 	  evaluateFaithfulWithCutOffFast(y2,  error, tree, res[deg], zero_mpfr, prec);
-	  if (mpfr_sgn(y1)==mpfr_sgn(y2))  mpfr_set(res[deg+1], a, GMP_RNDN);
+	  if (mpfr_sgn(y1)==mpfr_sgn(y2))  mpfr_set(res[deg+1], a, GMP_RNDU);
 	  else {
 	    evaluateFaithfulWithCutOffFast(y1,  error, tree, a, zero_mpfr, prec);
 	    evaluateFaithfulWithCutOffFast(y2,  error, tree, b, zero_mpfr, prec);
-	    if (mpfr_cmpabs(y1,y2)>0) mpfr_set(res[deg+1], a, GMP_RNDN);
-	    else mpfr_set(res[deg+1], b, GMP_RNDN);
+	    if (mpfr_cmpabs(y1,y2)>0) mpfr_set(res[deg+1], a, GMP_RNDU);
+	    else mpfr_set(res[deg+1], b, GMP_RNDD);
 	  }
 	}
 	mpfr_sort(res, deg+2, prec);
@@ -1675,6 +1675,8 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
     mpfr_cos(x[i-1], x[i-1], GMP_RNDN);
     mpfr_fma(x[i-1], x[i-1], var2, var3, GMP_RNDN); /* x_i = [cos((i-1)*Pi/freeDegrees)]*(u-v)/2 + (u+v)/2 */
   }
+  mpfr_set(x[0], u, GMP_RNDU);
+  mpfr_set(x[freeDegrees], v, GMP_RNDD);
 
   /* Random pertubration of the points... */
   mpfr_init2(perturb, prec);
