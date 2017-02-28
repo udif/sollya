@@ -750,12 +750,16 @@ chain *uncertifiedFindZeros(node *tree, mpfr_t a, mpfr_t b, unsigned long int po
   mpfr_sub(x2,b,h,GMP_RNDD);
 
   evaluateFaithfulWithCutOffFast(y1, tree, diff_tree, x1, cutoff, prec);
-  evaluateFaithfulWithCutOffFast(y2, tree, diff_tree, x2, cutoff, prec);
   /* Little trick: if a=b, h=0, thus x1=x2=a=b */
   /* By doing this, we avoid entering the loop */
   if(mpfr_equal_p(a,b)) { mpfr_nextbelow(x2); }
 
+  /* Invariants:
+       x2 = x1 - h
+       y1 = f(x1)
+   */
   while(mpfr_greaterequal_p(x2,a)) {
+    evaluateFaithfulWithCutOffFast(y2, tree, diff_tree, x2, cutoff, prec);
     if((mpfr_sgn(y1)==0) || (mpfr_sgn(y2)==0) || (mpfr_sgn(y1) != mpfr_sgn(y2))) {
       if (mpfr_sgn(y1)==0) {
         temp = safeMalloc(sizeof(mpfr_t));
@@ -775,7 +779,6 @@ chain *uncertifiedFindZeros(node *tree, mpfr_t a, mpfr_t b, unsigned long int po
     mpfr_set(x1,x2,GMP_RNDN);
     mpfr_sub(x2,x2,h,GMP_RNDD);
     mpfr_set(y1,y2,GMP_RNDN);
-    evaluateFaithfulWithCutOffFast(y2, tree, diff_tree, x2, cutoff, prec);
   }
 
   if(! mpfr_equal_p(x1,a)) {
