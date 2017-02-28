@@ -46,30 +46,37 @@ the function and its derivatives in interval arithmetic.
 my_ident(result, I, n) shall store in result an enclosure  
 of the image set of the n-th derivative 
 of the function f over I: f^(n)(I) C result. 
-</li><li>The integer value returned by the function implementation currently has no meaning. 
-</li><li>You do not need to provide a working implementation for any n. Most functions 
-of Sollya requires a relevant implementation only for f, f' and f''. For higher  
-derivatives, its is not so critical and the implementation may just store  
-[-Inf, +Inf] in result whenever n&gt;2. 
-</li><li>Note that you should respect somehow interval-arithmetic standards in your implementation: 
-result has its own precision and you should perform the  
+</li><li>The integer value returned by the function implementation currently has no 
+meaning. 
+</li><li>You do not need to provide a working implementation for any n. Most 
+functions of Sollya requires a relevant implementation only for f, 
+f' and f''. For higher derivatives, its is not so critical and the 
+implementation may just store [-Inf, +Inf] in result whenever n&gt;2. 
+</li><li>Note that you should respect somehow interval-arithmetic standards in your 
+implementation: result has its own precision and you should perform the  
 intermediate computations so that result is as tight as possible. 
 </li><li>You can include sollya.h in your implementation and use library  
-functionnalities of Sollya for your implementation. However, this requires to have compiled 
-Sollya with -fPIC in order to make the Sollya executable code position  
-independent and to use a system on with programs, using dlopen to open 
-dynamic routines can dynamically open themselves. 
+functionnalities of Sollya for your implementation. However, this requires to 
+have compiled Sollya with -fPIC in order to make the Sollya executable code 
+position independent and to use a system on with programs, using dlopen to 
+open dynamic routines can dynamically open themselves. IMPORTANT NOTICE: as 
+the code will be run in a context where a sollya session is already opened, 
+the library functions must be used directly, without calling sollya_lib_init 
+and sollya_lib_close (calling these functions would conflict with the 
+current session, leading to weird and hard to debug behaviors). 
 </li><li>To bind your function into Sollya, you must use the same identifier as the 
 function name used in your implementation file (my_ident in the previous 
-example). Once the function code has been bound to an identifier, you can use a simple assignment 
-to assign the bound identifier to yet another identifier. This way, you may use convenient 
-names inside Sollya even if your implementation environment requires you to use a less 
-convenient name. 
+example). Once the function code has been bound to an identifier, you can use 
+a simple assignment to assign the bound identifier to yet another identifier. 
+This way, you may use convenient names inside Sollya even if your 
+implementation environment requires you to use a less convenient name. 
 </li><li>The dynamic object file whose name is given to <?php linkTo("command","library","library");?> for binding of an 
-external library function may also define a destructor function int sollya_external_lib_close(void). 
-If Sollya finds such a destructor function in the dynamic object file, it will call  
-that function when closing the dynamic object file again. This happens when Sollya 
-is terminated or when the current Sollya session is restarted using <?php linkTo("command","restart","restart");?>. 
+external library function may also define a destructor function 
+  int sollya_external_lib_close(void). 
+If Sollya finds such a destructor function in the dynamic object file, it 
+will call that function when closing the dynamic object file again. 
+This happens when Sollya is terminated or when the current Sollya session 
+is restarted using <?php linkTo("command","restart","restart");?>. 
 The purpose of the destructor function is to allow the dynamically bound code 
 to free any memory that it might have allocated before Sollya is terminated  
 or restarted.  
