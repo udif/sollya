@@ -1402,26 +1402,26 @@ int qualityOfError(mpfr_t computedQuality, mpfr_t infinityNorm, mpfr_t *x,
 
   if(test && HaarCompliant) {
     if((case1 || case2b) && (s[0]*s[1]<=0)) {
-      if(s[0]==0) mpfr_set(z[0], a, GMP_RNDN);
+      if(s[0]==0) mpfr_set(z[0], a, GMP_RNDU);
       else {
 	if(s[1]==0) mpfr_set(z[0], y[1], GMP_RNDN);
 	else findZero(z[0], error_diff, error_diff2,y[0],y[1],s[0],NULL, NEWTON_STEPS,prec);
       }
     }
-    if((case1 || case2b) && (s[0]*s[1]>0)) mpfr_set(z[0], a, GMP_RNDN);
+    if((case1 || case2b) && (s[0]*s[1]>0)) mpfr_set(z[0], a, GMP_RNDU);
     if(case2 || case3) findZero(z[0], error_diff, error_diff2, y[0], y[1], s[0], &x[0], NEWTON_STEPS, prec);
 
     for(i=1;i<=n-2;i++) findZero(z[i], error_diff, error_diff2, y[i], y[i+1], s[i], &x[i], NEWTON_STEPS, prec);
 
     if((case1 || case2) && (s[n-1]*s[n]<=0)) {
-      if(s[n]==0) mpfr_set(z[n-1], b, GMP_RNDN);
+      if(s[n]==0) mpfr_set(z[n-1], b, GMP_RNDD);
       else {
 	if(s[n-1]==0) mpfr_set(z[n-1], y[n-1], GMP_RNDN);
 	else findZero(z[n-1], error_diff, error_diff2, y[n-1], y[n], s[n-1], NULL, NEWTON_STEPS, prec);
       }
     }
 
-    if((case1 || case2) && (s[n-1]*s[n]>0)) mpfr_set(z[n-1],b,GMP_RNDN);
+    if((case1 || case2) && (s[n-1]*s[n]>0)) mpfr_set(z[n-1],b,GMP_RNDD);
     if(case2b || case3) findZero(z[n-1], error_diff, error_diff2, y[n-1], y[n], s[n-1], &x[n-1], NEWTON_STEPS, prec);
 
 
@@ -2139,6 +2139,8 @@ mpfr_t *chebychevsPoints(mpfr_t u, mpfr_t v, int p, mp_prec_t *currentPrec) {
     mpfr_cos(x[i-1], x[i-1], GMP_RNDN);
     mpfr_fma(x[i-1], x[i-1], var2, var3, GMP_RNDN); /* x_i = [cos((i-1)*Pi/(p-1))]*(u-v)/2 + (u+v)/2 */
   }
+  mpfr_set(x[0], u, GMP_RNDU);
+  mpfr_set(x[p-1], v, GMP_RNDD);
 
   mpfr_clear(var1);
   mpfr_clear(var2);
