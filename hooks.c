@@ -61,9 +61,9 @@
 
 static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t prec) {
   mpfr_t a, b, h, t, s;
-  sollya_mpfi_t d, y;
+  sollya_mpfi_t d, y, dd, yy;
   mp_prec_t p;
-  int okay;
+  int okay, found;
 
   p = sollya_mpfi_get_prec(dom);
   if (prec > p) p = prec;
@@ -73,38 +73,63 @@ static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t pr
   mpfr_init2(t, p);
   mpfr_init2(s, p);
   sollya_mpfi_init2(d, p);
-  sollya_mpfi_init2(y, 12);
+  sollya_mpfi_init2(dd, p);
+  sollya_mpfi_init2(y, p);
+  sollya_mpfi_init2(yy, p);
   sollya_mpfi_get_left(a, dom);
   sollya_mpfi_get_right(b, dom);
   mpfr_sub(h, b, a, GMP_RNDU);
   mpfr_div_si(h, h, (defaultpoints > 12? defaultpoints : 12), GMP_RNDU);
   mpfr_set(t, a, GMP_RNDN);
   okay = 1;
+  found = 0;
   while (okay && (mpfr_cmp(t, b) < 0)) {
     mpfr_add(s, t, h, GMP_RNDU);
     if (mpfr_cmp(s, b) > 0) {
       mpfr_set(s, b, GMP_RNDN);
     }
     sollya_mpfi_interv_fr(d, t, s);
-    mpfr_set(t, s, GMP_RNDN);
     evaluateInterval(y, f, NULL, d);
     if (sollya_mpfi_has_nan(y) ||
 	sollya_mpfi_has_infinity(y) ||
 	sollya_mpfi_has_zero(y)) {
       okay = 0;
+      sollya_mpfi_interv_fr(d, t, t);
+      sollya_mpfi_interv_fr(dd, s, s);
+      evaluateInterval(y, f, NULL, d);
+      evaluateInterval(yy, f, NULL, dd);
+      if (sollya_mpfi_is_zero(y) ||
+	  sollya_mpfi_is_zero(yy)) {
+	found = 1;
+      } else {
+	sollya_mpfi_mul(yy, y, yy);
+	if ((!sollya_mpfi_has_nan(yy)) &&
+	    (!sollya_mpfi_has_infinity(yy)) &&
+	    (!sollya_mpfi_has_zero(yy)) &&
+	    (sollya_mpfi_has_negative_numbers(yy))) {
+	  found = 1;
+	}
+      }
     }
+    mpfr_set(t, s, GMP_RNDN);
   }
   if (okay) {
     mpfr_set_si(res, 0, GMP_RNDN);
   }
+  if (found) {
+    mpfr_set_si(res, 1, GMP_RNDN);
+  }
   sollya_mpfi_clear(y);
   sollya_mpfi_clear(d);
+  sollya_mpfi_clear(yy);
+  sollya_mpfi_clear(dd);
   mpfr_clear(s);
   mpfr_clear(t);
   mpfr_clear(h);
   mpfr_clear(b);
   mpfr_clear(a);
   if (okay) return 1;
+  if (found) return 1;
   
   return getNrRoots(res, f, dom, prec, 1);
 }
