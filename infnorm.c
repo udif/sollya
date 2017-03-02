@@ -637,9 +637,13 @@ void libraryConstantToInterval(sollya_mpfi_t res, node *tree) {
 
   mpfr_init2(approx, prec + 20); /* some guard bits may avoid reinit in tree->libFun */
   if (accessThruMemRef(tree)->libFun->hasData) {
+    enterExternalCode();
     ((void (*)(mpfr_t, mp_prec_t, void *)) (accessThruMemRef(tree)->libFun->code))(approx, prec, accessThruMemRef(tree)->libFun->data);
+    leaveExternalCode();
   } else {
+    enterExternalCode();
     ((void (*)(mpfr_t, mp_prec_t)) (accessThruMemRef(tree)->libFun->code))(approx, prec);
+    leaveExternalCode();
   }
   mpfr_init2(lbound, prec-2);
   mpfr_init2(rbound, prec-2);
@@ -2601,9 +2605,13 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
     }
     mpfi_init2(tempI, sollya_mpfi_get_prec(stack3));
     if (tree->libFun->hasData) {
+      enterExternalCode();
       ((int (*)(mpfi_t, mpfi_t, int, void *)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv, tree->libFun->data);
+      leaveExternalCode();
     } else {
+      enterExternalCode();
       ((int (*)(mpfi_t, mpfi_t, int)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv);
+      leaveExternalCode();
     }
     sollya_init_and_convert_interval(tempI2, tempI);
     sollya_mpfi_set(stack3, tempI2);
@@ -6597,9 +6605,13 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariateImpreciseArg(m
   case LIBRARYFUNCTION:
     mpfi_init2(temp, sollya_mpfi_get_prec(*Y));
     if (g->libFun->hasData) {
+      enterExternalCode();
       ((int (*)(mpfi_t, mpfi_t, int, void *)) (g->libFun->code))(temp, *X, g->libFunDeriv, g->libFun->data);
+      leaveExternalCode();
     } else {
+      enterExternalCode();
       ((int (*)(mpfi_t, mpfi_t, int)) (g->libFun->code))(temp, *X, g->libFunDeriv);
+      leaveExternalCode();
     }
     mpfi_to_sollya_mpfi(*Y, temp);
     mpfi_clear(temp);

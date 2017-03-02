@@ -20467,9 +20467,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     switch (myResultSignature) {
     case VOID_TYPE:
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(void **, void *))(proc->code))(arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(void **))(proc->code))(arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	*resultThing = makeUnit();
@@ -20479,9 +20483,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
       resultSpace = safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*((mpfr_t *) resultSpace),tools_precision);
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(mpfr_t *, void **, void *))(proc->code))((mpfr_t *) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(mpfr_t *, void **))(proc->code))((mpfr_t *) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	*resultThing = makeConstant(*((mpfr_t *) resultSpace));
@@ -20492,9 +20500,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case FUNCTION_TYPE:
       resultSpace = safeMalloc(sizeof(node *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(node **, void **, void *))(proc->code))((node **) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(node **, void **))(proc->code))((node **) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	*resultThing = (node *) *((node **) resultSpace);
@@ -20504,9 +20516,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case OBJECT_TYPE:
       resultSpace = safeMalloc(sizeof(node *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(node **, void **, void *))(proc->code))((node **) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(node **, void **))(proc->code))((node **) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	*resultThing = (node *) *((node **) resultSpace);
@@ -20517,9 +20533,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
       resultSpace = safeMalloc(sizeof(sollya_mpfi_t));
       sollya_mpfi_init2(*((sollya_mpfi_t *) resultSpace),tools_precision);
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(mpfi_t *, void **, void *))(proc->code))((mpfi_t *) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(mpfi_t *, void **))(proc->code))((mpfi_t *) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	mpfr_init2(a,tools_precision);
@@ -20536,9 +20556,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case INTEGER_TYPE:
       resultSpace = safeMalloc(sizeof(int));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(int *, void **, void *))(proc->code))((int *) (resultSpace),arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(int *, void **))(proc->code))((int *) (resultSpace),arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	mpfr_init2(a,(mp_prec_t) (8 * sizeof(int) + 5));
@@ -20551,9 +20575,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case STRING_TYPE:
       resultSpace = safeMalloc(sizeof(char *));      
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(char **, void **, void *))(proc->code))((char **) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(char **, void **))(proc->code))((char **) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	*resultThing = makeString((char *) *((char **) resultSpace));
@@ -20564,9 +20592,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case BOOLEAN_TYPE:
       resultSpace = safeMalloc(sizeof(int));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(int *, void **, void *))(proc->code))((int *) (resultSpace),arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(int *, void **))(proc->code))((int *) (resultSpace),arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	if (*((int *) resultSpace)) {
@@ -20580,9 +20612,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case CONSTANT_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	curr = (chain *) *((chain **) resultSpace);
@@ -20604,9 +20640,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case FUNCTION_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	if (((chain *) *((chain **) resultSpace)) == NULL) {
@@ -20620,9 +20660,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case OBJECT_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	if (((chain *) *((chain **) resultSpace)) == NULL) {
@@ -20636,9 +20680,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case RANGE_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	curr = (chain *) *((chain **) resultSpace);
@@ -20667,9 +20715,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case INTEGER_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	curr = (chain *) *((chain **) resultSpace);
@@ -20694,9 +20746,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case STRING_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	curr = (chain *) *((chain **) resultSpace);
@@ -20718,9 +20774,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case BOOLEAN_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **, void *))(proc->code))((chain **) resultSpace,arguments, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void **))(proc->code))((chain **) resultSpace,arguments);
+	leaveExternalCode();
       }
       if (externalResult) {
 	curr = (chain *) *((chain **) resultSpace);
@@ -20752,9 +20812,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     switch (myResultSignature) {
     case VOID_TYPE:
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(void *))(proc->code))(proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)())(proc->code))();
+	leaveExternalCode();
       }
       if (externalResult) {
 	*resultThing = makeUnit();
@@ -20764,9 +20828,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
       resultSpace = safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*((mpfr_t *) resultSpace),tools_precision);
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(mpfr_t *, void *))(proc->code))((mpfr_t *) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(mpfr_t *))(proc->code))((mpfr_t *) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	*resultThing = makeConstant(*((mpfr_t *) resultSpace));
@@ -20777,9 +20845,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case FUNCTION_TYPE:
       resultSpace = safeMalloc(sizeof(node *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(node **, void *))(proc->code))((node **) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(node **))(proc->code))((node **) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	*resultThing = (node *) *((node **) resultSpace);
@@ -20789,9 +20861,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case OBJECT_TYPE:
       resultSpace = safeMalloc(sizeof(node *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(node **, void *))(proc->code))((node **) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(node **))(proc->code))((node **) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	*resultThing = (node *) *((node **) resultSpace);
@@ -20802,9 +20878,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
       resultSpace = safeMalloc(sizeof(sollya_mpfi_t));
       sollya_mpfi_init2(*((sollya_mpfi_t *) resultSpace),tools_precision);
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(sollya_mpfi_t *, void *))(proc->code))((sollya_mpfi_t *) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(sollya_mpfi_t *))(proc->code))((sollya_mpfi_t *) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	mpfr_init2(a,tools_precision);
@@ -20821,9 +20901,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case INTEGER_TYPE:
       resultSpace = safeMalloc(sizeof(int));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(int *, void *))(proc->code))((int *) (resultSpace), proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(int *))(proc->code))((int *) (resultSpace));
+	leaveExternalCode();
       }
       if (externalResult) {
 	mpfr_init2(a,(mp_prec_t) (8 * sizeof(int) + 5));
@@ -20836,9 +20920,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case STRING_TYPE:
       resultSpace = safeMalloc(sizeof(char *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(char **, void *))(proc->code))((char **) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(char **))(proc->code))((char **) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	*resultThing = makeString((char *) *((char **) resultSpace));
@@ -20849,9 +20937,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case BOOLEAN_TYPE:
       resultSpace = safeMalloc(sizeof(int));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(int *, void *))(proc->code))((int *) (resultSpace), proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(int *))(proc->code))((int *) (resultSpace));
+	leaveExternalCode();
       }
       if (externalResult) {
 	if (*((int *) resultSpace)) {
@@ -20865,9 +20957,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case CONSTANT_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	curr = (chain *) *((chain **) resultSpace);
@@ -20889,9 +20985,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case FUNCTION_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	if (((chain *) *((chain **) resultSpace)) == NULL) {
@@ -20905,9 +21005,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case OBJECT_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	if (((chain *) *((chain **) resultSpace)) == NULL) {
@@ -20921,9 +21025,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case RANGE_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	curr = (chain *) *((chain **) resultSpace);
@@ -20952,9 +21060,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case INTEGER_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	curr = (chain *) *((chain **) resultSpace);
@@ -20979,9 +21091,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case STRING_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	curr = (chain *) *((chain **) resultSpace);
@@ -21003,9 +21119,13 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     case BOOLEAN_LIST_TYPE:
       resultSpace = safeMalloc(sizeof(chain *));
       if (proc->hasData) {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **, void *))(proc->code))((chain **) resultSpace, proc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	externalResult = ((int (*)(chain **))(proc->code))((chain **) resultSpace);
+	leaveExternalCode();
       }
       if (externalResult) {
 	curr = (chain *) *((chain **) resultSpace);
@@ -24434,9 +24554,13 @@ node *evaluateThingInnerst(node *tree) {
       sollya_mpfi_interv_fr(tempIA,*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value),*(accessThruMemRef(accessThruMemRef(copy->child1)->child2)->value));
       mpfi_init2(tempID,tools_precision);
       if (copy->libFun->hasData) {
+	enterExternalCode();
 	((int (*)(mpfi_t, mpfi_t, int, void *)) (copy->libFun->code))(tempID, tempIA, copy->libFunDeriv, copy->libFun->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	((int (*)(mpfi_t, mpfi_t, int)) (copy->libFun->code))(tempID, tempIA, copy->libFunDeriv);
+	leaveExternalCode();
       }
       sollya_init_and_convert_interval(tempIC, tempID);
       mpfi_clear(tempID);

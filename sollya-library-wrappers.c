@@ -157,6 +157,7 @@ static int __sollya_lib_init_with_custom_memory_functions_with_arguments_with_cu
 													       void (*my_mp_get_func)(void *(**)(size_t),
 																      void *(**)(void *, size_t, size_t),
 																      void (**)(void *, size_t))) {
+  if (executingExternalCode > 0) return 0;
   if (__sollya_lib_initialized < 0) __sollya_lib_initialized = 0;
   __sollya_lib_initialized++;
   if (__sollya_lib_initialized > 1) return 0;
@@ -228,6 +229,7 @@ int sollya_lib_init() {
 }
 
 int sollya_lib_close() {
+  if (executingExternalCode > 0) return 0;
   __sollya_lib_initialized--;
   if (__sollya_lib_initialized < 0) __sollya_lib_initialized = 0;
   if (__sollya_lib_initialized > 0) return 0;

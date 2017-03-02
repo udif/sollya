@@ -1397,9 +1397,13 @@ void libraryFunction_diff(sollya_mpfi_t *res, node *f, sollya_mpfi_t x, int n, i
 
   for(i=0;i<=n;i++) {
     if (accessThruMemRef(f)->libFun->hasData) {
+      enterExternalCode();
       ((int (*)(mpfi_t, mpfi_t, int, void *)) (accessThruMemRef(f)->libFun->code))(temp, x, accessThruMemRef(f)->libFunDeriv + i, accessThruMemRef(f)->libFun->data);
+      leaveExternalCode();
     } else {
+      enterExternalCode();
       ((int (*)(mpfi_t, mpfi_t, int)) (accessThruMemRef(f)->libFun->code))(temp, x, accessThruMemRef(f)->libFunDeriv + i);
+      leaveExternalCode();
     }
     sollya_init_and_convert_interval(temp2, temp);
     sollya_mpfi_div(res[i], temp2, fact);
