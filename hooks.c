@@ -290,7 +290,7 @@ int evaluateWithEvaluationHook(sollya_mpfi_t y, sollya_mpfi_t x, mp_prec_t prec,
   
   if (hook == NULL) return 0;
 
-  res = evaluateWithEvaluationHook(y, x, prec, tight, hook);
+  res = evaluateWithEvaluationHookInner(y, x, prec, tight, hook);
 
   return res;
 }
