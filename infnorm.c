@@ -2868,7 +2868,9 @@ static inline chain* evaluateITaylorStart(sollya_mpfi_t result, node *func, node
     return evaluateITaylor(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
   }
   if (accessThruMemRef(func)->nodeType == DIV) {
-    return evaluateITaylorOnDiv(result, func, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    if (!sollya_mpfi_is_point_and_real(x)) {
+      return evaluateITaylorOnDiv(result, func, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    }
   }
   return evaluateITaylor(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 }
@@ -7725,6 +7727,8 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
   int retry;
   mp_exp_t expoCutoff;
   int lazyHookUsed;
+  int noLazyHooks, forceNoLazyHooks, numberLazyHookUsed;
+  mp_prec_t lazyStartPrec;
 
   /* Determine some sensible starting precision */
   startprec = startprecOrig;
@@ -7826,10 +7830,14 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
   p=startprec;
   okay = 0;
   retry = 0;
+  numberLazyHookUsed = 0;
+  forceNoLazyHooks = 0;
+  lazyStartPrec = p;
   while (p < prec * 512) {
     correctlyRounded = 0;
     lazyHookUsed = 0;
-
+    noLazyHooks = (forceNoLazyHooks || (retry < 4));
+    
     sollya_mpfi_set_prec(yI,p);
 
     /* If we evaluate at a constant expression instead of a point,
@@ -7838,12 +7846,12 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
     */
     if (altX != NULL) {
       sollya_mpfi_set_prec(xI,p);
-      evaluateIntervalInternalFast(xI, altX, NULL, dummyI, (retry < 2), (retry < 4), &expoCutoff, &lazyHookUsed);
+      evaluateIntervalInternalFast(xI, altX, NULL, dummyI, (retry < 2), noLazyHooks, &expoCutoff, &lazyHookUsed);
     }
 
     mpfr_set_prec(yILeft,p);
     mpfr_set_prec(yIRight,p);
-    evaluateIntervalInternalFast(yI, func, deriv, xI, (retry < 2), (retry < 4), &expoCutoff, &lazyHookUsed);
+    evaluateIntervalInternalFast(yI, func, deriv, xI, (retry < 2), noLazyHooks, &expoCutoff, &lazyHookUsed);
     sollya_mpfi_get_left(yILeft,yI);
     sollya_mpfi_get_right(yIRight,yI);
     mpfr_set(resDown,yILeft,GMP_RNDN);
@@ -8049,11 +8057,21 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
     if (lazyHookUsed) {
       /* In the case when the result we got was computed with a lazy
 	 hook evaluation, it makes sense to increase the precision
-	 only in very small steps 
+	 only in very small steps but not eternally 
       */
       p += 7;
       precisionIncreased = 1;
+      numberLazyHookUsed++;
+      if (numberLazyHookUsed < 2) {
+	lazyStartPrec = p;
+      }
+      if (numberLazyHookUsed > 100) {
+	if ((p > (lazyStartPrec + ((lazyStartPrec >> 2) + 1))) || (numberLazyHookUsed > 10000)) {
+	  forceNoLazyHooks = 1;
+	}
+      }
     } else {
+      numberLazyHookUsed = 0;
       if (p < pRes + 10) {
 	/* The working precision is less than the precision of the
 	   result. This makes sense only if there is still hope that the
