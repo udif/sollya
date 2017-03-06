@@ -847,6 +847,9 @@ int getNrRoots(mpfr_t res, node *f, sollya_mpfi_t range, mp_prec_t precision, in
   if (deg >= 0) {
     resMpfi = sturm_mpfi(&nr, qCoefficients, deg,x,precision);
     if (!resMpfi) {
+      resMpfi = sturm_mpfi(&nr, qCoefficients, deg,x,8 * precision);
+    }
+    if (!resMpfi) {
       if (!silent) {
 	printMessage(2,SOLLYA_MSG_STURM_USING_SLOWER_ALGORITHM_ON_RATIONALS,"Information: using slower GMP MPQ version\n");
       }
