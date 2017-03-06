@@ -79,7 +79,7 @@ static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t pr
   sollya_mpfi_get_left(a, dom);
   sollya_mpfi_get_right(b, dom);
   mpfr_sub(h, b, a, GMP_RNDU);
-  mpfr_div_si(h, h, (defaultpoints > 12? defaultpoints : 12), GMP_RNDU);
+  mpfr_div_si(h, h, (defaultpoints > 100? defaultpoints : 100), GMP_RNDU);
   mpfr_set(t, a, GMP_RNDN);
   okay = 1;
   found = 0;
