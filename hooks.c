@@ -131,7 +131,7 @@ static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t pr
   if (okay) return 1;
   if (found) return 1;
   
-  return getNrRoots(res, f, dom, prec, 1);
+  return getNrRoots(res, f, dom, 16 * prec, 1);
 }
 
 int addEvaluationHook(eval_hook_t **hookPtr, 
