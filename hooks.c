@@ -58,12 +58,15 @@
 #include "infnorm.h"
 #include "sturm.h"
 #include "hooks.h"
+#include "expression.h"
 
 static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t prec) {
   mpfr_t a, b, h, t, s;
   sollya_mpfi_t d, y, dd, yy;
   mp_prec_t p;
   int okay, found;
+  int deg;
+  int pt;
 
   p = sollya_mpfi_get_prec(dom);
   if (prec > p) p = prec;
@@ -79,7 +82,13 @@ static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t pr
   sollya_mpfi_get_left(a, dom);
   sollya_mpfi_get_right(b, dom);
   mpfr_sub(h, b, a, GMP_RNDU);
-  mpfr_div_si(h, h, (defaultpoints > 100? defaultpoints : 100), GMP_RNDU);
+  pt = defaultpoints;
+  if (pt < 100) pt = 100;
+  deg = getDegreeSilent(f);
+  if (deg > 0) {
+    if (deg > pt) pt = deg;
+  }
+  mpfr_div_si(h, h, 2 * pt + 17, GMP_RNDU);
   mpfr_set(t, a, GMP_RNDN);
   okay = 1;
   found = 0;
@@ -131,7 +140,7 @@ static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t pr
   if (okay) return 1;
   if (found) return 1;
   
-  return getNrRoots(res, f, dom, 16 * prec, 1);
+  return getNrRoots(res, f, dom, 3 * prec, 1);
 }
 
 int addEvaluationHook(eval_hook_t **hookPtr, 
