@@ -227,7 +227,7 @@ void freeEvaluationHook(eval_hook_t **hookPtr) {
   *hookPtr = NULL;
 }
 
-static inline int evaluateWithEvaluationHookInner(sollya_mpfi_t y, sollya_mpfi_t x, mp_prec_t prec, int tight, eval_hook_t *hook) {
+int evaluateWithEvaluationHookInner(sollya_mpfi_t y, sollya_mpfi_t x, mp_prec_t prec, int tight, eval_hook_t *hook) {
   eval_hook_t *curr;
   int res, resCurr, yOnceSet, inconsistency;
 
