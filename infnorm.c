@@ -933,6 +933,9 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
   mp_prec_t pxppp, ppppp;
   int leftRecursionDone, rightRecursionDone;
   sollya_mpfi_t leftRecursionResult, rightRecursionResult;
+  int evaluationLibraryfunctionDone;
+  mp_prec_t effectivePrecInterval, ePA, ePB;
+  sollya_mpfi_t stack3AltA, stack3AltB;
 
   leftRecursionDone = 0;
   rightRecursionDone = 0;
@@ -2603,20 +2606,84 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
     } else {
       excludes = evaluateIRec(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     }
-    mpfi_init2(tempI, sollya_mpfi_get_prec(stack3));
-    if (tree->libFun->hasData) {
-      enterExternalCode();
-      ((int (*)(mpfi_t, mpfi_t, int, void *)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv, tree->libFun->data);
-      leaveExternalCode();
-    } else {
-      enterExternalCode();
-      ((int (*)(mpfi_t, mpfi_t, int)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv);
-      leaveExternalCode();
+    evaluationLibraryfunctionDone = 0;
+    if (sollya_mpfi_is_point_and_real(x) &&
+	(!sollya_mpfi_is_point_and_real(stack1)) &&
+	(!sollya_mpfi_has_zero(stack1)) &&
+	(!sollya_mpfi_has_infinity(stack1)) &&
+	(!sollya_mpfi_has_nan(stack1)) &&
+	(!sollya_mpfi_is_empty(stack1))) {
+      if (!sollya_mpfi_enclosure_accurate_enough(stack1, (sollya_mpfi_get_prec(stack1) > 22 ? (sollya_mpfi_get_prec(stack1) - 10) : 12))) {
+	if (sollya_mpfi_get_effective_precision(&effectivePrecInterval, stack1)) {
+	  if (effectivePrecInterval > 2) {
+	    if (effectivePrecInterval < 12) effectivePrecInterval = 12;
+	    if ((effectivePrecInterval + 20) < sollya_mpfi_get_prec(stack3)) {
+	      sollya_mpfi_init2(stack3AltA, effectivePrecInterval + 10);
+	      sollya_mpfi_init2(stack3AltB, effectivePrecInterval + 20);
+	      mpfi_init2(tempI, sollya_mpfi_get_prec(stack3AltA));
+	      if (tree->libFun->hasData) {
+		enterExternalCode();
+		((int (*)(mpfi_t, mpfi_t, int, void *)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv, tree->libFun->data);
+		leaveExternalCode();
+	      } else {
+		enterExternalCode();
+		((int (*)(mpfi_t, mpfi_t, int)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv);
+		leaveExternalCode();
+	      }
+	      sollya_init_and_convert_interval(tempI2, tempI);
+	      sollya_mpfi_set(stack3AltA, tempI2);
+	      sollya_mpfi_clear(tempI2);
+	      mpfi_clear(tempI);
+	      mpfi_init2(tempI, sollya_mpfi_get_prec(stack3AltB));
+	      if (tree->libFun->hasData) {
+		enterExternalCode();
+		((int (*)(mpfi_t, mpfi_t, int, void *)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv, tree->libFun->data);
+		leaveExternalCode();
+	      } else {
+		enterExternalCode();
+		((int (*)(mpfi_t, mpfi_t, int)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv);
+		leaveExternalCode();
+	      }
+	      sollya_init_and_convert_interval(tempI2, tempI);
+	      sollya_mpfi_set(stack3AltB, tempI2);
+	      sollya_mpfi_clear(tempI2);
+	      mpfi_clear(tempI);
+	      if (!(sollya_mpfi_has_nan(stack3AltA) ||
+		    sollya_mpfi_has_infinity(stack3AltA) ||
+		    sollya_mpfi_has_nan(stack3AltB) ||
+		    sollya_mpfi_has_infinity(stack3AltB))) {
+		if (sollya_mpfi_get_effective_precision(&ePA, stack3AltA)) {
+		  if (sollya_mpfi_get_effective_precision(&ePB, stack3AltB)) {
+		    if (((ePA > ePB ? ePA : ePB) - (ePA <= ePB ? ePA : ePB)) < 25) {
+		      sollya_mpfi_set(stack3, stack3AltB);
+		      evaluationLibraryfunctionDone = 1;
+		    }
+		  }
+		}
+	      }
+	      sollya_mpfi_clear(stack3AltB);
+	      sollya_mpfi_clear(stack3AltA);
+	    }
+	  }
+	}
+      }
     }
-    sollya_init_and_convert_interval(tempI2, tempI);
-    sollya_mpfi_set(stack3, tempI2);
-    sollya_mpfi_clear(tempI2);
-    mpfi_clear(tempI);
+    if (!evaluationLibraryfunctionDone) {
+      mpfi_init2(tempI, sollya_mpfi_get_prec(stack3));
+      if (tree->libFun->hasData) {
+	enterExternalCode();
+	((int (*)(mpfi_t, mpfi_t, int, void *)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv, tree->libFun->data);
+	leaveExternalCode();
+      } else {
+	enterExternalCode();
+	((int (*)(mpfi_t, mpfi_t, int)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv);
+	leaveExternalCode();
+      }
+      sollya_init_and_convert_interval(tempI2, tempI);
+      sollya_mpfi_set(stack3, tempI2);
+      sollya_mpfi_clear(tempI2);
+      mpfi_clear(tempI);
+    }
     if (internalTheo != NULL) {
       sollya_mpfi_set(*(internalTheo->boundLeft),stack1);
     }
