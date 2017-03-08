@@ -22291,7 +22291,7 @@ node *evaluateThingInnerst(node *tree) {
     }
     break;
   case NEG:
-    copy->child1 = evaluateThingInner(tree->child1);
+    copy->child1 = evaluateThing(tree->child1);
     if (isRangeNonEmpty(copy->child1)) {
       pTemp = mpfr_get_prec(*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value));
       pTemp2 = mpfr_get_prec(*(accessThruMemRef(accessThruMemRef(copy->child1)->child2)->value));
@@ -22479,7 +22479,6 @@ node *evaluateThingInnerst(node *tree) {
       }
     }
     break;
-
   case LIBRARYFUNCTION:
     copy->libFun = tree->libFun;
     copy->libFunDeriv = tree->libFunDeriv;

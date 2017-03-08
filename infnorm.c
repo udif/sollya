@@ -1436,8 +1436,6 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
     if (internalTheo != NULL) {
       sollya_mpfi_set(*(internalTheo->boundLeft),stack1);
     }
-
-
     break;
   case UNARY_BASE_FUNC:
     if (noExcludes && leftRecursionDone) {
@@ -1471,8 +1469,6 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
     }
     excludes = concatChains(leftExcludes,rightExcludes);
     break;
-
-
   case LIBRARYFUNCTION:
     if (noExcludes && leftRecursionDone) {
       sollya_mpfi_set(stack1, leftRecursionResult);
