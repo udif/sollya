@@ -750,12 +750,16 @@ chain *uncertifiedFindZeros(node *tree, mpfr_t a, mpfr_t b, unsigned long int po
   mpfr_sub(x2,b,h,GMP_RNDD);
 
   evaluateFaithfulWithCutOffFast(y1, tree, diff_tree, x1, cutoff, prec);
-  evaluateFaithfulWithCutOffFast(y2, tree, diff_tree, x2, cutoff, prec);
   /* Little trick: if a=b, h=0, thus x1=x2=a=b */
   /* By doing this, we avoid entering the loop */
   if(mpfr_equal_p(a,b)) { mpfr_nextbelow(x2); }
 
+  /* Invariants:
+       x2 = x1 - h
+       y1 = f(x1)
+   */
   while(mpfr_greaterequal_p(x2,a)) {
+    evaluateFaithfulWithCutOffFast(y2, tree, diff_tree, x2, cutoff, prec);
     if((mpfr_sgn(y1)==0) || (mpfr_sgn(y2)==0) || (mpfr_sgn(y1) != mpfr_sgn(y2))) {
       if (mpfr_sgn(y1)==0) {
         temp = safeMalloc(sizeof(mpfr_t));
@@ -775,7 +779,6 @@ chain *uncertifiedFindZeros(node *tree, mpfr_t a, mpfr_t b, unsigned long int po
     mpfr_set(x1,x2,GMP_RNDN);
     mpfr_sub(x2,x2,h,GMP_RNDD);
     mpfr_set(y1,y2,GMP_RNDN);
-    evaluateFaithfulWithCutOffFast(y2, tree, diff_tree, x2, cutoff, prec);
   }
 
   if(! mpfr_equal_p(x1,a)) {
@@ -1160,24 +1163,24 @@ void quickFindZeros(mpfr_t *res, mpfr_t *curr_points,
   else {
     /* in this branch test=1 */
     if (i==deg) {
-      mpfr_set(res[deg], a, GMP_RNDN);
-      mpfr_set(res[deg+1], b, GMP_RNDN);
+      mpfr_set(res[deg], a, GMP_RNDU);
+      mpfr_set(res[deg+1], b, GMP_RNDD);
       mpfr_sort(res, deg+2, prec);
     }
     else {
       if (i==deg+1) {
 	evaluateFaithfulWithCutOffFast(y1, error, tree, a, zero_mpfr, prec);
 	evaluateFaithfulWithCutOffFast(y2, error, tree, res[0], zero_mpfr, prec);
-	if (mpfr_sgn(y1)==mpfr_sgn(y2))  mpfr_set(res[deg+1], b, GMP_RNDN);
+	if (mpfr_sgn(y1)==mpfr_sgn(y2))  mpfr_set(res[deg+1], b, GMP_RNDD);
 	else {
 	  evaluateFaithfulWithCutOffFast(y1,  error, tree, b, zero_mpfr, prec);
 	  evaluateFaithfulWithCutOffFast(y2,  error, tree, res[deg], zero_mpfr, prec);
-	  if (mpfr_sgn(y1)==mpfr_sgn(y2))  mpfr_set(res[deg+1], a, GMP_RNDN);
+	  if (mpfr_sgn(y1)==mpfr_sgn(y2))  mpfr_set(res[deg+1], a, GMP_RNDU);
 	  else {
 	    evaluateFaithfulWithCutOffFast(y1,  error, tree, a, zero_mpfr, prec);
 	    evaluateFaithfulWithCutOffFast(y2,  error, tree, b, zero_mpfr, prec);
-	    if (mpfr_cmpabs(y1,y2)>0) mpfr_set(res[deg+1], a, GMP_RNDN);
-	    else mpfr_set(res[deg+1], b, GMP_RNDN);
+	    if (mpfr_cmpabs(y1,y2)>0) mpfr_set(res[deg+1], a, GMP_RNDU);
+	    else mpfr_set(res[deg+1], b, GMP_RNDD);
 	  }
 	}
 	mpfr_sort(res, deg+2, prec);
@@ -1402,26 +1405,26 @@ int qualityOfError(mpfr_t computedQuality, mpfr_t infinityNorm, mpfr_t *x,
 
   if(test && HaarCompliant) {
     if((case1 || case2b) && (s[0]*s[1]<=0)) {
-      if(s[0]==0) mpfr_set(z[0], a, GMP_RNDN);
+      if(s[0]==0) mpfr_set(z[0], a, GMP_RNDU);
       else {
 	if(s[1]==0) mpfr_set(z[0], y[1], GMP_RNDN);
 	else findZero(z[0], error_diff, error_diff2,y[0],y[1],s[0],NULL, NEWTON_STEPS,prec);
       }
     }
-    if((case1 || case2b) && (s[0]*s[1]>0)) mpfr_set(z[0], a, GMP_RNDN);
+    if((case1 || case2b) && (s[0]*s[1]>0)) mpfr_set(z[0], a, GMP_RNDU);
     if(case2 || case3) findZero(z[0], error_diff, error_diff2, y[0], y[1], s[0], &x[0], NEWTON_STEPS, prec);
 
     for(i=1;i<=n-2;i++) findZero(z[i], error_diff, error_diff2, y[i], y[i+1], s[i], &x[i], NEWTON_STEPS, prec);
 
     if((case1 || case2) && (s[n-1]*s[n]<=0)) {
-      if(s[n]==0) mpfr_set(z[n-1], b, GMP_RNDN);
+      if(s[n]==0) mpfr_set(z[n-1], b, GMP_RNDD);
       else {
 	if(s[n-1]==0) mpfr_set(z[n-1], y[n-1], GMP_RNDN);
 	else findZero(z[n-1], error_diff, error_diff2, y[n-1], y[n], s[n-1], NULL, NEWTON_STEPS, prec);
       }
     }
 
-    if((case1 || case2) && (s[n-1]*s[n]>0)) mpfr_set(z[n-1],b,GMP_RNDN);
+    if((case1 || case2) && (s[n-1]*s[n]>0)) mpfr_set(z[n-1],b,GMP_RNDD);
     if(case2b || case3) findZero(z[n-1], error_diff, error_diff2, y[n-1], y[n], s[n-1], &x[n-1], NEWTON_STEPS, prec);
 
 
@@ -1675,6 +1678,8 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
     mpfr_cos(x[i-1], x[i-1], GMP_RNDN);
     mpfr_fma(x[i-1], x[i-1], var2, var3, GMP_RNDN); /* x_i = [cos((i-1)*Pi/freeDegrees)]*(u-v)/2 + (u+v)/2 */
   }
+  mpfr_set(x[0], u, GMP_RNDU);
+  mpfr_set(x[freeDegrees], v, GMP_RNDD);
 
   /* Random pertubration of the points... */
   mpfr_init2(perturb, prec);
@@ -2137,6 +2142,8 @@ mpfr_t *chebychevsPoints(mpfr_t u, mpfr_t v, int p, mp_prec_t *currentPrec) {
     mpfr_cos(x[i-1], x[i-1], GMP_RNDN);
     mpfr_fma(x[i-1], x[i-1], var2, var3, GMP_RNDN); /* x_i = [cos((i-1)*Pi/(p-1))]*(u-v)/2 + (u+v)/2 */
   }
+  mpfr_set(x[0], u, GMP_RNDU);
+  mpfr_set(x[p-1], v, GMP_RNDD);
 
   mpfr_clear(var1);
   mpfr_clear(var2);

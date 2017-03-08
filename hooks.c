@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2014-2016 by
+  Copyright 2014-2017 by
 
   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
   Sorbonne Universités
@@ -58,6 +58,90 @@
 #include "infnorm.h"
 #include "sturm.h"
 #include "hooks.h"
+#include "expression.h"
+
+static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t prec) {
+  mpfr_t a, b, h, t, s;
+  sollya_mpfi_t d, y, dd, yy;
+  mp_prec_t p;
+  int okay, found;
+  int deg;
+  int pt;
+
+  p = sollya_mpfi_get_prec(dom);
+  if (prec > p) p = prec;
+  mpfr_init2(a, p);
+  mpfr_init2(b, p);
+  mpfr_init2(h, p);
+  mpfr_init2(t, p);
+  mpfr_init2(s, p);
+  sollya_mpfi_init2(d, p);
+  sollya_mpfi_init2(dd, p);
+  sollya_mpfi_init2(y, p);
+  sollya_mpfi_init2(yy, p);
+  sollya_mpfi_get_left(a, dom);
+  sollya_mpfi_get_right(b, dom);
+  mpfr_sub(h, b, a, GMP_RNDU);
+  pt = defaultpoints;
+  if (pt < 100) pt = 100;
+  deg = getDegreeSilent(f);
+  if (deg > 0) {
+    if (deg > pt) pt = deg;
+  }
+  mpfr_div_si(h, h, 2 * pt + 17, GMP_RNDU);
+  mpfr_set(t, a, GMP_RNDN);
+  okay = 1;
+  found = 0;
+  while (okay && (mpfr_cmp(t, b) < 0)) {
+    mpfr_add(s, t, h, GMP_RNDU);
+    if (mpfr_cmp(s, b) > 0) {
+      mpfr_set(s, b, GMP_RNDN);
+    }
+    sollya_mpfi_interv_fr(d, t, s);
+    evaluateInterval(y, f, NULL, d);
+    if (sollya_mpfi_has_nan(y) ||
+	sollya_mpfi_has_infinity(y) ||
+	sollya_mpfi_has_zero(y)) {
+      okay = 0;
+      sollya_mpfi_interv_fr(d, t, t);
+      sollya_mpfi_interv_fr(dd, s, s);
+      evaluateInterval(y, f, NULL, d);
+      evaluateInterval(yy, f, NULL, dd);
+      if (sollya_mpfi_is_zero(y) ||
+	  sollya_mpfi_is_zero(yy)) {
+	found = 1;
+      } else {
+	sollya_mpfi_mul(yy, y, yy);
+	if ((!sollya_mpfi_has_nan(yy)) &&
+	    (!sollya_mpfi_has_infinity(yy)) &&
+	    (!sollya_mpfi_has_zero(yy)) &&
+	    (sollya_mpfi_has_negative_numbers(yy))) {
+	  found = 1;
+	}
+      }
+    }
+    mpfr_set(t, s, GMP_RNDN);
+  }
+  if (okay) {
+    mpfr_set_si(res, 0, GMP_RNDN);
+  }
+  if (found) {
+    mpfr_set_si(res, 1, GMP_RNDN);
+  }
+  sollya_mpfi_clear(y);
+  sollya_mpfi_clear(d);
+  sollya_mpfi_clear(yy);
+  sollya_mpfi_clear(dd);
+  mpfr_clear(s);
+  mpfr_clear(t);
+  mpfr_clear(h);
+  mpfr_clear(b);
+  mpfr_clear(a);
+  if (okay) return 1;
+  if (found) return 1;
+  
+  return getNrRoots(res, f, dom, 3 * prec, 1);
+}
 
 int addEvaluationHook(eval_hook_t **hookPtr, 
 		      void *data, 
@@ -152,7 +236,7 @@ void freeEvaluationHook(eval_hook_t **hookPtr) {
   *hookPtr = NULL;
 }
 
-int evaluateWithEvaluationHook(sollya_mpfi_t y, sollya_mpfi_t x, mp_prec_t prec, int tight, eval_hook_t *hook) {
+int evaluateWithEvaluationHookInner(sollya_mpfi_t y, sollya_mpfi_t x, mp_prec_t prec, int tight, eval_hook_t *hook) {
   eval_hook_t *curr;
   int res, resCurr, yOnceSet, inconsistency;
 
@@ -207,6 +291,16 @@ int evaluateWithEvaluationHook(sollya_mpfi_t y, sollya_mpfi_t x, mp_prec_t prec,
     res = 0;
   }
   
+  return res;
+}
+
+int evaluateWithEvaluationHook(sollya_mpfi_t y, sollya_mpfi_t x, mp_prec_t prec, int tight, eval_hook_t *hook) {
+  int res;
+  
+  if (hook == NULL) return 0;
+
+  res = evaluateWithEvaluationHookInner(y, x, prec, tight, hook);
+
   return res;
 }
 
@@ -428,7 +522,7 @@ poly_eval_hook_t *createPolyEvalHook(int degree, mpfr_t *coeffs, sollya_mpfi_t d
       } else {
 	/* We still do not know */
 	mpfr_init2(nbRoots, 8 * sizeof(int) + 5);
-	if (getNrRoots(nbRoots, derivPoly, X, maxPrec, 1)) {
+	if (hookRoots(nbRoots, derivPoly, X, maxPrec)) {
 	  if (mpfr_zero_p(nbRoots)) {
 	    /* We surely know that there is no root of the derivative polynomial in the domain */
 	    newPolyEvalHook->polynomialIsMonotone = 1; 
@@ -472,7 +566,7 @@ poly_eval_hook_t *createPolyEvalHook(int degree, mpfr_t *coeffs, sollya_mpfi_t d
 	    sollya_mpfi_has_infinity(Y) ||
 	    sollya_mpfi_has_zero(Y)) {
 	  mpfr_init2(nbRoots, 8 * sizeof(int) + 5);
-	  if (getNrRoots(nbRoots, poly, X, maxPrec, 1)) {
+	  if (hookRoots(nbRoots, poly, X, maxPrec)) {
 	    if (mpfr_number_p(nbRoots) && (!mpfr_zero_p(nbRoots))) {
 	      newPolyEvalHook->polynomialHasZero = 1; 
 	    }

@@ -161,6 +161,7 @@ extern int *tempIntPtr;
 extern FILE *inputFile;
 extern int inputFileOpened;
 extern int flushOutput;
+extern int executingExternalCode;
 
 extern node *memRefChainStart;
 
@@ -289,6 +290,8 @@ size_t sollya_fwrite(const void *, size_t, size_t, FILE *);
 int sollya_gettime(sollya_time_t *);
 void readManipulate();
 void parserFlushInput();
+void enterExternalCode();
+void leaveExternalCode();
 
 /* Compatibility macros */
 

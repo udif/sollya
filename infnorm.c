@@ -93,9 +93,13 @@ void libraryConstantToInterval(sollya_mpfi_t res, node *tree) {
 
   mpfr_init2(approx, prec + 20); /* some guard bits may avoid reinit in tree->libFun */
   if (accessThruMemRef(tree)->libFun->hasData) {
+    enterExternalCode();
     ((void (*)(mpfr_t, mp_prec_t, void *)) (accessThruMemRef(tree)->libFun->code))(approx, prec, accessThruMemRef(tree)->libFun->data);
+    leaveExternalCode();
   } else {
+    enterExternalCode();
     ((void (*)(mpfr_t, mp_prec_t)) (accessThruMemRef(tree)->libFun->code))(approx, prec);
+    leaveExternalCode();
   }
   mpfr_init2(lbound, prec-2);
   mpfr_init2(rbound, prec-2);
@@ -385,6 +389,9 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
   mp_prec_t pxppp, ppppp;
   int leftRecursionDone, rightRecursionDone;
   sollya_mpfi_t leftRecursionResult, rightRecursionResult;
+  int evaluationLibraryfunctionDone;
+  mp_prec_t effectivePrecInterval, ePA, ePB;
+  sollya_mpfi_t stack3AltA, stack3AltB;
 
   leftRecursionDone = 0;
   rightRecursionDone = 0;
@@ -1476,16 +1483,84 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
     } else {
       excludes = evaluateIRec(stack1, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, leftTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     }
-    mpfi_init2(tempI, sollya_mpfi_get_prec(stack3));
-    if (tree->libFun->hasData) {
-      ((int (*)(mpfi_t, mpfi_t, int, void *)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv, tree->libFun->data);
-    } else {
-      ((int (*)(mpfi_t, mpfi_t, int)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv);
+    evaluationLibraryfunctionDone = 0;
+    if (sollya_mpfi_is_point_and_real(x) &&
+	(!sollya_mpfi_is_point_and_real(stack1)) &&
+	(!sollya_mpfi_has_zero(stack1)) &&
+	(!sollya_mpfi_has_infinity(stack1)) &&
+	(!sollya_mpfi_has_nan(stack1)) &&
+	(!sollya_mpfi_is_empty(stack1))) {
+      if (!sollya_mpfi_enclosure_accurate_enough(stack1, (sollya_mpfi_get_prec(stack1) > 22 ? (sollya_mpfi_get_prec(stack1) - 10) : 12))) {
+	if (sollya_mpfi_get_effective_precision(&effectivePrecInterval, stack1)) {
+	  if (effectivePrecInterval > 2) {
+	    if (effectivePrecInterval < 12) effectivePrecInterval = 12;
+	    if ((effectivePrecInterval + 20) < sollya_mpfi_get_prec(stack3)) {
+	      sollya_mpfi_init2(stack3AltA, effectivePrecInterval + 10);
+	      sollya_mpfi_init2(stack3AltB, effectivePrecInterval + 20);
+	      mpfi_init2(tempI, sollya_mpfi_get_prec(stack3AltA));
+	      if (tree->libFun->hasData) {
+		enterExternalCode();
+		((int (*)(mpfi_t, mpfi_t, int, void *)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv, tree->libFun->data);
+		leaveExternalCode();
+	      } else {
+		enterExternalCode();
+		((int (*)(mpfi_t, mpfi_t, int)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv);
+		leaveExternalCode();
+	      }
+	      sollya_init_and_convert_interval(tempI2, tempI);
+	      sollya_mpfi_set(stack3AltA, tempI2);
+	      sollya_mpfi_clear(tempI2);
+	      mpfi_clear(tempI);
+	      mpfi_init2(tempI, sollya_mpfi_get_prec(stack3AltB));
+	      if (tree->libFun->hasData) {
+		enterExternalCode();
+		((int (*)(mpfi_t, mpfi_t, int, void *)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv, tree->libFun->data);
+		leaveExternalCode();
+	      } else {
+		enterExternalCode();
+		((int (*)(mpfi_t, mpfi_t, int)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv);
+		leaveExternalCode();
+	      }
+	      sollya_init_and_convert_interval(tempI2, tempI);
+	      sollya_mpfi_set(stack3AltB, tempI2);
+	      sollya_mpfi_clear(tempI2);
+	      mpfi_clear(tempI);
+	      if (!(sollya_mpfi_has_nan(stack3AltA) ||
+		    sollya_mpfi_has_infinity(stack3AltA) ||
+		    sollya_mpfi_has_nan(stack3AltB) ||
+		    sollya_mpfi_has_infinity(stack3AltB))) {
+		if (sollya_mpfi_get_effective_precision(&ePA, stack3AltA)) {
+		  if (sollya_mpfi_get_effective_precision(&ePB, stack3AltB)) {
+		    if (((ePA > ePB ? ePA : ePB) - (ePA <= ePB ? ePA : ePB)) < 25) {
+		      sollya_mpfi_set(stack3, stack3AltB);
+		      evaluationLibraryfunctionDone = 1;
+		    }
+		  }
+		}
+	      }
+	      sollya_mpfi_clear(stack3AltB);
+	      sollya_mpfi_clear(stack3AltA);
+	    }
+	  }
+	}
+      }
     }
-    sollya_init_and_convert_interval(tempI2, tempI);
-    sollya_mpfi_set(stack3, tempI2);
-    sollya_mpfi_clear(tempI2);
-    mpfi_clear(tempI);
+    if (!evaluationLibraryfunctionDone) {
+      mpfi_init2(tempI, sollya_mpfi_get_prec(stack3));
+      if (tree->libFun->hasData) {
+	enterExternalCode();
+	((int (*)(mpfi_t, mpfi_t, int, void *)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv, tree->libFun->data);
+	leaveExternalCode();
+      } else {
+	enterExternalCode();
+	((int (*)(mpfi_t, mpfi_t, int)) (tree->libFun->code))(tempI, stack1, tree->libFunDeriv);
+	leaveExternalCode();
+      }
+      sollya_init_and_convert_interval(tempI2, tempI);
+      sollya_mpfi_set(stack3, tempI2);
+      sollya_mpfi_clear(tempI2);
+      mpfi_clear(tempI);
+    }
     if (internalTheo != NULL) {
       sollya_mpfi_set(*(internalTheo->boundLeft),stack1);
     }
@@ -1702,7 +1777,9 @@ static inline chain* evaluateITaylorStart(sollya_mpfi_t result, node *func, node
     return evaluateITaylor(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
   }
   if (accessThruMemRef(func)->nodeType == DIV) {
-    return evaluateITaylorOnDiv(result, func, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    if (!sollya_mpfi_is_point_and_real(x)) {
+      return evaluateITaylorOnDiv(result, func, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+    }
   }
   return evaluateITaylor(result, func, deriv, x, prec, recurse, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
 }
@@ -5112,9 +5189,13 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariateImpreciseArg(m
   case LIBRARYFUNCTION:
     mpfi_init2(temp, sollya_mpfi_get_prec(*Y));
     if (f->libFun->hasData) {
+      enterExternalCode();
       ((int (*)(mpfi_t, mpfi_t, int, void *)) (f->libFun->code))(temp, *X, f->libFunDeriv, f->libFun->data);
+      leaveExternalCode();
     } else {
+      enterExternalCode();
       ((int (*)(mpfi_t, mpfi_t, int)) (f->libFun->code))(temp, *X, f->libFunDeriv);
+      leaveExternalCode();
     }
     mpfi_to_sollya_mpfi(*Y, temp);
     mpfi_clear(temp);
@@ -6077,6 +6158,8 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
   int retry;
   mp_exp_t expoCutoff;
   int lazyHookUsed;
+  int noLazyHooks, forceNoLazyHooks, numberLazyHookUsed;
+  mp_prec_t lazyStartPrec;
 
   /* Determine some sensible starting precision */
   startprec = startprecOrig;
@@ -6178,10 +6261,14 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
   p=startprec;
   okay = 0;
   retry = 0;
+  numberLazyHookUsed = 0;
+  forceNoLazyHooks = 0;
+  lazyStartPrec = p;
   while (p < prec * 512) {
     correctlyRounded = 0;
     lazyHookUsed = 0;
-
+    noLazyHooks = (forceNoLazyHooks || (retry < 4));
+    
     sollya_mpfi_set_prec(yI,p);
 
     /* If we evaluate at a constant expression instead of a point,
@@ -6190,12 +6277,12 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
     */
     if (altX != NULL) {
       sollya_mpfi_set_prec(xI,p);
-      evaluateIntervalInternalFast(xI, altX, NULL, dummyI, (retry < 2), (retry < 4), &expoCutoff, &lazyHookUsed);
+      evaluateIntervalInternalFast(xI, altX, NULL, dummyI, (retry < 2), noLazyHooks, &expoCutoff, &lazyHookUsed);
     }
 
     mpfr_set_prec(yILeft,p);
     mpfr_set_prec(yIRight,p);
-    evaluateIntervalInternalFast(yI, func, deriv, xI, (retry < 2), (retry < 4), &expoCutoff, &lazyHookUsed);
+    evaluateIntervalInternalFast(yI, func, deriv, xI, (retry < 2), noLazyHooks, &expoCutoff, &lazyHookUsed);
     sollya_mpfi_get_left(yILeft,yI);
     sollya_mpfi_get_right(yIRight,yI);
     mpfr_set(resDown,yILeft,GMP_RNDN);
@@ -6401,11 +6488,21 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
     if (lazyHookUsed) {
       /* In the case when the result we got was computed with a lazy
 	 hook evaluation, it makes sense to increase the precision
-	 only in very small steps 
+	 only in very small steps but not eternally 
       */
       p += 7;
       precisionIncreased = 1;
+      numberLazyHookUsed++;
+      if (numberLazyHookUsed < 2) {
+	lazyStartPrec = p;
+      }
+      if (numberLazyHookUsed > 100) {
+	if ((p > (lazyStartPrec + ((lazyStartPrec >> 2) + 1))) || (numberLazyHookUsed > 10000)) {
+	  forceNoLazyHooks = 1;
+	}
+      }
     } else {
+      numberLazyHookUsed = 0;
       if (p < pRes + 10) {
 	/* The working precision is less than the precision of the
 	   result. This makes sense only if there is still hope that the

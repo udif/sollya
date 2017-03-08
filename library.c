@@ -590,7 +590,9 @@ libraryFunction *bindFunction(char* libraryName, char *functionName) {
   sollya_mpfi_init2(op,12);
   sollya_mpfi_set_d(op,1.0);
 
+  enterExternalCode();
   myFunction(rop,op,0);
+  leaveExternalCode();
 
   sollya_mpfi_clear(rop);
   sollya_mpfi_clear(op);
@@ -738,9 +740,13 @@ void freeFunctionLibraries() {
     currFunct = (libraryFunction *) currFunList->value;
     if (currFunct->dealloc != NULL) {
       if (currFunct->hasData) {
+	enterExternalCode();
 	((void (*)(void *)) currFunct->dealloc)(currFunct->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	((void (*)()) currFunct->dealloc)();
+	leaveExternalCode();
       }
     }
     safeFree(currFunct->functionName);
@@ -757,7 +763,9 @@ void freeFunctionLibraries() {
       dlerror();
       myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
       if (dlerror() == NULL) {
+	enterExternalCode();
 	res = myFunction();
+	leaveExternalCode();
 	if (res) {
 	  printMessage(1,SOLLYA_MSG_LIBRARY_CLOSER_ERROR,"Warning: while closing library \"%s\", the function \"sollya_external_lib_close\" was found and called but it signaled the error %d\n",currLibHandle->libraryName,res);
 	}
@@ -768,9 +776,13 @@ void freeFunctionLibraries() {
       currFunct = (libraryFunction *) currFunList->value;
       if (currFunct->dealloc != NULL) {
 	if (currFunct->hasData) {
+	  enterExternalCode();
 	  ((void (*)(void *)) currFunct->dealloc)(currFunct->data);
+	  leaveExternalCode();
 	} else {
+	  enterExternalCode();
 	  ((void (*)()) currFunct->dealloc)();
+	  leaveExternalCode();
 	}
       }
       safeFree(currFunct->functionName);
@@ -823,7 +835,10 @@ libraryFunction *bindConstantFunction(char* libraryName, char *functionName) {
   }
 
   mpfr_init2(op,20);
+
+  enterExternalCode();
   myFunction(op,5);
+  leaveExternalCode();
 
   mpfr_clear(op);
 
@@ -971,9 +986,13 @@ void freeConstantLibraries() {
     currFunct = (libraryFunction *) currFunList->value;
     if (currFunct->dealloc != NULL) {
       if (currFunct->hasData) {
+	enterExternalCode();
 	((void (*)(void *)) currFunct->dealloc)(currFunct->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	((void (*)()) currFunct->dealloc)();
+	leaveExternalCode();
       }
     }
     safeFree(currFunct->functionName);
@@ -990,7 +1009,9 @@ void freeConstantLibraries() {
       dlerror();
       myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
       if (dlerror() == NULL) {
+	enterExternalCode();
 	res = myFunction();
+	leaveExternalCode();
 	if (res) {
 	  printMessage(1,SOLLYA_MSG_LIBRARY_CLOSER_ERROR,"Warning: while closing library \"%s\", the function \"sollya_external_lib_close\" was found and called but it signaled the error %d\n",currLibHandle->libraryName,res);
 	}
@@ -1001,9 +1022,13 @@ void freeConstantLibraries() {
       currFunct = (libraryFunction *) currFunList->value;
       if (currFunct->dealloc != NULL) {
 	if (currFunct->hasData) {
+	  enterExternalCode();
 	  ((void (*)(void *)) currFunct->dealloc)(currFunct->data);
+	  leaveExternalCode();
 	} else {
+	  enterExternalCode();
 	  ((void (*)()) currFunct->dealloc)();
+	  leaveExternalCode();
 	}
       }
       safeFree(currFunct->functionName);
@@ -1228,9 +1253,13 @@ void freeProcLibraries() {
     currProc = (libraryProcedure *) currProcList->value;
     if (currProc->dealloc != NULL) {
       if (currProc->hasData) {
+	enterExternalCode();
 	((void (*)(void *)) currProc->dealloc)(currProc->data);
+	leaveExternalCode();
       } else {
+	enterExternalCode();
 	((void (*)()) currProc->dealloc)();
+	leaveExternalCode();
       }
     }
     safeFree(currProc->procedureName);
@@ -1248,7 +1277,9 @@ void freeProcLibraries() {
       dlerror();
       myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
       if (dlerror() == NULL) {
+	enterExternalCode();
 	res = myFunction();
+	leaveExternalCode();
 	if (res) {
 	  printMessage(1,SOLLYA_MSG_LIBRARY_CLOSER_ERROR,"Warning: while closing library \"%s\", the function \"sollya_external_lib_close\" was found and called but it signaled the error %d\n",currLibHandle->libraryName,res);
 	}

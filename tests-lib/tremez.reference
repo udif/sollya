@@ -1,11 +1,11 @@
 =============== Check remez #1 ================
 Check that mpfr_urandom has the expected behavior (either one of the old 32-bit or 64-bit behavior), or the new one. OK
 =============== Check remez #2 ================
-Check that mpfr_urandom has the expected behavior (either one of the old 32-bit or 64-bit behavior), or the new one. OK
+Check that mpfr_urandom has the (new) expected behavior. OK
 =============== Check remez #3 ================
 Check that mpfr_urandom has the expected behavior (either one of the old 32-bit or 64-bit behavior), or the new one. OK
 =============== Check remez #4 ================
-Check that mpfr_urandom has the expected behavior (either one of the old 32-bit or 64-bit behavior), or the new one. OK
+Check that mpfr_urandom has the (new) expected behavior. OK
 =============== Check remez #5 ================
 Check that mpfr_urandom has the expected behavior (either one of the old 32-bit or 64-bit behavior), or the new one. OK
 =============== Check remez #6 ================

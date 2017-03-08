@@ -69,6 +69,7 @@
 #include "double.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <limits.h>
 
 /* Functions that handle non regular intervals */
 
@@ -936,6 +937,8 @@ int sollya_mpfi_blow(sollya_mpfi_t rop, sollya_mpfi_t op1, double op2) {
 }
 
 void sollya_mpfi_blow_1ulp(sollya_mpfi_t rop) {
+  if (sollya_mpfi_is_empty_opt(rop)) return;
+  
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
   */
@@ -1225,6 +1228,81 @@ int sollya_mpfi_enclosure_accurate_enough(sollya_mpfi_t op1, mp_prec_t op2) {
   mpfr_clear(diam);
 
   return res;
+}
+
+int sollya_mpfi_get_effective_precision(mp_prec_t *p, sollya_mpfi_t op) {
+  mp_exp_t eA, eB;
+  mp_prec_t myPrec, pr;
+  mpfr_t diam, temp;
+  
+  if (sollya_mpfi_has_nan_opt(op)) return 0;
+  if (sollya_mpfi_is_empty_opt(op)) return 0;
+  if (sollya_mpfi_has_infinity(op)) return 0;
+  if (sollya_mpfi_has_zero(op)) return 0;
+
+  /* HACK ALERT: For performance reasons, we will access the internals
+     of an mpfi_t !!!
+  */
+  eA = mpfr_get_exp(&(op->left));
+  eB = mpfr_get_exp(&(op->right));
+  
+  /* If there is a whole binade between the endpoints a and b, there
+     is no accuracy 
+  */
+  if ((eB - eA) > 1) {
+    if (p != NULL) {
+      *p = (mp_prec_t) 0;
+    }
+    return 1;
+  }
+
+  /* Compute the difference between the endpoints. */
+  pr = mpfr_get_prec(&(op->left));
+  if (mpfr_get_prec(&(op->right)) > pr) pr = mpfr_get_prec(&(op->right));
+  mpfr_init2(diam, pr + 2);
+  mpfr_sub(diam, &(op->right), &(op->left), GMP_RNDN); /* exact, Sterbenz */
+
+  /* If the diameter is zero, the precision is infinite. We return the largest integer. */
+  if (mpfr_zero_p(diam)) {
+    mpfr_clear(diam);
+    if (p != NULL) {
+      myPrec = (mp_prec_t) 1;
+      myPrec <<= ((sizeof(myPrec) * CHAR_BIT) - 2);
+      myPrec -= (mp_prec_t) 1;
+      myPrec <<= 1;
+      myPrec += (mp_prec_t) 1;
+      *p = myPrec;
+    }
+    return 1;
+  }
+
+  /* Here, the diameter is not zero. We compute left endpoint divided
+     by diameter, rounded toward zero at 66 bits. 
+  */
+  mpfr_init2(temp, 66);
+  mpfr_div(temp, &(op->left), diam, GMP_RNDZ);
+  mpfr_abs(temp, temp, GMP_RNDN); /* exact */
+
+  /* log2(temp) is a safe lower bound on the precision */
+  if (mpfr_zero_p(temp) ||
+      mpfr_nan_p(temp) ||
+      mpfr_inf_p(temp)) {
+    mpfr_clear(temp);
+    mpfr_clear(diam);
+    return 0;
+  }
+  myPrec = (mp_prec_t) (mpfr_get_exp(temp) - ((mp_exp_t) 1));
+  mpfr_clear(temp);
+  mpfr_clear(diam);
+
+  if (myPrec >= 1) {
+    if (p != NULL) {
+      *p = myPrec;
+    }
+    return 1;
+  }
+  
+  return 0;
 }
 
 int sollya_mpfr_max(mpfr_t z, mpfr_t x, mpfr_t y, mp_rnd_t rnd) {

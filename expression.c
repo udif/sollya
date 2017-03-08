@@ -163,7 +163,10 @@ void mpfr_from_mpfi(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpfi_t, 
   sollya_mpfi_init2(ropItemp,mpfr_get_prec(rop)+2);
   sollya_mpfi_set_fr(opI,op);
 
+  enterExternalCode();
   mpfifun(ropItemp,opI,n);
+  leaveExternalCode();
+  
   sollya_init_and_convert_interval(ropI, ropItemp);
 
   sollya_mpfi_mid(rop,ropI);
@@ -180,7 +183,10 @@ void mpfr_from_mpfi_data(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpf
   sollya_mpfi_init2(ropItemp,mpfr_get_prec(rop)+2);
   sollya_mpfi_set_fr(opI,op);
 
+  enterExternalCode();
   mpfifun(ropItemp,opI,n,data);
+  leaveExternalCode();
+  
   sollya_init_and_convert_interval(ropI, ropItemp);
 
   sollya_mpfi_mid(rop,ropI);

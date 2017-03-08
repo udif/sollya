@@ -179,6 +179,7 @@ int sollya_mpfi_equal_p(sollya_mpfi_t op1, sollya_mpfi_t op2);
 mp_exp_t sollya_mpfi_max_exp(sollya_mpfi_t op);
 int sollya_mpfi_fr_in_interval(mpfr_t op1, sollya_mpfi_t op2);
 int sollya_mpfi_enclosure_accurate_enough(sollya_mpfi_t op1, mp_prec_t op2);
+int sollya_mpfi_get_effective_precision(mp_prec_t *p, sollya_mpfi_t op);
 int sollya_mpfi_pow_ulong(sollya_mpfi_t z, sollya_mpfi_t x, unsigned long t);
 int sollya_mpfi_pow(sollya_mpfi_t z, sollya_mpfi_t x, sollya_mpfi_t y);
 int sollya_mpfi_round_to_double(sollya_mpfi_t rop, sollya_mpfi_t op);

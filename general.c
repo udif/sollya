@@ -189,6 +189,8 @@ FILE *inputFile = NULL;
 int inputFileOpened = 0;
 int flushOutput = 0;
 
+int executingExternalCode = 0;
+
 node *memRefChainStart = NULL;
 
 /* END OF STATE OF THE TOOL */
@@ -328,6 +330,18 @@ extern FILE *getCurrentLexerStream();
 void freeGlobalReusedMPFIVars();
 void freeGlobalReusedMPFRVars();
 void freeTool();
+
+void enterExternalCode() {
+  if (executingExternalCode < 0) executingExternalCode = 0;
+  executingExternalCode++;
+  if (executingExternalCode <= 0) executingExternalCode = 1;
+}
+
+void leaveExternalCode() {
+  if (executingExternalCode <= 0) executingExternalCode = 1;
+  executingExternalCode--;
+  if (executingExternalCode < 0) executingExternalCode = 0;
+}
 
 void parserFlushInput() {
   if (!parserAlreadyRunning) return;
@@ -1575,6 +1589,7 @@ void restartTool() {
   freeProcLibraries();
   mpfr_free_cache();
   initToolDefaults();
+  executingExternalCode = 0;
   parseMode();
 }
 
@@ -1846,6 +1861,7 @@ int initializeLibraryMode(void *(*myActualMalloc)(size_t),
   lastMessageSuppressedResult = -1;
   inputFileOpened = 0;
   flushOutput = 0;
+  executingExternalCode = 0;
   oldAutoPrint = 0;
   oldExternalProcedurePrint = 0;
   printMode = PRINT_MODE_LEGACY;
@@ -2375,6 +2391,7 @@ static int general(int argc, char *argv[]) {
   doNotModifyStackSize = 0;
   inputFileOpened = 0;
   flushOutput = 0;
+  executingExternalCode = 0;
   oldAutoPrint = 0;
   oldExternalProcedurePrint = 0;
   printMode = PRINT_MODE_LEGACY;
@@ -2668,6 +2685,7 @@ static int general(int argc, char *argv[]) {
 	  resumeSignalHandling();
         }
 	libraryMode = 0;
+	executingExternalCode = 0;
 	pushTimeCounter();
 	executeAbort = executeCommand(parsedThing);
 	lastCorrectlyExecuted = 1;
@@ -2689,6 +2707,7 @@ static int general(int argc, char *argv[]) {
 	displayColor = -1; normalMode();
 	blockSignals(eliminatePromptBackup);
 	lastWasError = 1;
+	executingExternalCode = 0;
 	if (lastHandledSignal != 0) {
 	  switch (lastHandledSignal) {
 	  case HANDLING_SIGINT:
@@ -2749,6 +2768,7 @@ static int general(int argc, char *argv[]) {
     if (parseAbort || executeAbort) break;
     promptToBePrinted = 1;
     helpNotFinished = 0;
+    executingExternalCode = 0;
   }
 
   freeTool();
