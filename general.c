@@ -124,6 +124,8 @@ int oldAutoPrint = 0;
 int oldVoidPrint = 0;
 int oldExternalProcedurePrint = 0;
 int printMode = PRINT_MODE_LEGACY;
+int queuedMode = 0;
+int lastModeSent = -1;
 FILE *warnFile = NULL;
 char *variablename = NULL;
 bitfield suppressedMessages = NULL;
@@ -331,13 +333,17 @@ void freeGlobalReusedMPFIVars();
 void freeGlobalReusedMPFRVars();
 void freeTool();
 
+void unqueueMode();
+
 void enterExternalCode() {
+  unqueueMode();
   if (executingExternalCode < 0) executingExternalCode = 0;
   executingExternalCode++;
   if (executingExternalCode <= 0) executingExternalCode = 1;
 }
 
 void leaveExternalCode() {
+  unqueueMode();
   if (executingExternalCode <= 0) executingExternalCode = 1;
   executingExternalCode--;
   if (executingExternalCode < 0) executingExternalCode = 0;
@@ -537,11 +543,9 @@ void considerDyingOnError() {
   makeToolDie();
 }
 
-void normalMode() {
-  if (displayColor == 0) return;
-  displayColor = 0;
-  if (noColor) return;
-  if (eliminatePromptBackup) return;
+void sendNormalMode() {
+  if (lastModeSent == 1) return;
+  lastModeSent = 1;
   deferSignalHandling();
   fflush(NULL);
   printf("\e[0m");
@@ -549,11 +553,9 @@ void normalMode() {
   resumeSignalHandling();
 }
 
-void redMode() {
-  if (displayColor == 1) return;
-  displayColor = 1;
-  if (noColor) return;
-  if (eliminatePromptBackup) return;
+void sendRedMode() {
+  if (lastModeSent == 2) return;
+  lastModeSent = 2;
   deferSignalHandling();
   fflush(NULL);
   printf("\e[0m\e[31m");
@@ -561,16 +563,67 @@ void redMode() {
   resumeSignalHandling();
 }
 
-void blueMode() {
-  if (displayColor == 2) return;
-  displayColor = 2;
-  if (eliminatePromptBackup) return;
-  if (noColor) return;
+void sendBlueMode() {
+  if (lastModeSent == 3) return;
+  lastModeSent = 3;
   deferSignalHandling();
   fflush(NULL);
   printf("\e[0m\e[34m");
   fflush(NULL);
   resumeSignalHandling();
+}
+
+void queueNormalMode() {
+  queuedMode = 1;
+}
+
+void queueRedMode() {
+  queuedMode = 2;
+}
+
+void queueBlueMode() {
+  queuedMode = 3;
+}
+
+void unqueueMode() {
+  switch (queuedMode) {
+  case 1:
+    sendNormalMode();  
+    break;
+  case 2:
+    sendRedMode();  
+    break;
+  case 3:
+    sendBlueMode();  
+    break;
+  default:
+    break;
+  }
+  queuedMode = 0;
+}
+
+void normalMode() {
+  if (displayColor == 0) return;
+  displayColor = 0;
+  if (noColor) return;
+  if (eliminatePromptBackup) return;
+  queueNormalMode();
+}
+
+void redMode() {
+  if (displayColor == 1) return;
+  displayColor = 1;
+  if (noColor) return;
+  if (eliminatePromptBackup) return;
+  queueRedMode();
+}
+
+void blueMode() {
+  if (displayColor == 2) return;
+  displayColor = 2;
+  if (eliminatePromptBackup) return;
+  if (noColor) return;
+  queueBlueMode();
 }
 
 void setDisplayColor(int i) {
@@ -604,26 +657,6 @@ void restoreMode() {
   setDisplayColor(oldMode);
 }
 
-
-void blinkMode() {
-  if (eliminatePromptBackup) return;
-  deferSignalHandling();
-  fflush(NULL);
-  printf("\e[5m");
-  fflush(NULL);
-  resumeSignalHandling();
-}
-
-void unblinkMode() {
-  if (eliminatePromptBackup) return;
-  deferSignalHandling();
-  fflush(NULL);
-  printf("\e[25m");
-  fflush(NULL);
-  resumeSignalHandling();
-}
-
-
 void parseMode() {
   normalMode();
 }
@@ -635,7 +668,6 @@ void outputMode() {
 void warningMode() {
   redMode();
 }
-
 
 void *safeCalloc (size_t nmemb, size_t size) {
   void *ptr;
@@ -1033,24 +1065,31 @@ void newTokenLexed() {
   lastCorrectlyExecuted = 0;
 }
 
+int sollyaInternalVfprintfQueued(FILE *fd, const char *format, va_list varlist) {
+  if (fd == stdout) {
+    unqueueMode();
+  }
+  return sollyaInternalVfprintf(fd, format, varlist);
+}
+
 /* Precondition: fd can only be one of stdout and stderr */
 int sollyaVfprintfSpecial(FILE *fd, const char *format, va_list varlist) {
   int res;
 
-  if (printMode == PRINT_MODE_LEGACY) return sollyaInternalVfprintf(fd,format,varlist);
+  if (printMode == PRINT_MODE_LEGACY) return sollyaInternalVfprintfQueued(fd,format,varlist);
 
   if ((printMode == PRINT_MODE_WARNING_TO_STDERR) &&
       (displayColor == 1))
-    return sollyaInternalVfprintf(stderr,format,varlist);
+    return sollyaInternalVfprintfQueued(stderr,format,varlist);
 
   if ((printMode == PRINT_MODE_WARNING_TO_FILE) &&
       (displayColor == 1) &&
       (warnFile != NULL)) {
-    res = sollyaInternalVfprintf(warnFile,format,varlist);
+    res = sollyaInternalVfprintfQueued(warnFile,format,varlist);
     return res;
   }
 
-  return sollyaInternalVfprintf(fd,format,varlist);
+  return sollyaInternalVfprintfQueued(fd,format,varlist);
 }
 
 int sollyaVfprintf(FILE *fd, const char *format, va_list varlist) {
@@ -1058,7 +1097,7 @@ int sollyaVfprintf(FILE *fd, const char *format, va_list varlist) {
   if ((fd == stdout) || (fd == stderr))
     return sollyaVfprintfSpecial(fd,format,varlist);
 
-  return sollyaInternalVfprintf(fd,format,varlist);
+  return sollyaInternalVfprintfQueued(fd,format,varlist);
 }
 
 int installMessageCallback(int (*msgHandler) (sollya_msg_t, void *), void *data) {
@@ -1590,6 +1629,7 @@ void restartTool() {
   mpfr_free_cache();
   initToolDefaults();
   executingExternalCode = 0;
+  queuedMode = 0;
   parseMode();
 }
 
@@ -1862,6 +1902,7 @@ int initializeLibraryMode(void *(*myActualMalloc)(size_t),
   inputFileOpened = 0;
   flushOutput = 0;
   executingExternalCode = 0;
+  queuedMode = 0;
   oldAutoPrint = 0;
   oldExternalProcedurePrint = 0;
   printMode = PRINT_MODE_LEGACY;
@@ -2392,6 +2433,7 @@ static int general(int argc, char *argv[]) {
   inputFileOpened = 0;
   flushOutput = 0;
   executingExternalCode = 0;
+  queuedMode = 0;
   oldAutoPrint = 0;
   oldExternalProcedurePrint = 0;
   printMode = PRINT_MODE_LEGACY;
@@ -2708,6 +2750,7 @@ static int general(int argc, char *argv[]) {
 	blockSignals(eliminatePromptBackup);
 	lastWasError = 1;
 	executingExternalCode = 0;
+	unqueueMode();
 	if (lastHandledSignal != 0) {
 	  switch (lastHandledSignal) {
 	  case HANDLING_SIGINT:
@@ -2769,6 +2812,7 @@ static int general(int argc, char *argv[]) {
     promptToBePrinted = 1;
     helpNotFinished = 0;
     executingExternalCode = 0;
+    unqueueMode();
   }
 
   freeTool();
