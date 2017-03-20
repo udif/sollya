@@ -7,7 +7,7 @@ Hello
 Warning in bashevaluate: the exit code of the child process is 1.
 
 
-Warning in bashevaluate: the exit code of the child process is 126.
+Warning in bashevaluate: the exit code of the child process is 127.
 
 The tool has been restarted.
 The verbosity level has been set to 2.
@@ -28,7 +28,7 @@ Warning in bashevaluate: the exit code of the child process is 1.
 
 Information in bashevaluate: the exit code of the child process is 0.
 
-Warning in bashevaluate: the exit code of the child process is 126.
+Warning in bashevaluate: the exit code of the child process is 127.
 
 true
 true
