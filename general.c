@@ -336,14 +336,30 @@ void freeTool();
 void unqueueMode();
 
 void enterExternalCode() {
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
   unqueueMode();
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
   if (executingExternalCode < 0) executingExternalCode = 0;
   executingExternalCode++;
   if (executingExternalCode <= 0) executingExternalCode = 1;
 }
 
 void leaveExternalCode() {
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
   unqueueMode();
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
   if (executingExternalCode <= 0) executingExternalCode = 1;
   executingExternalCode--;
   if (executingExternalCode < 0) executingExternalCode = 0;
