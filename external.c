@@ -473,7 +473,7 @@ void externalPlot(char *library, mpfr_t a, mpfr_t b, mp_prec_t samplingPrecision
       sleep(1);
     }
   }
-  wait(NULL);
+
   deferSignalHandling();
   fflush(NULL);
   parserFlushInput();

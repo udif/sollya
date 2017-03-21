@@ -359,7 +359,7 @@ void readManipulate() {
   fflush(NULL);
   parserFlushInput();
   resumeSignalHandling();
-  wait(NULL);
+  
   deferSignalHandling();
   fflush(NULL);
   parserFlushInput();
