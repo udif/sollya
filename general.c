@@ -192,6 +192,8 @@ int inputFileOpened = 0;
 int flushOutput = 0;
 
 int executingExternalCode = 0;
+pid_t externalCodePid = ((pid_t) 0);
+int externalCodePidSet = 0;
 
 node *memRefChainStart = NULL;
 
@@ -345,12 +347,25 @@ void enterExternalCode() {
   fflush(NULL);
   parserFlushInput();
   resumeSignalHandling();
+  if (!externalCodePidSet) {
+    externalCodePid = getpid();
+    externalCodePidSet = 1;
+  }
   if (executingExternalCode < 0) executingExternalCode = 0;
   executingExternalCode++;
   if (executingExternalCode <= 0) executingExternalCode = 1;
 }
 
 void leaveExternalCode() {
+  pid_t myPid;
+  if (externalCodePidSet) {
+    myPid = getpid();
+    if (myPid != externalCodePid) {
+      exit(0);
+    }
+    externalCodePidSet = 0;
+    externalCodePid = ((pid_t) 0);
+  }
   deferSignalHandling();
   fflush(NULL);
   parserFlushInput();
