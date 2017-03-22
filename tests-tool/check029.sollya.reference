@@ -928,3 +928,7 @@ The tool has been restarted.
 674: max(11.01953125, log2(2076)) = log2(2076) vs. log2(2076)
 675: max(11.01953125, -23) = 11.01953125 vs. 11.01953125
 676: max(11.01953125, 11.01953125) = 11.01953125 vs. 11.01953125
+The tool has been restarted.
+=============== Test number 16 ================
+Before
+After
