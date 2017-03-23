@@ -8126,14 +8126,14 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
 	 hook evaluation, it makes sense to increase the precision
 	 only in very small steps but not eternally 
       */
-      p += 7;
+      p = p + (7 + numberLazyHookUsed + ((numberLazyHookUsed * numberLazyHookUsed) >> 4)) + (p >> 6);
       precisionIncreased = 1;
       numberLazyHookUsed++;
       if (numberLazyHookUsed < 2) {
 	lazyStartPrec = p;
       }
-      if (numberLazyHookUsed > 100) {
-	if ((p > (lazyStartPrec + ((lazyStartPrec >> 2) + 1))) || (numberLazyHookUsed > 10000)) {
+      if (numberLazyHookUsed > 15) {
+	if ((p > (lazyStartPrec + ((lazyStartPrec >> 2) + 1))) || (numberLazyHookUsed > 1000)) {
 	  forceNoLazyHooks = 1;
 	}
       }
