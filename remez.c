@@ -731,10 +731,14 @@ chain *uncertifiedFindZeros(node *tree, mpfr_t a, mpfr_t b, unsigned long int po
   mpfr_t *temp;
   node *diff_tree;
   chain *result=NULL;
+  mp_prec_t p;
+
+  p = prec;
+  if (p > 40) p = 40;
 
   mpfr_init2(h,prec);
-  mpfr_init2(y1,prec);
-  mpfr_init2(y2,prec);
+  mpfr_init2(y1,p);
+  mpfr_init2(y2,p);
   mpfr_init2(x1,prec);
   mpfr_init2(x2,prec);
   mpfr_init2(cutoff,12);
