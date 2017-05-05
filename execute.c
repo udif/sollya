@@ -27558,13 +27558,13 @@ node *evaluateThingInnerst(node *tree) {
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
     strcpy(copy->string,tree->string);
     if (isProcedureNotIllim(copy->child1)) {
-      tempNode = performBind(accessThruMemRef(copy->child1),copy->string,accessThruMemRef(copy->child2));
+      tempNode = performBind(accessThruMemRef(copy->child1),copy->string,copy->child2);
       if (tempNode == NULL) {
 	printMessage(1,SOLLYA_MSG_PARAM_OF_PROCEDURE_DOES_NOT_EXIST,"Warning: the given procedure has no argument named \"%s\". The procedure is returned unchanged.\n",copy->string);
 	tempNode = copyThing(copy->child1);
       }
       freeThing(copy);
-      copy = tempNode;
+      copy = addMemRef(tempNode);
     }
     break;
   case MATCH:
