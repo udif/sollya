@@ -633,10 +633,12 @@ void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, 
     iterator->child2 = addMemRef(temp);
 
     iterator = addMemRef(iterator);
-    
-    temp = simplifyTreeErrorfree(iterator);
-    free_memory(iterator);
-    iterator = temp;
+
+    if (autosimplify || (f->nodeType != MEMREF) || (f_diff->nodeType != MEMREF)) {
+      temp = simplifyTreeErrorfree(iterator);
+      free_memory(iterator);
+      iterator = temp;
+    }
 
     /* Main loop */
     nbr_iter = 0;
