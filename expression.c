@@ -4042,6 +4042,7 @@ node* simplifyTreeErrorfreeInnerNoHookHandling(node *tree, int rec, int doRation
       free_memory(res);
       res = copyTree(tree);
       tree->simplifyCacheDoesNotSimplify = 1;
+      tree->simplifyCacheRationalMode = doRational;
     } else {
       if (((tree->nodeType == MEMREF) && 
 	   (tree->evaluationHook != NULL)) &&
