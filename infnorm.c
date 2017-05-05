@@ -4404,6 +4404,17 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
     return;
   }
 
+  if ((!(mpfr_nan_p(*(xrange.a)) ||
+	 mpfr_inf_p(*(xrange.a)) ||
+	 mpfr_zero_p(*(xrange.a)) ||
+	 mpfr_nan_p(*(xrange.b)) ||
+	 mpfr_inf_p(*(xrange.b)) ||
+	 mpfr_zero_p(*(xrange.b)))) &&
+      (mpfr_get_exp(*(xrange.a)) == mpfr_get_exp(*(xrange.b)))) {
+    evaluateRangeFunctionFast(yrange,func,NULL,xrange,prec);
+    return;
+  }
+  
   deriv = differentiate(func);
   temp2 = copyTree(func);
   
