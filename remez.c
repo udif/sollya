@@ -733,14 +733,10 @@ chain *uncertifiedFindZeros(node *tree, mpfr_t a, mpfr_t b, unsigned long int po
   mpfr_t *temp;
   node *diff_tree;
   chain *result=NULL;
-  mp_prec_t p;
-
-  p = prec;
-  if (p > 40) p = 40;
 
   mpfr_init2(h,prec);
-  mpfr_init2(y1,p);
-  mpfr_init2(y2,p);
+  mpfr_init2(y1,5); /* Only the sign of this variable is required */
+  mpfr_init2(y2,5); /* Only the sign of this variable is required */
   mpfr_init2(x1,prec);
   mpfr_init2(x2,prec);
   mpfr_init2(cutoff,12);
@@ -748,7 +744,7 @@ chain *uncertifiedFindZeros(node *tree, mpfr_t a, mpfr_t b, unsigned long int po
   diff_tree = differentiate(tree);
 
   mpfr_set_si(cutoff, 0, GMP_RNDN);
-  
+
   mpfr_sub(h,b,a,GMP_RNDD);
   mpfr_div_si(h,h,points,GMP_RNDD);
 

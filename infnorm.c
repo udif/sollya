@@ -3911,8 +3911,8 @@ void uncertifiedInfnorm(mpfr_t result, mpfr_t *x_result, node *f, mpfr_t a, mpfr
   mpfr_init2(y3, prec);
 
   mpfr_init2(ystar, prec);
-  mpfr_init2(y1diff, prec);
-  mpfr_init2(y3diff, prec);
+  mpfr_init2(y1diff, 5);  /* Only the sign of this variable is required */
+  mpfr_init2(y3diff, 5);  /* Only the sign of this variable is required */
   mpfr_init2(xstar, prec_bound);
 
   mpfr_init2(max, prec);
