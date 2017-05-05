@@ -4390,7 +4390,7 @@ void evaluateConstantExpressionToSharpInterval(sollya_mpfi_t y, node *func) {
 }
 
 void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_prec_t prec) {
-  node *deriv, *temp, *temp2, *numerator, *denominator, *f;
+  node *deriv, *temp2, *numerator, *denominator, *f;
   rangetype myrange;
   node *myderiv;
 
@@ -4398,19 +4398,15 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
     evaluateRangeFunctionFast(yrange,func,NULL,xrange,prec);
     return;
   }
-  
-  temp = differentiate(func);
-  deriv = horner(temp);
 
-  if ((accessThruMemRef(func)->nodeType == POW) &&
-      (accessThruMemRef(accessThruMemRef(func)->child1)->nodeType == VARIABLE) &&
-      (accessThruMemRef(accessThruMemRef(func)->child2)->nodeType == CONSTANT) &&
-      mpfr_zero_p(*(accessThruMemRef(accessThruMemRef(func)->child2)->value))) {
-    temp2 = copyTree(func);
-  } else {
-    temp2 = horner(func);
+  if (mpfr_equal_p(*(xrange.a),*(xrange.b))) {
+    evaluateRangeFunctionFast(yrange,func,NULL,xrange,prec);
+    return;
   }
 
+  deriv = differentiate(func);
+  temp2 = copyTree(func);
+  
   f = NULL;
 
   if (getNumeratorDenominator(&numerator,&denominator,temp2)) {
@@ -4433,7 +4429,6 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
           free_memory(numerator);
           free_memory(denominator);
           free_memory(deriv);
-          free_memory(temp);
           free_memory(temp2);
           return;
         } else {
@@ -4457,7 +4452,6 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
           free_memory(numerator);
           free_memory(denominator);
           free_memory(deriv);
-          free_memory(temp);
           free_memory(temp2);
           return;
         } else {
@@ -4471,7 +4465,6 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
             free_memory(numerator);
             free_memory(denominator);
             free_memory(deriv);
-            free_memory(temp);
             free_memory(temp2);
             return;
           } else {
@@ -4495,7 +4488,6 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
 
   evaluateRangeFunctionFast(yrange,f,deriv,xrange,prec);
   free_memory(deriv);
-  free_memory(temp);
   free_memory(temp2);
   free_memory(f);
 }
