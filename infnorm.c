@@ -6609,7 +6609,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariateImpreciseArg(m
     sollya_mpfi_interv_si_2exp(*X, -1, cutoffX, 1, cutoffX);
     break;
   }
-  Y = chooseAndInitMpfiPtr(&v_X, mpfr_get_prec(y) + 8);
+  Y = chooseAndInitMpfiPtr(&v_Y, mpfr_get_prec(y) + 8);
   switch (nodeType) {
   case SQRT:
     sollya_mpfi_sqrt(*Y, *X);
