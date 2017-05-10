@@ -407,11 +407,11 @@ void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, 
     mpfr_init2(f0, 12);
 
     mpfr_set_si(epsa, -1, GMP_RNDU);
-    mpfr_div_2ui(epsa, epsa, 512*prec, GMP_RNDU);
+    mpfr_div_2ui(epsa, epsa, 8*prec, GMP_RNDU); /* The number 8 is heuristical. Increasing it increases compute time in some cases */
     if (mpfr_cmp(a,epsa)>0) mpfr_set(epsa, a, GMP_RNDU);
 
     mpfr_set_si(epsb, 1, GMP_RNDD);
-    mpfr_div_2ui(epsb, epsb, 512*prec, GMP_RNDD);
+    mpfr_div_2ui(epsb, epsb, 8*prec, GMP_RNDD); /* The number 8 is heuristical. Increasing it increases compute time in some cases */
     if (mpfr_cmp(epsb,b)>0) mpfr_set(epsb, b, GMP_RNDD);
 
     /* For the signs, we use the following convention:
