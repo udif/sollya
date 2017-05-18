@@ -5808,13 +5808,13 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(yrange.a),4* tools_precision);
-        mpfr_init2(*(yrange.b),4 * tools_precision);
+        mpfr_init2(*(yrange.a),96);
+        mpfr_init2(*(yrange.b),96);
         mpfr_init2(*(xrange.a),((tools_precision > 64)? tools_precision : 64));
         mpfr_init2(*(xrange.b),((tools_precision > 64)? tools_precision : 64));
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-        evaluateRangeFunction(yrange, simplChild1, xrange, 8 * tools_precision);
+        evaluateRangeFunction(yrange, simplChild1, xrange, 96);
         mpfr_round_to_double(*(xrange.a),*(yrange.a));
         mpfr_round_to_double(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
@@ -5867,13 +5867,13 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(yrange.a),4* tools_precision);
-        mpfr_init2(*(yrange.b),4 * tools_precision);
+        mpfr_init2(*(yrange.a),96);
+        mpfr_init2(*(yrange.b),96);
         mpfr_init2(*(xrange.a),((tools_precision > 64)? tools_precision : 64));
         mpfr_init2(*(xrange.b),((tools_precision > 64)? tools_precision : 64));
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-        evaluateRangeFunction(yrange, simplChild1, xrange, 8 * tools_precision);
+        evaluateRangeFunction(yrange, simplChild1, xrange, 96);
         mpfr_round_to_single(*(xrange.a),*(yrange.a));
         mpfr_round_to_single(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
@@ -5926,13 +5926,13 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(yrange.a),4* tools_precision);
-        mpfr_init2(*(yrange.b),4 * tools_precision);
+        mpfr_init2(*(yrange.a),160);
+        mpfr_init2(*(yrange.b),160);
         mpfr_init2(*(xrange.a),((tools_precision > 128)? tools_precision : 128));
         mpfr_init2(*(xrange.b),((tools_precision > 128)? tools_precision : 128));
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-        evaluateRangeFunction(yrange, simplChild1, xrange, 8 * tools_precision);
+        evaluateRangeFunction(yrange, simplChild1, xrange, 160);
         mpfr_round_to_quad(*(xrange.a),*(yrange.a));
         mpfr_round_to_quad(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
@@ -5985,13 +5985,13 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(yrange.a),4* tools_precision);
-        mpfr_init2(*(yrange.b),4 * tools_precision);
+        mpfr_init2(*(yrange.a),32);
+        mpfr_init2(*(yrange.b),32);
         mpfr_init2(*(xrange.a),((tools_precision > 64)? tools_precision : 64));
         mpfr_init2(*(xrange.b),((tools_precision > 64)? tools_precision : 64));
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-        evaluateRangeFunction(yrange, simplChild1, xrange, 8 * tools_precision);
+        evaluateRangeFunction(yrange, simplChild1, xrange, 32);
         mpfr_round_to_halfprecision(*(xrange.a),*(yrange.a));
         mpfr_round_to_halfprecision(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
@@ -6044,13 +6044,13 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(yrange.a),4* tools_precision);
-        mpfr_init2(*(yrange.b),4 * tools_precision);
+        mpfr_init2(*(yrange.a),161);
+        mpfr_init2(*(yrange.b),161);
         mpfr_init2(*(xrange.a),((tools_precision > 129)? tools_precision : 129));
         mpfr_init2(*(xrange.b),((tools_precision > 129)? tools_precision : 129));
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-        evaluateRangeFunction(yrange, simplChild1, xrange, 8 * tools_precision);
+        evaluateRangeFunction(yrange, simplChild1, xrange, 161);
         mpfr_round_to_doubledouble(*(xrange.a),*(yrange.a));
         mpfr_round_to_doubledouble(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
@@ -6103,13 +6103,13 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(yrange.a),4* tools_precision);
-        mpfr_init2(*(yrange.b),4 * tools_precision);
+        mpfr_init2(*(yrange.a),224);
+        mpfr_init2(*(yrange.b),224);
         mpfr_init2(*(xrange.a),((tools_precision > 200)? tools_precision : 200));
         mpfr_init2(*(xrange.b),((tools_precision > 200)? tools_precision : 200));
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-        evaluateRangeFunction(yrange, simplChild1, xrange, 8 * tools_precision);
+        evaluateRangeFunction(yrange, simplChild1, xrange, 224);
         mpfr_round_to_tripledouble(*(xrange.a),*(yrange.a));
         mpfr_round_to_tripledouble(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
@@ -6250,13 +6250,13 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(yrange.a),4* tools_precision);
-        mpfr_init2(*(yrange.b),4 * tools_precision);
+        mpfr_init2(*(yrange.a),96);
+        mpfr_init2(*(yrange.b),96);
         mpfr_init2(*(xrange.a),((tools_precision > 128)? tools_precision : 128));
         mpfr_init2(*(xrange.b),((tools_precision > 128)? tools_precision : 128));
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-        evaluateRangeFunction(yrange, simplChild1, xrange, 8 * tools_precision);
+        evaluateRangeFunction(yrange, simplChild1, xrange, 96);
         mpfr_round_to_doubleextended(*(xrange.a),*(yrange.a));
         mpfr_round_to_doubleextended(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
@@ -6328,13 +6328,13 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(yrange.a),4* tools_precision);
-        mpfr_init2(*(yrange.b),4 * tools_precision);
-        mpfr_init2(*(xrange.a),tools_precision);
-        mpfr_init2(*(xrange.b),tools_precision);
+        mpfr_init2(*(yrange.a),128);
+        mpfr_init2(*(yrange.b),128);
+	mpfr_init2(*(xrange.a),((tools_precision > 128)? tools_precision : 128));
+        mpfr_init2(*(xrange.b),((tools_precision > 128)? tools_precision : 128));
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-        evaluateRangeFunction(yrange, simplChild1, xrange, 8 * tools_precision);
+        evaluateRangeFunction(yrange, simplChild1, xrange, 128);
         mpfr_rint_ceil(*(xrange.a),*(yrange.a),GMP_RNDD);
         mpfr_rint_ceil(*(xrange.b),*(yrange.b),GMP_RNDU);
         if (mpfr_number_p(*(xrange.a)) &&
@@ -6342,7 +6342,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
             (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
           simplified->nodeType = CONSTANT;
           value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-          mpfr_init2(*value,tools_precision);
+	  mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
           simplified->value = value;
           mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
 	  free_memory(simplChild1);
@@ -6402,13 +6402,13 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(yrange.a),tools_precision);
-        mpfr_init2(*(yrange.b),tools_precision);
-        mpfr_init2(*(xrange.a),4 * tools_precision);
-        mpfr_init2(*(xrange.b),4 * tools_precision);
+        mpfr_init2(*(yrange.a),128);
+        mpfr_init2(*(yrange.b),128);
+	mpfr_init2(*(xrange.a),((tools_precision > 128)? tools_precision : 128));
+        mpfr_init2(*(xrange.b),((tools_precision > 128)? tools_precision : 128));
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-        evaluateRangeFunction(yrange, simplChild1, xrange, 8 * tools_precision);
+        evaluateRangeFunction(yrange, simplChild1, xrange, 128);
         mpfr_rint_floor(*(xrange.a),*(yrange.a),GMP_RNDD);
         mpfr_rint_floor(*(xrange.b),*(yrange.b),GMP_RNDU);
         if (mpfr_number_p(*(xrange.a)) &&
@@ -6416,7 +6416,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
             (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
           simplified->nodeType = CONSTANT;
           value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-          mpfr_init2(*value,tools_precision);
+	  mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
           simplified->value = value;
           mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
 	  free_memory(simplChild1);
@@ -6476,13 +6476,13 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(yrange.a),tools_precision);
-        mpfr_init2(*(yrange.b),tools_precision);
-        mpfr_init2(*(xrange.a),4 * tools_precision);
-        mpfr_init2(*(xrange.b),4 * tools_precision);
+        mpfr_init2(*(yrange.a),128);
+        mpfr_init2(*(yrange.b),128);
+	mpfr_init2(*(xrange.a),((tools_precision > 128)? tools_precision : 128));
+        mpfr_init2(*(xrange.b),((tools_precision > 128)? tools_precision : 128));
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-        evaluateRangeFunction(yrange, simplChild1, xrange, 8 * tools_precision);
+        evaluateRangeFunction(yrange, simplChild1, xrange, 128);
         sollya_mpfr_rint_nearestint(*(xrange.a),*(yrange.a),GMP_RNDD);
         sollya_mpfr_rint_nearestint(*(xrange.b),*(yrange.b),GMP_RNDU);
         if (mpfr_number_p(*(xrange.a)) &&
@@ -6490,7 +6490,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
             (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
           simplified->nodeType = CONSTANT;
           value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-          mpfr_init2(*value,tools_precision);
+	  mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
           simplified->value = value;
           mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
 	  free_memory(simplChild1);
