@@ -346,30 +346,40 @@ int lengthChain(chain *c) {
   return i;
 }
 
+int (*__sort_chain_global_cmp_func)(void *, void *) = NULL;
+
+int __sort_chain_cmp_func(const void *a, const void *b) {
+  return __sort_chain_global_cmp_func(*((void **) a), *((void **) b));
+}
 
 void sortChain(chain *c,  int (*f) (void *, void *)) {
-  chain *curr1, *curr2;
-  void *t;
+  chain *curr;
+  int len, i;
+  void **array;
+  int (*temp_cmp_func)(void *, void *);
 
   if (c==NULL) return;
   if (c->next == NULL) return;
 
-  /* else... */
+  for (curr=c,len=0;curr!=NULL;curr=curr->next,len++);
+  array = (void **) safeCalloc(len,sizeof(void *));
 
-  curr1 = c;
-  while (curr1 != NULL) {
-    curr2 = curr1->next;
-    while (curr2 != NULL) {
-      if (f(curr1->value, curr2->value)>=0) {
-	t = curr1->value;
-	curr1->value = curr2->value;
-	curr2->value = t;
-      }
-      curr2 = curr2->next;
-    }
-    curr1 = curr1->next;
+  for (curr=c,i=0;curr!=NULL;curr=curr->next,i++) {
+    array[i] = curr->value;
   }
-  return;
+
+  temp_cmp_func = __sort_chain_global_cmp_func;
+  __sort_chain_global_cmp_func = f;
+  
+  qsort(array, len, sizeof(void *), __sort_chain_cmp_func);
+
+  __sort_chain_global_cmp_func = temp_cmp_func;
+  
+  for (curr=c,i=0;curr!=NULL;curr=curr->next,i++) {
+    curr->value = array[i];
+  }
+    
+  safeFree(array);
 }
 
 int cmpIntPtr(void *a, void *b) {
