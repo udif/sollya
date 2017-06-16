@@ -62,7 +62,7 @@
 #include "expression.h"
 #include "general.h"
 
-#define CODESIZE 4000000
+#define CODESIZE 16000000
 
 
 node *implementpoly(node *func, rangetype range, mpfr_t *accur, int variablePrecision,
