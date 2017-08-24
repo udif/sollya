@@ -118,27 +118,13 @@ int stupid5(mpfi_t result, mpfi_t x, int n) {
 int stupid6(mpfi_t result, mpfi_t x, int n) {
   (void)x; /* Avoiding "unused parameter" warning */
   (void)n; /* Avoiding "unused parameter" warning */
-  mpfi_set_ui(result, 0);
-  return 0;
-}
-
-int stupid7(mpfi_t result, mpfi_t x, int n) {
-  (void)x; /* Avoiding "unused parameter" warning */
-  (void)n; /* Avoiding "unused parameter" warning */
-  mpfi_set_ui(result, 0);
-  return 0;
-}
-
-int stupid8(mpfi_t result, mpfi_t x, int n) {
-  (void)x; /* Avoiding "unused parameter" warning */
-  (void)n; /* Avoiding "unused parameter" warning */
   mpfi_set_ui(result, 3);
   return 0;
 }
 
 
 int main(void) {
-  sollya_obj_t f[18];
+  sollya_obj_t f[17];
   mpfr_t x,y;
   int i;
   void *ptr;
@@ -215,39 +201,34 @@ int main(void) {
   sollya_lib_printf("%b (expecting a)\n", f[10]);
 
   /* Pointer to non-valid functions, together with NULL/illicit as second argument */
-  f[11] = sollya_lib_libraryfunction(f[0], NULL, (int (*)(mpfi_t, mpfi_t, int)) (((char *) stupid6)+((int) 17)));
+  ptr = malloc(1);
+  f[11] = sollya_lib_libraryfunction(f[0], NULL, (int (*)(mpfi_t, mpfi_t, int))(ptr));
   sollya_lib_sprintf(str, "%b", f[11]);
-  sollya_lib_sprintf(str2, "func_%p", (int (*)(mpfi_t, mpfi_t, int)) (((char *) stupid6)+((int) 17)));
+  sollya_lib_sprintf(str2, "func_%p", (int (*)(mpfi_t, mpfi_t, int))(ptr));
   if (strcmp(str, str2)==0) sollya_lib_printf("Testing NULL/invalid ptr combination: OK\n");
   else sollya_lib_printf("Testing NULL/invalid ptr combination: *NOT* OK: %b versus %s\n", f[11], str2);
 
-  f[12] = sollya_lib_libraryfunction(f[0], NULL, (int (*)(mpfi_t, mpfi_t, int)) (((char *) stupid7)-((int) 17)));
+  f[12] = sollya_lib_libraryfunction(f[0], "", (int (*)(mpfi_t, mpfi_t, int))(&x));
   sollya_lib_sprintf(str, "%b", f[12]);
-  sollya_lib_sprintf(str2, "func_%p", (int (*)(mpfi_t, mpfi_t, int)) (((char *) stupid7)-((int) 17)));
+  sollya_lib_sprintf(str2, "func_%p", &x);
   if (strcmp(str, str2)==0) sollya_lib_printf("Testing NULL/invalid ptr combination: OK\n");
   else sollya_lib_printf("Testing NULL/invalid ptr combination: *NOT* OK: %b versus %s\n", f[12], str2);
 
-  f[13] = sollya_lib_libraryfunction(f[0], "", (int (*)(mpfi_t, mpfi_t, int))(&x));
+  ptr = malloc(1);
+  f[13] = sollya_lib_libraryfunction(f[0], "*]%", (int (*)(mpfi_t, mpfi_t, int))(ptr));
   sollya_lib_sprintf(str, "%b", f[13]);
-  sollya_lib_sprintf(str2, "func_%p", &x);
+  sollya_lib_sprintf(str2, "func_%p", ptr);
   if (strcmp(str, str2)==0) sollya_lib_printf("Testing NULL/invalid ptr combination: OK\n");
   else sollya_lib_printf("Testing NULL/invalid ptr combination: *NOT* OK: %b versus %s\n", f[13], str2);
 
-  ptr = malloc(1);
-  f[14] = sollya_lib_libraryfunction(f[0], "*]%", (int (*)(mpfi_t, mpfi_t, int))(ptr));
-  sollya_lib_sprintf(str, "%b", f[14]);
-  sollya_lib_sprintf(str2, "func_%p", ptr);
-  if (strcmp(str, str2)==0) sollya_lib_printf("Testing NULL/invalid ptr combination: OK\n");
-  else sollya_lib_printf("Testing NULL/invalid ptr combination: *NOT* OK: %b versus %s\n", f[14], str2);
-
   /* Called on an interval, should return the interval, and the function should still being alive */
-  f[15] = sollya_lib_parse_string("[1,2]");
-  f[16] = sollya_lib_libraryfunction(f[15], "foo", stupid8);
-  sollya_lib_printf("%b (expecting [3;3])\n", f[16]);
-  f[17] = sollya_lib_parse_string("diff(foo(sin(_x_)))");
-  sollya_lib_printf("%b (expecting (diff(foo))(sin(_x_)) * cos(_x_))\n", f[17]);
+  f[14] = sollya_lib_parse_string("[1,2]");
+  f[15] = sollya_lib_libraryfunction(f[14], "foo", stupid6);
+  sollya_lib_printf("%b (expecting [3;3])\n", f[15]);
+  f[16] = sollya_lib_parse_string("diff(foo(sin(_x_)))");
+  sollya_lib_printf("%b (expecting (diff(foo))(sin(_x_)) * cos(_x_))\n", f[16]);
 
-  for(i=0;i<=17;i++) sollya_lib_clear_obj(f[i]);
+  for(i=0;i<=16;i++) sollya_lib_clear_obj(f[i]);
   mpfr_clear(x);
   mpfr_clear(y);
   free(ptr);

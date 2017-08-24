@@ -18,6 +18,5 @@ a (expecting a)
 Testing NULL/invalid ptr combination: OK
 Testing NULL/invalid ptr combination: OK
 Testing NULL/invalid ptr combination: OK
-Testing NULL/invalid ptr combination: OK
 [3;3] (expecting [3;3])
 (diff(foo))(sin(_x_)) * cos(_x_) (expecting (diff(foo))(sin(_x_)) * cos(_x_))
