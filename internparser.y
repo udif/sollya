@@ -303,7 +303,7 @@ extern FILE *internyyget_in(void *scanner);
 %token  MINTOKEN "min"
 %token  MAXTOKEN "max"
 
-%token  READXMLTOKEN "read"
+%token  READXMLTOKEN "readxml"
 %token  PARSETOKEN "parse"
 
 %token  PRINTTOKEN "print"

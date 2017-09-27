@@ -123,8 +123,6 @@ extern void parserFree(void *);
 %option bison-bridge
 %option nounput
 
-%x readstate
-%x readstate2
 %x commentstate
 
 CHAR		[a-zA-Z]
@@ -357,8 +355,6 @@ SEARCHGAL       "searchgal"
 
 RATIONALAPPROX  "rationalapprox"
 
-READ            ("read"|"#include")
-
 COMMENTSTART    "/*"
 COMMENTEND      "*/"
 
@@ -520,91 +516,9 @@ NOP             "nop"
                      carriageReturnLexed();
                  }
 
-
-{READ}          {
-                      BEGIN(readstate);
-                }
-
-<readstate>{STRING}  {
-                       if (newReadFilename != NULL) safeFree(newReadFilename);
-		       newReadFilename = NULL;
-		       newReadFilename = (char*) safeCalloc(yyleng - 1,sizeof(char));
-                       strncpy(newReadFilename,yytext+1,yyleng-2);
-                       readManipulate();
-		       BEGIN(readstate2);
-                }
-
-<readstate>[ \t]     { /* Eat up spaces and tabulators */
-		}
-
-<readstate>[\r]     { /* Eat up carriage return for compatibility with DOS-like systems */
-		}
-
-
-<readstate>.         { /* otherwise */
-			printMessage(1,SOLLYA_MSG_A_CHARACTER_COULD_NOT_BE_RECOGNIZED,"The character \"%s\" cannot be recognized. Will ignore it.\n",
-				yytext);
-		}
-
-<readstate2>{SEMICOLON} {
-                      newReadFilenameTemp = (char *) safeCalloc(strlen(newReadFilename)+1,sizeof(char));
-		      demaskString(newReadFilenameTemp,newReadFilename);
-		      temp_fd = fopen(newReadFilenameTemp,"r");
-		      if (temp_fd == NULL) {
-                        printMessage(1,SOLLYA_MSG_A_FILE_COULD_NOT_BE_OPENED_FOR_READING,"Warning: the file \"%s\" could not be opened for reading: \"%s\".\nThe last command will have no effect. No memory will be lost.\n",
-                                     newReadFilenameTemp,strerror(errno));
-                        if (verbosity >= 1) {
-                           considerDyingOnError();
-                        }
-                        promptToBePrinted = 1;
-		      } else {
-                        fflush(yyin);
-                        newReadFileStarted();
-			currStatePtr = (YY_BUFFER_STATE *) safeMalloc(sizeof(YY_BUFFER_STATE));
-			*currStatePtr = YY_CURRENT_BUFFER;
-			readStack = addElement(readStack, (void *) currStatePtr);
-			tempFDPtr = (FILE **) safeMalloc(sizeof(FILE *));
-			*tempFDPtr = yyin;
-			readStack2 = addElement(readStack2, (void *) tempFDPtr);
-                        yyin = temp_fd;
-			yy_switch_to_buffer(yy_create_buffer(yyin, YY_BUF_SIZE, scanner), scanner);
-		      }
-                      safeFree(newReadFilenameTemp);
-                      readManipulate();
-		      BEGIN(INITIAL);
-                }
-
-<readstate2>[ \t]     { /* Eat up spaces and tabulators */
-		}
-
-<readstate2>[\r]     { /* Eat up carriage return for compatibility with DOS-like systems */
-		}
-
-<readstate2>.         { /* otherwise */
-			printMessage(1,SOLLYA_MSG_A_CHARACTER_COULD_NOT_BE_RECOGNIZED,"The character \"%s\" cannot be recognized. Will ignore it.\n",
-				yytext);
-		}
-
 <<EOF>>         {
-                      if (readStack == NULL) {
-			if (!eliminatePromptBackup) sollyaPrintf("\n");
-			yyterminate();
-		      } else {
-			fclose(yyin);
-                        yyin = *((FILE **) (readStack2->value));
-                        fflush(yyin);
-			safeFree(readStack2->value);
-			readStackTemp = readStack2->next;
-			safeFree(readStack2);
-			readStack2 = readStackTemp;
-			yy_delete_buffer(YY_CURRENT_BUFFER, scanner);
-			yy_switch_to_buffer(*((YY_BUFFER_STATE *) (readStack->value)),scanner);
-			safeFree(readStack->value);
-			readStackTemp = readStack->next;
-			safeFree(readStack);
-                        readStack = readStackTemp;
-                        readManipulate();
-		      }
+		     if (!eliminatePromptBackup) sollyaPrintf("\n");
+		     yyterminate();
                 }
 
 {MIDPOINTCONSTANT}                          {
@@ -790,9 +704,6 @@ NOP             "nop"
 
 {QUIT}            			    {
                                               newTokenLexed();
-                                              if (readStack != NULL) {
-			                        return FALSEQUITTOKEN;
-                                              }
                                               return QUITTOKEN;
                                             }
 {RESTART}         			    { newTokenLexed(); return RESTARTTOKEN; }

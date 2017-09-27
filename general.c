@@ -154,10 +154,8 @@ mpfr_t statediam;
 
 int eliminatePromptBackup;
 int libraryMode = 0;
-chain *readStack = NULL;
-chain *readStackTemp = NULL;
-chain *readStack2 = NULL;
 void *scanner = NULL;
+
 int promptToBePrinted = 0;
 int lastWasSyntaxError = 0;
 int lastCorrectlyExecuted = 0;
@@ -201,10 +199,6 @@ node *memRefChainStart = NULL;
 
 /* HELPER VARIABLES FOR THE LEXER/ PARSER */
 
-char *newReadFilename = NULL;
-char *newReadFilenameTemp = NULL;
-FILE **tempFDPtr;
-FILE *temp_fd;
 char *constBuffer = NULL;
 char *constBuffer2 = NULL;
 char *tempString = NULL;
@@ -1462,7 +1456,6 @@ void popTimeCounter(char *s) {
 
 void printPrompt(void) {
   if (eliminatePromptBackup) return;
-  if (readStack != NULL) return;
   parseMode();
   if (oldrlwrapcompatible && (!noColor)) {
     deferSignalHandling();
@@ -1501,25 +1494,12 @@ void freeFunctionSpecialVariables() {
 
 void freeTool() {
   if(variablename != NULL) safeFree(variablename);
-  if(newReadFilename != NULL) safeFree(newReadFilename);
   if(suppressedMessages != NULL) freeBitfield(suppressedMessages);
 
   if (!(eliminatePromptBackup == 1)) {
     removePlotFiles();
   }
 
-  while ((readStack != NULL) && (readStack2 != NULL)) {
-    temp_fd = *((FILE **) (readStack2->value));
-    fclose(temp_fd);
-    safeFree(readStack2->value);
-    readStackTemp = readStack2->next;
-    safeFree(readStack2);
-    readStack2 = readStackTemp;
-    safeFree(readStack->value);
-    readStackTemp = readStack->next;
-    safeFree(readStack);
-    readStack = readStackTemp;
-  }
   parserAlreadyRunning = 0;
   yylex_destroy(scanner);
   freeFunctionLibraries();
@@ -1978,8 +1958,6 @@ int finalizeLibraryMode() {
   }
   if(variablename != NULL) safeFree(variablename);
   variablename = NULL;
-  if(newReadFilename != NULL) safeFree(newReadFilename);
-  newReadFilename = NULL;
   if(suppressedMessages != NULL) freeBitfield(suppressedMessages);
   suppressedMessages = NULL;
 
@@ -1987,18 +1965,6 @@ int finalizeLibraryMode() {
     removePlotFiles();
   }
 
-  while ((readStack != NULL) && (readStack2 != NULL)) {
-    temp_fd = *((FILE **) (readStack2->value));
-    fclose(temp_fd);
-    safeFree(readStack2->value);
-    readStackTemp = readStack2->next;
-    safeFree(readStack2);
-    readStack2 = readStackTemp;
-    safeFree(readStack->value);
-    readStackTemp = readStack->next;
-    safeFree(readStack);
-    readStack = readStackTemp;
-  }
   freeFunctionLibraries();
   freeConstantLibraries();
   freeProcLibraries();
