@@ -10466,8 +10466,8 @@ polynomial_t polynomialDeriv(polynomial_t p) {
     res->usesExpressionConstant.cached = 0;
     res->type = p->type;
     res->outputType = ANY_FORM;
-    res->value.pair.g = polynomialDeriv(p->value.pair.h);
-    res->value.pair.h = polynomialDeriv(p->value.pair.g);
+    res->value.pair.g = polynomialDeriv(p->value.pair.g);
+    res->value.pair.h = polynomialDeriv(p->value.pair.h);
     return res;
     break;
   case NEGATE:
