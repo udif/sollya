@@ -126,3 +126,14 @@ dirtyfindzeros(f, [0;1]);
 restart;
 print("=============== Test number 140 ================");
 5 ^ 2;
+
+/*********************************************************************************/
+/* Non-regression test for bug [#21592] Computation of the derivative of a polynomial is wrong */
+restart;
+print("=============== Test number 141 ================");
+p = 3 * (x - 1) - 7 * (x - 1)^2;
+canonical=on!;
+diff(p) == 17 - 14*x;
+
+eps = (round(14426/10000,prec,RN) * (x - 1) - round(72135/100000,prec,RN) * (x - 1)^2)/log2(x) - 1;
+sup(abs(eps([1]))) < 1b-13;
