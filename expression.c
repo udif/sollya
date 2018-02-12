@@ -3807,134 +3807,735 @@ int mpfr_to_mpz( mpz_t y, mpfr_t x){
   }
 }
 
+static inline void mpz_to_mpfr(mpfr_t res, mpz_t a) {
+  mp_prec_t prec;
 
-int tryEvaluateConstantTermToMpq(mpq_t res, node *tree) {
-  mpq_t resA, resB, resC;
-  int result;
-  mpz_t num, denom;
-  mpz_t num2, denom2;
-  signed long int expo;
-  size_t num2size, denom2size;
+  mpfr_set_prec(res, getMpzPrecision(a));
+  mpfr_set_z(res, a, GMP_RNDN);
+}
+
+static inline int __mpqHoldsOnMpfr(mpfr_t res, mpq_t a) {
+  mpfr_t num, den, tmp;
+  mp_prec_t prec, p;
+  int tern;
+
+  mpfr_init2(num, 12);
+  mpfr_init2(den, 12);
+  mpz_to_mpfr(num, mpq_numref(a));
+  mpz_to_mpfr(den, mpq_denref(a));
+  prec = mpfr_get_prec(num);
+  p = mpfr_get_prec(den);
+  if (p > prec) prec = p;
+  prec += 20;
+  mpfr_init2(tmp, prec);
+  tern = mpfr_div(tmp, num, den, GMP_RNDN);
+  if (tern != 0) {
+    mpfr_clear(tmp);
+    mpfr_clear(den);
+    mpfr_clear(num);
+    return 0;
+  }
+  mpfr_set_prec(res, mpfr_get_prec(tmp));
+  mpfr_set(res, tmp, GMP_RNDN);
+  mpfr_clear(tmp);
+  mpfr_clear(den);
+  mpfr_clear(num);
+  
+  return 1;
+}
+
+static inline int __tryMpzPow(mpz_t res, mpz_t a, mpz_t b) {
+  unsigned long int bui;
+  uint64_t alog2;
+  
+  if (mpz_sgn(a) == 0) {
+    if (mpz_sgn(b) == 0) {
+      mpz_set_si(res, 1);
+      return 1;
+    }
+    if (mpz_sgn(b) < 0) {
+      return 0;
+    }
+    mpz_set_si(res, 0);
+    return 1;
+  }
+
+  if (mpz_cmp_si(a, 1) == 0) {
+    mpz_set_si(res, 1);
+    return 1;
+  }
+
+  if (mpz_sgn(b) < 0) {
+    return 0;
+  }
+
+  if (mpz_sgn(b) == 0) {
+    mpz_set_si(res, 1);
+    return 1;
+  }
+
+  if (!mpz_fits_ulong_p(b)) {
+    return 0;
+  }
+
+  bui = mpz_get_ui(b);
+
+  alog2 = (uint64_t) mpz_sizeinbase(a,2);
+  if (alog2 >= (((uint64_t) 1) << 20)) {
+    return 0;
+  }
+
+  if (((uint64_t) bui) >= (((uint64_t) 1) << 20)) {
+    return 0;
+  }
+
+  if ((((uint64_t) bui) * alog2) >= (((uint64_t) 1) << 32)) {
+    return 0;
+  }
+  
+  mpz_pow_ui(res, a, bui);
+  
+  return 1;
+}
+
+/* res = a^(1/b) */
+static inline int __tryMpzInvPow(mpz_t res, mpz_t a, mpz_t b) {
+  mpz_t neg_a, tmp1, tmp2, tmp;
+  int rr;
+  unsigned long int bui;
+  
+  if (mpz_sgn(a) < 0) {
+    mpz_init(neg_a);
+    mpz_neg(neg_a, a);
+    mpz_init(tmp1);
+    rr = __tryMpzInvPow(tmp1, neg_a, b);
+    if (!rr) {
+      mpz_clear(neg_a);
+      mpz_clear(tmp1);
+      return 0;
+    }
+    mpz_clear(neg_a);
+    mpz_init(tmp2);
+    mpz_neg(tmp2, tmp1);
+    rr = __tryMpzPow(tmp1, tmp2, b);
+    if (!rr) {
+      mpz_clear(tmp1);
+      mpz_clear(tmp2);
+      return 0;
+    }
+    if (mpz_cmp(tmp1, a) != 0) {
+      mpz_clear(tmp1);
+      mpz_clear(tmp2);
+      return 0;
+    }
+    mpz_set(res, tmp2);
+    mpz_clear(tmp1);
+    mpz_clear(tmp2);    
+    return 1;
+  }
+  
+  if (mpz_sgn(b) == 0) {
+    return 0;
+  }
+  
+  if (mpz_cmp_si(a, 1) == 0) {
+    mpz_set_si(res, 1);
+    return 1;
+  }
+
+  if (mpz_sgn(b) <= 0) {
+    return 0;
+  }
+
+  if (mpz_sgn(a) == 0) {
+    mpz_set_si(res, 0);
+  }
+
+  if (mpz_cmp_si(b, 1) == 0) {
+    mpz_set(res, a);
+    return 1;
+  }
+
+  /* a >= 2, b >= 2 */
+  if (!mpz_fits_ulong_p(b)) {
+    return 0;
+  }
+  
+  bui = mpz_get_ui(b);
+
+  mpz_init(tmp);
+  rr = mpz_root(tmp, a, bui);
+
+  if (!rr) {
+    mpz_clear(tmp);
+    return 0;
+  }
+  
+  mpz_set(res, tmp);
+  
+  return 1;
+}
+
+static inline int __tryMpqPow(mpq_t res, mpq_t a, mpq_t b) {
+  int rr;
+  mpq_t rcp_a, neg_b;
+  mpz_t p,q,r,s;
+
+  /* 0^b */
+  if (mpq_sgn(a) == 0) {
+    /* 0^0 */
+    if (mpq_sgn(b) == 0) {
+      mpq_set_si(res, 1, 1u);
+      return 1;
+    }
+    /* 0^-p/q */
+    if (mpq_sgn(b) < 0) {
+      return 0;
+    }
+    /* 0^p/q */
+    mpq_set_si(res, 0, 1u);
+    return 1;
+  }
+
+  /* a != 0, a^0 */
+  if (mpq_sgn(b) == 0) {
+      mpq_set_si(res, 1, 1u);
+      return 1;
+  }
+
+  /* b < 0, a^b = (1/a)^-b */
+  if (mpq_sgn(b) < 0) {
+    mpq_init(rcp_a);
+    mpq_init(neg_b);
+    mpq_inv(rcp_a, a);
+    mpq_neg(neg_b, b);
+    rr = __tryMpqPow(res, rcp_a, neg_b);
+    mpq_clear(rcp_a);
+    mpq_clear(neg_b);
+    return rr;
+  }
+
+  /* Here a != 0, b > 0 */
+  mpz_init(p);
+  mpq_canonicalize(a);
+  mpq_canonicalize(b);
+  if (!__tryMpzInvPow(p, mpq_numref(a), mpq_denref(b))) {
+    mpz_clear(p);
+    return 0;
+  }
+  mpz_init(q);
+  if (!__tryMpzInvPow(q, mpq_denref(a), mpq_denref(b))) {
+    mpz_clear(p);
+    mpz_clear(q);
+    return 0;
+  }
+  mpz_init(r);
+  if (!__tryMpzPow(r, p, mpq_numref(b))) {
+    mpz_clear(p);
+    mpz_clear(q);
+    mpz_clear(r);
+    return 0;
+  }
+  mpz_init(s);
+  if (!__tryMpzPow(s, q, mpq_numref(b))) {
+    mpz_clear(p);
+    mpz_clear(q);
+    mpz_clear(r);
+    mpz_clear(s);
+    return 0;
+  }
+  mpz_set(mpq_numref(res),r);
+  mpz_set(mpq_denref(res),s);
+  mpq_canonicalize(res);
+  
+  return 1;
+}
+
+static inline int __tryEvaluateConstantTermToMpqSpecialBivariate(mpq_t res, mpq_t a, mpq_t b, int nodeType) {
+
+  switch (nodeType) {
+  case ADD:
+    mpq_add(res, a, b);
+    return 1;
+    break;
+  case SUB:
+    mpq_sub(res, a, b);
+    return 1;
+    break;
+  case MUL:
+    mpq_mul(res, a, b);
+    return 1;
+    break;
+  case DIV:
+    if (mpq_sgn(b) == 0) return 0;
+    mpq_div(res, a, b);
+    return 1;
+    break;
+  case POW:
+    return __tryMpqPow(res, a, b);
+    break;
+  default:
+    return 0;
+    break;
+  }
+
+  return 0;
+}
+
+static inline int __tryEvaluateConstantTermToMpqSpecialUnivariate(mpq_t res, mpq_t a, int nodeType) {
+  mpfr_t num, den, numres, denres;
+  int numtern, dentern;
+  mpq_t numresq, denresq;
+  sollya_mpfi_t aI, rI;
+  mpfr_t aF, rF;
+  mp_prec_t prec;
+  mp_exp_t E;
+  
+  switch (nodeType) {
+  case NEG:
+    mpq_neg(res, a);
+    return 1;
+    break;
+  case ABS:
+    mpq_abs(res, a);
+    return 1;
+    break;
+  case LOG_2:
+  case LOG_10:
+  case SQRT:
+    mpfr_init2(num, 12);
+    mpfr_init2(den, 12);
+    mpz_to_mpfr(num,mpq_numref(a));
+    mpz_to_mpfr(den,mpq_denref(a));
+    mpfr_init2(numres, mpfr_get_prec(num));
+    mpfr_init2(denres, mpfr_get_prec(den));
+    switch (nodeType) {
+    case LOG_2:
+      numtern = mpfr_log2(numres, num, GMP_RNDN);
+      dentern = mpfr_log2(denres, den, GMP_RNDN);
+      break;
+    case LOG_10:
+      numtern = mpfr_log10(numres, num, GMP_RNDN);
+      dentern = mpfr_log10(denres, den, GMP_RNDN);
+      break;
+    case SQRT:
+      numtern = mpfr_sqrt(numres, num, GMP_RNDN);
+      dentern = mpfr_sqrt(denres, den, GMP_RNDN);      
+      break;
+    }
+    if ((numtern != 0) ||
+	(dentern != 0) ||
+	(!mpfr_number_p(numres)) ||
+	(!mpfr_number_p(denres))) {
+      mpfr_clear(denres);
+      mpfr_clear(numres);
+      mpfr_clear(den);
+      mpfr_clear(num);
+      return 0;
+    }
+    mpq_init(numresq);
+    mpq_init(denresq);
+    mpfr_to_mpq(numresq, numres);
+    mpfr_to_mpq(denresq, denres);
+    mpfr_clear(denres);
+    mpfr_clear(numres);
+    mpfr_clear(den);
+    mpfr_clear(num);
+    switch (nodeType) {
+    case LOG_2:
+    case LOG_10:
+      mpq_sub(res, numresq, denresq);
+      break;
+    case SQRT:
+      if (mpq_sgn(denresq) == 0) {
+	mpq_clear(denresq);
+	mpq_clear(numresq);
+	return 0;
+      }
+      mpq_div(res, numresq, denresq);
+      break;
+    }
+    mpq_clear(denresq);
+    mpq_clear(numresq);
+    return 1;
+    break;
+  case DOUBLE:
+  case SINGLE:
+  case QUAD:
+  case HALFPRECISION:
+  case DOUBLEDOUBLE:
+  case TRIPLEDOUBLE:
+  case DOUBLEEXTENDED:
+  case CEIL:
+  case FLOOR:
+  case NEARESTINT:
+    mpfr_init2(aF, 12);
+    if (__mpqHoldsOnMpfr(aF, a)) {
+      sollya_mpfi_init2(aI, mpfr_get_prec(aF));
+      sollya_mpfi_set_fr(aI, aF);
+    } else {
+      sollya_mpfi_init2(aI, 12);
+      sollya_mpfi_set_q(aI, a);
+      if (sollya_mpfi_has_nan(aI) ||
+	  sollya_mpfi_has_infinity(aI)) {
+	sollya_mpfi_set_prec(aI, ((mp_prec_t) 66000ll));
+	sollya_mpfi_set_q(aI, a);
+      } else {
+	E = sollya_mpfi_max_exp(aI) + ((mp_exp_t) 10);
+	if (E < ((mp_exp_t) 0)) {
+	  E = (mp_exp_t) 0;
+	}
+	prec = ((mp_prec_t) E) + ((mp_prec_t) 400ll);
+	if (prec < ((mp_prec_t) 400)) {
+	  prec = 400;
+	}
+	sollya_mpfi_set_prec(aI, prec);
+	sollya_mpfi_set_q(aI, a);
+      }
+    }
+    mpfr_clear(aF);
+    if (sollya_mpfi_has_nan(aI) ||
+	sollya_mpfi_has_infinity(aI)) {
+      sollya_mpfi_clear(aI);
+      return 0;
+    }
+    sollya_mpfi_init2(rI, sollya_mpfi_get_prec(aI) + 10);
+    switch (nodeType) {
+    case DOUBLE:
+      sollya_mpfi_round_to_double(rI, aI);
+      break;
+    case SINGLE:
+      sollya_mpfi_round_to_single(rI, aI);
+      break;
+    case QUAD:
+      sollya_mpfi_round_to_quad(rI, aI);
+      break;
+    case HALFPRECISION:
+      sollya_mpfi_round_to_halfprecision(rI, aI);
+      break;
+    case DOUBLEDOUBLE:
+      sollya_mpfi_round_to_doubledouble(rI, aI);
+      break;
+    case TRIPLEDOUBLE:
+      sollya_mpfi_round_to_tripledouble(rI, aI);
+      break;
+    case DOUBLEEXTENDED:
+      sollya_mpfi_round_to_doubleextended(rI, aI);
+      break;
+    case CEIL:
+      sollya_mpfi_ceil(rI, aI);
+      break;
+    case FLOOR:
+      sollya_mpfi_floor(rI, aI);
+      break;
+    case NEARESTINT:
+      sollya_mpfi_nearestint(rI, aI);
+      break;
+    }
+    sollya_mpfi_clear(aI);
+    if (!sollya_mpfi_is_point_and_real(rI)) {
+      sollya_mpfi_clear(rI);
+      return 0;
+    }
+    mpfr_init2(rF, sollya_mpfi_get_prec(rI));
+    sollya_mpfi_get_left(rF, rI);
+    sollya_mpfi_clear(rI);
+    if (!mpfr_number_p(rF)) {
+      mpfr_clear(rF);
+      return 0;
+    }
+    mpfr_to_mpq(res, rF);
+    return 1;
+    break;
+  default:
+    return 0;
+    break;
+  }
+  
+  return 0;
+}
+
+static inline int __tryEvaluateConstantTermToMpqOtherUnivariate(mpq_t res, mpfr_t a, node *tree) {
+  node *t;
+  mpfr_t y;
+  int tern;
+  sollya_mpfi_t Y;
 
   if (tree == NULL) return 0;
 
   if (tree->nodeType == MEMREF) {
-    return tryEvaluateConstantTermToMpq(res, getMemRefChild(tree));
+    t = getMemRefChild(tree);
+  } else {
+    t = tree;
   }
 
-  mpq_init(resA);
-  mpq_init(resB);
-  mpq_init(resC);
-
-  result = 1;
-  switch (tree->nodeType) {
-  case CONSTANT:
-    if (mpfr_number_p(*(tree->value))) {
-      mpfr_to_mpq(resC,*(tree->value));
-    } else result = 0;
+  switch (t->nodeType) {
+  case EXP:
+  case LOG:
+  case SIN:
+  case COS:
+  case TAN:
+  case ASIN:
+  case ACOS:
+  case ATAN:
+  case SINH:
+  case COSH:
+  case TANH:
+  case ASINH:
+  case ACOSH:
+  case ATANH:
+  case ERF:
+  case ERFC:
+  case LOG_1P:
+  case EXP_M1:
+    mpfr_init2(y, mpfr_get_prec(a));
+    tern = -1;
+    switch (t->nodeType) {
+    case EXP:
+      tern = mpfr_exp(y, a, GMP_RNDN);
+      break;
+    case LOG:
+      tern = mpfr_log(y, a, GMP_RNDN);
+      break;
+    case SIN:
+      tern = mpfr_sin(y, a, GMP_RNDN);
+      break;
+    case COS:
+      tern = mpfr_cos(y, a, GMP_RNDN);
+      break;
+    case TAN:
+      tern = mpfr_tan(y, a, GMP_RNDN);
+      break;
+    case ASIN:
+      tern = mpfr_asin(y, a, GMP_RNDN);
+      break;
+    case ACOS:
+      tern = mpfr_acos(y, a, GMP_RNDN);
+      break;
+    case ATAN:
+      tern = mpfr_atan(y, a, GMP_RNDN);
+      break;
+    case SINH:
+      tern = mpfr_sinh(y, a, GMP_RNDN);
+      break;
+    case COSH:
+      tern = mpfr_cosh(y, a, GMP_RNDN);
+      break;
+    case TANH:
+      tern = mpfr_tanh(y, a, GMP_RNDN);
+      break;
+    case ASINH:
+      tern = mpfr_asinh(y, a, GMP_RNDN);
+      break;
+    case ACOSH:
+      tern = mpfr_acosh(y, a, GMP_RNDN);
+      break;
+    case ATANH:
+      tern = mpfr_atanh(y, a, GMP_RNDN);
+      break;
+    case ERF:
+      tern = mpfr_erf(y, a, GMP_RNDN);
+      break;
+    case ERFC:
+      tern = mpfr_erfc(y, a, GMP_RNDN);
+      break;
+    case LOG_1P:
+      tern = mpfr_log1p(y, a, GMP_RNDN);
+      break;
+    case EXP_M1:
+      tern = mpfr_expm1(y, a, GMP_RNDN);
+      break;
+    default:
+      mpfr_clear(y);
+      return 0;
+    }
+    if (tern != 0) {
+      mpfr_clear(y);
+      return 0;
+    }
+    if (!mpfr_number_p(y)) {
+      mpfr_clear(y);
+      return 0;
+    }
+    mpfr_to_mpq(res, y);
+    mpfr_clear(y);
+    return 1;
     break;
-  case ADD:
-    if (tryEvaluateConstantTermToMpq(resA, tree->child1) &&
-	tryEvaluateConstantTermToMpq(resB, tree->child2)) {
-      mpq_add(resC,resA,resB);
-    } else result = 0;
-    break;
-  case SUB:
-    if (tryEvaluateConstantTermToMpq(resA, tree->child1) &&
-	tryEvaluateConstantTermToMpq(resB, tree->child2)) {
-      mpq_sub(resC,resA,resB);
-    } else result = 0;
-    break;
-  case MUL:
-    if (tryEvaluateConstantTermToMpq(resA, tree->child1) &&
-	tryEvaluateConstantTermToMpq(resB, tree->child2)) {
-      mpq_mul(resC,resA,resB);
-    } else result = 0;
-    break;
-  case DIV:
-    if (tryEvaluateConstantTermToMpq(resA, tree->child1) &&
-	tryEvaluateConstantTermToMpq(resB, tree->child2) &&
-	(mpq_sgn(resB) != 0)) {
-      mpq_div(resC,resA,resB);
-    } else result = 0;
-    break;
-  case SQRT:
-    if (tryEvaluateConstantTermToMpq(resA, tree->child1)) {
-      if (mpq_sgn(resA) >= 0) {
-	mpz_init(num);
-	mpz_init(denom);
-	mpq_get_num(num,resA);
-	mpq_get_den(denom,resA);
-	if (mpz_root(num,num,2) && mpz_root(denom,denom,2)) {
-	  mpq_set_num(resC,num);
-	  mpq_set_den(resC,denom);
-	  mpq_canonicalize(resC);
-	} else {
-	  result = 0;
-	}
-	mpz_clear(num);
-	mpz_clear(denom);
-      } else result = 0;
-    } else result = 0;
-    break;
-  case POW:
-    if (tryEvaluateConstantTermToMpq(resA, tree->child1) &&
-	tryEvaluateConstantTermToMpq(resB, tree->child2)) {
-      mpz_init(num);
-      mpz_init(denom);
-      mpq_get_num(num,resB);
-      mpq_get_den(denom,resB);
-      if (mpz_cmp_ui(denom,1) == 0) {
-	/* Must set resC to resA^num */
-	mpz_init(num2);
-	mpz_init(denom2);
-	if (mpz_sgn(num) < 0) {
-	  mpq_get_num(denom2,resA);
-	  mpq_get_den(num2,resA);
-	  mpz_neg(num,num);
-	} else {
-	  mpq_get_num(num2,resA);
-	  mpq_get_den(denom2,resA);
-	}
-	/* Must set resC to (num2^num)/(denom2^num), num is positive */
-	if ((mpz_sgn(denom2) != 0) &&
-	    mpz_fits_slong_p(num)) {
-	  expo = mpz_get_si(num);
-	  /* Must set resC to (num2^expo)/(denom2^expo), expo is positive */
-	  num2size = mpz_sizeinbase(num2, 2);
-	  denom2size = mpz_sizeinbase(denom2, 2);
-	  if ((((((unsigned long long int) num2size) + 1ull) * ((unsigned long long int) expo)) < ((unsigned long long int) (INT_MAX >> 1))) &&
-	      (((((unsigned long long int) denom2size) + 1ull) * ((unsigned long long int) expo)) < ((unsigned long long int) (INT_MAX >> 1)))) {
-	    mpz_pow_ui(num2, num2, (unsigned long int) expo);
-	    mpz_pow_ui(denom2, denom2, (unsigned long int) expo);
-	    mpq_set_num(resC,num2);
-	    mpq_set_den(resC,denom2);
-	    mpq_canonicalize(resC);
-	  } else result = 0;
-	} else result = 0;
-	mpz_clear(num2);
-	mpz_clear(denom2);
-      } else result = 0;
-      mpz_clear(num);
-      mpz_clear(denom);
-    } else result = 0;
-    break;
-  case NEG:
-    if (tryEvaluateConstantTermToMpq(resA, tree->child1)) {
-      mpq_neg(resC,resA);
-    } else result = 0;
+  case LIBRARYFUNCTION:
+  case PROCEDUREFUNCTION:
+    sollya_mpfi_init2(Y, mpfr_get_prec(a) + 10);
+    evaluateConstantExpressionToSharpInterval(Y, tree);
+    if (sollya_mpfi_is_point_and_real(Y)) {
+      mpfr_init2(y, sollya_mpfi_get_prec(Y));
+      sollya_mpfi_get_left(y, Y);
+      sollya_mpfi_clear(Y);
+      if (mpfr_number_p(y)) {
+	mpfr_to_mpq(res, y);
+	mpfr_clear(y);
+	return 1;
+      }
+      mpfr_clear(y);
+      return 0;
+    } 
+    sollya_mpfi_clear(Y);
+    return 0;
     break;
   default:
-    result = 0;
+    return 0;
+    break;
+  }
+  
+  return 0; 
+}
+
+static inline int __tryEvaluateConstantTermToMpqInner(mpq_t res, node *tree, node *memreftree) {
+  mpq_t c1, c2;
+  int r;
+  mpfr_t t;
+  sollya_mpfi_t tI;
+  node *b;
+  
+  if (tree == NULL) return 0;
+
+  switch (tree->nodeType) {
+  case MEMREF:
+    return __tryEvaluateConstantTermToMpqInner(res, getMemRefChild(tree), tree);
+    break;
+  case CONSTANT:
+    if (mpfr_number_p(*(tree->value))) {
+      mpfr_to_mpq(res,*(tree->value));
+      return 1;
+    } 
+    break;
+  case ADD:
+  case SUB:
+  case MUL:
+  case DIV:
+  case POW:
+    mpq_init(c1);
+    if (!tryEvaluateConstantTermToMpq(c1, tree->child1)) {
+      mpq_clear(c1);
+      return 0;
+    }
+    mpq_init(c2);
+    if (!tryEvaluateConstantTermToMpq(c2, tree->child2)) {
+      mpq_clear(c2);
+      mpq_clear(c1);
+      return 0;
+    }
+    r = __tryEvaluateConstantTermToMpqSpecialBivariate(res, c1, c2, tree->nodeType);
+    mpq_clear(c2);
+    mpq_clear(c1);
+    return r;
+    break;
+  case NEG:
+  case ABS:
+  case LOG_2:
+  case LOG_10:
+  case SQRT:
+  case DOUBLE:
+  case SINGLE:
+  case QUAD:
+  case HALFPRECISION:
+  case DOUBLEDOUBLE:
+  case TRIPLEDOUBLE:
+  case DOUBLEEXTENDED:
+  case CEIL:
+  case FLOOR:
+  case NEARESTINT:
+    mpq_init(c1);
+    if (!tryEvaluateConstantTermToMpq(c1, tree->child1)) {
+      mpq_clear(c1);
+      return 0;
+    }
+    r = __tryEvaluateConstantTermToMpqSpecialUnivariate(res, c1, tree->nodeType);
+    mpq_clear(c1);
+    return r;
+    break;
+  case EXP:
+  case LOG:
+  case SIN:
+  case COS:
+  case TAN:
+  case ASIN:
+  case ACOS:
+  case ATAN:
+  case SINH:
+  case COSH:
+  case TANH:
+  case ASINH:
+  case ACOSH:
+  case ATANH:
+  case ERF:
+  case ERFC:
+  case LOG_1P:
+  case EXP_M1:
+  case LIBRARYFUNCTION:
+  case PROCEDUREFUNCTION:
+    mpq_init(c1);
+    if (!tryEvaluateConstantTermToMpq(c1, tree->child1)) {
+      mpq_clear(c1);
+      return 0;
+    }
+    mpfr_init2(t, 12);
+    if (!__mpqHoldsOnMpfr(t, c1)) {
+      mpfr_clear(t);
+      mpq_clear(c1);
+      return 0;
+    }
+    mpq_clear(c1);
+    if (memreftree != NULL) {
+      if (memreftree->nodeType == MEMREF) {
+	b = memreftree;
+      } else {
+	b = tree;
+      }
+    } else {
+      b = tree;
+    }
+    r = __tryEvaluateConstantTermToMpqOtherUnivariate(res, t, b);
+    mpfr_clear(t);
+    return r;
+    break;
+  case PI_CONST:
+    return 0;
+    break;
+  case LIBRARYCONSTANT:
+    sollya_mpfi_init2(tI, tools_precision * 10 + 12);
+    if (memreftree != NULL) {
+      if (memreftree->nodeType == MEMREF) {
+	b = memreftree;
+      } else {
+	b = tree;
+      }
+    } else {
+      b = tree;
+    }
+    evaluateConstantExpressionToSharpInterval(tI, b);
+    if (!sollya_mpfi_is_point_and_real(tI)) {
+      sollya_mpfi_clear(tI);
+      return 0;
+    }
+    mpfr_init2(t, sollya_mpfi_get_prec(tI));
+    sollya_mpfi_get_left(t, tI);
+    sollya_mpfi_clear(tI);
+    if (!mpfr_number_p(t)) {
+      mpfr_clear(t);
+      return 0;
+    }
+    mpfr_to_mpq(res, t);
+    mpfr_clear(t);
+    return 1;
+    break;
+  default:
+    return 0;
   }
 
-  if (result) mpq_set(res,resC);
+  return 0;
+}
 
-  mpq_clear(resA);
-  mpq_clear(resB);
-  mpq_clear(resC);
-
-  return result;
+int tryEvaluateConstantTermToMpq(mpq_t res, node *tree) {
+  return __tryEvaluateConstantTermToMpqInner(res, tree, NULL);
 }
 
 
@@ -13683,7 +14284,7 @@ node *substitutePolynomialUnsafe(node *p, node *q) {
 
 node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify);
 
-node *substituteEnhanced(node* tree, node *t, int doNotEvaluate, int maySimplify) {
+static inline node *substituteEnhancedInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
   node *res;
 
   if (maySimplify) {
@@ -13709,6 +14310,15 @@ node *substituteEnhanced(node* tree, node *t, int doNotEvaluate, int maySimplify
   }
 
   return substituteInner(tree, t, doNotEvaluate, maySimplify);
+}
+
+node *substituteEnhanced(node* tree, node *t, int doNotEvaluate, int maySimplify) {
+  node *res;
+  
+  res = addMemRef(substituteEnhancedInner(tree, t, doNotEvaluate, maySimplify));
+
+
+  return res;
 }
 
 node *substitute(node* tree, node *t) {
