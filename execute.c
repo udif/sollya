@@ -27624,8 +27624,9 @@ node *evaluateThingInnerst(node *tree) {
     copy = evaluateThingInnerFpminimax(tree, timingString);
     break;
   case HORNER:
-    copy->child1 = evaluateThingInner(tree->child1);
+    copy->child1 = evaluateThing(tree->child1);
     if (isPureTree(copy->child1)) {
+      tryRepresentAsPolynomialNoConstants(copy->child1);
       if (timingString != NULL) pushTimeCounter();
       tempNode = horner(copy->child1);
       freeThing(copy);
