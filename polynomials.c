@@ -5785,10 +5785,15 @@ static inline int __sparsePolynomialMulOptimizedKaratsuba(sparse_polynomial_t *r
 
   */
   if (!__sparsePolynomialMulOptimizedKaratsubaCut(&ph, &pl, p, d)) return 0;
-  if (!__sparsePolynomialMulOptimizedKaratsubaCut(&qh, &ql, q, d)) {
-    sparsePolynomialFree(ph);
-    sparsePolynomialFree(pl);
-    return 0;
+  if (p == q) {
+    qh = sparsePolynomialFromCopy(ph);
+    ql = sparsePolynomialFromCopy(pl);
+  } else {
+    if (!__sparsePolynomialMulOptimizedKaratsubaCut(&qh, &ql, q, d)) {
+      sparsePolynomialFree(ph);
+      sparsePolynomialFree(pl);
+      return 0;
+    }
   }
 
   /* Compute 
@@ -5798,7 +5803,11 @@ static inline int __sparsePolynomialMulOptimizedKaratsuba(sparse_polynomial_t *r
 
   */
   pk = sparsePolynomialAdd(ph, pl);
-  qk = sparsePolynomialAdd(qh, ql);
+  if ((qh == ph) && (ql == pl)) {
+    qk = sparsePolynomialFromCopy(pk);
+  } else {
+    qk = sparsePolynomialAdd(qh, ql);
+  }
 
   /* Compute 
 
@@ -5939,7 +5948,11 @@ static inline int __sparsePolynomialMulOptimizedRational(sparse_polynomial_t *r,
   */
   lcmp = sparsePolynomialFromMpzConstant(lcm);
   g = sparsePolynomialMul(p, lcmp);
-  h = sparsePolynomialMul(q, lcmp);  
+  if (p == q) {
+    h = sparsePolynomialFromCopy(g);
+  } else {
+    h = sparsePolynomialMul(q, lcmp);
+  }
   sparsePolynomialFree(lcmp);
 
   /* Call polynomial multiplication to multiply g * h.
@@ -6005,11 +6018,12 @@ static inline int __sparsePolynomialMulOptimized(sparse_polynomial_t *r, sparse_
 
   /* Here, it seems reasonable to try certain special algorithms 
 
-     Add additional optimized multiplication functions here.
+     Add additional optimized multiplication functions here. Add them
+     at the head of the list of possible methods.
 
   */
-  if (__sparsePolynomialMulOptimizedKaratsuba(r, p, q)) return 1;
   if (__sparsePolynomialMulOptimizedRational(r, p, q)) return 1;
+  if (__sparsePolynomialMulOptimizedKaratsuba(r, p, q)) return 1;
 
   /* No optimized method worked, let regular multiplication take over */
   return 0;
@@ -6483,6 +6497,7 @@ static inline sparse_polynomial_t __sparsePolynomialPowUnsignedIntAlternate(spar
 static inline sparse_polynomial_t sparsePolynomialPowUnsignedInt(sparse_polynomial_t p, unsigned int n) {
   sparse_polynomial_t res, t, tmp;
   constant_t nC;
+  unsigned int nn;
   
   /* Handle stupid input */
   if (p == NULL) return NULL;
@@ -6518,14 +6533,15 @@ static inline sparse_polynomial_t sparsePolynomialPowUnsignedInt(sparse_polynomi
   /* Square and multiply loop */
   t = sparsePolynomialFromCopy(p);
   res = sparsePolynomialFromIntConstant(1);
-  while (n > 0u) {
-    if (n & 1u) {
+  nn = n;
+  while (nn > 0u) {
+    if (nn & 1u) {
       tmp = sparsePolynomialMul(res,t);
       sparsePolynomialFree(res);
       res = tmp;
     }
-    n >>= 1;
-    if (n > 0u) {
+    nn >>= 1;
+    if (nn > 0u) {
       tmp = sparsePolynomialMul(t,t);
       sparsePolynomialFree(t);
       t = tmp;
