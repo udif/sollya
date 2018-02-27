@@ -146,6 +146,9 @@ struct __sparse_polynomial_struct_t {
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_DEGREE                      ((unsigned int) 64)
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_SPARSITY                    (0.25)
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_KARATSUBA_MIN_DEGREE            ((unsigned int) 64)
+#define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_RATIONAL_MIN_DEGREE             ((unsigned int) 64)
+
+
 
 typedef enum __polynomial_type_enum_t polynomial_type_t;
 enum __polynomial_type_enum_t {
@@ -2019,6 +2022,7 @@ static inline constant_t constantFromInt(int c) {
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
   res->isRational.cached = 0;
+  res->isInteger.cached = 0;
   res->type = INTEGER;
   res->value.integer = c;
   res->hash.hasHash = 0;
@@ -2060,6 +2064,7 @@ static inline constant_t constantFromMpfr(mpfr_t c) {
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
   res->isRational.cached = 0;
+  res->isInteger.cached = 0;
   res->hash.hasHash = 0;
   res->type = MPFR;
   mpfr_init2(res->value.mpfr, mpfr_get_needed_prec(c));
@@ -2142,6 +2147,7 @@ static inline constant_t constantFromScaledMpq(mp_exp_t e, mpq_t c) {
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
   res->isRational.cached = 0;
+  res->isInteger.cached = 0;
   res->type = SCALEDMPQ;
   res->value.scaledMpq.expo = expo;
   res->hash.hasHash = 0;
@@ -2325,6 +2331,7 @@ static inline constant_t constantFromExpression(node *c) {
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
   res->isRational.cached = 0;
+  res->isInteger.cached = 0;
   res->type = EXPRESSION;
   res->value.expr = simplified;
   res->hash.hasHash = 0;
@@ -2360,6 +2367,7 @@ static inline int constantIsZero(constant_t a, int defVal) {
   if (a->isZero.cached) return a->isZero.res;
   if (a->isOne.cached && a->isOne.res) return 0;
   if (a->isPositive.cached && a->isPositive.res) return 0;
+  if (a->isInteger.cached && (!a->isInteger.res)) return 0;
   switch (a->type) {
   case INTEGER:
     a->isZero.cached = 1;
@@ -2407,6 +2415,8 @@ static inline int constantIsOne(constant_t a, int defVal) {
   if (a == NULL) return defVal;
   if (a->isOne.cached) return a->isOne.res;
   if (a->isZero.cached && a->isZero.res) return 0;
+  if (a->isInteger.cached && (!a->isInteger.res)) return 0;
+  if (a->isNonNegativeInteger.cached && (!a->isNonNegativeInteger.res)) return 0;
   switch (a->type) {
   case INTEGER:
     a->isOne.cached = 1;
@@ -2480,6 +2490,7 @@ static inline int constantIsNonNegativeInteger(constant_t a, int defVal) {
   if (a->isNonNegativeInteger.cached) return a->isNonNegativeInteger.res;
   if (a->isZero.cached && a->isZero.res) return 1;
   if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isInteger.cached && (!a->isInteger.res)) return 0;
   switch (a->type) {
   case INTEGER:
     a->isNonNegativeInteger.cached = 1;
@@ -2587,6 +2598,11 @@ static inline int constantIsInteger(constant_t a, int defVal) {
 static inline int constantIsDyadic(constant_t a, int defVal) {
   if (a == NULL) return defVal;
   if (a->isDyadic.cached) return a->isDyadic.res;
+  if (a->isRational.cached && (!a->isRational.res)) return 0;
+  if (a->isZero.cached && a->isZero.res) return 1;
+  if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isInteger.cached && a->isInteger.res) return 1;
+  if (a->isNonNegativeInteger.cached && a->isNonNegativeInteger.res) return 1;
   switch (a->type) {
   case INTEGER:
     a->isDyadic.cached = 1;
@@ -2621,6 +2637,11 @@ static inline int constantIsDyadic(constant_t a, int defVal) {
 static inline int constantIsRational(constant_t a, int defVal) {
   if (a == NULL) return defVal;
   if (a->isRational.cached) return a->isRational.res;
+  if (a->isDyadic.cached && a->isDyadic.res) return 1;
+  if (a->isZero.cached && a->isZero.res) return 1;
+  if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isInteger.cached && a->isInteger.res) return 1;
+  if (a->isNonNegativeInteger.cached && a->isNonNegativeInteger.res) return 1;
   switch (a->type) {
   case INTEGER:
     a->isRational.cached = 1;
@@ -4651,6 +4672,8 @@ static inline sparse_polynomial_t sparsePolynomialMul(sparse_polynomial_t, spars
 static inline int sparsePolynomialCoefficientsAreInteger(sparse_polynomial_t, int);
 static inline int __sparsePolynomialCoefficientIntegerBounds(mp_bitcnt_t *, sparse_polynomial_t);
 static inline int __sparsePolynomialEvalMpz(mpz_t, sparse_polynomial_t, mpz_t, mpz_t);
+static inline int __sparsePolynomialCoefficientDenominatorLcm(mpz_t, sparse_polynomial_t);
+
 
 static inline sparse_polynomial_t __sparsePolynomialAllocate() {
   return (sparse_polynomial_t) safeMalloc(sizeof(struct __sparse_polynomial_struct_t));
@@ -4691,16 +4714,21 @@ static inline void __sparsePolynomialAdjustDegree(sparse_polynomial_t p) {
 
 static inline int __sparsePolynomialAscendingDegrees(sparse_polynomial_t p, int defVal) {
   unsigned int i;
-  int ord;
+  int ord, sure;
  
   if (p == NULL) return defVal;
   if (p->monomialCount <= 1u) return 1;
+  sure = 1;
   for (i=1u;i<p->monomialCount;i++) {
     ord = constantIsGreater(p->monomialDegrees[i], p->monomialDegrees[i-1u], 19);
-    if (ord == 19) return defVal;
+    if (ord != !!ord) {
+      sure = 0;
+      ord = !!ord;
+    }
     if (!ord) return 0;
   }
-  return 1;
+  if (sure) return 1;
+  return defVal;
 }
 
 /* Given a array a of n constants, sorted in ascending order, find
@@ -5435,7 +5463,7 @@ static inline sparse_polynomial_t sparsePolynomialSub(sparse_polynomial_t p, spa
 static inline int sparsePolynomialEqual(sparse_polynomial_t p, sparse_polynomial_t q, int defVal) {
   unsigned int i;
   int monDegEqual, coeffEqual, degreeEqual;
-  int res;
+  int res, sure;
   sparse_polynomial_t d;
 
   if (p == NULL) return defVal;
@@ -5461,17 +5489,25 @@ static inline int sparsePolynomialEqual(sparse_polynomial_t p, sparse_polynomial
   }
   degreeEqual = constantIsEqual(p->deg, q->deg, 42);
   if (degreeEqual == 42) return defVal;
-  if (!degreeEqual) return 0;  
+  if (!degreeEqual) return 0;
+  sure = 1;
   for (i=0;i<p->monomialCount;i++) {
     monDegEqual = constantIsEqual(p->monomialDegrees[i], q->monomialDegrees[i], 42);
-    if (monDegEqual == 42) return defVal;
+    if (monDegEqual != !!monDegEqual) {
+      sure = 0;
+      monDegEqual = !!monDegEqual;
+    }
     if (!monDegEqual) return 0;
     coeffEqual = constantIsEqual(p->coeffs[i], q->coeffs[i], 42);
-    if (coeffEqual == 42) return defVal;
+    if (coeffEqual != !!coeffEqual) {
+      sure = 0;
+      coeffEqual = !!coeffEqual;
+    }
     if (!coeffEqual) return 0;
   }
 
-  return 1;
+  if (sure) return 1;
+  return defVal;
 }
 
 static inline int sparsePolynomialIsIdentity(sparse_polynomial_t p, int defVal) {
@@ -5832,6 +5868,118 @@ static inline int __sparsePolynomialMulOptimizedKaratsuba(sparse_polynomial_t *r
   return 1;
 }
 
+static inline int __sparsePolynomialMulOptimizedRational(sparse_polynomial_t *r, sparse_polynomial_t p, sparse_polynomial_t q) {
+  unsigned int degP, degQ, deg;
+  sparse_polynomial_t g, h, w, lcmp, oneOverLcmSquaredP, res;
+  mpz_t lcm;
+  mpq_t oneOverLcmSquared;
+  
+  /* Handle stupid inputs */
+  if (p == NULL) return 0;
+  if (q == NULL) return 0;
+
+  /* Try to represent degrees as unsigned machine integers */
+  if (!tryConstantToUnsignedInt(&degP, p->deg)) return 0;
+  if (!tryConstantToUnsignedInt(&degQ, q->deg)) return 0;
+
+  /* Get maximum of both degrees */
+  deg = degP;
+  if (degQ > deg) deg = degQ;
+
+  /* Do nothing if maximum of both degrees is too small */
+  if (deg < ((unsigned int) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_RATIONAL_MIN_DEGREE)) return 0;
+
+  /* Do nothing if we cannot ascertain that all coefficients are rational */
+  if (!sparsePolynomialCoefficientsAreRational(p, 0)) return 0;
+  if (!sparsePolynomialCoefficientsAreRational(q, 0)) return 0;
+
+  /* Do nothing if one of the polynomials might have only integer
+     coefficients. We must stop the recursion. As a matter of course
+     we would like to have another optimized function for polynomials
+     with integer coefficients.
+  */
+  if (sparsePolynomialCoefficientsAreInteger(p, 1)) return 0;
+  if (sparsePolynomialCoefficientsAreInteger(p, 1)) return 0;
+
+  /* Try to compute the lcm of the denominators of both polynomials */
+  mpz_init(lcm);
+  mpz_set_ui(lcm, 1u);
+  if (!__sparsePolynomialCoefficientDenominatorLcm(lcm, p)) {
+    /* Could not compute lcm */
+    mpz_clear(lcm);
+    return 0;
+  }
+  if (!__sparsePolynomialCoefficientDenominatorLcm(lcm, q)) {
+    /* Could not compute lcm */
+    mpz_clear(lcm);
+    return 0;
+  }
+
+  /* If lcm still is 1 or -1, bail out to prevent infinite recursion. This
+     case should never happen.
+  */
+  if (mpz_cmpabs_ui(lcm, 1u) == 0) {
+    mpz_clear(lcm);
+    return 0;
+  }
+
+  /* If lcm is, bail out as something very bad is happening.
+  */
+  if (mpz_cmpabs_ui(lcm, 0u) == 0) {
+    mpz_clear(lcm);
+    return 0;
+  }
+  
+  /* Multiply both polynomials by the lcm, to make them polynomials
+     with integer coefficients.
+
+     These polynomial multiplications will not recurse as
+     the degrees of the constant polynomials is 1.
+
+  */
+  lcmp = sparsePolynomialFromMpzConstant(lcm);
+  g = sparsePolynomialMul(p, lcmp);
+  h = sparsePolynomialMul(q, lcmp);  
+  sparsePolynomialFree(lcmp);
+
+  /* Call polynomial multiplication to multiply g * h.
+
+     This polynomial multiplication will not recurse
+     as we made sure not to work on polynomials whose
+     coefficients are all integers.
+
+     Ideally, we have a specialized optimized polynomial
+     multiplication that does the work to multiply these integer
+     polynomials.
+
+  */
+  w = sparsePolynomialMul(g, h);
+  sparsePolynomialFree(g);
+  sparsePolynomialFree(h);
+
+  /* Now we have to multiply w = g * h by 1/(lcm^2) */
+  mpq_init(oneOverLcmSquared);
+  mpz_mul(lcm, lcm, lcm);
+  mpq_set_z(oneOverLcmSquared, lcm);
+  mpq_inv(oneOverLcmSquared, oneOverLcmSquared);
+  oneOverLcmSquaredP = sparsePolynomialFromMpqConstant(oneOverLcmSquared);
+  mpq_clear(oneOverLcmSquared);
+  mpz_clear(lcm);
+
+  /* This multiplication will not recurse as the constant polynomial
+     is of degree 1. 
+  */
+  res = sparsePolynomialMul(w, oneOverLcmSquaredP);
+
+  /* Free intermediate polynomials */
+  sparsePolynomialFree(w);
+  sparsePolynomialFree(oneOverLcmSquaredP);
+
+  /* Set result and indicate success */
+  *r = res;
+  return 1;
+}
+
 static inline int __sparsePolynomialMulOptimized(sparse_polynomial_t *r, sparse_polynomial_t p, sparse_polynomial_t q) {
   unsigned int degP, degQ;
   
@@ -5861,6 +6009,7 @@ static inline int __sparsePolynomialMulOptimized(sparse_polynomial_t *r, sparse_
 
   */
   if (__sparsePolynomialMulOptimizedKaratsuba(r, p, q)) return 1;
+  if (__sparsePolynomialMulOptimizedRational(r, p, q)) return 1;
 
   /* No optimized method worked, let regular multiplication take over */
   return 0;
@@ -8021,7 +8170,7 @@ static inline unsigned int sparsePolynomialGetMonomialCount(sparse_polynomial_t 
 
 static inline int sparsePolynomialCoefficientsAreDyadic(sparse_polynomial_t p, int defVal) {
   unsigned int i;
-  int t;
+  int t, sure;
 
   /* Handle stupid input */
   if (p == NULL) return 0;
@@ -8030,17 +8179,22 @@ static inline int sparsePolynomialCoefficientsAreDyadic(sparse_polynomial_t p, i
   if (p->monomialCount == 0u) return 1;
 
   /* Go over the coefficients and check if they are dyadic */
+  sure = 1;
   for (i=0u;i<p->monomialCount;i++) {
     t = constantIsDyadic(p->coeffs[i], 99);
-    if (t == 99) return defVal;
+    if (t != !!t) {
+      sure = 0;
+      t = !!t;
+    }
     if (!t) return 0;
   }
-  return 1;
+  if (sure) return 1;
+  return defVal;
 }
 
 static inline int sparsePolynomialCoefficientsAreRational(sparse_polynomial_t p, int defVal) {
   unsigned int i;
-  int t;
+  int t, sure;
 
   /* Handle stupid input */
   if (p == NULL) return 0;
@@ -8049,17 +8203,22 @@ static inline int sparsePolynomialCoefficientsAreRational(sparse_polynomial_t p,
   if (p->monomialCount == 0u) return 1;
 
   /* Go over the coefficients and check if they are rational */
+  sure = 1;
   for (i=0u;i<p->monomialCount;i++) {
     t = constantIsRational(p->coeffs[i], 99);
-    if (t == 99) return defVal;
+    if (t != !!t) {
+      sure = 0;
+      t = !!t;
+    }
     if (!t) return 0;
   }
-  return 1;
+  if (sure) return 1;
+  return defVal;
 }
 
 static inline int sparsePolynomialCoefficientsAreInteger(sparse_polynomial_t p, int defVal) {
   unsigned int i;
-  int t;
+  int t, sure;
 
   /* Handle stupid input */
   if (p == NULL) return 0;
@@ -8068,17 +8227,22 @@ static inline int sparsePolynomialCoefficientsAreInteger(sparse_polynomial_t p, 
   if (p->monomialCount == 0u) return 1;
 
   /* Go over the coefficients and check if they are rational */
+  sure = 1;
   for (i=0u;i<p->monomialCount;i++) {
     t = constantIsInteger(p->coeffs[i], 999);
-    if (t == 999) return defVal;
+    if (t != !!t) {
+      sure = 0;
+      t = !!t;
+    }
     if (!t) return 0;
   }
-  return 1;
+  if (sure) return 1;
+  return defVal;
 }
 
 static inline int sparsePolynomialCoefficientsHoldOnPrecBits(sparse_polynomial_t p, mp_prec_t prec, int defVal) {
   unsigned int i;
-  int t;
+  int t, sure;
 
   /* Handle stupid input */
   if (p == NULL) return 0;
@@ -8087,12 +8251,17 @@ static inline int sparsePolynomialCoefficientsHoldOnPrecBits(sparse_polynomial_t
   if (p->monomialCount == 0u) return 1;
 
   /* Go over the coefficients and check if they hold on prec bits */
+  sure = 1;
   for (i=0u;i<p->monomialCount;i++) {
     t = constantHoldsOnPrecBits(p->coeffs[i], prec, 997);
-    if (t == 997) return defVal;
+    if (t != !!t) {
+      sure = 0;
+      t = !!t;
+    }
     if (!t) return 0;
   }
-  return 1;
+  if (sure) return 1;
+  return defVal;
 }
 
 static inline sparse_polynomial_t sparsePolynomialRoundDyadic(sparse_polynomial_t p, mp_prec_t prec) { 
