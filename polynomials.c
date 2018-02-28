@@ -147,7 +147,7 @@ struct __sparse_polynomial_struct_t {
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_SPARSITY                    (0.25)
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_KARATSUBA_MIN_DEGREE            ((unsigned int) 64)
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_RATIONAL_MIN_DEGREE             ((unsigned int) 64)
-
+#define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_INTEGER_MIN_DEGREE              ((unsigned int) 1024)
 
 
 typedef enum __polynomial_type_enum_t polynomial_type_t;
@@ -5993,6 +5993,597 @@ static inline int __sparsePolynomialMulOptimizedRational(sparse_polynomial_t *r,
   return 1;
 }
 
+static inline int __sparsePolynomialMulOptimizedIntegerDecompose(mpz_t f, mpz_t **c, unsigned int **d, unsigned int *m, mp_bitcnt_t *s, sparse_polynomial_t p) {
+  unsigned int i, n, k;
+  mpz_t *coeffs;
+  unsigned int *degrees;
+  mpz_t g;
+  mp_bitcnt_t sb, sc;
+
+  /* Handle stupid input */
+  if (p == NULL) return 0;
+
+  /* Handle strange case when p has no monomials */
+  if (p->monomialCount == 0u) return 0;
+
+  /* Get monomial count */
+  n = p->monomialCount;
+
+  /* Allocate array for the coefficients and the degrees. 
+     Initialize the coefficients.
+  */
+  coeffs = (mpz_t *) safeCalloc((size_t) n, sizeof(mpz_t));
+  degrees = (unsigned int *) safeCalloc((size_t) n, sizeof(mpz_t));
+  for (i=0u;i<n;i++) {
+    mpz_init(coeffs[i]);
+  }
+
+  /* Get the raw coefficients of the polynomial. If there is a
+     coefficient that we cannot evaluate to an integer, bail out. 
+  */
+  for (i=0u;i<n;i++) {
+    if (!tryConstantToMpz(coeffs[i],p->coeffs[i])) {
+      for (k=0u;k<n;k++) {
+	mpz_clear(coeffs[k]);
+      }
+      safeFree(coeffs);
+      safeFree(degrees);
+      return 0;
+    }
+  }
+
+  /* Get the degrees of the monomials of the polynomial. If there is a
+     monomial with a degree that cannot be represented on an unsigned
+     int machine integer, bail out. 
+  */
+  for (i=0u;i<n;i++) {
+    if (!tryConstantToUnsignedInt(&degrees[i],p->monomialDegrees[i])) {
+      for (k=0u;k<n;k++) {
+	mpz_clear(coeffs[k]);
+      }
+      safeFree(coeffs);
+      safeFree(degrees);
+      return 0;
+    }
+  }
+
+  /* Compute the gcd of all coefficients. 
+
+     We are sure that we have at least one coefficient.
+
+  */
+  mpz_init(g);
+  mpz_set(g, coeffs[0]);
+  for (i=1u;i<n;i++) {
+    mpz_gcd(g, g, coeffs[i]);
+    if (mpz_cmp_ui(g, 1u) == 0)
+      break;
+  }
+
+  /* If the gcd is different from 1, divide all coefficients by that gcd */
+  if (mpz_cmp_ui(g, 1u) != 0) {
+    for (i=0u;i<n;i++) {
+      mpz_divexact(coeffs[i], coeffs[i], g);
+    }
+  }
+
+  /* Compute the maximum size in bits of all coefficients */
+  sb = (mp_bitcnt_t) 1;
+  for (i=0u;i<n;i++) {
+    sc = (mp_bitcnt_t) mpz_sizeinbase(coeffs[i], 2);
+    if (sc > sb) sb = sc;
+  }
+
+  /* Now we got all information. We can hence set the results and
+     indicate success. 
+  */
+  mpz_set(f, g);
+  mpz_clear(g);
+  *c = coeffs;
+  *d = degrees;
+  *m = n;
+  *s = sb;
+  return 1;
+}
+
+static inline void __sparsePolynomialMulOptimizedIntegerKroneckerHelperMul64(uint64_t *h, uint64_t *l, uint64_t a, uint64_t b) {
+  uint64_t ahi, alo, bhi, blo, ahibhi, ahiblo, alobhi, aloblo, ahiblohi, ahiblolo, alobhihi, alobhilo, rh, rl;
+
+  ahi = a >> 32;
+  alo = a - (ahi << 32);
+  bhi = b >> 32;
+  blo = b - (bhi << 32);
+
+  ahibhi = ahi * bhi;
+  ahiblo = ahi * blo;
+  alobhi = alo * bhi;
+  aloblo = alo * blo;
+
+  ahiblohi = ahiblo >> 32;
+  ahiblolo = ahiblo - (ahiblohi << 32);
+  alobhihi = alobhi >> 32;
+  alobhilo = alobhi - (alobhihi << 32);
+
+  ahiblolo <<= 32;
+  alobhilo <<= 32;
+
+  rh = ahibhi;
+  rl = aloblo + ahiblolo;
+  if (rl < ahiblolo) rh++;
+  rl += alobhilo;
+  if (rl < alobhilo) rh++;
+  rh += ahiblohi;
+  rh += alobhihi;
+
+  *h = rh;
+  *l = rl;
+}
+
+static inline int __sparsePolynomialMulOptimizedIntegerKroneckerHelperMul(size_t *n, unsigned int d, size_t w) {
+  uint64_t dd, ww, h, l, lll;
+  unsigned int ddd;
+  size_t www, ll;
+  
+  /* One of the inputs is zero */
+  if ((w == ((size_t) 0)) ||
+      (d == 0u)) {
+    *n = (size_t) 0;
+    return 1;
+  }
+
+  /* Here, the inputs are non-zero. If w is less than 1, it is
+     negative and we refuse to work 
+  */
+  if (w < ((size_t) 1)) {
+    return 0;
+  }
+
+  /* Here both inputs are positive.
+     
+     Test if both inputs hold on a uint64_t.
+
+  */
+  dd = (uint64_t) d;
+  ww = (uint64_t) w;
+  ddd = (unsigned int) dd;
+  www = (size_t) ww;
+  if ((d != ddd) || (www != w)) {
+    return 0;
+  }
+
+  /* Multiply dd by ww, yielding h * 2^64 + l = dd * ww */
+  __sparsePolynomialMulOptimizedIntegerKroneckerHelperMul64(&h, &l, dd, ww);
+
+  /* If h is non-zero, refuse to work */
+  if (h != ((uint64_t) 0)) {
+    return 0;
+  }
+
+  /* Try to represent l on a size_t */
+  ll = (size_t) l;
+  lll = (uint64_t) ll;
+  if ((lll != l) || ((ll == ((size_t) 0)) || (ll < ((size_t) 1)))) {
+    return 0;
+  }
+
+  /* Everything worked. Set the result and indicate success. */
+  *n = ll;
+  return 1;
+}
+
+static inline int __sparsePolynomialMulOptimizedIntegerKronecker(mpz_t a, mpz_t b, mpz_t *c, unsigned int *d, unsigned int k, size_t w) {
+  size_t n, j;
+  uint64_t *wordsA, *wordsB;
+  mpz_t t;
+  unsigned int m, i;
+  
+  /* Handle the strange case when w is less than 1. This should never
+     happen.
+  */
+  if (w < ((size_t) 1)) return 0;
+
+  /* Handle the strange case when k is less than 1. This should never
+     happen.
+  */
+  if (k < 1u) return 0;
+
+  /* Allocate two temporary arrays of n 64 bit words each.
+
+     Take 
+
+     n = (d[k-1] + 1) * w.
+
+     Perform that multiplication carefully. Bail out if it overflows
+     on size_t.
+
+  */
+  m = d[k-1u] + 1u;
+  if (m == 0u) return 0;
+  if (!__sparsePolynomialMulOptimizedIntegerKroneckerHelperMul(&n, m, w)) return 0;
+  wordsA = (uint64_t *) safeCalloc(n, sizeof(uint64_t));
+  wordsB = (uint64_t *) safeCalloc(n, sizeof(uint64_t));
+
+  /* Go over all coefficients and "add" in the positive coefficients
+     times 2^(d * w) to wordsA, the negative coefficients to wordsB.
+
+     No need to perform the multiplication carefully. All d[i] <= d[k-1]. 
+
+  */
+  mpz_init(t);
+  for (i=0u;i<k;i++) {
+    j = w * ((size_t) d[i]);
+    mpz_abs(t, c[i]);
+    mpz_tdiv_r_2exp(t, t, (((mp_bitcnt_t) w) * ((mp_bitcnt_t) 64)));
+    if (mpz_sgn(c[i]) >= 0) {
+      if (mpz_sgn(t) != 0) {
+	mpz_export(&wordsA[j], NULL, -1, sizeof(uint64_t), 0, (size_t) 0, t);
+      }
+    } else {
+      if (mpz_sgn(t) != 0) {
+	mpz_export(&wordsB[j], NULL, -1, sizeof(uint64_t), 0, (size_t) 0, t);
+      }
+    }
+  }
+  mpz_clear(t);
+
+  /* Transform the arrays of 64 bit words into integers */
+  mpz_set_ui(a, 0u);
+  mpz_set_ui(b, 0u);
+  mpz_import(a, n, -1, sizeof(uint64_t), 0, (size_t) 0, wordsA);
+  mpz_import(b, n, -1, sizeof(uint64_t), 0, (size_t) 0, wordsB);
+
+  /* Free the temporary arrays */
+  safeFree(wordsA);
+  safeFree(wordsB);
+  
+  /* Indicate success */
+  return 1;
+}
+
+static inline int __sparsePolynomialMulOptimizedIntegerLift(sparse_polynomial_t *r, mpz_t a, size_t w) {
+  uint64_t *words;
+  size_t n;
+  sparse_polynomial_t p;
+  mpz_t t;
+  size_t i;
+  unsigned int d, imc;
+
+  /* Handle the strange case when w is less than 1. This should never
+     happen. 
+  */
+  if (w < ((size_t) 1)) return 0;
+
+  /* Handle the strange case when a is negative. This should never
+     happen.
+  */
+  if (mpz_sgn(a) < 0) return 0;
+  
+  /* Handle the case when a is zero. */
+  if (mpz_sgn(a) == 0) {
+    *r = sparsePolynomialFromIntConstant(0);
+    return 1;
+  }
+
+  /* Here a is positive and at least 1. Represent a as an array of 64
+     bit words. Make sure the number of elements of the 64 bit word
+     array is divisible by w.
+  */
+  n = (mpz_sizeinbase(a, 2) + ((size_t) (64 - 1))) / ((size_t) 64);
+  n = w * ((n + (w - ((size_t) 1))) / w);
+  words = (uint64_t *) safeCalloc(n, sizeof(uint64_t));
+  mpz_export((void *) words, NULL, -1, sizeof(uint64_t), 0, (size_t) 0, a); 
+
+  /* Perform the lifting, i.e. construct a polynomial p with integer
+     coefficients such that
+     
+     p(2^w) = a.
+
+  */
+  imc = (unsigned int) (n / w);
+  if (imc < 1u) imc = 1u;
+  p = __sparsePolynomialAllocate();
+  p->refCount = 1;
+  p->hash.hasHash = 0;
+  p->monomialCount = 0u;
+  p->coeffs = (constant_t *) safeCalloc((size_t) imc, sizeof(constant_t));
+  p->monomialDegrees = (constant_t *) safeCalloc((size_t) imc, sizeof(constant_t));
+  mpz_init(t);
+  for (i=((size_t) 0),d=0u;i<=n-w;i+=w,d++) {
+    mpz_set_ui(t, 0u);
+    mpz_import(t, w, -1, sizeof(uint64_t), 0, (size_t) 0, (void *) (&words[i]));
+    mpz_abs(t, t);
+    if (mpz_sgn(t) != 0) {
+      p->coeffs[p->monomialCount] = constantFromMpz(t);
+      p->monomialDegrees[p->monomialCount] = constantFromUnsignedInt(d);
+      (p->monomialCount)++;
+    }
+  }
+  mpz_clear(t);
+  if (p->monomialCount == 0u) {
+    p->coeffs[p->monomialCount] = constantFromInt(0);
+    p->monomialDegrees[p->monomialCount] = constantFromInt(0);
+    (p->monomialCount)++;
+  }
+  p->deg = constantFromCopy(p->monomialDegrees[p->monomialCount - 1u]);
+  if (p->monomialCount != imc) {
+    p->coeffs = (constant_t *) safeRealloc(p->coeffs, 
+					   ((size_t) (p->monomialCount)) * sizeof(constant_t));
+    p->monomialDegrees = (constant_t *) safeRealloc(p->monomialDegrees, 
+						    ((size_t) (p->monomialCount)) * sizeof(constant_t));
+  }  
+  __sparsePolynomialAdjustDegree(p);
+  
+  /* Free the temporary array. */
+  safeFree(words);
+
+  /* Set the result and indicate success */
+  *r = p;
+  return 1;
+}
+
+static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res, sparse_polynomial_t p, sparse_polynomial_t q) {
+  unsigned int degP, degQ, deg;
+  mpz_t fp, fq;
+  mpz_t *cp, *cq;
+  unsigned int *dp, *dq;
+  unsigned int kp, kq;
+  mp_bitcnt_t sp, sq;
+  unsigned int i;
+  size_t wp, wq, w;
+  mpz_t a, b, c, d, r, s, t, t1, t2;
+  sparse_polynomial_t g, h, z, rr, fpfqp;
+  
+  /* Handle stupid inputs */
+  if (p == NULL) return 0;
+  if (q == NULL) return 0;
+
+  /* Try to represent degrees as unsigned machine integers */
+  if (!tryConstantToUnsignedInt(&degP, p->deg)) return 0;
+  if (!tryConstantToUnsignedInt(&degQ, q->deg)) return 0;
+
+  /* Get maximum of both degrees */
+  deg = degP;
+  if (degQ > deg) deg = degQ;
+
+  /* Do nothing if maximum of both degrees is too small */
+  if (deg < ((unsigned int) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_INTEGER_MIN_DEGREE)) return 0;
+
+  /* Do nothing if sum of the degrees does not hold on an unsigned integer */
+  if ((degP + degQ) < degP) return 0;
+
+  /* Do nothing if we cannot ascertain that all coefficients are integer */
+  if (!sparsePolynomialCoefficientsAreInteger(p, 0)) return 0;
+  if (!sparsePolynomialCoefficientsAreInteger(q, 0)) return 0;
+
+  /* Decompose the polynomials p and q as follows:
+
+     p = fp * sum_i=0^kp cp_i * x^dp_i    with fp and all cp_i in mpz_t and dp_i in unsigned int 
+
+     q = fq * sum_i=0^kq cq_i * x^dq_i    with fq and all cq_i in mpz_t and dq_i in unsigned int 
+
+     Also compute sp and sq such that 
+
+     abs(cp_i) < 2^sp for all i  and
+
+     abs(cq_i) < 2^sq for all i.
+
+     Bail out if this decomposition is not possible.
+
+  */
+  mpz_init(fp);
+  if (!__sparsePolynomialMulOptimizedIntegerDecompose(fp, &cp, &dp, &kp, &sp, p)) {
+    mpz_clear(fp);
+    return 0;
+  }
+  mpz_init(fq);
+  if (!__sparsePolynomialMulOptimizedIntegerDecompose(fq, &cq, &dq, &kq, &sq, q)) {
+    mpz_clear(fp);
+    for (i=0u;i<kp;i++) {
+      mpz_clear(cp[i]);
+    }
+    safeFree(cp);
+    safeFree(dp);
+    mpz_clear(fq);
+    return 0;
+  }
+
+  /* Compute the number of 64 bit words maximally needed to hold the 
+     absolute value of the coefficients of p and q.
+
+     wp = ceil(sp / 64)
+     wq = ceil(sq / 64)
+
+  */
+  wp = (size_t) ((sp + ((mp_bitcnt_t) (64 - 1))) / ((mp_bitcnt_t) 64));
+  wq = (size_t) ((sq + ((mp_bitcnt_t) (64 - 1))) / ((mp_bitcnt_t) 64));
+
+  /* Now we know that absolute values of the coefficients of the
+     product p * q hold on wp + wq + sigma words of 64 bits, where 
+     sigma is given by
+
+     sigma = ceil(log2(max(dp, dq) + 1)/64).
+
+     As dp < 2^(8 * sizeof(unsigned int)) and dq < 2^(8 * sizeof(unsigned int)), 
+     sigma can by computed as 
+
+     sigma = ceil(8 * sizeof(unsigned int) / 64).
+
+     Let 
+
+     w = wp + wq + sigma.
+  */
+  w = wp + wq + (((((size_t) 8) * sizeof(unsigned int)) + ((size_t) (64 - 1))) / ((size_t) 64));
+
+  /* If w is not at least 1, bail out */
+  if (w < ((size_t) 1)) {
+    mpz_clear(fp);
+    for (i=0u;i<kp;i++) {
+      mpz_clear(cp[i]);
+    }
+    safeFree(cp);
+    safeFree(dp);
+    mpz_clear(fq);
+    for (i=0u;i<kq;i++) {
+      mpz_clear(cq[i]);
+    }
+    safeFree(cq);
+    safeFree(dq);
+    return 0;
+  }
+
+  /* Let p = pp - pn and q = qp - qn where pp, pn, qp, qn are
+     polynomials with non-negative integer coefficients. 
+
+     Perform Kronecker substitution, i.e. compute four non-negative integers 
+     a,b,c,d such that 
+
+     a = pp(2^w),
+
+     b = pn(2^w),
+
+     c = qp(2^w) and
+
+     d = qn(2^w).
+
+     If for some reason one of the evaluation steps fails, just bail
+     out.
+
+  */
+  mpz_init(a);
+  mpz_init(b);
+  mpz_init(c);
+  mpz_init(d);
+  if (!__sparsePolynomialMulOptimizedIntegerKronecker(a, b, cp, dp, kp, w)) {
+    mpz_clear(d);
+    mpz_clear(c);
+    mpz_clear(b);
+    mpz_clear(a);
+    mpz_clear(fq);
+    mpz_clear(fp);
+    for (i=0u;i<kp;i++) {
+      mpz_clear(cp[i]);
+    }
+    safeFree(cp);
+    safeFree(dp);
+    for (i=0u;i<kq;i++) {
+      mpz_clear(cq[i]);
+    }
+    safeFree(cq);
+    safeFree(dq);
+    return 0;
+  }
+  if (!__sparsePolynomialMulOptimizedIntegerKronecker(c, d, cq, dq, kq, w)) {
+    mpz_clear(d);
+    mpz_clear(c);
+    mpz_clear(b);
+    mpz_clear(a);
+    mpz_clear(fq);
+    mpz_clear(fp);
+    for (i=0u;i<kp;i++) {
+      mpz_clear(cp[i]);
+    }
+    safeFree(cp);
+    safeFree(dp);
+    for (i=0u;i<kq;i++) {
+      mpz_clear(cq[i]);
+    }
+    safeFree(cq);
+    safeFree(dq);
+    return 0;
+  }
+
+  /* Now free the coefficient and degree arrays as we do not need them
+     anymore.
+  */
+  for (i=0u;i<kp;i++) {
+    mpz_clear(cp[i]);
+  }
+  safeFree(cp);
+  safeFree(dp);
+  for (i=0u;i<kq;i++) {
+    mpz_clear(cq[i]);
+  }
+  safeFree(cq);
+  safeFree(dq);
+  
+  /* Now compute 
+
+     r = a * c + b * d
+
+     and 
+
+     s = a * d + b * c.
+
+     These four multiplications do the real work.
+
+  */
+  mpz_init(r);
+  mpz_init(s);
+  mpz_init(t1);
+  mpz_init(t2);
+  mpz_mul(t1, a, c);
+  mpz_mul(t2, b, d);
+  mpz_add(r, t1, t2);
+  mpz_mul(t1, a, d);
+  mpz_mul(t2, b, c);
+  mpz_add(s, t1, t2);
+  mpz_clear(t1);
+  mpz_clear(t2);
+
+  /* Clear a,b,c and d, as we don't need them anymore */
+  mpz_clear(d);
+  mpz_clear(c);
+  mpz_clear(b);
+  mpz_clear(a);
+
+  /* Now perform a lifting from the integers r and s 
+     to two polynomials g and h such that 
+
+     g(2^w) = r 
+     
+     and 
+
+     h(2^w) = s.
+
+     If one of these operations does not work, just bail out.
+  */
+  if (!__sparsePolynomialMulOptimizedIntegerLift(&g, r, w)) {
+    mpz_clear(fp);
+    mpz_clear(fq);
+    mpz_clear(r);
+    mpz_clear(s);
+    return 0;
+  }
+  if (!__sparsePolynomialMulOptimizedIntegerLift(&h, s, w)) {
+    sparsePolynomialFree(g);
+    mpz_clear(fp);
+    mpz_clear(fq);
+    mpz_clear(r);
+    mpz_clear(s);
+    return 0;
+  }
+
+  /* Now compute z = g - h */
+  z = sparsePolynomialSub(g, h);
+
+  /* Free g and h as we don't need them anymore. */
+  sparsePolynomialFree(g);
+  sparsePolynomialFree(h);
+
+  /* Now multiply z by fp * fq */
+  mpz_mul(fp, fp, fq);
+  fpfqp = sparsePolynomialFromMpzConstant(fp);
+  mpz_clear(fp);
+  mpz_clear(fq);
+  rr = sparsePolynomialMul(fpfqp, z);
+  sparsePolynomialFree(z);
+
+  /* Set the result and indicate success */
+  *res = rr;
+  return 1;
+}
+
+
 static inline int __sparsePolynomialMulOptimized(sparse_polynomial_t *r, sparse_polynomial_t p, sparse_polynomial_t q) {
   unsigned int degP, degQ;
   
@@ -6022,6 +6613,7 @@ static inline int __sparsePolynomialMulOptimized(sparse_polynomial_t *r, sparse_
      at the head of the list of possible methods.
 
   */
+  if (__sparsePolynomialMulOptimizedInteger(r, p, q)) return 1;
   if (__sparsePolynomialMulOptimizedRational(r, p, q)) return 1;
   if (__sparsePolynomialMulOptimizedKaratsuba(r, p, q)) return 1;
 
