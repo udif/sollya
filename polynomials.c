@@ -6842,6 +6842,87 @@ static inline sparse_polynomial_t __sparsePolynomialFromMonomial(constant_t c, c
   return res;
 }
 
+/* a = c * x^d * quot + rest */
+static inline int __sparsePolynomialDivOneMonomial(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, constant_t c, constant_t d) {
+  sparse_polynomial_t q, r;
+  unsigned int i;
+  
+  /* Handle stupid cases */
+  if (a == NULL) return 0;
+  if (c == NULL) return 0;
+  if (d == NULL) return 0;
+
+  /* Refuse to work if a has no monomials */
+  if (a->monomialCount == 0u) return 0;
+  
+  /* Refuse to work if c is zero */
+  if (constantIsZero(c, 1)) return 0;
+
+  /* Handle the easy case when d is zero and c is one */
+  if (constantIsZero(d, 0) &&
+      constantIsOne(c, 0)) {
+    *quot = sparsePolynomialFromCopy(a);
+    *rest = sparsePolynomialFromIntConstant(0);
+    return 1;
+  }
+
+  /* Handle the general case */
+  q = __sparsePolynomialAllocate();
+  q->refCount = 1;
+  q->hash.hasHash = 0;
+  q->monomialCount = 0u;
+  q->coeffs = (constant_t *) safeCalloc((size_t) a->monomialCount, sizeof(constant_t));
+  q->monomialDegrees = (constant_t *) safeCalloc((size_t) a->monomialCount, sizeof(constant_t));
+  r = __sparsePolynomialAllocate();
+  r->refCount = 1;
+  r->hash.hasHash = 0;
+  r->monomialCount = 0u;
+  r->coeffs = (constant_t *) safeCalloc((size_t) a->monomialCount, sizeof(constant_t));
+  r->monomialDegrees = (constant_t *) safeCalloc((size_t) a->monomialCount, sizeof(constant_t));
+  for (i=0u;i<a->monomialCount;i++) {
+    if (constantIsGreaterOrEqual(a->monomialDegrees[i],d,0)) {
+      q->coeffs[q->monomialCount] = constantDiv(a->coeffs[i],c);
+      q->monomialDegrees[q->monomialCount] = constantSub(a->monomialDegrees[i],d);
+      (q->monomialCount)++;
+    } else {
+      r->coeffs[r->monomialCount] = constantFromCopy(a->coeffs[i]);
+      r->monomialDegrees[r->monomialCount] = constantFromCopy(a->monomialDegrees[i]);
+      (r->monomialCount)++;
+    }
+  }
+  if (q->monomialCount == 0u) {
+    q->coeffs[q->monomialCount] = constantFromInt(0);
+    q->monomialDegrees[q->monomialCount] = constantFromInt(0);
+    (q->monomialCount)++;
+  }
+  if (r->monomialCount == 0u) {
+    r->coeffs[r->monomialCount] = constantFromInt(0);
+    r->monomialDegrees[r->monomialCount] = constantFromInt(0);
+    (r->monomialCount)++;
+  }
+  q->deg = constantFromCopy(q->monomialDegrees[q->monomialCount - 1u]);
+  r->deg = constantFromCopy(r->monomialDegrees[r->monomialCount - 1u]);
+  if (q->monomialCount != a->monomialCount) {
+    q->coeffs = (constant_t *) safeRealloc(q->coeffs, 
+					   ((size_t) (q->monomialCount)) * sizeof(constant_t));
+    q->monomialDegrees = (constant_t *) safeRealloc(q->monomialDegrees, 
+						    ((size_t) (q->monomialCount)) * sizeof(constant_t));
+  }
+  if (r->monomialCount != a->monomialCount) {
+    r->coeffs = (constant_t *) safeRealloc(r->coeffs, 
+					   ((size_t) (r->monomialCount)) * sizeof(constant_t));
+    r->monomialDegrees = (constant_t *) safeRealloc(r->monomialDegrees, 
+						    ((size_t) (r->monomialCount)) * sizeof(constant_t));
+  }  
+  __sparsePolynomialAdjustDegree(q);
+  __sparsePolynomialAdjustDegree(r);
+
+  /* Set the result and indicate success */
+  *quot = q;
+  *rest = r;
+  return 1;
+}
+
 static inline void sparsePolynomialDiv(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, sparse_polynomial_t b) {
   sparse_polynomial_t q, r, rt, bt, t1, t2, qp, recprPB;
   constant_t rc, rd, bc, bd, qc, qd, recprB, one;
@@ -6887,6 +6968,15 @@ static inline void sparsePolynomialDiv(sparse_polynomial_t *quot, sparse_polynom
     return;
   }
 
+  /* If b has just one monomial, try to do some special handling */
+  if (b->monomialCount == 1u) {
+    if (__sparsePolynomialDivOneMonomial(&q, &r, a, b->coeffs[0u], b->monomialDegrees[0u])) {
+      *quot = q;
+      *rest = r;
+      return;
+    }
+  }
+  
   /* Initialize q and r to
 
      q = 0
