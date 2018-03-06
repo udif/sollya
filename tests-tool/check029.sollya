@@ -1108,3 +1108,14 @@ plot(sin(x),[-5;5],postscriptfile,FILENAME);
 print("Before");
 bashexecute("sleep 4");
 bashexecute("rm -rf " @ FILENAME @ "*");
+
+restart;
+print("=============== Test number 17 ================");
+/* Non-regression test for bug #21654 */
+FILENAME = "tmpFile-check029" @ __unique_id;
+plot(sin(x),[-5;5],file,FILENAME);
+res = readfile(FILENAME @ ".p");
+res == res;
+res = readfile(FILENAME @ ".dat");
+res == res;
+bashexecute("rm -rf " @ FILENAME @ "*");
