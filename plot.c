@@ -323,8 +323,10 @@ void plotTree(chain *treeList, mpfr_t a, mpfr_t b, unsigned long int points, mp_
 	  } else {
 	    wait(NULL);
 	    sleep(1);
-	    remove(gplotname);
-	    remove(dataname);
+	    if (name == NULL) {
+	      remove(gplotname);
+	      remove(dataname);
+	    }
 	    sleep(1);
 	    exit(0);
 	  }
