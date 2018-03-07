@@ -932,3 +932,7 @@ The tool has been restarted.
 =============== Test number 16 ================
 Before
 After
+The tool has been restarted.
+=============== Test number 17 ================
+true
+true
