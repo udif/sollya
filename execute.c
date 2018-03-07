@@ -5829,6 +5829,14 @@ int isRange(node *tree) {
   return 1;
 }
 
+int isNaNRange(node *tree) {
+  if (tree->nodeType == MEMREF) return isNaNRange(getMemRefChild(tree));
+  if (!isRange(tree)) return 0;
+  if (mpfr_nan_p(*(accessThruMemRef(tree->child1)->value))) return 1;
+  if (mpfr_nan_p(*(accessThruMemRef(tree->child2)->value))) return 1;
+  return 0;
+}
+
 int isRangeNonEmpty(node *tree) {
   if (tree->nodeType == MEMREF) return isRangeNonEmpty(getMemRefChild(tree));
   if (!isRange(tree)) return 0;
@@ -25809,13 +25817,8 @@ node *evaluateThingInnerst(node *tree) {
       tryRepresentAsPolynomialNoConstants(copy->child2);
     }
     if (isEqualThingEnhanced(copy->child1,copy->child2, autosimplify)) {
-      if (!isError(copy->child1)) {
-	freeThing(copy);
-	copy = makeFalse();
-      } else {
-	freeThing(copy);
-	copy = makeFalse();
-      }
+      freeThing(copy);
+      copy = makeFalse();
     } else {
       if (isPureTree(copy->child1) &&
 	  isPureTree(copy->child2) &&
@@ -25897,7 +25900,10 @@ node *evaluateThingInnerst(node *tree) {
           mpfr_clear(b);
         }
       } else {
-	if (!(isError(copy->child1) || isError(copy->child2))) {
+	if (!(isError(copy->child1) ||
+	      isError(copy->child2) ||
+	      isNaNRange(copy->child1) ||
+	      isNaNRange(copy->child2))) {
 	  freeThing(copy);
 	  copy = makeTrue();
 	} else {
