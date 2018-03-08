@@ -4410,7 +4410,9 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
 	 mpfr_nan_p(*(xrange.b)) ||
 	 mpfr_inf_p(*(xrange.b)) ||
 	 mpfr_zero_p(*(xrange.b)))) &&
-      (mpfr_get_exp(*(xrange.a)) == mpfr_get_exp(*(xrange.b)))) {
+      ((mpfr_get_exp(*(xrange.a)) == mpfr_get_exp(*(xrange.b))) &&
+       (mpfr_sgn(*(xrange.a)) == mpfr_sgn(*(xrange.b)))
+       )) {
     evaluateRangeFunctionFast(yrange,func,NULL,xrange,prec);
     return;
   }
