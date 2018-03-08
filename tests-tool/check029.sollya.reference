@@ -195,9 +195,9 @@ Warning: rounding has happened. The value displayed is a faithful rounding to 80
 The tool has been restarted.
 =============== Test number 12 ================
 false
+true
 false
-false
-false
+true
 false
 false
 Warning: the evaluation of one of the sides of an equality test yields error due to a syntax error or an error on a side-effect.

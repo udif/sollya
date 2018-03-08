@@ -25817,8 +25817,13 @@ node *evaluateThingInnerst(node *tree) {
       tryRepresentAsPolynomialNoConstants(copy->child2);
     }
     if (isEqualThingEnhanced(copy->child1,copy->child2, autosimplify)) {
-      freeThing(copy);
-      copy = makeFalse();
+      if (!isError(copy->child1)) { /* sic, with a test that serves no purpose, for code readability reasons */
+	freeThing(copy);
+	copy = makeFalse();
+      } else {
+	freeThing(copy);
+	copy = makeFalse();
+      }
     } else {
       if (isPureTree(copy->child1) &&
 	  isPureTree(copy->child2) &&
@@ -25843,7 +25848,7 @@ node *evaluateThingInnerst(node *tree) {
 		}
 	      }
 	    }
-            resC = !(mpfr_equal_p(a,b) || mpfr_unordered_p(a,b));
+	    resC = !mpfr_equal_p(a,b);
 	    resH = (mpfr_number_p(a) && mpfr_number_p(b));
             if ((resA == 1) || (resB == 1)) {
               if (mpfr_number_p(a) && mpfr_number_p(b)) {
@@ -25901,9 +25906,7 @@ node *evaluateThingInnerst(node *tree) {
         }
       } else {
 	if (!(isError(copy->child1) ||
-	      isError(copy->child2) ||
-	      isNaNRange(copy->child1) ||
-	      isNaNRange(copy->child2))) {
+	      isError(copy->child2))) {
 	  freeThing(copy);
 	  copy = makeTrue();
 	} else {
