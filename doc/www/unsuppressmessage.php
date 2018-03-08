@@ -103,7 +103,6 @@ other effect though.
 &nbsp;&nbsp;&nbsp;&gt; getsuppressedmessages();<br> 
 &nbsp;&nbsp;&nbsp;[|195, 196, 197, 205, 207, 387, 388, 390, 391|]<br> 
 &nbsp;&nbsp;&nbsp;&gt; evaluate(x/sin(x) - 1, [-1;1]);<br> 
-&nbsp;&nbsp;&nbsp;Information (385): Differentiating while evaluating for decorrelation.<br> 
 &nbsp;&nbsp;&nbsp;[0;0.8508157176809256179117532413986501934703966550941]<br> 
 &nbsp;&nbsp;&nbsp;&gt; unsuppressmessage(getsuppressedmessages());<br> 
 &nbsp;&nbsp;&nbsp;&gt; getsuppressedmessages();<br> 
