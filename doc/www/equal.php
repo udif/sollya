@@ -55,14 +55,13 @@ precision <?php linkTo("command","prec","prec");?>. As a general rule, to avoid 
 represent constants in an exact format such as hexadecimal or represent 
 decimal constants as integer fractions (e.g., 0.1 represented by the constant 
 expression 1/10). 
-</li><li>Notice that @NaN@ and <?php linkTo("command","error","error");?> share the property that they both compare equal 
-and different to anything, i.e., if the variable <span class="arg">a</span> contains @NaN@ or <?php linkTo("command","error","error");?> 
-and whatever the content of variable <span class="arg">b</span> is, the tests <span class="arg">a</span> <?php linkTo("command","equal","==");?> <span class="arg">b</span> and 
-<span class="arg">a</span> <?php linkTo("command","neq","!=");?> <span class="arg">b</span> both return <?php linkTo("command","false","false");?>. The standard way of testing if <span class="arg">a</span> contains 
-@NaN@ or <?php linkTo("command","error","error");?> is indeed to check if <span class="arg">a</span> <?php linkTo("command","equal","==");?> <span class="arg">a</span> returns false. In such a 
-case, it is however impossible to determine what is the actual value of <span class="arg">a</span> 
-amongst both possibilities using only <?php linkTo("command","equal","==");?> or <?php linkTo("command","neq","!=");?>. The standard way to 
-discriminate this situation is to use the match ... with ... construct. 
+</li><li>Notice that @NaN@ and <?php linkTo("command","error","error");?> share the property that they both compare 
+not equal to anything, including themselves. This means if a variable 
+<span class="arg">a</span> contains @NaN@ or <?php linkTo("command","error","error");?> and whatever the content of variable <span class="arg">b</span> 
+is, the tests <span class="arg">a</span> <?php linkTo("command","equal","==");?> <span class="arg">b</span> returns <?php linkTo("command","false","false");?>.  The standard way of 
+testing if <span class="arg">a</span> contains @NaN@ or <?php linkTo("command","error","error");?> is indeed to check if <span class="arg">a</span> 
+<?php linkTo("command","equal","==");?> <span class="arg">a</span> returns false. In order to distinguish @NaN@ from <?php linkTo("command","error","error");?>, a 
+match ... with ... construct can be used. 
 </ul> 
 </div> 
 <div class="divExamples"> 
@@ -134,7 +133,7 @@ discriminate this situation is to use the match ... with ... construct.
 &nbsp;&nbsp;&nbsp;&gt; @NaN@ == @NaN@;<br> 
 &nbsp;&nbsp;&nbsp;false<br> 
 &nbsp;&nbsp;&nbsp;&gt; @NaN@ != @NaN@;<br> 
-&nbsp;&nbsp;&nbsp;false<br> 
+&nbsp;&nbsp;&nbsp;true<br> 
 &nbsp;&nbsp;&nbsp;&gt; error == @NaN@;<br> 
 &nbsp;&nbsp;&nbsp;false<br> 
 &nbsp;&nbsp;&nbsp;&gt; error != @NaN@;<br> 

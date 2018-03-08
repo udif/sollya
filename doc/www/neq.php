@@ -32,10 +32,10 @@ same as the negation of the mathematical equality. Further, expressions
 that are polynomials may not be structurally equal when <?php linkTo("command","neq","!=");?> evaluates  
 to <?php linkTo("command","false","false");?>; in order to obtain purely structural tests, the user should  
 deactivate automatic simplification using <?php linkTo("command","autosimplify","autosimplify");?>. 
-<br><br>  
+<br><br> 
 Note that the expressions <?php linkTo("command","not","!");?>(<span class="arg">expr1</span> <?php linkTo("command","neq","!=");?> <span class="arg">expr2</span>) and <span class="arg">expr1</span> 
-<?php linkTo("command","equal","==");?> <span class="arg">expr2</span> do not evaluate to the same boolean value. See <?php linkTo("command","error","error");?> 
-for details. 
+<?php linkTo("command","equal","==");?> <span class="arg">expr2</span> do not alawys evaluate to the same boolean value. See 
+<?php linkTo("command","error","error");?> for details. 
 </ul> 
 </div> 
 <div class="divExamples"> 

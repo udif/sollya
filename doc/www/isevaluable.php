@@ -41,7 +41,7 @@ as shown below in the last example.
 &nbsp;&nbsp;&nbsp;&gt; isevaluable(sin(pi * 1/x), 0.5);<br> 
 &nbsp;&nbsp;&nbsp;true<br> 
 &nbsp;&nbsp;&nbsp;&gt; print(evaluate(sin(pi * 1/x), 0.5));<br> 
-&nbsp;&nbsp;&nbsp;[-1.7298645251438126951650861503109812954283676799168e-12715;7.5941198201187963145069564314525661706039084390068e-12716]<br> 
+&nbsp;&nbsp;&nbsp;[-3.100365765139897619749121887390789523854170596558e-13490;5.3002401585857127605350842426029223241500776302528e-13489]<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 3: </h2> 

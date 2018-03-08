@@ -19,10 +19,10 @@ same as the negation of the mathematical equality. Further, expressions
 that are polynomials may not be structurally equal when $COMMAND evaluates 
 to $FALSE; in order to obtain purely structural tests, the user should 
 deactivate automatic simplification using $AUTOSIMPLIFY.
-§§ § §§ 
+§§ § §§
 Note that the expressions $NOT(<expr1> $COMMAND <expr2>) and <expr1>
-$EQUAL <expr2> do not evaluate to the same boolean value. See $ERROR
-for details.
+$EQUAL <expr2> do not alawys evaluate to the same boolean value. See
+$ERROR for details.
 
 
 #EXAMPLE

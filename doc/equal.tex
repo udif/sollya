@@ -51,14 +51,13 @@ Parameters:
    decimal constants as integer fractions (e.g., 0.1 represented by the constant
    expression 1/10).
 
-\item Notice that @NaN@ and \textbf{error} share the property that they both compare equal
-   and different to anything, i.e., if the variable \emph{a} contains @NaN@ or \textbf{error}
-   and whatever the content of variable \emph{b} is, the tests \emph{a} \textbf{$==$} \emph{b} and
-   \emph{a} \textbf{!$=$} \emph{b} both return \textbf{false}. The standard way of testing if \emph{a} contains
-   @NaN@ or \textbf{error} is indeed to check if \emph{a} \textbf{$==$} \emph{a} returns false. In such a
-   case, it is however impossible to determine what is the actual value of \emph{a}
-   amongst both possibilities using only \textbf{$==$} or \textbf{!$=$}. The standard way to
-   discriminate this situation is to use the match ... with ... construct.
+\item Notice that @NaN@ and \textbf{error} share the property that they both compare
+   not equal to anything, including themselves. This means if a variable
+   \emph{a} contains @NaN@ or \textbf{error} and whatever the content of variable \emph{b}
+   is, the tests \emph{a} \textbf{$==$} \emph{b} returns \textbf{false}.  The standard way of
+   testing if \emph{a} contains @NaN@ or \textbf{error} is indeed to check if \emph{a}
+   \textbf{$==$} \emph{a} returns false. In order to distinguish @NaN@ from \textbf{error}, a
+   match ... with ... construct can be used.
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
@@ -138,7 +137,7 @@ false
 > @NaN@ == @NaN@;
 false
 > @NaN@ != @NaN@;
-false
+true
 > error == @NaN@;
 false
 > error != @NaN@;

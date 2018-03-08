@@ -48,14 +48,13 @@ decimal constants as integer fractions (e.g., 0.1 represented by the constant
 expression 1/10).
 
 #DESCRIPTION
-Notice that @NaN@ and $ERROR share the property that they both compare equal
-and different to anything, i.e., if the variable <a> contains @NaN@ or $ERROR
-and whatever the content of variable <b> is, the tests <a> $EQUAL <b> and
-<a> $NEQ <b> both return $FALSE. The standard way of testing if <a> contains
-@NaN@ or $ERROR is indeed to check if <a> $EQUAL <a> returns false. In such a
-case, it is however impossible to determine what is the actual value of <a>
-amongst both possibilities using only $EQUAL or $NEQ. The standard way to
-discriminate this situation is to use the match ... with ... construct.
+Notice that @NaN@ and $ERROR share the property that they both compare
+not equal to anything, including themselves. This means if a variable
+<a> contains @NaN@ or $ERROR and whatever the content of variable <b>
+is, the tests <a> $EQUAL <b> returns $FALSE.  The standard way of
+testing if <a> contains @NaN@ or $ERROR is indeed to check if <a>
+$EQUAL <a> returns false. In order to distinguish @NaN@ from $ERROR, a
+match ... with ... construct can be used.
 
 #EXAMPLE
 "Hello" == "Hello";
