@@ -6067,7 +6067,7 @@ int dirtyIsConstant(node *tree) {
    superSilent. Probably, this should be unified. In any case, please
    don't add a parameter 'superSuperSilent' with the same reason.
 */
-int evaluateThingToConstant(mpfr_t result, node *tree, mpfr_t *defaultVal, int silent, int superSilent) {
+static inline int __evaluateThingToConstantInner(mpfr_t result, node *tree, mpfr_t *defaultVal, int silent, int superSilent, int doRational) {
   node *evaluatedResult, *simplified, *simplified2;
   mpfr_t tempMpfr, tempResult;
   int res, noMessage;
@@ -6079,6 +6079,20 @@ int evaluateThingToConstant(mpfr_t result, node *tree, mpfr_t *defaultVal, int s
   exact = 0;
 
   evaluatedResult = evaluateThing(tree);
+
+  if (doRational) {
+    if (isPureTree(evaluatedResult)) {
+      simplified = simplifyTreeErrorfree(evaluatedResult);
+      freeThing(evaluatedResult);
+      evaluatedResult = simplified;
+      simplified = simplifyRationalErrorfree(evaluatedResult);
+      freeThing(evaluatedResult);
+      evaluatedResult = simplified;
+      simplified = simplifyTreeErrorfree(evaluatedResult);
+      freeThing(evaluatedResult);
+      evaluatedResult = simplified;
+    }
+  }
 
   if ((defaultVal != NULL) && (isDefault(evaluatedResult))) {
     mpfr_set_prec(result,mpfr_get_prec(*defaultVal));
@@ -6241,11 +6255,20 @@ int evaluateThingToConstant(mpfr_t result, node *tree, mpfr_t *defaultVal, int s
   return 0;
 }
 
+int evaluateThingToConstant(mpfr_t result, node *tree, mpfr_t *defaultVal, int silent, int superSilent) {
+  return __evaluateThingToConstantInner(result, tree, defaultVal, silent, superSilent, 0);
+}
 
-int evaluateThingToInteger(int *result, node *tree, int *defaultVal) {
+int evaluateThingToConstantRational(mpfr_t result, node *tree, mpfr_t *defaultVal, int silent, int superSilent) {
+  return __evaluateThingToConstantInner(result, tree, defaultVal, silent, superSilent, 1);
+}
+
+static inline int __evaluateThingToIntegerInner(int *result, node *tree, int *defaultVal, int *warn) {
   mpfr_t *defaultValMpfr, resultMpfr, resultMpfr2, resInt;
   int res, tempResult;
 
+  *warn = 0;
+  
   if (defaultVal != NULL) {
     defaultValMpfr = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*defaultValMpfr,sizeof(int)*8);
@@ -6257,8 +6280,9 @@ int evaluateThingToInteger(int *result, node *tree, int *defaultVal) {
   mpfr_init2(resultMpfr,sizeof(int)*16);
   mpfr_init2(resultMpfr2,sizeof(int)*16);
 
-  res = evaluateThingToConstant(resultMpfr, tree, defaultValMpfr, 0, 0);
-
+  res = evaluateThingToConstantRational(resultMpfr, tree, defaultValMpfr, 0, 0);
+  if (!mpfr_number_p(resultMpfr)) res = 0;
+  
   if (res) {
     tempResult = mpfr_get_si(resultMpfr, GMP_RNDN);
 
@@ -6282,10 +6306,7 @@ int evaluateThingToInteger(int *result, node *tree, int *defaultVal) {
 
       mpfr_clear(resInt);
 
-      if (!noRoundingWarnings) {
-	printMessage(1,SOLLYA_MSG_CONSTANT_IS_NOT_MACHINE_INTEGER_WILL_ROUND,"Warning: the given expression does not evaluate to a machine integer.\n");
-	printMessage(1,SOLLYA_MSG_CONTINUATION,"Will round it to the nearest machine integer.\n");
-      }
+      *warn = 1;
     }
 
     *result = tempResult;
@@ -6300,6 +6321,175 @@ int evaluateThingToInteger(int *result, node *tree, int *defaultVal) {
   mpfr_clear(resultMpfr2);
 
   return res;
+}
+
+int evaluateThingToInteger(int *result, node *tree, int *defaultVal) {
+  int okay, warn;
+
+  warn = 0;
+  okay = __evaluateThingToIntegerInner(result, tree, defaultVal, &warn);
+
+  if (okay && warn) {
+    if (!noRoundingWarnings) {
+	printMessage(1,SOLLYA_MSG_CONSTANT_IS_NOT_MACHINE_INTEGER_WILL_ROUND,"Warning: the given expression does not evaluate to a machine integer.\n");
+	printMessage(1,SOLLYA_MSG_CONTINUATION,"Will round it to the nearest machine integer.\n");
+    }
+  }
+
+  return okay;
+}
+
+static inline int __evaluateThingToIntegerSafe(int *result, node *tree, int *defaultVal) {
+  int okay, warn, res;
+
+  warn = 0;
+  if (result != NULL) {
+    res = *result;
+  }
+  okay = __evaluateThingToIntegerInner(&res, tree, defaultVal, &warn);
+
+  if (okay && warn) {
+    okay = 0;
+  }
+
+  if (okay) {
+    if (result != NULL) {
+      *result = res;
+    }
+  }
+
+  return okay;
+}
+
+static inline int __mpzHoldsOnInt(int *val, mpz_t x) {
+  long int v, vvv;
+  int vv;
+  if (!mpz_fits_sint_p(x)) return 0;
+  v = mpz_get_si(x);
+  vv = (int) v;
+  vvv = (long int) vv;
+  if (v != vvv) return 0;
+  *val = vv;
+  return 1;
+}
+
+int evaluateThingToMpzInteger(mpz_t result, node *tree, mpz_t *defaultVal) {
+  int defValInt;
+  int *defValIntPtr;
+  int lazy;
+  int resInt;
+  node *evaluatedResult, *t;
+  mp_prec_t p, prec;
+  mpfr_t pp, val, defValMpfr, dif;
+  mpz_t ppp, vr;
+  mpfr_t *defValMpfrPtr;
+  int tern, ok;
+  
+  lazy = 1;
+  defValIntPtr = NULL;
+  if (defaultVal != NULL) {
+    if (__mpzHoldsOnInt(&defValInt, *defaultVal)) {
+      defValIntPtr = &defValInt;
+    } else {
+      lazy = 0;
+    }
+  } 
+
+  if (lazy) {
+    if (__evaluateThingToIntegerSafe(&resInt, tree, defValIntPtr)) {
+      mpz_set_si(result, resInt);
+      return 1;
+    }
+  }
+
+  /* Here, the possible integer value of tree does not hold on a
+     machine integer or we could not represent a possible default value
+     as a machine integer.
+
+     This case actually almost never happens for the current use of
+     this function. So we can be kind of slow in the cases when it
+     happens.
+
+  */
+  evaluatedResult = addMemRef(evaluateThing(tree));
+
+  if (!(isPureTree(evaluatedResult) || isDefault(evaluatedResult))) {
+    return 0;
+  }
+
+  if ((defaultVal == NULL) && isDefault(evaluatedResult)) {
+    return 0;
+  }
+
+  prec = tools_precision + 10;
+  if (defaultVal != NULL) {
+    p = 20 + mpz_sizeinbase(*defaultVal, 2);
+    if (p > prec) prec = p;
+  }
+  if ((!isDefault(evaluatedResult)) && isPureTree(evaluatedResult)) {
+    t = addMemRef(makeCeil(addMemRef(makeAdd(addMemRef(makeLog2(addMemRef(makeAdd(addMemRef(makeAbs(copyTree(evaluatedResult))),addMemRef(makeConstantInt(1)))))),addMemRef(makeConstantInt(16))))));
+    mpfr_init2(pp, 8 * sizeof(mp_prec_t) * 2 + 10);
+    if (evaluateThingToConstantRational(pp, t, NULL, 1, 1)) {
+      if (mpfr_number_p(pp)) {
+	mpz_init(ppp);
+	mpfr_get_z(ppp, pp, GMP_RNDU);
+	if (mpz_fits_sint_p(ppp)) {
+	  p = (mp_prec_t) mpz_get_si(ppp);
+	} else {
+	  p = (mp_prec_t) INT_MAX;
+	}
+	mpz_clear(ppp);
+	if (p > prec) prec = p;
+      }
+    }
+    mpfr_clear(pp);
+    freeThing(t);
+  }
+
+  freeThing(evaluatedResult);
+
+  defValMpfrPtr = NULL;
+  if (defaultVal != NULL) {
+    mpfr_init2(defValMpfr, 10 + mpz_sizeinbase(*defaultVal, 2));
+    defValMpfrPtr = &defValMpfr;
+  }
+
+  ok = 1;
+  
+  mpfr_init2(val, prec);
+  if (evaluateThingToConstantRational(val, tree, defValMpfrPtr, 0, 0)) {
+    if (mpfr_number_p(val)) {
+      mpz_init(vr);
+      mpfr_get_z(vr, val, GMP_RNDN);
+      mpfr_init2(dif, mpfr_get_prec(val));
+      tern = mpfr_sub_z(dif, val, vr, GMP_RNDN);
+      if ((tern != 0) || (mpfr_sgn(dif) != 0)) {
+	printMessage(1,SOLLYA_MSG_EXPR_DOES_NOT_EVALUATE_TO_INTEGER,"Warning: an expression given in this context does not evaluate to integer.\n");
+	mpfr_rint_round(val, val, GMP_RNDN);
+	mpfr_get_z(vr, val, GMP_RNDN);
+	tern = mpfr_sub_z(dif, val, vr, GMP_RNDN);
+	if ((tern != 0) || (mpfr_sgn(dif) != 0)) {
+	  ok = 0;
+	} else {
+	  printMessage(1,SOLLYA_MSG_CONTINUATION,"Will round the given constant to the integer nearest to it.\n");
+	}
+      }
+      if (ok) {
+	mpz_set(result, vr);
+      }
+      mpfr_clear(dif);
+      mpz_clear(vr);
+    } else {
+      ok = 0;
+    }
+  }
+  mpfr_clear(val);
+
+  if (defaultVal != NULL) {
+    mpfr_clear(defValMpfr);
+  }
+  
+  return ok; 
 }
 
 int evaluateThingToString(char **result, node *tree) {
@@ -21551,6 +21741,7 @@ node *preevaluateMatcher(node *tree) {
   chain *tempChain, *curr, *newChain;
   int resA, resB, resC, i;
   mpfr_t a, infinity;
+  mpz_t resAz, resBz, iz;
 
   if (tree == NULL) return NULL;
 
@@ -21657,6 +21848,9 @@ node *preevaluateMatcher(node *tree) {
   case LIST:
     tempChain = copyChain(tree->arguments, preevaluateMatcherOnVoid);
     curr = tempChain; newChain = NULL; resC = 0;
+    mpz_init(resAz);
+    mpz_init(resBz);
+    mpz_init(iz);
     while (curr != NULL) {
       if ((curr->next != NULL) &&
 	  (curr->next->next != NULL) &&
@@ -21665,13 +21859,13 @@ node *preevaluateMatcher(node *tree) {
 	  isPureTree((node *) (curr->next->next->value)) &&
 	  isConstant((node *) (curr->value)) &&
 	  isConstant((node *) (curr->next->next->value)) &&
-	  evaluateThingToInteger(&resA,(node *) (curr->value), NULL) &&
-	  evaluateThingToInteger(&resB,(node *) (curr->next->next->value),NULL) &&
-	  (resA >= resB)) {
-	mpfr_init2(a,sizeof(int) * 8);
+	  evaluateThingToMpzInteger(resAz,(node *) (curr->value), NULL) &&
+	  evaluateThingToMpzInteger(resBz,(node *) (curr->next->next->value),NULL) &&
+	  (mpz_cmp(resAz, resBz) >= 0)) {
+	mpfr_init2(a,20 + mpz_sizeinbase(resAz,2));
 	resC = 1;
-	for (i=resA;i>=resB;i--) {
-	  mpfr_set_si(a,i,GMP_RNDN);
+	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) { 
+	  mpfr_set_z(a,iz,GMP_RNDN);
 	  newChain = addElement(newChain,makeConstant(a));
 	}
 	mpfr_clear(a);
@@ -21681,6 +21875,9 @@ node *preevaluateMatcher(node *tree) {
       }
       curr = curr->next;
     }
+    mpz_clear(iz);
+    mpz_clear(resBz);
+    mpz_clear(resAz);
     freeChain(tempChain, freeThingOnVoid);
     copy->arguments = newChain;
     copy->argArray = NULL;
@@ -21695,6 +21892,9 @@ node *preevaluateMatcher(node *tree) {
   case FINALELLIPTICLIST:
     tempChain = copyChain(tree->arguments, preevaluateMatcherOnVoid);
     curr = tempChain; newChain = NULL; resC = 0;
+    mpz_init(resAz);
+    mpz_init(resBz);
+    mpz_init(iz);
     while (curr != NULL) {
       if ((curr->next != NULL) &&
 	  (curr->next->next != NULL) &&
@@ -21703,13 +21903,13 @@ node *preevaluateMatcher(node *tree) {
 	  isPureTree((node *) (curr->next->next->value)) &&
 	  isConstant((node *) (curr->value)) &&
 	  isConstant((node *) (curr->next->next->value)) &&
-	  evaluateThingToInteger(&resA,(node *) (curr->value), NULL) &&
-	  evaluateThingToInteger(&resB,(node *) (curr->next->next->value),NULL) &&
-	  (resA >= resB)) {
-	mpfr_init2(a,sizeof(int) * 8);
+	  evaluateThingToMpzInteger(resAz,(node *) (curr->value), NULL) &&
+	  evaluateThingToMpzInteger(resBz,(node *) (curr->next->next->value),NULL) &&
+	  (mpz_cmp(resAz, resBz) >= 0)) {
+	mpfr_init2(a,20 + mpz_sizeinbase(resAz,2));
 	resC = 1;
-	for (i=resA;i>=resB;i--) {
-	  mpfr_set_si(a,i,GMP_RNDN);
+	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) { 
+	  mpfr_set_z(a,iz,GMP_RNDN);
 	  newChain = addElement(newChain,makeConstant(a));
 	}
 	mpfr_clear(a);
@@ -21719,6 +21919,9 @@ node *preevaluateMatcher(node *tree) {
       }
       curr = curr->next;
     }
+    mpz_clear(iz);
+    mpz_clear(resBz);
+    mpz_clear(resAz);
     freeChain(tempChain, freeThingOnVoid);
     copy->arguments = newChain;
     copy->argArray = NULL;
@@ -23185,6 +23388,7 @@ node *evaluateThingInnerst(node *tree) {
   mpz_t tempMpz;
   char *decString;
   int negate;
+  mpz_t resAz, resBz, iz;
 
   /* Make compiler happy: */
   pTemp = 12;
@@ -26890,6 +27094,9 @@ node *evaluateThingInnerst(node *tree) {
     tempChain = copyChain(tree->arguments, evaluateThingInnerOnVoid);
     if (timingString != NULL) pushTimeCounter();
     curr = tempChain; newChain = NULL; resC = 0;
+    mpz_init(resAz);
+    mpz_init(resBz);
+    mpz_init(iz);
     while (curr != NULL) {
       if ((curr->next != NULL) &&
 	  (curr->next->next != NULL) &&
@@ -26898,13 +27105,13 @@ node *evaluateThingInnerst(node *tree) {
 	  isPureTree((node *) (curr->next->next->value)) &&
 	  isConstant((node *) (curr->value)) &&
 	  isConstant((node *) (curr->next->next->value)) &&
-	  evaluateThingToInteger(&resA,(node *) (curr->value), NULL) &&
-	  evaluateThingToInteger(&resB,(node *) (curr->next->next->value),NULL) &&
-	  (resA >= resB)) {
-	mpfr_init2(a,sizeof(int) * 8);
+	  evaluateThingToMpzInteger(resAz,(node *) (curr->value), NULL) &&
+	  evaluateThingToMpzInteger(resBz,(node *) (curr->next->next->value),NULL) &&
+	  (mpz_cmp(resAz, resBz) >= 0)) {
+	mpfr_init2(a,20 + mpz_sizeinbase(resAz,2));
 	resC = 1;
-	for (i=resA;i>=resB;i--) {
-	  mpfr_set_si(a,i,GMP_RNDN);
+	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) { 
+	  mpfr_set_z(a,iz,GMP_RNDN);
 	  newChain = addElement(newChain,makeConstant(a));
 	}
 	mpfr_clear(a);
@@ -26914,6 +27121,9 @@ node *evaluateThingInnerst(node *tree) {
       }
       curr = curr->next;
     }
+    mpz_clear(iz);
+    mpz_clear(resBz);
+    mpz_clear(resAz);
     freeChain(tempChain, freeThingOnVoid);
     copy->arguments = newChain;
     copy->argArray = NULL;
@@ -26941,6 +27151,9 @@ node *evaluateThingInnerst(node *tree) {
     tempChain = copyChain(tree->arguments, evaluateThingInnerOnVoid);
     if (timingString != NULL) pushTimeCounter();
     curr = tempChain; newChain = NULL; resC = 0;
+    mpz_init(resAz);
+    mpz_init(resBz);
+    mpz_init(iz);
     while (curr != NULL) {
       if ((curr->next != NULL) &&
 	  (curr->next->next != NULL) &&
@@ -26949,13 +27162,13 @@ node *evaluateThingInnerst(node *tree) {
 	  isPureTree((node *) (curr->next->next->value)) &&
 	  isConstant((node *) (curr->value)) &&
 	  isConstant((node *) (curr->next->next->value)) &&
-	  evaluateThingToInteger(&resA,(node *) (curr->value), NULL) &&
-	  evaluateThingToInteger(&resB,(node *) (curr->next->next->value),NULL) &&
-	  (resA >= resB)) {
-	mpfr_init2(a,sizeof(int) * 8);
+	  evaluateThingToMpzInteger(resAz,(node *) (curr->value), NULL) &&
+	  evaluateThingToMpzInteger(resBz,(node *) (curr->next->next->value),NULL) &&
+	  (mpz_cmp(resAz, resBz) >= 0)) {
+	mpfr_init2(a,20 + mpz_sizeinbase(resAz,2));
 	resC = 1;
-	for (i=resA;i>=resB;i--) {
-	  mpfr_set_si(a,i,GMP_RNDN);
+	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) { 
+	  mpfr_set_z(a,iz,GMP_RNDN);
 	  newChain = addElement(newChain,makeConstant(a));
 	}
 	mpfr_clear(a);
@@ -26965,6 +27178,9 @@ node *evaluateThingInnerst(node *tree) {
       }
       curr = curr->next;
     }
+    mpz_clear(iz);
+    mpz_clear(resBz);
+    mpz_clear(resAz);
     freeChain(tempChain, freeThingOnVoid);
     copy->arguments = newChain;
     copy->argArray = NULL;
