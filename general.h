@@ -285,6 +285,7 @@ void readManipulate();
 void parserFlushInput();
 void enterExternalCode();
 void leaveExternalCode();
+char *getGnuplotName();
 
 /* Compatibility macros */
 

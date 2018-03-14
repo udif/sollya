@@ -132,6 +132,7 @@ bitfield suppressedMessages = NULL;
 mp_prec_t defaultprecision = DEFAULTPRECISION;
 mp_prec_t tools_precision = DEFAULTPRECISION;
 char *temporyDirectory = NULL;
+char *gnuplotName = NULL;
 char *uniqueIdentifier = NULL;
 unsigned int globalSeed = 0;
 int defaultpoints = DEFAULTPOINTS;
@@ -1518,6 +1519,7 @@ void freeTool() {
   backtraceStack = NULL;
   mpfr_clear(statediam);
   safeFree(temporyDirectory); temporyDirectory = NULL;
+  safeFree(gnuplotName); gnuplotName = NULL;
   safeFree(uniqueIdentifier); uniqueIdentifier = NULL;
   mpfr_free_cache();
   normalMode();
@@ -1690,6 +1692,26 @@ char *initTempDir() {
   return res;
 }
 
+char *initGnuplotName() {
+  char *res;
+  char *staticRes;
+  size_t len;
+
+  staticRes = getenv("SOLLYA_GNUPLOT");
+  if ((staticRes != NULL) && ((len = strlen(staticRes)) != 0)) {
+    res = safeCalloc(len + 1, sizeof(char));
+    strcpy(res, staticRes);
+  } else {
+    staticRes = "gnuplot";
+    len = strlen(staticRes);
+    res = safeCalloc(len + 1, sizeof(char));
+    strcpy(res, staticRes);
+  }
+
+  return res;
+}
+
+
 char *initUniqueId() {
   char *res, *str;
   pid_t pid;
@@ -1716,6 +1738,15 @@ char *getTempDir() {
   }
 
   return temporyDirectory;
+}
+
+char *getGnuplotName() {
+
+  if (gnuplotName == NULL) {
+    gnuplotName = initGnuplotName();
+  }
+
+  return gnuplotName;
 }
 
 char *getUniqueId() {
@@ -1981,6 +2012,7 @@ int finalizeLibraryMode() {
   backtraceStack = NULL;
   mpfr_clear(statediam);
   safeFree(temporyDirectory); temporyDirectory = NULL;
+  safeFree(gnuplotName); gnuplotName = NULL;
   safeFree(uniqueIdentifier); uniqueIdentifier = NULL;
   mpfr_free_cache();
   uninstallMessageCallback();
