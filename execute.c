@@ -6534,6 +6534,37 @@ int evaluateThingToMpzInteger(mpz_t result, node *tree, mpz_t *defaultVal) {
   return ok; 
 }
 
+int evaluateThingToConstantExpectInteger(mpfr_t result, node *tree, mpfr_t *defaultVal, int silent, int superSilent) {
+  int res;
+  mpz_t z;
+  mpz_t dv;
+  mpz_t *dvp;
+
+  res = evaluateThingToConstant(result, tree, defaultVal, silent, superSilent);
+  if (res) {
+    if (mpfr_integer_p(result)) {
+      dvp = NULL;
+      if (defaultVal != NULL) {
+	if (mpfr_integer_p(*defaultVal)) {
+	  mpz_init(dv);
+	  mpfr_get_z(dv, *defaultVal, GMP_RNDN);
+	  dvp = &dv;
+	}
+      }
+      mpz_init(z);
+      if (evaluateThingToMpzInteger(z, tree, dvp)) {
+	mpfr_set_prec(result, 10 + mpz_sizeinbase(z, 2));
+	mpfr_set_z(result, z, GMP_RNDN); /* exact */
+      }
+      mpz_clear(z);
+      if (dvp != NULL) {
+	mpz_clear(*dvp);
+      }
+    }
+  }
+  return res;
+}
+
 int evaluateThingToString(char **result, node *tree) {
   node *evaluatedResult;
 
@@ -11825,35 +11856,26 @@ int executeCommandInner(node *tree) {
 		    if (isPureTree((node *) accessInList(accessThruMemRef(tempNode)->arguments,
 							 lengthChain(accessThruMemRef(tempNode)->arguments) - 1))) {
 		      mpfr_init2(a, tools_precision);
-		      if (evaluateThingToConstant(a,
-						  (node *) accessInList(accessThruMemRef(tempNode)->arguments,
-									lengthChain(accessThruMemRef(tempNode)->arguments) - 1),
-						  NULL,0,0)) {
+		      if (evaluateThingToConstantExpectInteger(a,
+							       (node *) accessInList(accessThruMemRef(tempNode)->arguments,
+										     lengthChain(accessThruMemRef(tempNode)->arguments) - 1),
+							       NULL,0,0)) {
 			if (mpfr_integer_p(a)) {
-			  resD = mpfr_get_si(a, GMP_RNDN);
-			  mpfr_init2(b, 8 * sizeof(resD) + 5);
-			  mpfr_set_si(b, resD, GMP_RNDN);
-			  if (mpfr_cmp(a, b) == 0) {
-			    tempList = copyChain(accessThruMemRef(tempNode)->arguments,copyThingOnVoid);
-			    for (i=lengthChain(accessThruMemRef(tempNode)->arguments);i<resB;i++) {
-			      resD++;
-			      mpfr_set_si(b, resD, GMP_RNDN);
-			      tempList = addElement(tempList,makeConstant(b));
-			    }
-			    tempList = addElement(tempList, copyThing(tempNode2));
-			    resD += 2;
-			    mpfr_set_si(b, resD, GMP_RNDN);
-			    tempList = addElement(tempList,makeConstant(b));
-			    tempList2 = copyChain(tempList,copyThingOnVoid);
-			    freeChain(tempList,freeThingOnVoid);
-			    tempNode3 = makeList(tempList2);
-			    tempNode3->nodeType = accessThruMemRef(tempNode)->nodeType;
-			    setupRandomAccessOnLists(tempNode3);
-			    resC = 1;
-			  } else {
-			    resE = 1;
+			  mpfr_prec_round(a, mpfr_get_prec(a) * 2 + 74, GMP_RNDN); /* exact */
+			  tempList = copyChain(accessThruMemRef(tempNode)->arguments,copyThingOnVoid);
+			  for (i=lengthChain(accessThruMemRef(tempNode)->arguments);i<resB;i++) {
+			    mpfr_add_si(a, a, 1, GMP_RNDN); /* exact */
+			    tempList = addElement(tempList,makeConstant(a));
 			  }
-			  mpfr_clear(b);
+			  tempList = addElement(tempList, copyThing(tempNode2));
+			  mpfr_add_si(a, a, 2, GMP_RNDN); /* exact */
+			  tempList = addElement(tempList,makeConstant(a));
+			  tempList2 = copyChain(tempList,copyThingOnVoid);
+			  freeChain(tempList,freeThingOnVoid);
+			  tempNode3 = makeList(tempList2);
+			  tempNode3->nodeType = accessThruMemRef(tempNode)->nodeType;
+			  setupRandomAccessOnLists(tempNode3);
+			  resC = 1;
 			} else {
 			  resE = 1;
 			}
@@ -12071,35 +12093,26 @@ int executeCommandInner(node *tree) {
 		    if (isPureTree((node *) accessInList(accessThruMemRef(tempNode)->arguments,
 							 lengthChain(accessThruMemRef(tempNode)->arguments) - 1))) {
 		      mpfr_init2(a, tools_precision);
-		      if (evaluateThingToConstant(a,
-						  (node *) accessInList(accessThruMemRef(tempNode)->arguments,
-									lengthChain(accessThruMemRef(tempNode)->arguments) - 1),
-						  NULL,0,0)) {
+		      if (evaluateThingToConstantExpectInteger(a,
+							       (node *) accessInList(accessThruMemRef(tempNode)->arguments,
+										     lengthChain(accessThruMemRef(tempNode)->arguments) - 1),
+							       NULL,0,0)) {
 			if (mpfr_integer_p(a)) {
-			  resD = mpfr_get_si(a, GMP_RNDN);
-			  mpfr_init2(b, 8 * sizeof(resD) + 5);
-			  mpfr_set_si(b, resD, GMP_RNDN);
-			  if (mpfr_cmp(a, b) == 0) {
-			    tempList = copyChain(accessThruMemRef(tempNode)->arguments,copyThingOnVoid);
-			    for (i=lengthChain(accessThruMemRef(tempNode)->arguments);i<resB;i++) {
-			      resD++;
-			      mpfr_set_si(b, resD, GMP_RNDN);
-			      tempList = addElement(tempList,makeConstant(b));
-			    }
-			    tempList = addElement(tempList, copyThing(tempNode2));
-			    resD += 2;
-			    mpfr_set_si(b, resD, GMP_RNDN);
-			    tempList = addElement(tempList,makeConstant(b));
-			    tempList2 = copyChain(tempList,copyThingOnVoid);
-			    freeChain(tempList,freeThingOnVoid);
-			    tempNode3 = makeList(tempList2);
-			    tempNode3->nodeType = accessThruMemRef(tempNode)->nodeType;
-			    setupRandomAccessOnLists(tempNode3);
-			    resC = 1;
-			  } else {
-			    resE = 1;
+			  mpfr_prec_round(a, mpfr_get_prec(a) * 2 + 74, GMP_RNDN); /* exact */
+			  tempList = copyChain(accessThruMemRef(tempNode)->arguments,copyThingOnVoid);
+			  for (i=lengthChain(accessThruMemRef(tempNode)->arguments);i<resB;i++) {
+			    mpfr_add_si(a, a, 1, GMP_RNDN); /* exact */
+			    tempList = addElement(tempList,makeConstant(a));
 			  }
-			  mpfr_clear(b);
+			  tempList = addElement(tempList, copyThing(tempNode2));
+			  mpfr_add_si(a, a, 2, GMP_RNDN); /* exact */
+			  tempList = addElement(tempList,makeConstant(a));
+			  tempList2 = copyChain(tempList,copyThingOnVoid);
+			  freeChain(tempList,freeThingOnVoid);
+			  tempNode3 = makeList(tempList2);
+			  tempNode3->nodeType = accessThruMemRef(tempNode)->nodeType;
+			  setupRandomAccessOnLists(tempNode3);
+			  resC = 1;
 			} else {
 			  resE = 1;
 			}
@@ -25023,30 +25036,18 @@ node *evaluateThingInnerst(node *tree) {
 		    if (isPureTree((node *) accessInList(accessThruMemRef(copy->child1)->arguments,
 							 lengthChain(accessThruMemRef(copy->child1)->arguments) - 1))) {
 		      mpfr_init2(a, tools_precision);
-		      if (evaluateThingToConstant(a,
-						  (node *) accessInList(accessThruMemRef(copy->child1)->arguments,
-									lengthChain(accessThruMemRef(copy->child1)->arguments) - 1),
-						  NULL, 0, 0)) {
+		      if (evaluateThingToConstantExpectInteger(a,
+							       (node *) accessInList(accessThruMemRef(copy->child1)->arguments,
+										     lengthChain(accessThruMemRef(copy->child1)->arguments) - 1),
+							       NULL, 0, 0)) {
 			if (mpfr_integer_p(a)) {
-			  resB = mpfr_get_si(a, GMP_RNDN);
-			  mpfr_init2(b, 8 * sizeof(resB) + 5);
-			  mpfr_set_si(b, resB, GMP_RNDN);
-			  if (mpfr_cmp(a, b) == 0) {
-			    resB = resA + resB - lengthChain(accessThruMemRef(copy->child1)->arguments) + 1;
-			    mpfr_set_si(b, resB, GMP_RNDN);
-			    if (timingString != NULL) pushTimeCounter();
-			    tempNode = makeConstant(b);
-			    freeThing(copy);
-			    copy = tempNode;
-			    if (timingString != NULL) popTimeCounter(timingString);
-			  } else {
-			    if (timingString != NULL) pushTimeCounter();
-			    tempNode = copyThing((node *) accessInList(accessThruMemRef(copy->child1)->arguments,
-								       lengthChain(accessThruMemRef(copy->child1)->arguments) - 1));
-			    freeThing(copy);
-			    copy = tempNode;
-			    if (timingString != NULL) popTimeCounter(timingString);
-			  }
+			  mpfr_init2(b, mpfr_get_prec(a) * 2 + 74);
+			  mpfr_add_si(b, a, (resA - lengthChain(accessThruMemRef(copy->child1)->arguments) + 1), GMP_RNDN); /* exact */
+			  if (timingString != NULL) pushTimeCounter();
+			  tempNode = makeConstant(b);
+			  freeThing(copy);
+			  copy = tempNode;
+			  if (timingString != NULL) popTimeCounter(timingString);
 			  mpfr_clear(b);
 			} else {
 			  if (timingString != NULL) pushTimeCounter();
@@ -29772,22 +29773,12 @@ node *evaluateThingInnerst(node *tree) {
 	} else {
 	  if (isPureTree((node *) (accessThruMemRef(copy->child1)->arguments->value))) {
 	    mpfr_init2(a,tools_precision);
-	    if (evaluateThingToConstant(a,(node *) (accessThruMemRef(copy->child1)->arguments->value),NULL,0,0)) {
+	    if (evaluateThingToConstantExpectInteger(a,(node *) (accessThruMemRef(copy->child1)->arguments->value),NULL,0,0)) {
 	      if (mpfr_integer_p(a)) {
-		resA = mpfr_get_si(a, GMP_RNDN);
-		mpfr_init2(b, 8 * sizeof(resA) + 5);
-		mpfr_set_si(b, resA, GMP_RNDN);
-		if (mpfr_cmp(a, b) == 0) {
-		  resA++;
-		  mpfr_set_si(b, resA, GMP_RNDN);
-		  freeThing(copy);
-		  copy = makeFinalEllipticList(addElement(NULL, makeConstant(b)));
-		} else {
-		  tempNode = copyThing(copy->child1);
-		  freeThing(copy);
-		  copy = tempNode;
-		}
-		mpfr_clear(b);
+		mpfr_prec_round(a, mpfr_get_prec(a) * 2 + 74, GMP_RNDN); /* exact */
+		mpfr_add_si(a, a, 1, GMP_RNDN); /* exact */
+		freeThing(copy);
+		copy = makeFinalEllipticList(addElement(NULL, makeConstant(a)));
 	      } else {
 		tempNode = copyThing(copy->child1);
 		freeThing(copy);
