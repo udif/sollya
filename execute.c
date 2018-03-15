@@ -6023,42 +6023,84 @@ int evaluateThingToPureTree(node **result, node *tree) {
   return 0;
 }
 
-int dirtyIsConstant(node *tree) {
-  mpfr_t tempY, tempX, value, step, pseudozero;
-  int res, i;
-
-  mpfr_init2(tempY, tools_precision);
-  mpfr_init2(tempX, tools_precision);
-  mpfr_init2(value, tools_precision);
-  mpfr_init2(step, tools_precision);
-  mpfr_init2(pseudozero, tools_precision);
-
-  mpfr_set_d(step,2.0,GMP_RNDN);
-  mpfr_div_ui(step, step, defaultpoints, GMP_RNDN);
-  mpfr_set_d(tempX, -1.0, GMP_RNDN);
-
-  mpfr_set_d(pseudozero,1.0,GMP_RNDN);
-  mpfr_div_2ui(pseudozero, pseudozero, tools_precision >> 1, GMP_RNDN);
-
-  res = 1;
-  evaluate(value, tree, tempX, tools_precision);
-  mpfr_add(tempX, tempX, step, GMP_RNDN);
-  for (i=1; i<defaultpoints; i++) {
-    evaluate(tempY, tree, tempX, tools_precision);
-    mpfr_sub(tempY, tempY, value, GMP_RNDN);
-    if (mpfr_cmp_abs(tempY, pseudozero) > 0) {
-      res = 0;
-      break;
-    }
-    mpfr_add(tempX, tempX, step, GMP_RNDN);
+int dirtyIsZeroOverZeroOne(node *tree) {
+  mpfr_t y, psz, x, step;
+  int res;
+  
+  if (isConstant(tree)) {
+    mpfr_init2(y, 2 * tools_precision);
+    mpfr_init2(psz, 12);
+    mpfr_set_si(psz, 1, GMP_RNDN);
+    mpfr_div_2si(psz, psz, tools_precision, GMP_RNDN);
+    evaluateConstantExpression(y, tree, 4 * tools_precision);
+    res = (mpfr_number_p(y) && (mpfr_cmp_abs(y, psz) <= 0));
+    mpfr_clear(psz);
+    mpfr_clear(y);
+    return res;
   }
 
-  mpfr_clear(pseudozero);
-  mpfr_clear(step);
-  mpfr_clear(value);
-  mpfr_clear(tempX);
-  mpfr_clear(tempY);
+  mpfr_init2(x, 2 * tools_precision);
+  mpfr_init2(y, 2 * tools_precision);
+  mpfr_init2(step, 2 * tools_precision);
+  mpfr_set_si(step, 1, GMP_RNDN);
+  mpfr_div_si(step, step, defaultpoints + 1, GMP_RNDU);
+  mpfr_init2(psz, 12);
+  mpfr_set_si(psz, 1, GMP_RNDN);
+  mpfr_div_2si(psz, psz, tools_precision, GMP_RNDN);
 
+  mpfr_set(x, step, GMP_RNDN);
+  res = 1;
+  while (res && (mpfr_cmp_si(x, 1) < 0)) {
+    evaluateFaithfulWithCutOffFast(y, tree, NULL, x, psz, 2 * tools_precision);
+    if ((!mpfr_number_p(y)) ||
+	(!(mpfr_cmp_abs(y, psz) <= 0))) {
+      res = 0;
+    }
+    mpfr_add(x, x, step, GMP_RNDU);
+  }
+
+  mpfr_clear(psz);
+  mpfr_clear(step);
+  mpfr_clear(y);
+  mpfr_clear(x);
+  
+  return res;
+}
+
+int dirtyIsZero(node *tree) {
+  node *proj, *t, *tmp, *tmp2;
+  int res;
+
+  proj = addMemRef(makeDiv(addMemRef(makeSub(addMemRef(makeMul(addMemRef(makeConstantInt(2)),addMemRef(makeVariable()))),addMemRef(makeConstantInt(1)))),
+			   addMemRef(makeMul(addMemRef(makeVariable()),addMemRef(makeSub(addMemRef(makeVariable()),addMemRef(makeConstantInt(1))))))));
+  tmp = addMemRef(substitute(tree,proj));
+  tmp2 = addMemRef(simplifyTreeErrorfree(tmp));
+  t = addMemRef(simplifyRationalErrorfree(tmp2));
+  freeThing(proj);
+  freeThing(tmp);
+  freeThing(tmp2);
+
+  res = dirtyIsZeroOverZeroOne(t);
+
+  freeThing(t);
+
+  return res;
+}
+
+int dirtyIsConstant(node *tree) {
+  node *deriv, *temp, *temp2;
+  int res;
+
+  temp = differentiate(tree);
+  temp2 = simplifyTreeErrorfree(temp);
+  deriv = simplifyRationalErrorfree(temp2);
+  freeThing(temp);
+  freeThing(temp2);
+
+  res = dirtyIsZero(deriv);
+
+  freeThing(deriv);
+  
   return res;
 }
 
