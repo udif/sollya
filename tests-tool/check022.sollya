@@ -309,3 +309,18 @@ l[9199010];
 [| "Käse", "fromage", "cheese", "syr"... |] @ [| |];
 [| |] @ [| "Käse", "fromage", "cheese", "syr"... |];
 
+
+/* Non regression for bug [#21658] Elliptic lists do not support arbitrary precision integers */
+restart;
+print("Non-regression for bug [#21658] Elliptic lists do not support arbitrary precision integers");
+[|1152921504606846976,...,1152921504606846978|];
+[|17725587574382949699,...,17725587574382949701|];
+L = [|1267650600228229401496703205376...|];
+L[0];
+L[1];
+tail(L);
+match L with
+  [|1267650600228229401496703205376, 1267650600228229401496703205377|] @ c : { c; }
+  default: { false; };
+L[4]=2;
+L;
