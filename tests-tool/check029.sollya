@@ -1119,3 +1119,10 @@ res == res;
 res = readfile(FILENAME @ ".dat");
 res == res;
 bashexecute("rm -rf " @ FILENAME @ "*");
+
+restart;
+print("=============== Test number 18 ================");
+/* Non-regression test for bug #21659 */
+roundingwarnings=on!;
+verbosity=1!;
+f = atan(x); I = [1,2]; p = remez(f,[|log(x),x|],I); /* Should not raise a warning */
