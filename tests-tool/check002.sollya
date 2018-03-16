@@ -92,16 +92,17 @@ test_dirtyinfnorm = proc(f, I) {
   var oldprec, res, infr, supr, L, L2, t, r, stop, a, nbiter;
   oldprec = prec;
   prec = prec + 100!;
-  L = dirtyfindzeros(diff(f), I);
-  L2 = [||];
-  for t in L do {
-    L2 = L2 :. [round(t, oldprec, RD), round(t, oldprec, RU)];
-  };
-  L = [inf(I),inf(I)].:L2:.[sup(I),sup(I)];
 
   stop = false;
   nbiter = 0;
   while !stop do {
+    L = dirtyfindzeros(diff(f), I);
+    L2 = [||];
+    for t in L do {
+      L2 = L2 :. [round(t, prec-5, RD), round(t, prec-5, RU)];
+    };
+    L = [inf(I),inf(I)].:L2:.[sup(I),sup(I)];
+
     infr = 0; supr = 0;
     for t in L do {
       r = evaluate(abs(f), t);
