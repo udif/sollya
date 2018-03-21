@@ -9,28 +9,29 @@
 
 #DESCRIPTION
 The test <expr1> $COMMAND <expr2> returns $TRUE when <expr1> and <expr2> are
-syntactically equal and different from $ERROR and @NaN@. Conversely if <expr1>
-and <expr2> are objects that are mathematically different and $SOLLYA manages
-to figure it out, the test returns $FALSE. In between these two cases, there
-is the grey zone of expressions that are not syntactically equal but are
-mathematically equal. In such a case, $SOLLYA normally tries to determine if
-the expressions are mathematically equal and if it manages to prove it, it
-returns $TRUE, without a warning. In the case when <expr1> and <expr2> are
-two constant expressions, $SOLLYA will in particular try to evaluate their
-difference: in the case when the difference is 0 or is so small that $SOLLYA
-does not manage to obtain a faithful rounding of the real value, it will
-return $TRUE (with a warning if it has not been possible to actually prove
-that the real value is 0). In any other case, when both expressions are not
-syntactically equal and $SOLLYA has not been able to prove that they are
-mathematically equal, it returns $FALSE.
+syntactically equal and different from $ERROR, @NaN@ and [@NaN@, @NaN].
+Conversely if <expr1> and <expr2> are objects that are mathematically
+different and $SOLLYA manages to figure it out, the test returns $FALSE.
+In between these two cases, there is the grey zone of expressions that are
+not syntactically equal but are mathematically equal. In such a case,
+$SOLLYA normally tries to determine if the expressions are mathematically
+equal and if it manages to prove it, it returns $TRUE, without a warning. In
+the case when <expr1> and <expr2> are two constant expressions, $SOLLYA will
+in particular try to evaluate their difference: in the case when the
+difference is 0 or is so small that $SOLLYA does not manage to obtain a
+faithful rounding of the real value, it will return $TRUE (with a warning if
+it has not been possible to actually prove that the real value is 0). In any
+other case, when both expressions are not syntactically equal and $SOLLYA
+has not been able to prove that they are mathematically equal, it
+returns $FALSE.
 
 #DESCRIPTION
 The level of simplifications performed by $SOLLYA to determine if
 expressions are mathematically equal depends on the value of $AUTOSIMPLIFY.
 If it is $OFF, no formal simplification is performed, hence expression trees
 as simple as x+1 and 1+x will be considered not equal. Conversely, if
-$AUTOSIMPLIFY is set to $ON, polynomial subexpressions that are mathematically
-equal will in general be recognized as being equal.
+$AUTOSIMPLIFY is set to $ON, polynomial subexpressions that are
+mathematically equal will in general be recognized as being equal.
 
 #DESCRIPTION
 The user should always keep in mind that a litteral constant written in
@@ -48,13 +49,14 @@ decimal constants as integer fractions (e.g., 0.1 represented by the constant
 expression 1/10).
 
 #DESCRIPTION
-Notice that @NaN@ and $ERROR share the property that they both compare
-not equal to anything, including themselves. This means if a variable
-<a> contains @NaN@ or $ERROR and whatever the content of variable <b>
-is, the tests <a> $EQUAL <b> returns $FALSE.  The standard way of
-testing if <a> contains @NaN@ or $ERROR is indeed to check if <a>
-$EQUAL <a> returns false. In order to distinguish @NaN@ from $ERROR, a
-match ... with ... construct can be used.
+Notice that @NaN@, [@NaN, @NaN@] and $ERROR share the property that they
+compare not equal to anything, including themselves. This means if a variable
+<a> contains @NaN@, [@NaN, @NaN@] or $ERROR and whatever the content of
+variable <b> is, the test <a> $EQUAL <b> returns $FALSE. The standard way of
+testing if <a> contains @NaN@, [@NaN@, @NaN@] or $ERROR is indeed to check if
+<a> $EQUAL <a> returns false. $ERROR can be distinguished from @NaN@ and
+[@NaN@, @NaN@] using the $NEQ operator. In order to distinguish @NaN@ from
+[@NaN@, @NaN@], a match ... with ... construct must be used.
 
 #EXAMPLE
 "Hello" == "Hello";
@@ -89,15 +91,24 @@ error == error;
 error != error;
 @NaN@ == @NaN@;
 @NaN@ != @NaN@;
+[@NaN@,@NaN@] == [@NaN@,@NaN@];
+[@NaN@,@NaN@] != [@NaN@,@NaN@];
 error == @NaN@;
 error != @NaN@;
 a = error;
 match a with
  @NaN@ : ("a contains @NaN@")
+ [@NaN@, @NaN@] : ("a contains [@NaN@, @NaN@]")
  default:("a contains something else");
 a = @NaN@;
 match a with
  @NaN@ : ("a contains @NaN@")
+ [@NaN@, @NaN@] : ("a contains [@NaN@, @NaN@]")
+ default:("a contains something else");
+a = [@NaN@, @NaN@];
+match a with
+ @NaN@ : ("a contains @NaN@")
+ [@NaN@, @NaN@] : ("a contains [@NaN@, @NaN@]")
  default:("a contains something else");
 
 #SEEALSO $NEQ

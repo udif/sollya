@@ -199,6 +199,10 @@ true
 false
 true
 false
+true
+false
+true
+false
 false
 Warning: the evaluation of one of the sides of an equality test yields error due to a syntax error or an error on a side-effect.
 The other side either also yields error due to an syntax or side-effect error or does not evaluate to error.

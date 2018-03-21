@@ -22,26 +22,27 @@
 <div class="divDescription"> 
 <h2 class="category">Description: </h2><ul> 
 <li>The test <span class="arg">expr1</span> <?php linkTo("command","equal","==");?> <span class="arg">expr2</span> returns <?php linkTo("command","true","true");?> when <span class="arg">expr1</span> and <span class="arg">expr2</span> are 
-syntactically equal and different from <?php linkTo("command","error","error");?> and @NaN@. Conversely if <span class="arg">expr1</span> 
-and <span class="arg">expr2</span> are objects that are mathematically different and Sollya manages 
-to figure it out, the test returns <?php linkTo("command","false","false");?>. In between these two cases, there 
-is the grey zone of expressions that are not syntactically equal but are 
-mathematically equal. In such a case, Sollya normally tries to determine if 
-the expressions are mathematically equal and if it manages to prove it, it 
-returns <?php linkTo("command","true","true");?>, without a warning. In the case when <span class="arg">expr1</span> and <span class="arg">expr2</span> are 
-two constant expressions, Sollya will in particular try to evaluate their 
-difference: in the case when the difference is 0 or is so small that Sollya 
-does not manage to obtain a faithful rounding of the real value, it will 
-return <?php linkTo("command","true","true");?> (with a warning if it has not been possible to actually prove 
-that the real value is 0). In any other case, when both expressions are not 
-syntactically equal and Sollya has not been able to prove that they are 
-mathematically equal, it returns <?php linkTo("command","false","false");?>. 
+syntactically equal and different from <?php linkTo("command","error","error");?>, @NaN@ and [@NaN@, @NaN]. 
+Conversely if <span class="arg">expr1</span> and <span class="arg">expr2</span> are objects that are mathematically 
+different and Sollya manages to figure it out, the test returns <?php linkTo("command","false","false");?>. 
+In between these two cases, there is the grey zone of expressions that are 
+not syntactically equal but are mathematically equal. In such a case, 
+Sollya normally tries to determine if the expressions are mathematically 
+equal and if it manages to prove it, it returns <?php linkTo("command","true","true");?>, without a warning. In 
+the case when <span class="arg">expr1</span> and <span class="arg">expr2</span> are two constant expressions, Sollya will 
+in particular try to evaluate their difference: in the case when the 
+difference is 0 or is so small that Sollya does not manage to obtain a 
+faithful rounding of the real value, it will return <?php linkTo("command","true","true");?> (with a warning if 
+it has not been possible to actually prove that the real value is 0). In any 
+other case, when both expressions are not syntactically equal and Sollya 
+has not been able to prove that they are mathematically equal, it 
+returns <?php linkTo("command","false","false");?>. 
 </li><li>The level of simplifications performed by Sollya to determine if 
 expressions are mathematically equal depends on the value of <?php linkTo("command","autosimplify","autosimplify");?>. 
 If it is <?php linkTo("command","off","off");?>, no formal simplification is performed, hence expression trees 
 as simple as x+1 and 1+x will be considered not equal. Conversely, if 
-<?php linkTo("command","autosimplify","autosimplify");?> is set to <?php linkTo("command","on","on");?>, polynomial subexpressions that are mathematically 
-equal will in general be recognized as being equal. 
+<?php linkTo("command","autosimplify","autosimplify");?> is set to <?php linkTo("command","on","on");?>, polynomial subexpressions that are 
+mathematically equal will in general be recognized as being equal. 
 </li><li>The user should always keep in mind that a litteral constant written in 
 decimal arithmetic (such as 0.1 for instance) is not considered as an exact 
 constant by Sollya (unless it is exactly representable in binary without 
@@ -55,13 +56,14 @@ precision <?php linkTo("command","prec","prec");?>. As a general rule, to avoid 
 represent constants in an exact format such as hexadecimal or represent 
 decimal constants as integer fractions (e.g., 0.1 represented by the constant 
 expression 1/10). 
-</li><li>Notice that @NaN@ and <?php linkTo("command","error","error");?> share the property that they both compare 
-not equal to anything, including themselves. This means if a variable 
-<span class="arg">a</span> contains @NaN@ or <?php linkTo("command","error","error");?> and whatever the content of variable <span class="arg">b</span> 
-is, the tests <span class="arg">a</span> <?php linkTo("command","equal","==");?> <span class="arg">b</span> returns <?php linkTo("command","false","false");?>.  The standard way of 
-testing if <span class="arg">a</span> contains @NaN@ or <?php linkTo("command","error","error");?> is indeed to check if <span class="arg">a</span> 
-<?php linkTo("command","equal","==");?> <span class="arg">a</span> returns false. In order to distinguish @NaN@ from <?php linkTo("command","error","error");?>, a 
-match ... with ... construct can be used. 
+</li><li>Notice that @NaN@, [@NaN, @NaN@] and <?php linkTo("command","error","error");?> share the property that they 
+compare not equal to anything, including themselves. This means if a variable 
+<span class="arg">a</span> contains @NaN@, [@NaN, @NaN@] or <?php linkTo("command","error","error");?> and whatever the content of 
+variable <span class="arg">b</span> is, the test <span class="arg">a</span> <?php linkTo("command","equal","==");?> <span class="arg">b</span> returns <?php linkTo("command","false","false");?>. The standard way of 
+testing if <span class="arg">a</span> contains @NaN@, [@NaN@, @NaN@] or <?php linkTo("command","error","error");?> is indeed to check if 
+<span class="arg">a</span> <?php linkTo("command","equal","==");?> <span class="arg">a</span> returns false. <?php linkTo("command","error","error");?> can be distinguished from @NaN@ and 
+[@NaN@, @NaN@] using the <?php linkTo("command","neq","!=");?> operator. In order to distinguish @NaN@ from 
+[@NaN@, @NaN@], a match ... with ... construct must be used. 
 </ul> 
 </div> 
 <div class="divExamples"> 
@@ -134,6 +136,10 @@ match ... with ... construct can be used.
 &nbsp;&nbsp;&nbsp;false<br> 
 &nbsp;&nbsp;&nbsp;&gt; @NaN@ != @NaN@;<br> 
 &nbsp;&nbsp;&nbsp;true<br> 
+&nbsp;&nbsp;&nbsp;&gt; [@NaN@,@NaN@] == [@NaN@,@NaN@];<br> 
+&nbsp;&nbsp;&nbsp;false<br> 
+&nbsp;&nbsp;&nbsp;&gt; [@NaN@,@NaN@] != [@NaN@,@NaN@];<br> 
+&nbsp;&nbsp;&nbsp;true<br> 
 &nbsp;&nbsp;&nbsp;&gt; error == @NaN@;<br> 
 &nbsp;&nbsp;&nbsp;false<br> 
 &nbsp;&nbsp;&nbsp;&gt; error != @NaN@;<br> 
@@ -141,13 +147,21 @@ match ... with ... construct can be used.
 &nbsp;&nbsp;&nbsp;&gt; a = error;<br> 
 &nbsp;&nbsp;&nbsp;&gt; match a with<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;  @NaN@ : ("a contains @NaN@")<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;  [@NaN@, @NaN@] : ("a contains [@NaN@, @NaN@]")<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;  default:("a contains something else");<br> 
 &nbsp;&nbsp;&nbsp;error<br> 
 &nbsp;&nbsp;&nbsp;&gt; a = @NaN@;<br> 
 &nbsp;&nbsp;&nbsp;&gt; match a with<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;  @NaN@ : ("a contains @NaN@")<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;  [@NaN@, @NaN@] : ("a contains [@NaN@, @NaN@]")<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;  default:("a contains something else");<br> 
 &nbsp;&nbsp;&nbsp;a contains @NaN@<br> 
+&nbsp;&nbsp;&nbsp;&gt; a = [@NaN@, @NaN@];<br> 
+&nbsp;&nbsp;&nbsp;&gt; match a with<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;  @NaN@ : ("a contains @NaN@")<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;  [@NaN@, @NaN@] : ("a contains [@NaN@, @NaN@]")<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;  default:("a contains something else");<br> 
+&nbsp;&nbsp;&nbsp;a contains [@NaN@, @NaN@]<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

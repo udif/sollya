@@ -20,9 +20,13 @@ that are polynomials may not be structurally equal when $COMMAND evaluates
 to $FALSE; in order to obtain purely structural tests, the user should 
 deactivate automatic simplification using $AUTOSIMPLIFY.
 §§ § §§
-Note that the expressions $NOT(<expr1> $COMMAND <expr2>) and <expr1>
-$EQUAL <expr2> do not alawys evaluate to the same boolean value. See
-$ERROR for details.
+Following the IEEE 754 standard, NaN compares unequal to itself, even though
+this corresponds to a case when <expr1> and <expr2> are syntactically equal
+and different from error. Accordingly, the interval [NaN, NaN] compares
+unequal to itself.
+§§ § §§
+Note that the expressions $NOT(<expr1> $COMMAND <expr2>) and <expr1> $EQUAL <expr2>
+do not always evaluate to the same boolean value. See $ERROR for details.
 
 
 #EXAMPLE
@@ -44,6 +48,8 @@ prec = 12;
 16384.1 != 16385.1;
 
 #EXAMPLE
+NaN != NaN;
+[NaN,NaN] != [NaN,NaN];
 error != error;
 
 #EXAMPLE

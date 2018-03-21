@@ -33,9 +33,13 @@ that are polynomials may not be structurally equal when <?php linkTo("command","
 to <?php linkTo("command","false","false");?>; in order to obtain purely structural tests, the user should  
 deactivate automatic simplification using <?php linkTo("command","autosimplify","autosimplify");?>. 
 <br><br> 
-Note that the expressions <?php linkTo("command","not","!");?>(<span class="arg">expr1</span> <?php linkTo("command","neq","!=");?> <span class="arg">expr2</span>) and <span class="arg">expr1</span> 
-<?php linkTo("command","equal","==");?> <span class="arg">expr2</span> do not alawys evaluate to the same boolean value. See 
-<?php linkTo("command","error","error");?> for details. 
+Following the IEEE 754 standard, NaN compares unequal to itself, even though 
+this corresponds to a case when <span class="arg">expr1</span> and <span class="arg">expr2</span> are syntactically equal 
+and different from error. Accordingly, the interval [NaN, NaN] compares 
+unequal to itself. 
+<br><br> 
+Note that the expressions <?php linkTo("command","not","!");?>(<span class="arg">expr1</span> <?php linkTo("command","neq","!=");?> <span class="arg">expr2</span>) and <span class="arg">expr1</span> <?php linkTo("command","equal","==");?> <span class="arg">expr2</span> 
+do not always evaluate to the same boolean value. See <?php linkTo("command","error","error");?> for details. 
 </ul> 
 </div> 
 <div class="divExamples"> 
@@ -73,6 +77,10 @@ Note that the expressions <?php linkTo("command","not","!");?>(<span class="arg"
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 5: </h2> 
+&nbsp;&nbsp;&nbsp;&gt; NaN != NaN;<br> 
+&nbsp;&nbsp;&nbsp;true<br> 
+&nbsp;&nbsp;&nbsp;&gt; [NaN,NaN] != [NaN,NaN];<br> 
+&nbsp;&nbsp;&nbsp;true<br> 
 &nbsp;&nbsp;&nbsp;&gt; error != error;<br> 
 &nbsp;&nbsp;&nbsp;false<br> 
 </div> 
