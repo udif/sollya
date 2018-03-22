@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2007-2016 by
+  Copyright 2007-2018 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -19735,10 +19735,24 @@ int isEqualThingEnhanced(node *tree, node *tree2, int simplify) {
 	if (accessThruMemRef(tree)->nodeType == CONSTANT) {
 	  if (mpfr_nan_p(*(accessThruMemRef(tree)->value))) return 0;
 	}
+	if (accessThruMemRef(tree)->nodeType == RANGE) {
+	  if ((accessThruMemRef(accessThruMemRef(tree)->child1)->nodeType == CONSTANT) &&
+	      (accessThruMemRef(accessThruMemRef(tree)->child2)->nodeType == CONSTANT)) {
+	    if (mpfr_nan_p(*(accessThruMemRef(accessThruMemRef(tree)->child1)->value))) return 0;
+	    if (mpfr_nan_p(*(accessThruMemRef(accessThruMemRef(tree)->child2)->value))) return 0;
+	  }
+	}
       }
       break;
     case CONSTANT:
       if (mpfr_nan_p(*(tree->value))) return 0;
+      break;
+    case RANGE:
+      if ((accessThruMemRef(tree->child1)->nodeType == CONSTANT) && 
+	  (accessThruMemRef(tree->child2)->nodeType == CONSTANT)) {
+	if (mpfr_nan_p(*(accessThruMemRef(tree->child1)->value))) return 0;
+	if (mpfr_nan_p(*(accessThruMemRef(tree->child2)->value))) return 0;
+      }
       break;
     default:
       break;
