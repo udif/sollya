@@ -9564,8 +9564,7 @@ node *getThingFromTable(char *identifier, int doCopy, int *didCopy) {
     temp_node->nodeType = LIBRARYFUNCTION;
     temp_node->libFun = tempLibraryFunction;
     temp_node->libFunDeriv = 0;
-    temp_node->child1 = (node *) safeMalloc(sizeof(node));
-    temp_node->child1->nodeType = VARIABLE;
+    temp_node->child1 = makeVariable();
     if (didCopy != NULL) *didCopy = 1;
     return addMemRef(temp_node);
   }

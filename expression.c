@@ -5219,8 +5219,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       temp2 = (node *) safeMalloc(sizeof(node));
       temp1->child2 = temp2;
       temp2->nodeType = POW;
-      temp2->child1 = (node *) safeMalloc(sizeof(node));
-      temp2->child1->nodeType = VARIABLE;
+      temp2->child1 = makeVariable();
       temp2->child2 = (node *) safeMalloc(sizeof(node));
       temp2->child2->nodeType = CONSTANT;
       temp2->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -5234,8 +5233,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       temp2 = (node *) safeMalloc(sizeof(node));
       temp1->child2 = temp2;
       temp2->nodeType = POW;
-      temp2->child1 = (node *) safeMalloc(sizeof(node));
-      temp2->child1->nodeType = VARIABLE;
+      temp2->child1 = makeVariable();
       temp2->child2 = (node *) safeMalloc(sizeof(node));
       temp2->child2->nodeType = CONSTANT;
       temp2->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -5252,8 +5250,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       if (alpha > beta) {
 	temp1 = (node *) safeMalloc(sizeof(node));
 	temp1->nodeType = POW;
-	temp1->child1 = (node *) safeMalloc(sizeof(node));
-	temp1->child1->nodeType = VARIABLE;
+	temp1->child1 = makeVariable();
 	temp1->child2 = (node *) safeMalloc(sizeof(node));
 	temp1->child2->nodeType = CONSTANT;
 	temp1->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -5262,8 +5259,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       } else {
 	temp3 = (node *) safeMalloc(sizeof(node));
 	temp3->nodeType = POW;
-	temp3->child1 = (node *) safeMalloc(sizeof(node));
-	temp3->child1->nodeType = VARIABLE;
+	temp3->child1 = makeVariable();
 	temp3->child2 = (node *) safeMalloc(sizeof(node));
 	temp3->child2->nodeType = CONSTANT;
 	temp3->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -5289,8 +5285,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 
   switch (tree->nodeType) {
   case VARIABLE:
-    simplified = (node*) safeMalloc(sizeof(node));
-    simplified->nodeType = VARIABLE;
+    simplified = makeVariable();
     break;
   case CONSTANT:
     simplified = (node*) safeMalloc(sizeof(node));
@@ -8606,8 +8601,7 @@ node* simplifyTreeInnerst(node *tree) {
 
   switch (tree->nodeType) {
   case VARIABLE:
-    simplified = (node*) safeMalloc(sizeof(node));
-    simplified->nodeType = VARIABLE;
+    simplified = makeVariable();
     break;
   case CONSTANT:
     simplified = (node*) safeMalloc(sizeof(node));
@@ -9385,8 +9379,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
 
   switch (tree->nodeType) {
   case VARIABLE:
-    simplified = (node*) safeMalloc(sizeof(node));
-    simplified->nodeType = VARIABLE;
+    simplified = makeVariable();
     break;
   case CONSTANT:
     simplified = (node*) safeMalloc(sizeof(node));
@@ -11452,8 +11445,7 @@ node* expandDivision(node *tree) {
 
   switch (tree->nodeType) {
   case VARIABLE:
-    copy = (node*) safeMalloc(sizeof(node));
-    copy->nodeType = VARIABLE;
+    copy = makeVariable();
     break;
   case CONSTANT:
     copy = (node*) safeMalloc(sizeof(node));
@@ -12073,8 +12065,7 @@ node* expandUnsimplified(node *tree) {
 
   switch (tree->nodeType) {
   case VARIABLE:
-    copy = (node*) safeMalloc(sizeof(node));
-    copy->nodeType = VARIABLE;
+    copy = makeVariable();
     break;
   case CONSTANT:
     copy = (node*) safeMalloc(sizeof(node));
@@ -13156,8 +13147,7 @@ node* hornerPolynomialUnsafe(node *tree) {
       if (i == 0) {
 	temp = (node *) safeMalloc(sizeof(node));
 	temp->nodeType = MUL;
-	temp2 = (node *) safeMalloc(sizeof(node));
-	temp2->nodeType = VARIABLE;
+	temp2 = makeVariable();
 	temp->child1 = temp2;
 	temp->child2 = copy;
 	copy = temp;
@@ -13166,8 +13156,7 @@ node* hornerPolynomialUnsafe(node *tree) {
 	e = (i - k) + 1;
 	temp = (node *) safeMalloc(sizeof(node));
 	temp->nodeType = MUL;
-	temp2 = (node *) safeMalloc(sizeof(node));
-	temp2->nodeType = VARIABLE;
+	temp2 = makeVariable();
 	temp3 = (node *) safeMalloc(sizeof(node));
 	temp3->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -13199,8 +13188,7 @@ node* hornerPolynomialUnsafe(node *tree) {
     } else {
       temp = (node *) safeMalloc(sizeof(node));
       temp->nodeType = MUL;
-      temp2 = (node *) safeMalloc(sizeof(node));
-      temp2->nodeType = VARIABLE;
+      temp2 = makeVariable();
       temp->child1 = temp2;
       temp->child2 = copy;
       copy = temp;
@@ -13258,8 +13246,7 @@ node* dividePolynomialByPowerOfVariableUnsafe(node *tree, int alpha) {
       if (i == 0) {
 	temp = (node *) safeMalloc(sizeof(node));
 	temp->nodeType = MUL;
-	temp2 = (node *) safeMalloc(sizeof(node));
-	temp2->nodeType = VARIABLE;
+	temp2 = makeVariable();
 	temp->child1 = temp2;
 	temp->child2 = copy;
 	copy = temp;
@@ -13268,8 +13255,7 @@ node* dividePolynomialByPowerOfVariableUnsafe(node *tree, int alpha) {
 	e = (i - k) + 1;
 	temp = (node *) safeMalloc(sizeof(node));
 	temp->nodeType = MUL;
-	temp2 = (node *) safeMalloc(sizeof(node));
-	temp2->nodeType = VARIABLE;
+	temp2 = makeVariable();
 	temp3 = (node *) safeMalloc(sizeof(node));
 	temp3->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -13301,8 +13287,7 @@ node* dividePolynomialByPowerOfVariableUnsafe(node *tree, int alpha) {
     } else {
       temp = (node *) safeMalloc(sizeof(node));
       temp->nodeType = MUL;
-      temp2 = (node *) safeMalloc(sizeof(node));
-      temp2->nodeType = VARIABLE;
+      temp2 = makeVariable();
       temp->child1 = temp2;
       temp->child2 = copy;
       copy = temp;
@@ -13373,8 +13358,7 @@ node* hornerUnsimplified(node *tree) {
 
   switch (tree->nodeType) {
   case VARIABLE:
-    copy = (node*) safeMalloc(sizeof(node));
-    copy->nodeType = VARIABLE;
+    copy = makeVariable();
     break;
   case CONSTANT:
     copy = (node*) safeMalloc(sizeof(node));
@@ -13830,8 +13814,7 @@ node *differentiatePolynomialHornerUnsafe(node *tree) {
       if (i == 0) {
 	temp = (node *) safeMalloc(sizeof(node));
 	temp->nodeType = MUL;
-	temp2 = (node *) safeMalloc(sizeof(node));
-	temp2->nodeType = VARIABLE;
+	temp2 = makeVariable();
 	temp->child1 = temp2;
 	temp->child2 = copy;
 	copy = temp;
@@ -13840,8 +13823,7 @@ node *differentiatePolynomialHornerUnsafe(node *tree) {
 	e = (i - k) + 1;
 	temp = (node *) safeMalloc(sizeof(node));
 	temp->nodeType = MUL;
-	temp2 = (node *) safeMalloc(sizeof(node));
-	temp2->nodeType = VARIABLE;
+	temp2 = makeVariable();
 	temp3 = (node *) safeMalloc(sizeof(node));
 	temp3->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -13873,8 +13855,7 @@ node *differentiatePolynomialHornerUnsafe(node *tree) {
     } else {
       temp = (node *) safeMalloc(sizeof(node));
       temp->nodeType = MUL;
-      temp2 = (node *) safeMalloc(sizeof(node));
-      temp2->nodeType = VARIABLE;
+      temp2 = makeVariable();
       temp->child1 = temp2;
       temp->child2 = copy;
       copy = temp;
@@ -13964,8 +13945,7 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	  printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the precision.\n");
 	}
 	temp2->value = value;
-	temp = (node*) safeMalloc(sizeof(node));
-	temp->nodeType = VARIABLE;
+	temp = makeVariable();
 	temp4 = (node*) safeMalloc(sizeof(node));
 	temp4->nodeType = POW;
 	temp4->child1 = temp;
@@ -13991,8 +13971,7 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	temp3->nodeType = MUL;
 	temp3->child1 = temp2;
 	temp3->child2 = temp;
-	temp = (node*) safeMalloc(sizeof(node));
-	temp->nodeType = VARIABLE;
+	temp = makeVariable();
 	temp4 = (node*) safeMalloc(sizeof(node));
 	temp4->nodeType = MUL;
 	temp4->child1 = temp3;
@@ -14028,8 +14007,7 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	    printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the precision.\n");
 	  }
 	  temp2->value = value;
-	  temp = (node*) safeMalloc(sizeof(node));
-	  temp->nodeType = VARIABLE;
+	  temp = makeVariable();
 	  temp4 = (node*) safeMalloc(sizeof(node));
 	  temp4->nodeType = POW;
 	  temp4->child1 = temp;
@@ -15139,8 +15117,7 @@ node *makePolynomialConstantExpressions(node **coeffs, int deg) {
       if (i == 0) {
 	temp = (node *) safeMalloc(sizeof(node));
 	temp->nodeType = MUL;
-	temp2 = (node *) safeMalloc(sizeof(node));
-	temp2->nodeType = VARIABLE;
+	temp2 = makeVariable();
 	temp->child1 = temp2;
 	temp->child2 = copy;
 	copy = temp;
@@ -15151,8 +15128,7 @@ node *makePolynomialConstantExpressions(node **coeffs, int deg) {
 	e = (i - k) + 1;
 	temp = (node *) safeMalloc(sizeof(node));
 	temp->nodeType = MUL;
-	temp2 = (node *) safeMalloc(sizeof(node));
-	temp2->nodeType = VARIABLE;
+	temp2 = makeVariable();
 	temp3 = (node *) safeMalloc(sizeof(node));
 	temp3->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -15186,8 +15162,7 @@ node *makePolynomialConstantExpressions(node **coeffs, int deg) {
     } else {
       temp = (node *) safeMalloc(sizeof(node));
       temp->nodeType = MUL;
-      temp2 = (node *) safeMalloc(sizeof(node));
-      temp2->nodeType = VARIABLE;
+      temp2 = makeVariable();
       temp->child1 = temp2;
       temp->child2 = copy;
       copy = temp;
@@ -15742,8 +15717,7 @@ node *getSubpolynomial(node *poly, chain *monomials, int fillDegrees, mp_prec_t 
 	printMessage(1,SOLLYA_MSG_ROUNDING_UPON_POW_EXPONENT_COMPUTATION,"Warning: during subpolynomial extraction, the exponent of a power could not be represented exactly on with the given precision.\n");
       }
       tempNode2->child2 = tempNode3;
-      tempNode3 = (node *) safeMalloc(sizeof(node));
-      tempNode3->nodeType = VARIABLE;
+      tempNode3 = makeVariable();
       tempNode2->child1 = tempNode3;
       tempNode3 = (node *) safeMalloc(sizeof(node));
       tempNode3->nodeType = MUL;
@@ -15771,8 +15745,7 @@ node *getSubpolynomial(node *poly, chain *monomials, int fillDegrees, mp_prec_t 
 	  printMessage(1,SOLLYA_MSG_ROUNDING_UPON_POW_EXPONENT_COMPUTATION,"Warning: during subpolynomial extraction, the exponent of a power could not be represented exactly on with the given precision.\n");
 	}
 	tempNode2->child2 = tempNode3;
-	tempNode3 = (node *) safeMalloc(sizeof(node));
-	tempNode3->nodeType = VARIABLE;
+	tempNode3 = makeVariable();
 	tempNode2->child1 = tempNode3;
 	tempNode3 = (node *) safeMalloc(sizeof(node));
 	tempNode3->nodeType = MUL;
@@ -15823,8 +15796,7 @@ node *makeCanonicalPolyUnsafe(node *poly, mp_prec_t prec) {
         tempNode = tempNode2;
       } else {
 	if (k == 1) {
-	  tempNode3 = (node *) safeMalloc(sizeof(node));
-	  tempNode3->nodeType = VARIABLE;
+	  tempNode3 = makeVariable();
 	  tempNode2 = (node *) safeMalloc(sizeof(node));
 	  tempNode2->nodeType = MUL;
 	  tempNode2->child2 = tempNode3;
@@ -15845,8 +15817,7 @@ node *makeCanonicalPolyUnsafe(node *poly, mp_prec_t prec) {
 	    printMessage(1,SOLLYA_MSG_ROUNDING_UPON_POW_EXPONENT_COMPUTATION,"Warning: during transformation to canonical form, the exponent of a power could not be represented exactly on with the given precision.\n");
 	  }
 	  tempNode2->child2 = tempNode3;
-	  tempNode3 = (node *) safeMalloc(sizeof(node));
-	  tempNode3->nodeType = VARIABLE;
+	  tempNode3 = makeVariable();
 	  tempNode2->child1 = tempNode3;
 	  tempNode3 = (node *) safeMalloc(sizeof(node));
 	  tempNode3->nodeType = MUL;
@@ -15955,8 +15926,7 @@ node *makeCanonical(node *tree, mp_prec_t prec) {
 
   switch (tree->nodeType) {
   case VARIABLE:
-    copy = (node*) safeMalloc(sizeof(node));
-    copy->nodeType = VARIABLE;
+    copy = makeVariable();
     break;
   case CONSTANT:
     copy = (node*) safeMalloc(sizeof(node));

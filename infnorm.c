@@ -8358,9 +8358,7 @@ node *convertConstantToFunctionInPiInner(node *tree) {
   if (tree->nodeType == MEMREF) return convertConstantToFunctionInPiInner(getMemRefChild(tree));
 
   if (tree->nodeType == PI_CONST) {
-    res = (node *) safeMalloc(sizeof(node));
-    res->nodeType = VARIABLE;
-    return res;
+    return makeVariable();
   }
 
   a = arity(tree);

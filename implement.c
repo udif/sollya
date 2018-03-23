@@ -267,8 +267,7 @@ int determinePrecisionsHelper(mpfr_t *coefficients, int degree,
     qCopy = copyTree(q);
   }
 
-  tempNode = (node *) safeMalloc(sizeof(node));
-  tempNode->nodeType = VARIABLE;
+  tempNode = makeVariable();
   tempNode2 = (node *) safeMalloc(sizeof(node));
   tempNode2->nodeType = MUL;
   tempNode2->child1 = tempNode;
