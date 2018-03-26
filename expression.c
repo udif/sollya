@@ -3489,8 +3489,7 @@ node* copyTreeInner(node *tree) {
 
   switch (tree->nodeType) {
   case VARIABLE:
-    copy = (node*) safeMalloc(sizeof(node));
-    copy->nodeType = VARIABLE;
+    copy = makeVariable();
     break;
   case CONSTANT:
     copy = (node*) safeMalloc(sizeof(node));
@@ -16166,11 +16165,37 @@ node *makeCanonical(node *tree, mp_prec_t prec) {
 }
 
 
-node *makeVariable() {
+static inline node *__makeVariable() {
   node *res;
 
   res = (node *) safeMalloc(sizeof(node));
   res->nodeType = VARIABLE;
+
+  return addMemRef(res);
+}
+
+node *__makeVariableCache = NULL;
+
+void freeVariableCache() {
+  if (__makeVariableCache != NULL) {
+    free_memory(__makeVariableCache);
+    __makeVariableCache = NULL;
+  }
+}
+
+node *makeVariable() {
+  node *res;
+  
+  if (__makeVariableCache != NULL) {
+    return addMemRef(copyTree(__makeVariableCache));
+  }
+  
+  res = __makeVariable();
+  if ((__makeVariableCache == NULL) &&
+      ((res != NULL) &&
+       (res->nodeType == MEMREF))) {
+    __makeVariableCache = addMemRef(copyTree(res));
+  }
 
   return res;
 }

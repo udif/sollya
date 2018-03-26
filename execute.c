@@ -1335,6 +1335,10 @@ node *copyThingInner(node *tree) {
     return tree;
   }
 
+  if (tree->nodeType == VARIABLE) {
+    return makeVariable();
+  }
+  
   copy = (node *) safeMalloc(sizeof(node));
   copy->nodeType = tree->nodeType;
 
@@ -3570,7 +3574,11 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
     *didReuse = 1;
     return addMemRef(copyThing(reuseRef));
   }
- 
+
+  if (tree->nodeType == VARIABLE) {
+    return addMemRef(makeVariable());
+  }
+  
   copy = (node *) safeMalloc(sizeof(node));
   copy->nodeType = tree->nodeType;
 
@@ -23475,6 +23483,10 @@ node *evaluateThingInnerst(node *tree) {
     timingString = getTimingStringForThing(tree);
   }
 
+  if (tree->nodeType == VARIABLE) {
+    return makeVariable();
+  }
+  
   copy = (node *) safeMalloc(sizeof(node));
   copy->nodeType = tree->nodeType;
 
