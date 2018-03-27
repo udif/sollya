@@ -14294,12 +14294,34 @@ node *substituteEnhanced(node* tree, node *t, int doNotEvaluate, int maySimplify
   
   res = addMemRef(substituteEnhancedInner(tree, t, doNotEvaluate, maySimplify));
 
-
   return res;
 }
 
 node *substitute(node* tree, node *t) {
-  return substituteEnhanced(tree, t, 0, 1);
+  node *tt, *res;
+  int freeTT;
+
+  freeTT = 0;
+  if ((t != NULL) && (t->nodeType == MEMREF)) {
+    tt = t;
+    freeTT = 0;
+  } else {
+    if (t == NULL) {
+      tt = t;
+      freeTT = 0;
+    } else {
+      tt = addMemRef(copyTree(t));
+      freeTT = 1;
+    }
+  }
+  
+  res = substituteEnhanced(tree, tt, 0, 1);
+
+  if (freeTT) {
+    free_memory(tt);
+  }
+  
+  return res;
 }
 
 int treeContainsHooks(node *tree) {
@@ -14463,37 +14485,43 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
   }
 
   if (tree->nodeType == MEMREF) {
-    copy = addMemRef(substituteInner(getMemRefChild(tree), t, 1, maySimplify));
+    if (0) {
+      /* Handle substitution cache here */
+    } else {
+      copy = addMemRef(substituteInner(getMemRefChild(tree), t, 1, maySimplify));
 
-    if ((copy->nodeType == MEMREF) && (tree->evaluationHook != NULL)) {
-      addEvaluationHookFromComposition(&(copy->evaluationHook), tree->evaluationHook, t);
-
-      if (((copy->derivCache == NULL) && 
-	   ((tree->derivCache != NULL) &&
-	    ((tree->derivCache->nodeType == MEMREF) &&
-	     (treeContainsHooks(tree->derivCache))))) && 
-	  (!isConstant(copy))) {
-	tempDerivCache = addMemRef(makeMul(addMemRef(substituteInner(tree->derivCache, t, 1, maySimplify)),
-					   addMemRef(differentiate(t))));
-	copy->derivCache = simplifyTreeErrorfree(tempDerivCache);
-	free_memory(tempDerivCache);
+      /* Insert into substitution cache here */
+      
+      
+      if ((copy->nodeType == MEMREF) && (tree->evaluationHook != NULL)) {
+	addEvaluationHookFromComposition(&(copy->evaluationHook), tree->evaluationHook, t);
+	
+	if (((copy->derivCache == NULL) && 
+	     ((tree->derivCache != NULL) &&
+	      ((tree->derivCache->nodeType == MEMREF) &&
+	       (treeContainsHooks(tree->derivCache))))) && 
+	    (!isConstant(copy))) {
+	  tempDerivCache = addMemRef(makeMul(addMemRef(substituteInner(tree->derivCache, t, 1, maySimplify)),
+					     addMemRef(differentiate(t))));
+	  copy->derivCache = simplifyTreeErrorfree(tempDerivCache);
+	  free_memory(tempDerivCache);
+	}
+      }
+      
+      if (haveAPrioriBoundForConstantExpr) {
+	if (copy->nodeType == MEMREF) {
+	  if (copy->arguments == NULL) {
+	    precPtr = (mp_prec_t *) safeMalloc(sizeof(mp_prec_t));
+	    *precPtr = sollya_mpfi_get_prec(aPrioriBoundForConstantExpr);
+	    intervalPtr = (sollya_mpfi_t *) safeMalloc(sizeof(sollya_mpfi_t));
+	    sollya_mpfi_init2(*intervalPtr, sollya_mpfi_get_prec(aPrioriBoundForConstantExpr));
+	    sollya_mpfi_set(*intervalPtr, aPrioriBoundForConstantExpr);
+	    copy->arguments = addElement(addElement(NULL, intervalPtr), precPtr);
+	  } 
+	}
+	sollya_mpfi_clear(aPrioriBoundForConstantExpr);
       }
     }
-
-    if (haveAPrioriBoundForConstantExpr) {
-      if (copy->nodeType == MEMREF) {
-	if (copy->arguments == NULL) {
-	  precPtr = (mp_prec_t *) safeMalloc(sizeof(mp_prec_t));
-	  *precPtr = sollya_mpfi_get_prec(aPrioriBoundForConstantExpr);
-	  intervalPtr = (sollya_mpfi_t *) safeMalloc(sizeof(sollya_mpfi_t));
-	  sollya_mpfi_init2(*intervalPtr, sollya_mpfi_get_prec(aPrioriBoundForConstantExpr));
-	  sollya_mpfi_set(*intervalPtr, aPrioriBoundForConstantExpr);
-	  copy->arguments = addElement(addElement(NULL, intervalPtr), precPtr);
-	} 
-      }
-      sollya_mpfi_clear(aPrioriBoundForConstantExpr);
-    }
-    
     return copy;
   }
 
