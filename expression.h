@@ -170,6 +170,9 @@ struct nodeStruct
   int hashComputed;
   int treeSizeCache;
   int treeSizeCacheFilled;
+  node *substituteCacheY;
+  node *substituteCacheX;
+  int substituteCacheMaySimplify;
 };
 
 /* HELPER TYPE FOR THE PARSER */
