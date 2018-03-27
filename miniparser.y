@@ -295,7 +295,7 @@ void miniyyerror(void *myScanner, const char *message) {
 %token  MINTOKEN "min"
 %token  MAXTOKEN "max"
 
-%token  READXMLTOKEN "read"
+%token  READXMLTOKEN "readxml"
 %token  PARSETOKEN "parse"
 
 %token  PRINTTOKEN "print"

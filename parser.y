@@ -330,7 +330,7 @@ int parserCheckEof() {
 %token  MINTOKEN "min"
 %token  MAXTOKEN "max"
 
-%token  READXMLTOKEN "read"
+%token  READXMLTOKEN "readxml"
 %token  PARSETOKEN "parse"
 
 %token  PRINTTOKEN "print"

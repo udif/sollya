@@ -2247,8 +2247,8 @@ int implementCoefficients(mpfr_t *coefficients, int degree, FILE *fd, char *name
       }
 
       if (gappaAssign != NULL) {
-	resultVariable = (char *) safeCalloc(CODESIZE,sizeof(char));
-	sprintf(resultVariable,"%s_coeff_%d",name,i);
+	resultVariable = (char *) safeCalloc(CODESIZE + 10,sizeof(char));
+	snprintf(resultVariable,CODESIZE,"%s_coeff_%d",name,i);
 	newAssignment = newGappaConstant(format, resultVariable, constHi, constMi, constLo);
 	safeFree(resultVariable);
 	*gappaAssign = addElement(*gappaAssign,newAssignment);
@@ -6001,7 +6001,7 @@ node *implementpoly(node *func, rangetype range, mpfr_t *accur, int variablePrec
   gappaProof *proof;
   chain *assignments, *tempChain;
   chain **assignmentsPtr;
-  char resultnamebuf[80];
+  char resultnamebuf[800];
   int resultType;
 
   proof = NULL;
@@ -6051,7 +6051,7 @@ node *implementpoly(node *func, rangetype range, mpfr_t *accur, int variablePrec
     proof = (gappaProof *) safeCalloc(1,sizeof(gappaProof));
     proof->variableName = (char *) safeCalloc(strlen(((variablename == NULL) ? "_x_" : variablename))+1,sizeof(char));
     strcpy(proof->variableName,((variablename == NULL) ? "_x_" : variablename));
-    sprintf(resultnamebuf,"%s_res",name);
+    snprintf(resultnamebuf,750,"%s_res",name);
     proof->resultName = (char *) safeCalloc(strlen(resultnamebuf)+1,sizeof(char));
     strcpy(proof->resultName,resultnamebuf);
     proof->variableType = variablePrecision;

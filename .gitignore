@@ -254,6 +254,10 @@ tests-lib/terfc
 tests-lib/terfc.sh
 tests-lib/terror
 tests-lib/terror.sh
+tests-lib/teuclidian_div
+tests-lib/teuclidian_div.sh
+tests-lib/teuclidian_mod
+tests-lib/teuclidian_mod.sh
 tests-lib/tevaluate_function_at_constant_expression
 tests-lib/tevaluate_function_at_constant_expression.sh
 tests-lib/tevaluate_function_at_point
@@ -278,6 +282,8 @@ tests-lib/tfpminimax
 tests-lib/tfpminimax.sh
 tests-lib/tfree_variable
 tests-lib/tfree_variable.sh
+tests-lib/tgcd
+tests-lib/tgcd.sh
 tests-lib/tget_autosimplify
 tests-lib/tget_autosimplify.sh
 tests-lib/tget_bounds_from_range
@@ -742,6 +748,7 @@ tests-tool/check027.sh
 tests-tool/check028.sh
 tests-tool/check029.sh
 tests-tool/check030.sh
+tests-tool/check031.sh
 tests-tool/foo.sol
 tests-tool/implementation.c
 tests-tool/implementation.gappa

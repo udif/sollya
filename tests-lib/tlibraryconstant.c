@@ -39,20 +39,9 @@ void stupid5(mpfr_t res, mp_prec_t prec) {
   return;
 }
 
-void stupid6(mpfr_t res, mp_prec_t prec) {
-  (void)prec; /* Avoiding "unused parameter" warning */
-  mpfr_set_ui(res, 0, GMP_RNDN);
-  return;
-}
-
-void stupid7(mpfr_t res, mp_prec_t prec) {
-  (void)prec; /* Avoiding "unused parameter" warning */
-  mpfr_set_ui(res, 0, GMP_RNDN);
-  return;
-}
 
 int main(void) {
-  sollya_obj_t f[15];
+  sollya_obj_t f[14];
   int i;
   void *ptr;
   char str[256];
@@ -126,33 +115,27 @@ int main(void) {
   sollya_lib_printf("%b (expecting a)\n", f[10]);
 
   /* Pointer to non-valid functions, together with NULL/illicit as second argument */
-  f[11] = sollya_lib_libraryconstant(NULL, (void (*)(mpfr_t, mp_prec_t)) (((char *) stupid6)+((int) 17)));
+  ptr = malloc(1);
+  f[11] = sollya_lib_libraryconstant(NULL, (void (*)(mpfr_t, mp_prec_t))(ptr));
   sollya_lib_sprintf(str, "%b", f[11]);
-  sollya_lib_sprintf(str2, "const_%p", (void (*)(mpfr_t, mp_prec_t)) (((char *) stupid6)+((int) 17)));
+  sollya_lib_sprintf(str2, "const_%p", ptr);
   if (strcmp(str, str2)==0) sollya_lib_printf("Testing NULL/invalid ptr combination: OK\n");
   else sollya_lib_printf("Testing NULL/invalid ptr combination: *NOT* OK: %b versus %s\n", f[11], str2);
 
-
-  f[12] = sollya_lib_libraryconstant(NULL, (void (*)(mpfr_t, mp_prec_t)) (((char *) stupid7)-((int) 17)));
+  f[12] = sollya_lib_libraryconstant("", (void (*)(mpfr_t, mp_prec_t))(&x));
   sollya_lib_sprintf(str, "%b", f[12]);
-  sollya_lib_sprintf(str2, "const_%p", (void (*)(mpfr_t, mp_prec_t)) (((char *) stupid7)-((int) 17)));
+  sollya_lib_sprintf(str2, "const_%p", &x);
   if (strcmp(str, str2)==0) sollya_lib_printf("Testing NULL/invalid ptr combination: OK\n");
   else sollya_lib_printf("Testing NULL/invalid ptr combination: *NOT* OK: %b versus %s\n", f[12], str2);
 
-  f[13] = sollya_lib_libraryconstant("", (void (*)(mpfr_t, mp_prec_t))(&x));
+  ptr = malloc(1);
+  f[13] = sollya_lib_libraryconstant("*]%", (void (*)(mpfr_t, mp_prec_t))(ptr));
   sollya_lib_sprintf(str, "%b", f[13]);
-  sollya_lib_sprintf(str2, "const_%p", &x);
+  sollya_lib_sprintf(str2, "const_%p", ptr);
   if (strcmp(str, str2)==0) sollya_lib_printf("Testing NULL/invalid ptr combination: OK\n");
   else sollya_lib_printf("Testing NULL/invalid ptr combination: *NOT* OK: %b versus %s\n", f[13], str2);
 
-  ptr = malloc(1);
-  f[14] = sollya_lib_libraryconstant("*]%", (void (*)(mpfr_t, mp_prec_t))(ptr));
-  sollya_lib_sprintf(str, "%b", f[14]);
-  sollya_lib_sprintf(str2, "const_%p", ptr);
-  if (strcmp(str, str2)==0) sollya_lib_printf("Testing NULL/invalid ptr combination: OK\n");
-  else sollya_lib_printf("Testing NULL/invalid ptr combination: *NOT* OK: %b versus %s\n", f[14], str2);
-
-  for(i=0;i<=14;i++) sollya_lib_clear_obj(f[i]);
+  for(i=0;i<=13;i++) sollya_lib_clear_obj(f[i]);
   free(ptr);
   mpfr_clear(x);
   mpfr_clear(y);

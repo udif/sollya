@@ -2753,8 +2753,8 @@ void uncertifiedInfnorm(mpfr_t result, mpfr_t *x_result, node *f, mpfr_t a, mpfr
   mpfr_init2(y3, prec);
 
   mpfr_init2(ystar, prec);
-  mpfr_init2(y1diff, prec);
-  mpfr_init2(y3diff, prec);
+  mpfr_init2(y1diff, 5);  /* Only the sign of this variable is required */
+  mpfr_init2(y3diff, 5);  /* Only the sign of this variable is required */
   mpfr_init2(xstar, prec_bound);
 
   mpfr_init2(max, prec);
@@ -3232,7 +3232,7 @@ void evaluateConstantExpressionToSharpInterval(sollya_mpfi_t y, node *func) {
 }
 
 void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_prec_t prec) {
-  node *deriv, *temp, *temp2, *numerator, *denominator, *f;
+  node *deriv, *temp2, *numerator, *denominator, *f;
   rangetype myrange;
   node *myderiv;
 
@@ -3240,19 +3240,28 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
     evaluateRangeFunctionFast(yrange,func,NULL,xrange,prec);
     return;
   }
-  
-  temp = differentiate(func);
-  deriv = horner(temp);
 
-  if ((accessThruMemRef(func)->nodeType == POW) &&
-      (accessThruMemRef(accessThruMemRef(func)->child1)->nodeType == VARIABLE) &&
-      (accessThruMemRef(accessThruMemRef(func)->child2)->nodeType == CONSTANT) &&
-      mpfr_zero_p(*(accessThruMemRef(accessThruMemRef(func)->child2)->value))) {
-    temp2 = copyTree(func);
-  } else {
-    temp2 = horner(func);
+  if (mpfr_equal_p(*(xrange.a),*(xrange.b))) {
+    evaluateRangeFunctionFast(yrange,func,NULL,xrange,prec);
+    return;
   }
 
+  if ((!(mpfr_nan_p(*(xrange.a)) ||
+	 mpfr_inf_p(*(xrange.a)) ||
+	 mpfr_zero_p(*(xrange.a)) ||
+	 mpfr_nan_p(*(xrange.b)) ||
+	 mpfr_inf_p(*(xrange.b)) ||
+	 mpfr_zero_p(*(xrange.b)))) &&
+      ((mpfr_get_exp(*(xrange.a)) == mpfr_get_exp(*(xrange.b))) &&
+       (mpfr_sgn(*(xrange.a)) == mpfr_sgn(*(xrange.b)))
+       )) {
+    evaluateRangeFunctionFast(yrange,func,NULL,xrange,prec);
+    return;
+  }
+  
+  deriv = differentiate(func);
+  temp2 = copyTree(func);
+  
   f = NULL;
 
   if (getNumeratorDenominator(&numerator,&denominator,temp2)) {
@@ -3275,7 +3284,6 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
           free_memory(numerator);
           free_memory(denominator);
           free_memory(deriv);
-          free_memory(temp);
           free_memory(temp2);
           return;
         } else {
@@ -3299,7 +3307,6 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
           free_memory(numerator);
           free_memory(denominator);
           free_memory(deriv);
-          free_memory(temp);
           free_memory(temp2);
           return;
         } else {
@@ -3313,7 +3320,6 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
             free_memory(numerator);
             free_memory(denominator);
             free_memory(deriv);
-            free_memory(temp);
             free_memory(temp2);
             return;
           } else {
@@ -3337,7 +3343,6 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
 
   evaluateRangeFunctionFast(yrange,f,deriv,xrange,prec);
   free_memory(deriv);
-  free_memory(temp);
   free_memory(temp2);
   free_memory(f);
 }
@@ -5181,7 +5186,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariateImpreciseArg(m
     sollya_mpfi_interv_si_2exp(*X, -1, cutoffX, 1, cutoffX);
     break;
   }
-  Y = chooseAndInitMpfiPtr(&v_X, mpfr_get_prec(y) + 8);
+  Y = chooseAndInitMpfiPtr(&v_Y, mpfr_get_prec(y) + 8);
   switch (f->nodeType) {
   case UNARY_BASE_FUNC:
     if (f->baseFun->faithEvaluationOptimizedSupported) f->baseFun->interval_eval(*Y, *X);
@@ -6490,14 +6495,14 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
 	 hook evaluation, it makes sense to increase the precision
 	 only in very small steps but not eternally 
       */
-      p += 7;
+      p = p + (7 + numberLazyHookUsed + ((numberLazyHookUsed * numberLazyHookUsed) >> 4)) + (p >> 6);
       precisionIncreased = 1;
       numberLazyHookUsed++;
       if (numberLazyHookUsed < 2) {
 	lazyStartPrec = p;
       }
-      if (numberLazyHookUsed > 100) {
-	if ((p > (lazyStartPrec + ((lazyStartPrec >> 2) + 1))) || (numberLazyHookUsed > 10000)) {
+      if (numberLazyHookUsed > 15) {
+	if ((p > (lazyStartPrec + ((lazyStartPrec >> 2) + 1))) || (numberLazyHookUsed > 1000)) {
 	  forceNoLazyHooks = 1;
 	}
       }

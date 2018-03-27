@@ -21,7 +21,7 @@
 &nbsp;&nbsp;&nbsp;&gt; NaN == NaN;<br>
 &nbsp;&nbsp;&nbsp;false<br>
 &nbsp;&nbsp;&nbsp;&gt; NaN != NaN;<br>
-&nbsp;&nbsp;&nbsp;false<br>
+&nbsp;&nbsp;&nbsp;true<br>
 &nbsp;&nbsp;&nbsp;&gt; X = "Vive la Republique!";<br>
 &nbsp;&nbsp;&nbsp;&gt; !(X == X);<br>
 &nbsp;&nbsp;&nbsp;false<br>

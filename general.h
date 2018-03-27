@@ -126,14 +126,7 @@ extern int noRoundingWarnings;
 extern int hopitalrecursions;
 extern int eliminatePromptBackup;
 extern int libraryMode;
-extern chain *readStack;
-extern chain *readStackTemp;
-extern chain *readStack2;
 extern void *scanner;
-extern char *newReadFilename;
-extern char *newReadFilenameTemp;
-extern FILE **tempFDPtr;
-extern FILE *temp_fd;
 extern node *temp_node;
 extern mpfr_t *mpfr_temp;
 extern mpfr_t *mpfr_temp2;
@@ -292,6 +285,7 @@ void readManipulate();
 void parserFlushInput();
 void enterExternalCode();
 void leaveExternalCode();
+char *getGnuplotName();
 
 /* Compatibility macros */
 

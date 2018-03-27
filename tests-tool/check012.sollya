@@ -284,3 +284,16 @@ print("=============== Test number 241 ================");
 /* Non-regression test for bug #16164 */
 verbosity=0!;
 fpminimax(erf(-24 + x),[|0|],[|double|],[1b-1075;8],default,default,default);
+
+restart;
+print("=============== Test number 242 ================");
+/* Commit ce762ff introduced a regression, patched with commit 51a3907. This is a non-regression test for that. */
+prec = 65!;
+f = x - sin(x);
+res1 = f([-1b-10;1b-10]);
+res2 = evaluate(f,[-1b-10;1b-10]);
+res1 == res2;
+inf(res1) < round(f(-1b-10), 100, RU);
+inf(res1) > round(f(-1b-10), 40, RD);
+sup(res1) < round(f(1b-10), 40, RU);
+sup(res1) > round(f(1b-10), 100, RD);

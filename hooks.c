@@ -60,13 +60,400 @@
 #include "hooks.h"
 #include "expression.h"
 
-static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t prec) {
+#define STURM_MAX_DEGREE          (1000)
+#define DESCARTES_RULE_MAX_DEGREE (16000)
+
+static inline int evaluateSignAtPoint(int *sign, node *f, mpfr_t c) {
+  node *g, *h;
+  int res, s;
+
+  h = addMemRef(makeConstant(c));
+  tryRepresentAsPolynomial(h);
+  g = substitute(f, h);
+  free_memory(h);
+
+  res = evaluateSign(&s, g);
+  
+  free_memory(g);
+  if (res) {
+    *sign = s;
+  }
+
+  return res;
+}
+
+
+/* Basic check if the polynomial f has a strictly positive zero */
+static inline int descartesRuleCoefficients(int *hasZero, node **coefficients, int n) {
+  int currSign, changes, i, s;
+
+  for (i=n-1;i>0;i--) {
+    if (coefficients[i] != NULL) {
+      break;
+    }
+  }
+  if (coefficients[i] == NULL) return 0;
+  for (;i>0;i--) {
+    if (coefficients[i] != NULL) {
+      if (!evaluateSign(&s, coefficients[i])) return 0;
+      if (s != 0) {
+	break;
+      }
+    }
+  }
+  currSign = s;
+  changes = 0;
+  for (i--;i>=0;i--) {
+    if (coefficients[i] != NULL) {
+      if (!evaluateSign(&s, coefficients[i])) return 0;
+    } else {
+      s = 0;
+    }
+    if (s != 0) {
+      if (s!=currSign) {
+	changes++;
+      }
+      currSign = s;
+    }
+  }
+  if (changes == 0) {
+    *hasZero = 0;
+    return 1;
+  }
+  if ((changes & 1) == 0) {
+    return 0;
+  }
+  *hasZero = 1;
+  return 1;
+}
+
+/* Basic check if the polynomial f has a zero on the interval [0;c] */
+static inline int descartesRuleBasic(int *hasZero, node *f, mpfr_t c) {
+  mp_prec_t p;
+  sollya_mpfi_t x, y;
+  mpfr_t t;
+  int deg;
+  node **coefficients;
+  node **rev_coefficients;
+  node *tt, *q, *g;
+  int resA, hasZerosA, i;
+  int s;
+  
+  p = mpfr_get_prec(c);
+  mpfr_init2(t, p);
+  mpfr_set_si(t, 0, GMP_RNDN);
+  sollya_mpfi_init2(x, p);
+  sollya_mpfi_init2(y, ((p > ((mp_prec_t) 100)) ? p : ((mp_prec_t) 100)));
+  sollya_mpfi_interv_fr(x, t, c);
+  evaluateInterval(y, f, NULL, x);
+  if (sollya_mpfi_has_nan(y) ||
+      sollya_mpfi_has_infinity(y)) {
+    sollya_mpfi_clear(x);
+    mpfr_clear(t);
+    return 0;
+  }
+  if (!sollya_mpfi_has_zero(y)) {
+    sollya_mpfi_clear(x);
+    mpfr_clear(t);
+    *hasZero = 0;
+    return 1;
+  } 
+  sollya_mpfi_set_si(x, 0);
+  evaluateInterval(y, f, NULL, x);
+  if (sollya_mpfi_has_nan(y) ||
+      sollya_mpfi_has_infinity(y)) {
+    sollya_mpfi_clear(x);
+    mpfr_clear(t);
+    return 0;
+  }
+  if (sollya_mpfi_is_zero(y)) {
+    sollya_mpfi_clear(x);
+    mpfr_clear(t);
+    *hasZero = 1;
+    return 1;
+  }
+  if (sollya_mpfi_has_zero(y)) {
+    if (evaluateSignAtPoint(&s, f, t)) {
+      if (s == 0) {
+	sollya_mpfi_clear(x);
+	mpfr_clear(t);
+	*hasZero = 1;
+	return 1;
+      }
+    }
+  }
+  sollya_mpfi_interv_fr(x, c, c);
+  evaluateInterval(y, f, NULL, x);
+  if (sollya_mpfi_has_nan(y) ||
+      sollya_mpfi_has_infinity(y)) {
+    sollya_mpfi_clear(x);
+    mpfr_clear(t);
+    return 0;
+  }
+  if (sollya_mpfi_is_zero(y)) {
+    sollya_mpfi_clear(x);
+    mpfr_clear(t);
+    *hasZero = 1;
+    return 1;
+  }
+  if (sollya_mpfi_has_zero(y)) {
+    if (evaluateSignAtPoint(&s, f, c)) {
+      if (s == 0) {
+	sollya_mpfi_clear(x);
+	mpfr_clear(t);
+	*hasZero = 1;
+	return 1;
+      }
+    }
+  }
+  sollya_mpfi_clear(x);
+  mpfr_clear(t);
+
+  getCoefficients(&deg, &coefficients, f);
+  if (deg < 0) {
+    return 0;
+  }
+  deg++;
+  if (deg <= 0) {
+    return 0;
+  }
+
+  resA = descartesRuleCoefficients(&hasZerosA, coefficients, deg);
+
+  if (!resA) {
+    rev_coefficients = safeCalloc(deg, sizeof(node *));
+    for (i=0;i<deg;i++) {
+      if (coefficients[(deg-1)-i] != NULL) {
+	rev_coefficients[i] = copyTree(coefficients[(deg-1)-i]);
+      } else {
+	rev_coefficients[i] = makeConstantInt(0);
+      }
+    }
+    q = makePolynomialConstantExpressions(rev_coefficients, deg-1);
+    for (i=0;i<deg;i++) {
+      free_memory(rev_coefficients[i]);
+    }
+    safeFree(rev_coefficients);
+
+    tt = addMemRef(makeAdd(makeVariable(), makeDiv(makeConstantInt(1), makeConstant(c))));
+    tryRepresentAsPolynomial(tt);
+    g = substitute(q, tt);
+    free_memory(tt);
+    free_memory(q); 
+
+    mpfr_init2(t, 12);
+    mpfr_set_si(t, 0, GMP_RNDN);
+    if (evaluateSignAtPoint(&s, g, t)) {
+      if (s == 0) {
+	mpfr_clear(t);
+	free_memory(g);
+	*hasZero = 1;
+	return 1;
+      } else {
+	for (i=0;i<deg;i++) {
+	  if (coefficients[i] != NULL) {
+	    free_memory(coefficients[i]);
+	  }
+	}
+	safeFree(coefficients);
+	getCoefficients(&deg, &coefficients, g);
+ 	
+	if (deg < 0) {
+	  return 0;
+	}
+	deg++;
+	if (deg <= 0) {
+	  return 0;
+	}
+ 
+	resA = descartesRuleCoefficients(&hasZerosA, coefficients, deg);
+       
+      }
+    }
+    mpfr_clear(t);
+    free_memory(g);
+  }
+  
+  for (i=0;i<deg;i++) {
+    if (coefficients[i] != NULL) {
+      free_memory(coefficients[i]);
+    }
+  }
+  safeFree(coefficients);
+  if (resA) {
+    *hasZero = hasZerosA;
+  }
+  
+  return resA;
+}
+
+/* Determine if the polynomial f has a zero on the interval [0;c] */
+static inline int descartesRuleInner(int *hasZero, node *f, mpfr_t c) {
+  int resA, hasZeroA;
+  int n, hasZeroTmp;
+  mpfr_t a, b, h, hh;
+  mp_prec_t p;
+  node *g, *t;
+  int deg;
+
+  resA = descartesRuleBasic(&hasZeroA, f, c);
+  if (resA) {
+    *hasZero = hasZeroA;
+    return 1;
+  }
+
+  deg = getDegreeSilent(f);
+  if (deg < 0) return 0;
+  if (deg > DESCARTES_RULE_MAX_DEGREE) return 0;
+
+  n = deg * 2;
+  p = mpfr_get_prec(c);
+  mpfr_init2(a, p);
+  mpfr_init2(b, p);
+  mpfr_init2(h, p);
+  mpfr_init2(hh, p);
+  mpfr_div_si(h, c, n, GMP_RNDU);
+  mpfr_set_si(a, 0, GMP_RNDN);
+  mpfr_set(b, h, GMP_RNDN);
+  hasZeroTmp = 0;
+  while ((mpfr_cmp(a, c) < 0) && (!hasZeroTmp)) {
+    if (mpfr_cmp(b, c) > 0) {
+      mpfr_set(b, c, GMP_RNDN);
+    }
+    mpfr_sub(hh, b, a, GMP_RNDU);
+    t = addMemRef(makeAdd(makeVariable(), makeConstant(a)));
+    tryRepresentAsPolynomial(t);
+    g = substitute(f, t);
+    free_memory(t);
+    resA = descartesRuleBasic(&hasZeroA, g, hh);
+    free_memory(g);
+    if (!resA) {
+      mpfr_clear(hh);
+      mpfr_clear(h);
+      mpfr_clear(b);
+      mpfr_clear(a);
+      return 0;
+    }
+    hasZeroTmp = hasZeroTmp || hasZeroA;
+    mpfr_set(a, b, GMP_RNDN);
+    mpfr_add(b, b, h, GMP_RNDU);
+  }
+  mpfr_clear(hh);
+  mpfr_clear(h);
+  mpfr_clear(b);
+  mpfr_clear(a);
+
+  *hasZero = hasZeroTmp;
+  return 1;
+}
+
+static inline int descartesRule(int *hasZero, node *f, sollya_mpfi_t dom) {
+  mp_prec_t p;
+  mpfr_t a, b;
+  sollya_mpfi_t domA, domB;
+  int res, resA, resB, hasZeroA, hasZeroB;
+  node *g, *h;
+  int deg;
+  
+  if (sollya_mpfi_has_nan(dom)) return 0;
+  if (sollya_mpfi_has_infinity(dom)) return 0;
+
+  deg = getDegreeSilent(f);
+  if (deg < 0) return 0;
+  if (deg > DESCARTES_RULE_MAX_DEGREE) return 0;
+  
+  if (sollya_mpfi_has_zero_inside(dom)) {
+    p = sollya_mpfi_get_prec(dom);
+    mpfr_init2(a, p);
+    mpfr_init2(b, p);
+    sollya_mpfi_init2(domA, p);
+    sollya_mpfi_init2(domB, p);
+    sollya_mpfi_get_left(a, dom);
+    mpfr_set_si(b, 0, GMP_RNDN);
+    sollya_mpfi_interv_fr(domA, a, b);
+    sollya_mpfi_get_right(b, dom);
+    mpfr_set_si(a, 0, GMP_RNDN);
+    sollya_mpfi_interv_fr(domB, a, b);
+    resB = descartesRule(&hasZeroB, f, domB);
+    if (resB) {
+      resA = descartesRule(&hasZeroA, f, domA);
+    } else {
+      resA = 0;
+    }
+    if (resA && resB) {
+      *hasZero = hasZeroA || hasZeroB;
+      res = 1;
+    } else {
+      res = 0;
+    }
+    sollya_mpfi_clear(domB);
+    sollya_mpfi_clear(domA);
+    mpfr_clear(b);
+    mpfr_clear(a);
+    return res;
+  }
+
+  if (sollya_mpfi_has_negative_numbers(dom)) {
+    p = sollya_mpfi_get_prec(dom);
+    sollya_mpfi_init2(domA, p);
+    sollya_mpfi_neg(domA, dom);
+    h = addMemRef(makeNeg(makeVariable()));
+    tryRepresentAsPolynomial(h);
+    g = substitute(f, h);
+    free_memory(h);
+    resA = descartesRule(&hasZeroA, g, domA);
+    if (resA) {
+      *hasZero = hasZeroA;
+    }
+    free_memory(g);
+    sollya_mpfi_clear(domA);
+    return resA;
+  }
+
+  if (!sollya_mpfi_has_negative_numbers(dom)) {
+    if (sollya_mpfi_has_zero(dom)) {
+      p = sollya_mpfi_get_prec(dom);
+      mpfr_init2(b, p);
+      sollya_mpfi_get_right(b, dom);
+      resA = descartesRuleInner(&hasZeroA, f, b);
+      if (resA) {
+	*hasZero = hasZeroA;
+      }
+      mpfr_clear(b);
+      return resA;
+    } else {
+      p = sollya_mpfi_get_prec(dom);
+      mpfr_init2(a, p);
+      mpfr_init2(b, p);
+      sollya_mpfi_get_left(a, dom);
+      sollya_mpfi_get_right(b, dom);
+      mpfr_sub(b, b, a, GMP_RNDU);
+      h = addMemRef(makeAdd(makeVariable(), makeConstant(a)));
+      tryRepresentAsPolynomial(h);
+      g = substitute(f, h);
+      free_memory(h);
+      resA = descartesRuleInner(&hasZeroA, g, b);
+      if (resA) {
+	*hasZero = hasZeroA;
+      }      
+      free_memory(g);
+      mpfr_clear(b);
+      mpfr_clear(a);
+      return resA;
+    }
+  }
+  
+  return 0;
+}
+
+static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t prec, int lazy) {
   mpfr_t a, b, h, t, s;
   sollya_mpfi_t d, y, dd, yy;
   mp_prec_t p;
   int okay, found;
   int deg;
   int pt;
+  int desc;
 
   p = sollya_mpfi_get_prec(dom);
   if (prec > p) p = prec;
@@ -139,7 +526,22 @@ static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t pr
   mpfr_clear(a);
   if (okay) return 1;
   if (found) return 1;
-  
+
+  if (descartesRule(&desc, f, dom)) {
+    if (desc) {
+      mpfr_set_si(res, 1, GMP_RNDN);
+    } else {
+      mpfr_set_si(res, 0, GMP_RNDN);
+    }
+    return 1;
+  }
+
+  deg = getDegreeSilent(f);
+  if (deg < 0) return 0;
+  if (deg > STURM_MAX_DEGREE) return 0;
+
+  if (lazy) return 0;
+
   return getNrRoots(res, f, dom, 3 * prec, 1);
 }
 
@@ -522,7 +924,7 @@ poly_eval_hook_t *createPolyEvalHook(int degree, mpfr_t *coeffs, sollya_mpfi_t d
       } else {
 	/* We still do not know */
 	mpfr_init2(nbRoots, 8 * sizeof(int) + 5);
-	if (hookRoots(nbRoots, derivPoly, X, maxPrec)) {
+	if (hookRoots(nbRoots, derivPoly, X, maxPrec, 0)) {
 	  if (mpfr_zero_p(nbRoots)) {
 	    /* We surely know that there is no root of the derivative polynomial in the domain */
 	    newPolyEvalHook->polynomialIsMonotone = 1; 
@@ -566,7 +968,7 @@ poly_eval_hook_t *createPolyEvalHook(int degree, mpfr_t *coeffs, sollya_mpfi_t d
 	    sollya_mpfi_has_infinity(Y) ||
 	    sollya_mpfi_has_zero(Y)) {
 	  mpfr_init2(nbRoots, 8 * sizeof(int) + 5);
-	  if (hookRoots(nbRoots, poly, X, maxPrec)) {
+	  if (hookRoots(nbRoots, poly, X, maxPrec, 1)) {
 	    if (mpfr_number_p(nbRoots) && (!mpfr_zero_p(nbRoots))) {
 	      newPolyEvalHook->polynomialHasZero = 1; 
 	    }

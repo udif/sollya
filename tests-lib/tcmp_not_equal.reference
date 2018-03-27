@@ -22,10 +22,10 @@ The test will rely on pure FP evaluation.
 0 != sin((pi) / 3) - sqrt(3) / 2 returns false
 
 Warning: the following test involves a NaN
-1 != log(-17) returns false
+1 != log(-17) returns true
 
 Warning: the following test involves a NaN
-log(-17) != 1 returns false
+log(-17) != 1 returns true
 
 The test will rely on pure FP evaluation.
 1 != tan((pi) / 2)^2 returns true
@@ -57,9 +57,9 @@ error != error returns false
 
 NaN != error returns false
 
-NaN != NaN returns false
+NaN != NaN returns true
 
-NaN != 1 returns false
+NaN != 1 returns true
 
 2 + _x_ != _x_ + 2 returns false
 
@@ -95,10 +95,10 @@ The test will rely on pure FP evaluation.
 0 != sin((pi) / 3) - sqrt(3) / 2 returns false
 
 Warning: the following test involves a NaN
-1 != log(-17) returns false
+1 != log(-17) returns true
 
 Warning: the following test involves a NaN
-log(-17) != 1 returns false
+log(-17) != 1 returns true
 
 The test will rely on pure FP evaluation.
 1 != tan((pi) / 2)^2 returns true
@@ -130,9 +130,9 @@ error != error returns false
 
 NaN != error returns false
 
-NaN != NaN returns false
+NaN != NaN returns true
 
-NaN != 1 returns false
+NaN != 1 returns true
 
 2 + x != x + 2 returns true
 

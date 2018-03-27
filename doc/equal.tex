@@ -15,27 +15,28 @@ Parameters:
 \noindent Description: \begin{itemize}
 
 \item The test \emph{expr1} \textbf{$==$} \emph{expr2} returns \textbf{true} when \emph{expr1} and \emph{expr2} are
-   syntactically equal and different from \textbf{error} and @NaN@. Conversely if \emph{expr1}
-   and \emph{expr2} are objects that are mathematically different and \sollya manages
-   to figure it out, the test returns \textbf{false}. In between these two cases, there
-   is the grey zone of expressions that are not syntactically equal but are
-   mathematically equal. In such a case, \sollya normally tries to determine if
-   the expressions are mathematically equal and if it manages to prove it, it
-   returns \textbf{true}, without a warning. In the case when \emph{expr1} and \emph{expr2} are
-   two constant expressions, \sollya will in particular try to evaluate their
-   difference: in the case when the difference is 0 or is so small that \sollya
-   does not manage to obtain a faithful rounding of the real value, it will
-   return \textbf{true} (with a warning if it has not been possible to actually prove
-   that the real value is 0). In any other case, when both expressions are not
-   syntactically equal and \sollya has not been able to prove that they are
-   mathematically equal, it returns \textbf{false}.
+   syntactically equal and different from \textbf{error}, @NaN@ and [@NaN@, @NaN].
+   Conversely if \emph{expr1} and \emph{expr2} are objects that are mathematically
+   different and \sollya manages to figure it out, the test returns \textbf{false}.
+   In between these two cases, there is the grey zone of expressions that are
+   not syntactically equal but are mathematically equal. In such a case,
+   \sollya normally tries to determine if the expressions are mathematically
+   equal and if it manages to prove it, it returns \textbf{true}, without a warning. In
+   the case when \emph{expr1} and \emph{expr2} are two constant expressions, \sollya will
+   in particular try to evaluate their difference: in the case when the
+   difference is 0 or is so small that \sollya does not manage to obtain a
+   faithful rounding of the real value, it will return \textbf{true} (with a warning if
+   it has not been possible to actually prove that the real value is 0). In any
+   other case, when both expressions are not syntactically equal and \sollya
+   has not been able to prove that they are mathematically equal, it
+   returns \textbf{false}.
 
 \item The level of simplifications performed by \sollya to determine if
    expressions are mathematically equal depends on the value of \textbf{autosimplify}.
    If it is \textbf{off}, no formal simplification is performed, hence expression trees
    as simple as x+1 and 1+x will be considered not equal. Conversely, if
-   \textbf{autosimplify} is set to \textbf{on}, polynomial subexpressions that are mathematically
-   equal will in general be recognized as being equal.
+   \textbf{autosimplify} is set to \textbf{on}, polynomial subexpressions that are
+   mathematically equal will in general be recognized as being equal.
 
 \item The user should always keep in mind that a litteral constant written in
    decimal arithmetic (such as 0.1 for instance) is not considered as an exact
@@ -51,14 +52,14 @@ Parameters:
    decimal constants as integer fractions (e.g., 0.1 represented by the constant
    expression 1/10).
 
-\item Notice that @NaN@ and \textbf{error} share the property that they both compare equal
-   and different to anything, i.e., if the variable \emph{a} contains @NaN@ or \textbf{error}
-   and whatever the content of variable \emph{b} is, the tests \emph{a} \textbf{$==$} \emph{b} and
-   \emph{a} \textbf{!$=$} \emph{b} both return \textbf{false}. The standard way of testing if \emph{a} contains
-   @NaN@ or \textbf{error} is indeed to check if \emph{a} \textbf{$==$} \emph{a} returns false. In such a
-   case, it is however impossible to determine what is the actual value of \emph{a}
-   amongst both possibilities using only \textbf{$==$} or \textbf{!$=$}. The standard way to
-   discriminate this situation is to use the match ... with ... construct.
+\item Notice that @NaN@, [@NaN, @NaN@] and \textbf{error} share the property that they
+   compare not equal to anything, including themselves. This means if a variable
+   \emph{a} contains @NaN@, [@NaN, @NaN@] or \textbf{error} and whatever the content of
+   variable \emph{b} is, the test \emph{a} \textbf{$==$} \emph{b} returns \textbf{false}. The standard way of
+   testing if \emph{a} contains @NaN@, [@NaN@, @NaN@] or \textbf{error} is indeed to check if
+   \emph{a} \textbf{$==$} \emph{a} returns false. \textbf{error} can be distinguished from @NaN@ and
+   [@NaN@, @NaN@] using the \textbf{!$=$} operator. In order to distinguish @NaN@ from
+   [@NaN@, @NaN@], a match ... with ... construct must be used.
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
@@ -138,7 +139,11 @@ false
 > @NaN@ == @NaN@;
 false
 > @NaN@ != @NaN@;
+true
+> [@NaN@,@NaN@] == [@NaN@,@NaN@];
 false
+> [@NaN@,@NaN@] != [@NaN@,@NaN@];
+true
 > error == @NaN@;
 false
 > error != @NaN@;
@@ -146,13 +151,21 @@ false
 > a = error;
 > match a with
    @NaN@ : ("a contains @NaN@")
+   [@NaN@, @NaN@] : ("a contains [@NaN@, @NaN@]")
    default:("a contains something else");
 error
 > a = @NaN@;
 > match a with
    @NaN@ : ("a contains @NaN@")
+   [@NaN@, @NaN@] : ("a contains [@NaN@, @NaN@]")
    default:("a contains something else");
 a contains @NaN@
+> a = [@NaN@, @NaN@];
+> match a with
+   @NaN@ : ("a contains @NaN@")
+   [@NaN@, @NaN@] : ("a contains [@NaN@, @NaN@]")
+   default:("a contains something else");
+a contains [@NaN@, @NaN@]
 \end{Verbatim}
 \end{minipage}\end{center}
 See also: \textbf{!$=$} (\ref{labneq}), \textbf{$>$} (\ref{labgt}), \textbf{$>=$} (\ref{labge}), \textbf{$<=$} (\ref{lable}), \textbf{$<$} (\ref{lablt}), \textbf{in} (\ref{labin}), \textbf{!} (\ref{labnot}), \textbf{$\&\&$} (\ref{laband}), \textbf{$||$} (\ref{labor}), \textbf{error} (\ref{laberror}), \textbf{prec} (\ref{labprec}), \textbf{autosimplify} (\ref{labautosimplify})

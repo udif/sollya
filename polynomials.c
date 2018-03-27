@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2014-2016 by
+  Copyright 2014-2018 by
 
   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
   Sorbonne Universités
@@ -114,6 +114,7 @@ struct __constant_struct_t {
   boolean_result_cache_t isZero;
   boolean_result_cache_t isOne;
   boolean_result_cache_t isNonNegativeInteger;
+  boolean_result_cache_t isInteger;
   boolean_result_cache_t isPositive;
   boolean_result_cache_t isDyadic;
   boolean_result_cache_t isRational;
@@ -136,10 +137,18 @@ struct __sparse_polynomial_struct_t {
   constant_t *monomialDegrees;
 };
 
-#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_MONOMIAL_COUNT  ((unsigned int) ((((uint64_t) 1u) << 16) - ((uint64_t) 1u)))
-#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_DEGREE          ((int) ((((int64_t) 1) << 18) - ((int64_t) 1)))
-#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_INTEGER_BOUND   ((mp_bitcnt_t) ((((uint64_t) 1u) << 15) - ((uint64_t) 1u)))
-#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_TRIALS              (4)
+#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_MONOMIAL_COUNT              ((unsigned int) ((((uint64_t) 1u) << 16) - ((uint64_t) 1u)))
+#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_DEGREE                      ((int) ((((int64_t) 1) << 18) - ((int64_t) 1)))
+#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_INTEGER_BOUND               ((mp_bitcnt_t) ((((uint64_t) 1u) << 15) - ((uint64_t) 1u)))
+#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_TRIALS                          (4)
+
+#define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_MONOMIAL_COUNT              ((unsigned int) 64)
+#define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_DEGREE                      ((unsigned int) 64)
+#define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_SPARSITY                    (0.25)
+#define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_KARATSUBA_MIN_DEGREE            ((unsigned int) 64)
+#define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_RATIONAL_MIN_DEGREE             ((unsigned int) 64)
+#define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_INTEGER_MIN_DEGREE              ((unsigned int) 1024)
+
 
 typedef enum __polynomial_type_enum_t polynomial_type_t;
 enum __polynomial_type_enum_t {
@@ -2013,6 +2022,7 @@ static inline constant_t constantFromInt(int c) {
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
   res->isRational.cached = 0;
+  res->isInteger.cached = 0;
   res->type = INTEGER;
   res->value.integer = c;
   res->hash.hasHash = 0;
@@ -2054,6 +2064,7 @@ static inline constant_t constantFromMpfr(mpfr_t c) {
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
   res->isRational.cached = 0;
+  res->isInteger.cached = 0;
   res->hash.hasHash = 0;
   res->type = MPFR;
   mpfr_init2(res->value.mpfr, mpfr_get_needed_prec(c));
@@ -2136,6 +2147,7 @@ static inline constant_t constantFromScaledMpq(mp_exp_t e, mpq_t c) {
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
   res->isRational.cached = 0;
+  res->isInteger.cached = 0;
   res->type = SCALEDMPQ;
   res->value.scaledMpq.expo = expo;
   res->hash.hasHash = 0;
@@ -2319,6 +2331,7 @@ static inline constant_t constantFromExpression(node *c) {
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
   res->isRational.cached = 0;
+  res->isInteger.cached = 0;
   res->type = EXPRESSION;
   res->value.expr = simplified;
   res->hash.hasHash = 0;
@@ -2354,6 +2367,7 @@ static inline int constantIsZero(constant_t a, int defVal) {
   if (a->isZero.cached) return a->isZero.res;
   if (a->isOne.cached && a->isOne.res) return 0;
   if (a->isPositive.cached && a->isPositive.res) return 0;
+  if (a->isInteger.cached && (!a->isInteger.res)) return 0;
   switch (a->type) {
   case INTEGER:
     a->isZero.cached = 1;
@@ -2401,6 +2415,8 @@ static inline int constantIsOne(constant_t a, int defVal) {
   if (a == NULL) return defVal;
   if (a->isOne.cached) return a->isOne.res;
   if (a->isZero.cached && a->isZero.res) return 0;
+  if (a->isInteger.cached && (!a->isInteger.res)) return 0;
+  if (a->isNonNegativeInteger.cached && (!a->isNonNegativeInteger.res)) return 0;
   switch (a->type) {
   case INTEGER:
     a->isOne.cached = 1;
@@ -2474,6 +2490,7 @@ static inline int constantIsNonNegativeInteger(constant_t a, int defVal) {
   if (a->isNonNegativeInteger.cached) return a->isNonNegativeInteger.res;
   if (a->isZero.cached && a->isZero.res) return 1;
   if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isInteger.cached && (!a->isInteger.res)) return 0;
   switch (a->type) {
   case INTEGER:
     a->isNonNegativeInteger.cached = 1;
@@ -2526,9 +2543,66 @@ static inline int constantIsNonNegativeInteger(constant_t a, int defVal) {
   return defVal;
 }
 
+static inline int constantIsInteger(constant_t a, int defVal) {
+  int s;
+  node *t, *d;
+
+  if (a == NULL) return defVal;
+  if (a->isInteger.cached) return a->isInteger.res;
+  if (a->isZero.cached && a->isZero.res) return 1;
+  if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isNonNegativeInteger.cached && a->isNonNegativeInteger.res) return 1; 
+  switch (a->type) {
+  case INTEGER:
+    a->isInteger.cached = 1;
+    a->isInteger.res = 1;
+    return a->isInteger.res;
+    break;
+  case EXPRESSION:
+    if (accessThruMemRef(a->value.expr)->nodeType == CONSTANT) {
+      if (!mpfr_number_p(*(accessThruMemRef(a->value.expr)->value))) return defVal;
+      a->isInteger.cached = 1;
+      a->isInteger.res = (mpfr_integer_p(*(accessThruMemRef(a->value.expr)->value)));
+      return a->isInteger.res;
+    }
+    t = addMemRef(makeSub(copyThing(a->value.expr),
+			  makeNearestInt(copyThing(a->value.expr))));
+    d = simplifyRationalErrorfree(t);
+    freeThing(t);
+    if (!evaluateSignFast(&s, d)) {
+      freeThing(d);
+      return defVal;
+    }
+    freeThing(d);
+    a->isInteger.cached = 1;
+    a->isInteger.res = (s == 0);
+    return a->isInteger.res;
+    break;
+  case MPFR:
+    if (!mpfr_number_p(a->value.mpfr)) return defVal;
+    a->isInteger.cached = 1;
+    a->isInteger.res = mpfr_integer_p(a->value.mpfr);
+    return a->isInteger.res;
+    break;
+  case SCALEDMPQ:
+    a->isInteger.cached = 1;
+    a->isInteger.res = scaledMpqIsInteger(a->value.scaledMpq.expo, 
+					  a->value.scaledMpq.significand);
+    return a->isInteger.res;
+    break;
+  }
+
+  return defVal;
+}
+
 static inline int constantIsDyadic(constant_t a, int defVal) {
   if (a == NULL) return defVal;
   if (a->isDyadic.cached) return a->isDyadic.res;
+  if (a->isRational.cached && (!a->isRational.res)) return 0;
+  if (a->isZero.cached && a->isZero.res) return 1;
+  if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isInteger.cached && a->isInteger.res) return 1;
+  if (a->isNonNegativeInteger.cached && a->isNonNegativeInteger.res) return 1;
   switch (a->type) {
   case INTEGER:
     a->isDyadic.cached = 1;
@@ -2563,6 +2637,11 @@ static inline int constantIsDyadic(constant_t a, int defVal) {
 static inline int constantIsRational(constant_t a, int defVal) {
   if (a == NULL) return defVal;
   if (a->isRational.cached) return a->isRational.res;
+  if (a->isDyadic.cached && a->isDyadic.res) return 1;
+  if (a->isZero.cached && a->isZero.res) return 1;
+  if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isInteger.cached && a->isInteger.res) return 1;
+  if (a->isNonNegativeInteger.cached && a->isNonNegativeInteger.res) return 1;
   switch (a->type) {
   case INTEGER:
     a->isRational.cached = 1;
@@ -4589,6 +4668,12 @@ static inline int sparsePolynomialCoefficientsAreRational(sparse_polynomial_t, i
 static inline sparse_polynomial_t sparsePolynomialPowUnsignedInt(sparse_polynomial_t, unsigned int);
 static inline constant_t sparsePolynomialGetIthCoefficientAsConstantIntIndex(sparse_polynomial_t, int);
 static inline int sparsePolynomialEvalMpz(mpz_t, sparse_polynomial_t, mpz_t);
+static inline sparse_polynomial_t sparsePolynomialMul(sparse_polynomial_t, sparse_polynomial_t);
+static inline int sparsePolynomialCoefficientsAreInteger(sparse_polynomial_t, int);
+static inline int __sparsePolynomialCoefficientIntegerBounds(mp_bitcnt_t *, sparse_polynomial_t);
+static inline int __sparsePolynomialEvalMpz(mpz_t, sparse_polynomial_t, mpz_t, mpz_t);
+static inline int __sparsePolynomialCoefficientDenominatorLcm(mpz_t, sparse_polynomial_t);
+
 
 static inline sparse_polynomial_t __sparsePolynomialAllocate() {
   return (sparse_polynomial_t) safeMalloc(sizeof(struct __sparse_polynomial_struct_t));
@@ -4629,16 +4714,21 @@ static inline void __sparsePolynomialAdjustDegree(sparse_polynomial_t p) {
 
 static inline int __sparsePolynomialAscendingDegrees(sparse_polynomial_t p, int defVal) {
   unsigned int i;
-  int ord;
+  int ord, sure;
  
   if (p == NULL) return defVal;
   if (p->monomialCount <= 1u) return 1;
+  sure = 1;
   for (i=1u;i<p->monomialCount;i++) {
     ord = constantIsGreater(p->monomialDegrees[i], p->monomialDegrees[i-1u], 19);
-    if (ord == 19) return defVal;
+    if (ord != !!ord) {
+      sure = 0;
+      ord = !!ord;
+    }
     if (!ord) return 0;
   }
-  return 1;
+  if (sure) return 1;
+  return defVal;
 }
 
 /* Given a array a of n constants, sorted in ascending order, find
@@ -5373,7 +5463,7 @@ static inline sparse_polynomial_t sparsePolynomialSub(sparse_polynomial_t p, spa
 static inline int sparsePolynomialEqual(sparse_polynomial_t p, sparse_polynomial_t q, int defVal) {
   unsigned int i;
   int monDegEqual, coeffEqual, degreeEqual;
-  int res;
+  int res, sure;
   sparse_polynomial_t d;
 
   if (p == NULL) return defVal;
@@ -5399,17 +5489,25 @@ static inline int sparsePolynomialEqual(sparse_polynomial_t p, sparse_polynomial
   }
   degreeEqual = constantIsEqual(p->deg, q->deg, 42);
   if (degreeEqual == 42) return defVal;
-  if (!degreeEqual) return 0;  
+  if (!degreeEqual) return 0;
+  sure = 1;
   for (i=0;i<p->monomialCount;i++) {
     monDegEqual = constantIsEqual(p->monomialDegrees[i], q->monomialDegrees[i], 42);
-    if (monDegEqual == 42) return defVal;
+    if (monDegEqual != !!monDegEqual) {
+      sure = 0;
+      monDegEqual = !!monDegEqual;
+    }
     if (!monDegEqual) return 0;
     coeffEqual = constantIsEqual(p->coeffs[i], q->coeffs[i], 42);
-    if (coeffEqual == 42) return defVal;
+    if (coeffEqual != !!coeffEqual) {
+      sure = 0;
+      coeffEqual = !!coeffEqual;
+    }
     if (!coeffEqual) return 0;
   }
 
-  return 1;
+  if (sure) return 1;
+  return defVal;
 }
 
 static inline int sparsePolynomialIsIdentity(sparse_polynomial_t p, int defVal) {
@@ -5524,6 +5622,1005 @@ static inline sparse_polynomial_t sparsePolynomialAddConstant(sparse_polynomial_
   return res;
 }
 
+static inline int __sparsePolynomialMulOptimizedKaratsubaCut(sparse_polynomial_t *rh, sparse_polynomial_t *rl, sparse_polynomial_t p, unsigned int d) {
+  constant_t dd;
+  sparse_polynomial_t resh, resl;
+  unsigned int i;
+  
+  /* Handle stupid input */
+  if (p == NULL) return 0;
+
+  /* Handle trivial input */
+  if (d == 0u) {
+    *rh = sparsePolynomialFromCopy(p);
+    *rl = sparsePolynomialFromIntConstant(0);
+    return 1;
+  }
+
+  /* Handle strange case when p has no monomials */
+  if (p->monomialCount == 0u) {
+    *rh = sparsePolynomialFromIntConstant(0);
+    *rl = sparsePolynomialFromIntConstant(0);
+    return 1;
+  }
+  
+  /* Represent d as a constant */
+  dd = constantFromUnsignedInt(d);
+
+  /* Handle trivial case when d is greater than the degree of p */
+  if (constantIsGreater(dd,p->deg,0)) {
+    *rh = sparsePolynomialFromIntConstant(0);
+    *rl = sparsePolynomialFromCopy(p);
+    constantFree(dd);
+    return 1;
+  }
+
+  /* Form polynomials */
+  resh = __sparsePolynomialAllocate();
+  resh->refCount = 1;
+  resh->hash.hasHash = 0;
+  resh->monomialCount = 0u;
+  resh->coeffs = (constant_t *) safeCalloc(p->monomialCount, sizeof(constant_t));
+  resh->monomialDegrees = (constant_t *) safeCalloc(p->monomialCount, sizeof(constant_t));
+  resl = __sparsePolynomialAllocate();
+  resl->refCount = 1;
+  resl->hash.hasHash = 0;
+  resl->monomialCount = 0u;
+  resl->coeffs = (constant_t *) safeCalloc(p->monomialCount, sizeof(constant_t));
+  resl->monomialDegrees = (constant_t *) safeCalloc(p->monomialCount, sizeof(constant_t));
+  for (i=0u;i<p->monomialCount;i++) {
+    if (constantIsGreater(p->monomialDegrees[i],dd,0)) {
+      resh->coeffs[resh->monomialCount] = constantFromCopy(p->coeffs[i]);
+      resh->monomialDegrees[resh->monomialCount] = constantSub(p->monomialDegrees[i],dd);
+      (resh->monomialCount)++;
+    } else {
+      resl->coeffs[resl->monomialCount] = constantFromCopy(p->coeffs[i]);
+      resl->monomialDegrees[resl->monomialCount] = constantFromCopy(p->monomialDegrees[i]);
+      (resl->monomialCount)++;
+    }
+  }
+  if (resh->monomialCount == 0u) {
+    resh->coeffs[resh->monomialCount] = constantFromInt(0);
+    resh->monomialDegrees[resh->monomialCount] = constantFromInt(0);
+    (resh->monomialCount)++;
+  }
+  if (resl->monomialCount == 0u) {
+    resl->coeffs[resl->monomialCount] = constantFromInt(0);
+    resl->monomialDegrees[resl->monomialCount] = constantFromInt(0);
+    (resl->monomialCount)++;
+  }  
+  resh->deg = constantFromCopy(resh->monomialDegrees[resh->monomialCount - 1u]);
+  resl->deg = constantFromCopy(resl->monomialDegrees[resl->monomialCount - 1u]);
+  if (resh->monomialCount != p->monomialCount) {
+    resh->coeffs = (constant_t *) safeRealloc(resh->coeffs, 
+					      ((size_t) (resh->monomialCount)) * sizeof(constant_t));
+    resh->monomialDegrees = (constant_t *) safeRealloc(resh->monomialDegrees, 
+						       ((size_t) (resh->monomialCount)) * sizeof(constant_t));
+  }
+  if (resl->monomialCount != p->monomialCount) {
+    resl->coeffs = (constant_t *) safeRealloc(resl->coeffs, 
+					      ((size_t) (resl->monomialCount)) * sizeof(constant_t));
+    resl->monomialDegrees = (constant_t *) safeRealloc(resl->monomialDegrees, 
+						       ((size_t) (resl->monomialCount)) * sizeof(constant_t));
+  }  
+  __sparsePolynomialAdjustDegree(resh);
+  __sparsePolynomialAdjustDegree(resl);
+
+  /* Free constant representing d */
+  constantFree(dd);
+  
+  /* Set results and indicate success */
+  *rh = resh;
+  *rl = resl;
+  return 1;
+}
+
+static inline sparse_polynomial_t __sparsePolynomialMulOptimizedKaratsubaShift(sparse_polynomial_t p, unsigned int d) {
+  constant_t dd;
+  sparse_polynomial_t res;
+  unsigned int i;
+  
+  /* Handle stupid input */
+  if (p == NULL) return NULL;
+
+  /* Handle trivial case */
+  if (d == 0u) return sparsePolynomialFromCopy(p);
+
+  /* Handle a strange case that should never happen */
+  if (p->monomialCount == 0u) {
+    return sparsePolynomialFromIntConstant(0);
+  }
+  
+  /* Represent d as a constant */
+  dd = constantFromUnsignedInt(d);
+
+  /* Do the work */
+  res = __sparsePolynomialAllocate();
+  res->refCount = 1;
+  res->hash.hasHash = 0;
+  res->deg = constantAdd(p->deg, dd);
+  res->monomialCount = p->monomialCount;
+  res->coeffs = (constant_t *) safeCalloc(res->monomialCount, sizeof(constant_t));
+  res->monomialDegrees = (constant_t *) safeCalloc(res->monomialCount, sizeof(constant_t));
+  for (i=0u;i<res->monomialCount;i++) {
+    res->coeffs[i] = constantFromCopy(p->coeffs[i]);
+    res->monomialDegrees[i] = constantAdd(p->monomialDegrees[i],dd);
+  }
+  __sparsePolynomialAdjustDegree(res);
+
+  /* Free constant representing d */
+  constantFree(dd);
+  
+  /* Return result */
+  return res;
+}
+
+static inline int __sparsePolynomialMulOptimizedKaratsuba(sparse_polynomial_t *r, sparse_polynomial_t p, sparse_polynomial_t q) {
+  unsigned int degP, degQ, deg, d;
+  sparse_polynomial_t ph, pl, qh, ql, pk, qk, a, b, c, t, m, rr, hh, mm;
+  
+  /* Handle stupid input */
+  if (p == NULL) return 0;
+  if (q == NULL) return 0;
+
+  /* Try to represent degrees as unsigned machine integers */
+  if (!tryConstantToUnsignedInt(&degP, p->deg)) return 0;
+  if (!tryConstantToUnsignedInt(&degQ, q->deg)) return 0;
+
+  /* Get maximum of both degrees */
+  deg = degP;
+  if (degQ > deg) deg = degQ;
+
+  /* Do nothing if maximum of both degrees is too small */
+  if (deg < ((unsigned int) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_KARATSUBA_MIN_DEGREE)) return 0;
+
+  /* Compute "half" degree for Karatsuba cut */
+  d = deg >> 1u;
+  if (d < 1u) d = 1u;
+
+  /* Try to cut the polynomials into two parts 
+
+     p = ph * x^d + pl 
+     q = qh * x^d + ql
+
+  */
+  if (!__sparsePolynomialMulOptimizedKaratsubaCut(&ph, &pl, p, d)) return 0;
+  if (p == q) {
+    qh = sparsePolynomialFromCopy(ph);
+    ql = sparsePolynomialFromCopy(pl);
+  } else {
+    if (!__sparsePolynomialMulOptimizedKaratsubaCut(&qh, &ql, q, d)) {
+      sparsePolynomialFree(ph);
+      sparsePolynomialFree(pl);
+      return 0;
+    }
+  }
+
+  /* Compute 
+
+     pk = ph + pl
+     qk = qh + ql
+
+  */
+  pk = sparsePolynomialAdd(ph, pl);
+  if ((qh == ph) && (ql == pl)) {
+    qk = sparsePolynomialFromCopy(pk);
+  } else {
+    qk = sparsePolynomialAdd(qh, ql);
+  }
+
+  /* Compute 
+
+     a = ph * qh
+     b = pk * qk
+     c = pl * ql
+
+     This may result in a recursive call. 
+
+  */ 
+  a = sparsePolynomialMul(ph, qh);
+  b = sparsePolynomialMul(pk, qk);
+  c = sparsePolynomialMul(pl, ql);
+
+  /* Compute 
+
+     m = b - a - c
+
+     It is easy to see that 
+
+     m = ph * ql + pl * qh
+
+  */
+  t = sparsePolynomialSub(b, a);
+  m = sparsePolynomialSub(t, c);
+  sparsePolynomialFree(t);
+
+  /* Now we have 
+
+     p * q = (ph * x^d + pl) * (qh * x^d + ql) 
+           = ph * qh * x^(2 * d) + (ph * ql + pl * qh) * x^d + pl * ql
+           = a * x^(2 * d) + m * x^d + c
+
+     Start by computing 
+
+     hh = a * x^(2 * d) 
+     mm = m * x^d
+
+     Then sum
+
+     rr = p * q = hh + mm + c
+
+  */
+  hh = __sparsePolynomialMulOptimizedKaratsubaShift(a, d << 1u);
+  mm = __sparsePolynomialMulOptimizedKaratsubaShift(m, d);
+
+  t = sparsePolynomialAdd(hh, mm);
+  rr = sparsePolynomialAdd(t, c);
+  sparsePolynomialFree(t);
+
+  /* Free intermediate polynomials */
+  sparsePolynomialFree(mm);
+  sparsePolynomialFree(hh);
+  sparsePolynomialFree(m);
+  sparsePolynomialFree(c);
+  sparsePolynomialFree(b);
+  sparsePolynomialFree(a);
+  sparsePolynomialFree(qk);
+  sparsePolynomialFree(pk);
+  sparsePolynomialFree(ql);
+  sparsePolynomialFree(qh);
+  sparsePolynomialFree(pl);
+  sparsePolynomialFree(ph);
+
+  /* Set result and indicate success */
+  *r = rr;
+  return 1;
+}
+
+static inline int __sparsePolynomialMulOptimizedRational(sparse_polynomial_t *r, sparse_polynomial_t p, sparse_polynomial_t q) {
+  unsigned int degP, degQ, deg;
+  sparse_polynomial_t g, h, w, lcmp, oneOverLcmSquaredP, res;
+  mpz_t lcm;
+  mpq_t oneOverLcmSquared;
+  
+  /* Handle stupid inputs */
+  if (p == NULL) return 0;
+  if (q == NULL) return 0;
+
+  /* Try to represent degrees as unsigned machine integers */
+  if (!tryConstantToUnsignedInt(&degP, p->deg)) return 0;
+  if (!tryConstantToUnsignedInt(&degQ, q->deg)) return 0;
+
+  /* Get maximum of both degrees */
+  deg = degP;
+  if (degQ > deg) deg = degQ;
+
+  /* Do nothing if maximum of both degrees is too small */
+  if (deg < ((unsigned int) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_RATIONAL_MIN_DEGREE)) return 0;
+
+  /* Do nothing if we cannot ascertain that all coefficients are rational */
+  if (!sparsePolynomialCoefficientsAreRational(p, 0)) return 0;
+  if (!sparsePolynomialCoefficientsAreRational(q, 0)) return 0;
+
+  /* Do nothing if one of the polynomials might have only integer
+     coefficients. We must stop the recursion. As a matter of course
+     we would like to have another optimized function for polynomials
+     with integer coefficients.
+  */
+  if (sparsePolynomialCoefficientsAreInteger(p, 1)) return 0;
+  if (sparsePolynomialCoefficientsAreInteger(p, 1)) return 0;
+
+  /* Try to compute the lcm of the denominators of both polynomials */
+  mpz_init(lcm);
+  mpz_set_ui(lcm, 1u);
+  if (!__sparsePolynomialCoefficientDenominatorLcm(lcm, p)) {
+    /* Could not compute lcm */
+    mpz_clear(lcm);
+    return 0;
+  }
+  if (!__sparsePolynomialCoefficientDenominatorLcm(lcm, q)) {
+    /* Could not compute lcm */
+    mpz_clear(lcm);
+    return 0;
+  }
+
+  /* If lcm still is 1 or -1, bail out to prevent infinite recursion. This
+     case should never happen.
+  */
+  if (mpz_cmpabs_ui(lcm, 1u) == 0) {
+    mpz_clear(lcm);
+    return 0;
+  }
+
+  /* If lcm is, bail out as something very bad is happening.
+  */
+  if (mpz_cmpabs_ui(lcm, 0u) == 0) {
+    mpz_clear(lcm);
+    return 0;
+  }
+  
+  /* Multiply both polynomials by the lcm, to make them polynomials
+     with integer coefficients.
+
+     These polynomial multiplications will not recurse as
+     the degrees of the constant polynomials is 1.
+
+  */
+  lcmp = sparsePolynomialFromMpzConstant(lcm);
+  g = sparsePolynomialMul(p, lcmp);
+  if (p == q) {
+    h = sparsePolynomialFromCopy(g);
+  } else {
+    h = sparsePolynomialMul(q, lcmp);
+  }
+  sparsePolynomialFree(lcmp);
+
+  /* Call polynomial multiplication to multiply g * h.
+
+     This polynomial multiplication will not recurse
+     as we made sure not to work on polynomials whose
+     coefficients are all integers.
+
+     Ideally, we have a specialized optimized polynomial
+     multiplication that does the work to multiply these integer
+     polynomials.
+
+  */
+  w = sparsePolynomialMul(g, h);
+  sparsePolynomialFree(g);
+  sparsePolynomialFree(h);
+
+  /* Now we have to multiply w = g * h by 1/(lcm^2) */
+  mpq_init(oneOverLcmSquared);
+  mpz_mul(lcm, lcm, lcm);
+  mpq_set_z(oneOverLcmSquared, lcm);
+  mpq_inv(oneOverLcmSquared, oneOverLcmSquared);
+  oneOverLcmSquaredP = sparsePolynomialFromMpqConstant(oneOverLcmSquared);
+  mpq_clear(oneOverLcmSquared);
+  mpz_clear(lcm);
+
+  /* This multiplication will not recurse as the constant polynomial
+     is of degree 1. 
+  */
+  res = sparsePolynomialMul(w, oneOverLcmSquaredP);
+
+  /* Free intermediate polynomials */
+  sparsePolynomialFree(w);
+  sparsePolynomialFree(oneOverLcmSquaredP);
+
+  /* Set result and indicate success */
+  *r = res;
+  return 1;
+}
+
+static inline int __sparsePolynomialMulOptimizedIntegerDecompose(mpz_t f, mpz_t **c, unsigned int **d, unsigned int *m, mp_bitcnt_t *s, sparse_polynomial_t p) {
+  unsigned int i, n, k;
+  mpz_t *coeffs;
+  unsigned int *degrees;
+  mpz_t g;
+  mp_bitcnt_t sb, sc;
+
+  /* Handle stupid input */
+  if (p == NULL) return 0;
+
+  /* Handle strange case when p has no monomials */
+  if (p->monomialCount == 0u) return 0;
+
+  /* Get monomial count */
+  n = p->monomialCount;
+
+  /* Allocate array for the coefficients and the degrees. 
+     Initialize the coefficients.
+  */
+  coeffs = (mpz_t *) safeCalloc((size_t) n, sizeof(mpz_t));
+  degrees = (unsigned int *) safeCalloc((size_t) n, sizeof(mpz_t));
+  for (i=0u;i<n;i++) {
+    mpz_init(coeffs[i]);
+  }
+
+  /* Get the raw coefficients of the polynomial. If there is a
+     coefficient that we cannot evaluate to an integer, bail out. 
+  */
+  for (i=0u;i<n;i++) {
+    if (!tryConstantToMpz(coeffs[i],p->coeffs[i])) {
+      for (k=0u;k<n;k++) {
+	mpz_clear(coeffs[k]);
+      }
+      safeFree(coeffs);
+      safeFree(degrees);
+      return 0;
+    }
+  }
+
+  /* Get the degrees of the monomials of the polynomial. If there is a
+     monomial with a degree that cannot be represented on an unsigned
+     int machine integer, bail out. 
+  */
+  for (i=0u;i<n;i++) {
+    if (!tryConstantToUnsignedInt(&degrees[i],p->monomialDegrees[i])) {
+      for (k=0u;k<n;k++) {
+	mpz_clear(coeffs[k]);
+      }
+      safeFree(coeffs);
+      safeFree(degrees);
+      return 0;
+    }
+  }
+
+  /* Compute the gcd of all coefficients. 
+
+     We are sure that we have at least one coefficient.
+
+  */
+  mpz_init(g);
+  mpz_set(g, coeffs[0]);
+  for (i=1u;i<n;i++) {
+    mpz_gcd(g, g, coeffs[i]);
+    if (mpz_cmp_ui(g, 1u) == 0)
+      break;
+  }
+
+  /* If the gcd is different from 1, divide all coefficients by that gcd */
+  if (mpz_cmp_ui(g, 1u) != 0) {
+    for (i=0u;i<n;i++) {
+      mpz_divexact(coeffs[i], coeffs[i], g);
+    }
+  }
+
+  /* Compute the maximum size in bits of all coefficients */
+  sb = (mp_bitcnt_t) 1;
+  for (i=0u;i<n;i++) {
+    sc = (mp_bitcnt_t) mpz_sizeinbase(coeffs[i], 2);
+    if (sc > sb) sb = sc;
+  }
+
+  /* Now we got all information. We can hence set the results and
+     indicate success. 
+  */
+  mpz_set(f, g);
+  mpz_clear(g);
+  *c = coeffs;
+  *d = degrees;
+  *m = n;
+  *s = sb;
+  return 1;
+}
+
+static inline void __sparsePolynomialMulOptimizedIntegerKroneckerHelperMul64(uint64_t *h, uint64_t *l, uint64_t a, uint64_t b) {
+  uint64_t ahi, alo, bhi, blo, ahibhi, ahiblo, alobhi, aloblo, ahiblohi, ahiblolo, alobhihi, alobhilo, rh, rl;
+
+  ahi = a >> 32;
+  alo = a - (ahi << 32);
+  bhi = b >> 32;
+  blo = b - (bhi << 32);
+
+  ahibhi = ahi * bhi;
+  ahiblo = ahi * blo;
+  alobhi = alo * bhi;
+  aloblo = alo * blo;
+
+  ahiblohi = ahiblo >> 32;
+  ahiblolo = ahiblo - (ahiblohi << 32);
+  alobhihi = alobhi >> 32;
+  alobhilo = alobhi - (alobhihi << 32);
+
+  ahiblolo <<= 32;
+  alobhilo <<= 32;
+
+  rh = ahibhi;
+  rl = aloblo + ahiblolo;
+  if (rl < ahiblolo) rh++;
+  rl += alobhilo;
+  if (rl < alobhilo) rh++;
+  rh += ahiblohi;
+  rh += alobhihi;
+
+  *h = rh;
+  *l = rl;
+}
+
+static inline int __sparsePolynomialMulOptimizedIntegerKroneckerHelperMul(size_t *n, unsigned int d, size_t w) {
+  uint64_t dd, ww, h, l, lll;
+  unsigned int ddd;
+  size_t www, ll;
+  
+  /* One of the inputs is zero */
+  if ((w == ((size_t) 0)) ||
+      (d == 0u)) {
+    *n = (size_t) 0;
+    return 1;
+  }
+
+  /* Here, the inputs are non-zero. If w is less than 1, it is
+     negative and we refuse to work 
+  */
+  if (w < ((size_t) 1)) {
+    return 0;
+  }
+
+  /* Here both inputs are positive.
+     
+     Test if both inputs hold on a uint64_t.
+
+  */
+  dd = (uint64_t) d;
+  ww = (uint64_t) w;
+  ddd = (unsigned int) dd;
+  www = (size_t) ww;
+  if ((d != ddd) || (www != w)) {
+    return 0;
+  }
+
+  /* Multiply dd by ww, yielding h * 2^64 + l = dd * ww */
+  __sparsePolynomialMulOptimizedIntegerKroneckerHelperMul64(&h, &l, dd, ww);
+
+  /* If h is non-zero, refuse to work */
+  if (h != ((uint64_t) 0)) {
+    return 0;
+  }
+
+  /* Try to represent l on a size_t */
+  ll = (size_t) l;
+  lll = (uint64_t) ll;
+  if ((lll != l) || ((ll == ((size_t) 0)) || (ll < ((size_t) 1)))) {
+    return 0;
+  }
+
+  /* Everything worked. Set the result and indicate success. */
+  *n = ll;
+  return 1;
+}
+
+static inline int __sparsePolynomialMulOptimizedIntegerKronecker(mpz_t a, mpz_t b, mpz_t *c, unsigned int *d, unsigned int k, size_t w) {
+  size_t n, j;
+  uint64_t *wordsA, *wordsB;
+  mpz_t t;
+  unsigned int m, i;
+  
+  /* Handle the strange case when w is less than 1. This should never
+     happen.
+  */
+  if (w < ((size_t) 1)) return 0;
+
+  /* Handle the strange case when k is less than 1. This should never
+     happen.
+  */
+  if (k < 1u) return 0;
+
+  /* Allocate two temporary arrays of n 64 bit words each.
+
+     Take 
+
+     n = (d[k-1] + 1) * w.
+
+     Perform that multiplication carefully. Bail out if it overflows
+     on size_t.
+
+  */
+  m = d[k-1u] + 1u;
+  if (m == 0u) return 0;
+  if (!__sparsePolynomialMulOptimizedIntegerKroneckerHelperMul(&n, m, w)) return 0;
+  wordsA = (uint64_t *) safeCalloc(n, sizeof(uint64_t));
+  wordsB = (uint64_t *) safeCalloc(n, sizeof(uint64_t));
+
+  /* Go over all coefficients and "add" in the positive coefficients
+     times 2^(d * w) to wordsA, the negative coefficients to wordsB.
+
+     No need to perform the multiplication carefully. All d[i] <= d[k-1]. 
+
+  */
+  mpz_init(t);
+  for (i=0u;i<k;i++) {
+    j = w * ((size_t) d[i]);
+    mpz_abs(t, c[i]);
+    mpz_tdiv_r_2exp(t, t, (((mp_bitcnt_t) w) * ((mp_bitcnt_t) 64)));
+    if (mpz_sgn(c[i]) >= 0) {
+      if (mpz_sgn(t) != 0) {
+	mpz_export(&wordsA[j], NULL, -1, sizeof(uint64_t), 0, (size_t) 0, t);
+      }
+    } else {
+      if (mpz_sgn(t) != 0) {
+	mpz_export(&wordsB[j], NULL, -1, sizeof(uint64_t), 0, (size_t) 0, t);
+      }
+    }
+  }
+  mpz_clear(t);
+
+  /* Transform the arrays of 64 bit words into integers */
+  mpz_set_ui(a, 0u);
+  mpz_set_ui(b, 0u);
+  mpz_import(a, n, -1, sizeof(uint64_t), 0, (size_t) 0, wordsA);
+  mpz_import(b, n, -1, sizeof(uint64_t), 0, (size_t) 0, wordsB);
+
+  /* Free the temporary arrays */
+  safeFree(wordsA);
+  safeFree(wordsB);
+  
+  /* Indicate success */
+  return 1;
+}
+
+static inline int __sparsePolynomialMulOptimizedIntegerLift(sparse_polynomial_t *r, mpz_t a, size_t w) {
+  uint64_t *words;
+  size_t n;
+  sparse_polynomial_t p;
+  mpz_t t;
+  size_t i;
+  unsigned int d, imc;
+
+  /* Handle the strange case when w is less than 1. This should never
+     happen. 
+  */
+  if (w < ((size_t) 1)) return 0;
+
+  /* Handle the strange case when a is negative. This should never
+     happen.
+  */
+  if (mpz_sgn(a) < 0) return 0;
+  
+  /* Handle the case when a is zero. */
+  if (mpz_sgn(a) == 0) {
+    *r = sparsePolynomialFromIntConstant(0);
+    return 1;
+  }
+
+  /* Here a is positive and at least 1. Represent a as an array of 64
+     bit words. Make sure the number of elements of the 64 bit word
+     array is divisible by w.
+  */
+  n = (mpz_sizeinbase(a, 2) + ((size_t) (64 - 1))) / ((size_t) 64);
+  n = w * ((n + (w - ((size_t) 1))) / w);
+  words = (uint64_t *) safeCalloc(n, sizeof(uint64_t));
+  mpz_export((void *) words, NULL, -1, sizeof(uint64_t), 0, (size_t) 0, a); 
+
+  /* Perform the lifting, i.e. construct a polynomial p with integer
+     coefficients such that
+     
+     p(2^w) = a.
+
+  */
+  imc = (unsigned int) (n / w);
+  if (imc < 1u) imc = 1u;
+  p = __sparsePolynomialAllocate();
+  p->refCount = 1;
+  p->hash.hasHash = 0;
+  p->monomialCount = 0u;
+  p->coeffs = (constant_t *) safeCalloc((size_t) imc, sizeof(constant_t));
+  p->monomialDegrees = (constant_t *) safeCalloc((size_t) imc, sizeof(constant_t));
+  mpz_init(t);
+  for (i=((size_t) 0),d=0u;i<=n-w;i+=w,d++) {
+    mpz_set_ui(t, 0u);
+    mpz_import(t, w, -1, sizeof(uint64_t), 0, (size_t) 0, (void *) (&words[i]));
+    mpz_abs(t, t);
+    if (mpz_sgn(t) != 0) {
+      p->coeffs[p->monomialCount] = constantFromMpz(t);
+      p->monomialDegrees[p->monomialCount] = constantFromUnsignedInt(d);
+      (p->monomialCount)++;
+    }
+  }
+  mpz_clear(t);
+  if (p->monomialCount == 0u) {
+    p->coeffs[p->monomialCount] = constantFromInt(0);
+    p->monomialDegrees[p->monomialCount] = constantFromInt(0);
+    (p->monomialCount)++;
+  }
+  p->deg = constantFromCopy(p->monomialDegrees[p->monomialCount - 1u]);
+  if (p->monomialCount != imc) {
+    p->coeffs = (constant_t *) safeRealloc(p->coeffs, 
+					   ((size_t) (p->monomialCount)) * sizeof(constant_t));
+    p->monomialDegrees = (constant_t *) safeRealloc(p->monomialDegrees, 
+						    ((size_t) (p->monomialCount)) * sizeof(constant_t));
+  }  
+  __sparsePolynomialAdjustDegree(p);
+  
+  /* Free the temporary array. */
+  safeFree(words);
+
+  /* Set the result and indicate success */
+  *r = p;
+  return 1;
+}
+
+static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res, sparse_polynomial_t p, sparse_polynomial_t q) {
+  unsigned int degP, degQ, deg;
+  mpz_t fp, fq;
+  mpz_t *cp, *cq;
+  unsigned int *dp, *dq;
+  unsigned int kp, kq;
+  mp_bitcnt_t sp, sq;
+  unsigned int i;
+  size_t wp, wq, w;
+  mpz_t a, b, c, d, r, s, t, t1, t2;
+  sparse_polynomial_t g, h, z, rr, fpfqp;
+  
+  /* Handle stupid inputs */
+  if (p == NULL) return 0;
+  if (q == NULL) return 0;
+
+  /* Try to represent degrees as unsigned machine integers */
+  if (!tryConstantToUnsignedInt(&degP, p->deg)) return 0;
+  if (!tryConstantToUnsignedInt(&degQ, q->deg)) return 0;
+
+  /* Get maximum of both degrees */
+  deg = degP;
+  if (degQ > deg) deg = degQ;
+
+  /* Do nothing if maximum of both degrees is too small */
+  if (deg < ((unsigned int) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_INTEGER_MIN_DEGREE)) return 0;
+
+  /* Do nothing if sum of the degrees does not hold on an unsigned integer */
+  if ((degP + degQ) < degP) return 0;
+
+  /* Do nothing if we cannot ascertain that all coefficients are integer */
+  if (!sparsePolynomialCoefficientsAreInteger(p, 0)) return 0;
+  if (!sparsePolynomialCoefficientsAreInteger(q, 0)) return 0;
+
+  /* Decompose the polynomials p and q as follows:
+
+     p = fp * sum_i=0^kp cp_i * x^dp_i    with fp and all cp_i in mpz_t and dp_i in unsigned int 
+
+     q = fq * sum_i=0^kq cq_i * x^dq_i    with fq and all cq_i in mpz_t and dq_i in unsigned int 
+
+     Also compute sp and sq such that 
+
+     abs(cp_i) < 2^sp for all i  and
+
+     abs(cq_i) < 2^sq for all i.
+
+     Bail out if this decomposition is not possible.
+
+  */
+  mpz_init(fp);
+  if (!__sparsePolynomialMulOptimizedIntegerDecompose(fp, &cp, &dp, &kp, &sp, p)) {
+    mpz_clear(fp);
+    return 0;
+  }
+  mpz_init(fq);
+  if (!__sparsePolynomialMulOptimizedIntegerDecompose(fq, &cq, &dq, &kq, &sq, q)) {
+    mpz_clear(fp);
+    for (i=0u;i<kp;i++) {
+      mpz_clear(cp[i]);
+    }
+    safeFree(cp);
+    safeFree(dp);
+    mpz_clear(fq);
+    return 0;
+  }
+
+  /* Compute the number of 64 bit words maximally needed to hold the 
+     absolute value of the coefficients of p and q.
+
+     wp = ceil(sp / 64)
+     wq = ceil(sq / 64)
+
+  */
+  wp = (size_t) ((sp + ((mp_bitcnt_t) (64 - 1))) / ((mp_bitcnt_t) 64));
+  wq = (size_t) ((sq + ((mp_bitcnt_t) (64 - 1))) / ((mp_bitcnt_t) 64));
+
+  /* Now we know that absolute values of the coefficients of the
+     product p * q hold on wp + wq + sigma words of 64 bits, where 
+     sigma is given by
+
+     sigma = ceil(log2(max(dp, dq) + 1)/64).
+
+     As dp < 2^(8 * sizeof(unsigned int)) and dq < 2^(8 * sizeof(unsigned int)), 
+     sigma can by computed as 
+
+     sigma = ceil(8 * sizeof(unsigned int) / 64).
+
+     Let 
+
+     w = wp + wq + sigma.
+  */
+  w = wp + wq + (((((size_t) 8) * sizeof(unsigned int)) + ((size_t) (64 - 1))) / ((size_t) 64));
+
+  /* If w is not at least 1, bail out */
+  if (w < ((size_t) 1)) {
+    mpz_clear(fp);
+    for (i=0u;i<kp;i++) {
+      mpz_clear(cp[i]);
+    }
+    safeFree(cp);
+    safeFree(dp);
+    mpz_clear(fq);
+    for (i=0u;i<kq;i++) {
+      mpz_clear(cq[i]);
+    }
+    safeFree(cq);
+    safeFree(dq);
+    return 0;
+  }
+
+  /* Let p = pp - pn and q = qp - qn where pp, pn, qp, qn are
+     polynomials with non-negative integer coefficients. 
+
+     Perform Kronecker substitution, i.e. compute four non-negative integers 
+     a,b,c,d such that 
+
+     a = pp(2^w),
+
+     b = pn(2^w),
+
+     c = qp(2^w) and
+
+     d = qn(2^w).
+
+     If for some reason one of the evaluation steps fails, just bail
+     out.
+
+  */
+  mpz_init(a);
+  mpz_init(b);
+  mpz_init(c);
+  mpz_init(d);
+  if (!__sparsePolynomialMulOptimizedIntegerKronecker(a, b, cp, dp, kp, w)) {
+    mpz_clear(d);
+    mpz_clear(c);
+    mpz_clear(b);
+    mpz_clear(a);
+    mpz_clear(fq);
+    mpz_clear(fp);
+    for (i=0u;i<kp;i++) {
+      mpz_clear(cp[i]);
+    }
+    safeFree(cp);
+    safeFree(dp);
+    for (i=0u;i<kq;i++) {
+      mpz_clear(cq[i]);
+    }
+    safeFree(cq);
+    safeFree(dq);
+    return 0;
+  }
+  if (!__sparsePolynomialMulOptimizedIntegerKronecker(c, d, cq, dq, kq, w)) {
+    mpz_clear(d);
+    mpz_clear(c);
+    mpz_clear(b);
+    mpz_clear(a);
+    mpz_clear(fq);
+    mpz_clear(fp);
+    for (i=0u;i<kp;i++) {
+      mpz_clear(cp[i]);
+    }
+    safeFree(cp);
+    safeFree(dp);
+    for (i=0u;i<kq;i++) {
+      mpz_clear(cq[i]);
+    }
+    safeFree(cq);
+    safeFree(dq);
+    return 0;
+  }
+
+  /* Now free the coefficient and degree arrays as we do not need them
+     anymore.
+  */
+  for (i=0u;i<kp;i++) {
+    mpz_clear(cp[i]);
+  }
+  safeFree(cp);
+  safeFree(dp);
+  for (i=0u;i<kq;i++) {
+    mpz_clear(cq[i]);
+  }
+  safeFree(cq);
+  safeFree(dq);
+  
+  /* Now compute 
+
+     r = a * c + b * d
+
+     and 
+
+     s = a * d + b * c.
+
+     These four multiplications do the real work.
+
+  */
+  mpz_init(r);
+  mpz_init(s);
+  mpz_init(t1);
+  mpz_init(t2);
+  mpz_mul(t1, a, c);
+  mpz_mul(t2, b, d);
+  mpz_add(r, t1, t2);
+  mpz_mul(t1, a, d);
+  mpz_mul(t2, b, c);
+  mpz_add(s, t1, t2);
+  mpz_clear(t1);
+  mpz_clear(t2);
+
+  /* Clear a,b,c and d, as we don't need them anymore */
+  mpz_clear(d);
+  mpz_clear(c);
+  mpz_clear(b);
+  mpz_clear(a);
+
+  /* Now perform a lifting from the integers r and s 
+     to two polynomials g and h such that 
+
+     g(2^w) = r 
+     
+     and 
+
+     h(2^w) = s.
+
+     If one of these operations does not work, just bail out.
+  */
+  if (!__sparsePolynomialMulOptimizedIntegerLift(&g, r, w)) {
+    mpz_clear(fp);
+    mpz_clear(fq);
+    mpz_clear(r);
+    mpz_clear(s);
+    return 0;
+  }
+  if (!__sparsePolynomialMulOptimizedIntegerLift(&h, s, w)) {
+    sparsePolynomialFree(g);
+    mpz_clear(fp);
+    mpz_clear(fq);
+    mpz_clear(r);
+    mpz_clear(s);
+    return 0;
+  }
+
+  /* Now compute z = g - h */
+  z = sparsePolynomialSub(g, h);
+
+  /* Free g and h as we don't need them anymore. */
+  sparsePolynomialFree(g);
+  sparsePolynomialFree(h);
+
+  /* Now multiply z by fp * fq */
+  mpz_mul(fp, fp, fq);
+  fpfqp = sparsePolynomialFromMpzConstant(fp);
+  mpz_clear(fp);
+  mpz_clear(fq);
+  rr = sparsePolynomialMul(fpfqp, z);
+  sparsePolynomialFree(z);
+
+  /* Set the result and indicate success */
+  *res = rr;
+  return 1;
+}
+
+
+static inline int __sparsePolynomialMulOptimized(sparse_polynomial_t *r, sparse_polynomial_t p, sparse_polynomial_t q) {
+  unsigned int degP, degQ;
+  
+  /* Handle stupid inputs */
+  if (p == NULL) return 0;
+  if (q == NULL) return 0;
+
+  /* Do nothing if monomial count of polynomials is too small */
+  if (p->monomialCount < ((unsigned int) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_MONOMIAL_COUNT)) return 0;
+  if (q->monomialCount < ((unsigned int) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_MONOMIAL_COUNT)) return 0;
+
+  /* Try to represent the degrees as unsigned machine integers */
+  if (!tryConstantToUnsignedInt(&degP, p->deg)) return 0;
+  if (!tryConstantToUnsignedInt(&degQ, q->deg)) return 0;
+
+  /* Do nothing if degree of polynomials is too small */
+  if (degP < ((unsigned int) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_DEGREE)) return 0;
+  if (degQ < ((unsigned int) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_DEGREE)) return 0;
+
+  /* Do nothing if sparsity is too high */
+  if (p->monomialCount < ((unsigned int) (((double) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_SPARSITY) * ((double) degP)))) return 0;
+  if (p->monomialCount < ((unsigned int) (((double) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_SPARSITY) * ((double) degP)))) return 0;
+
+  /* Here, it seems reasonable to try certain special algorithms 
+
+     Add additional optimized multiplication functions here. Add them
+     at the head of the list of possible methods.
+
+  */
+  if (__sparsePolynomialMulOptimizedInteger(r, p, q)) return 1;
+  if (__sparsePolynomialMulOptimizedRational(r, p, q)) return 1;
+  if (__sparsePolynomialMulOptimizedKaratsuba(r, p, q)) return 1;
+
+  /* No optimized method worked, let regular multiplication take over */
+  return 0;
+}
+
 static inline sparse_polynomial_t sparsePolynomialMul(sparse_polynomial_t p, sparse_polynomial_t q) {
   sparse_polynomial_t res;
   unsigned int i,j,startSize,g,d;
@@ -5549,6 +6646,11 @@ static inline sparse_polynomial_t sparsePolynomialMul(sparse_polynomial_t p, spa
     return sparsePolynomialFromCopy(p);
   }
 
+  /* Try optimized multiplication */
+  if (__sparsePolynomialMulOptimized(&res, p, q)) {
+    return res;
+  }
+  
   /* General case 
 
      Start by determining the maximum number of coefficients. This number is 
@@ -5740,6 +6842,87 @@ static inline sparse_polynomial_t __sparsePolynomialFromMonomial(constant_t c, c
   return res;
 }
 
+/* a = c * x^d * quot + rest */
+static inline int __sparsePolynomialDivOneMonomial(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, constant_t c, constant_t d) {
+  sparse_polynomial_t q, r;
+  unsigned int i;
+  
+  /* Handle stupid cases */
+  if (a == NULL) return 0;
+  if (c == NULL) return 0;
+  if (d == NULL) return 0;
+
+  /* Refuse to work if a has no monomials */
+  if (a->monomialCount == 0u) return 0;
+  
+  /* Refuse to work if c is zero */
+  if (constantIsZero(c, 1)) return 0;
+
+  /* Handle the easy case when d is zero and c is one */
+  if (constantIsZero(d, 0) &&
+      constantIsOne(c, 0)) {
+    *quot = sparsePolynomialFromCopy(a);
+    *rest = sparsePolynomialFromIntConstant(0);
+    return 1;
+  }
+
+  /* Handle the general case */
+  q = __sparsePolynomialAllocate();
+  q->refCount = 1;
+  q->hash.hasHash = 0;
+  q->monomialCount = 0u;
+  q->coeffs = (constant_t *) safeCalloc((size_t) a->monomialCount, sizeof(constant_t));
+  q->monomialDegrees = (constant_t *) safeCalloc((size_t) a->monomialCount, sizeof(constant_t));
+  r = __sparsePolynomialAllocate();
+  r->refCount = 1;
+  r->hash.hasHash = 0;
+  r->monomialCount = 0u;
+  r->coeffs = (constant_t *) safeCalloc((size_t) a->monomialCount, sizeof(constant_t));
+  r->monomialDegrees = (constant_t *) safeCalloc((size_t) a->monomialCount, sizeof(constant_t));
+  for (i=0u;i<a->monomialCount;i++) {
+    if (constantIsGreaterOrEqual(a->monomialDegrees[i],d,0)) {
+      q->coeffs[q->monomialCount] = constantDiv(a->coeffs[i],c);
+      q->monomialDegrees[q->monomialCount] = constantSub(a->monomialDegrees[i],d);
+      (q->monomialCount)++;
+    } else {
+      r->coeffs[r->monomialCount] = constantFromCopy(a->coeffs[i]);
+      r->monomialDegrees[r->monomialCount] = constantFromCopy(a->monomialDegrees[i]);
+      (r->monomialCount)++;
+    }
+  }
+  if (q->monomialCount == 0u) {
+    q->coeffs[q->monomialCount] = constantFromInt(0);
+    q->monomialDegrees[q->monomialCount] = constantFromInt(0);
+    (q->monomialCount)++;
+  }
+  if (r->monomialCount == 0u) {
+    r->coeffs[r->monomialCount] = constantFromInt(0);
+    r->monomialDegrees[r->monomialCount] = constantFromInt(0);
+    (r->monomialCount)++;
+  }
+  q->deg = constantFromCopy(q->monomialDegrees[q->monomialCount - 1u]);
+  r->deg = constantFromCopy(r->monomialDegrees[r->monomialCount - 1u]);
+  if (q->monomialCount != a->monomialCount) {
+    q->coeffs = (constant_t *) safeRealloc(q->coeffs, 
+					   ((size_t) (q->monomialCount)) * sizeof(constant_t));
+    q->monomialDegrees = (constant_t *) safeRealloc(q->monomialDegrees, 
+						    ((size_t) (q->monomialCount)) * sizeof(constant_t));
+  }
+  if (r->monomialCount != a->monomialCount) {
+    r->coeffs = (constant_t *) safeRealloc(r->coeffs, 
+					   ((size_t) (r->monomialCount)) * sizeof(constant_t));
+    r->monomialDegrees = (constant_t *) safeRealloc(r->monomialDegrees, 
+						    ((size_t) (r->monomialCount)) * sizeof(constant_t));
+  }  
+  __sparsePolynomialAdjustDegree(q);
+  __sparsePolynomialAdjustDegree(r);
+
+  /* Set the result and indicate success */
+  *quot = q;
+  *rest = r;
+  return 1;
+}
+
 static inline void sparsePolynomialDiv(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, sparse_polynomial_t b) {
   sparse_polynomial_t q, r, rt, bt, t1, t2, qp, recprPB;
   constant_t rc, rd, bc, bd, qc, qd, recprB, one;
@@ -5785,6 +6968,15 @@ static inline void sparsePolynomialDiv(sparse_polynomial_t *quot, sparse_polynom
     return;
   }
 
+  /* If b has just one monomial, try to do some special handling */
+  if (b->monomialCount == 1u) {
+    if (__sparsePolynomialDivOneMonomial(&q, &r, a, b->coeffs[0u], b->monomialDegrees[0u])) {
+      *quot = q;
+      *rest = r;
+      return;
+    }
+  }
+  
   /* Initialize q and r to
 
      q = 0
@@ -5987,6 +7179,7 @@ static inline sparse_polynomial_t __sparsePolynomialPowUnsignedIntAlternate(spar
 static inline sparse_polynomial_t sparsePolynomialPowUnsignedInt(sparse_polynomial_t p, unsigned int n) {
   sparse_polynomial_t res, t, tmp;
   constant_t nC;
+  unsigned int nn;
   
   /* Handle stupid input */
   if (p == NULL) return NULL;
@@ -6022,14 +7215,15 @@ static inline sparse_polynomial_t sparsePolynomialPowUnsignedInt(sparse_polynomi
   /* Square and multiply loop */
   t = sparsePolynomialFromCopy(p);
   res = sparsePolynomialFromIntConstant(1);
-  while (n > 0u) {
-    if (n & 1u) {
+  nn = n;
+  while (nn > 0u) {
+    if (nn & 1u) {
       tmp = sparsePolynomialMul(res,t);
       sparsePolynomialFree(res);
       res = tmp;
     }
-    n >>= 1;
-    if (n > 0u) {
+    nn >>= 1;
+    if (nn > 0u) {
       tmp = sparsePolynomialMul(t,t);
       sparsePolynomialFree(t);
       t = tmp;
@@ -7674,7 +8868,7 @@ static inline unsigned int sparsePolynomialGetMonomialCount(sparse_polynomial_t 
 
 static inline int sparsePolynomialCoefficientsAreDyadic(sparse_polynomial_t p, int defVal) {
   unsigned int i;
-  int t;
+  int t, sure;
 
   /* Handle stupid input */
   if (p == NULL) return 0;
@@ -7683,17 +8877,22 @@ static inline int sparsePolynomialCoefficientsAreDyadic(sparse_polynomial_t p, i
   if (p->monomialCount == 0u) return 1;
 
   /* Go over the coefficients and check if they are dyadic */
+  sure = 1;
   for (i=0u;i<p->monomialCount;i++) {
     t = constantIsDyadic(p->coeffs[i], 99);
-    if (t == 99) return defVal;
+    if (t != !!t) {
+      sure = 0;
+      t = !!t;
+    }
     if (!t) return 0;
   }
-  return 1;
+  if (sure) return 1;
+  return defVal;
 }
 
 static inline int sparsePolynomialCoefficientsAreRational(sparse_polynomial_t p, int defVal) {
   unsigned int i;
-  int t;
+  int t, sure;
 
   /* Handle stupid input */
   if (p == NULL) return 0;
@@ -7702,17 +8901,46 @@ static inline int sparsePolynomialCoefficientsAreRational(sparse_polynomial_t p,
   if (p->monomialCount == 0u) return 1;
 
   /* Go over the coefficients and check if they are rational */
+  sure = 1;
   for (i=0u;i<p->monomialCount;i++) {
     t = constantIsRational(p->coeffs[i], 99);
-    if (t == 99) return defVal;
+    if (t != !!t) {
+      sure = 0;
+      t = !!t;
+    }
     if (!t) return 0;
   }
-  return 1;
+  if (sure) return 1;
+  return defVal;
+}
+
+static inline int sparsePolynomialCoefficientsAreInteger(sparse_polynomial_t p, int defVal) {
+  unsigned int i;
+  int t, sure;
+
+  /* Handle stupid input */
+  if (p == NULL) return 0;
+
+  /* Handle the case when the polynomial has no monomials */
+  if (p->monomialCount == 0u) return 1;
+
+  /* Go over the coefficients and check if they are rational */
+  sure = 1;
+  for (i=0u;i<p->monomialCount;i++) {
+    t = constantIsInteger(p->coeffs[i], 999);
+    if (t != !!t) {
+      sure = 0;
+      t = !!t;
+    }
+    if (!t) return 0;
+  }
+  if (sure) return 1;
+  return defVal;
 }
 
 static inline int sparsePolynomialCoefficientsHoldOnPrecBits(sparse_polynomial_t p, mp_prec_t prec, int defVal) {
   unsigned int i;
-  int t;
+  int t, sure;
 
   /* Handle stupid input */
   if (p == NULL) return 0;
@@ -7721,12 +8949,17 @@ static inline int sparsePolynomialCoefficientsHoldOnPrecBits(sparse_polynomial_t
   if (p->monomialCount == 0u) return 1;
 
   /* Go over the coefficients and check if they hold on prec bits */
+  sure = 1;
   for (i=0u;i<p->monomialCount;i++) {
-    t = constantHoldsOnPrecBits(p->coeffs[i], prec, 99);
-    if (t == 99) return defVal;
+    t = constantHoldsOnPrecBits(p->coeffs[i], prec, 997);
+    if (t != !!t) {
+      sure = 0;
+      t = !!t;
+    }
     if (!t) return 0;
   }
-  return 1;
+  if (sure) return 1;
+  return defVal;
 }
 
 static inline sparse_polynomial_t sparsePolynomialRoundDyadic(sparse_polynomial_t p, mp_prec_t prec) { 
@@ -10466,8 +11699,8 @@ polynomial_t polynomialDeriv(polynomial_t p) {
     res->usesExpressionConstant.cached = 0;
     res->type = p->type;
     res->outputType = ANY_FORM;
-    res->value.pair.g = polynomialDeriv(p->value.pair.h);
-    res->value.pair.h = polynomialDeriv(p->value.pair.g);
+    res->value.pair.g = polynomialDeriv(p->value.pair.g);
+    res->value.pair.h = polynomialDeriv(p->value.pair.h);
     return res;
     break;
   case NEGATE:

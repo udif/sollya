@@ -311,8 +311,12 @@ void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, 
      (   *       *     sgnfa) -> we can set [u,v] = [epsb, b] (note that epsb>0 in this case)
 
      (   *     sgnfa  -sgnfa) -> f changes its sign in [0,epsb] but f(0) != 0.
-                                 The zero of f cannot be determined accurately.
-                                 We can return epsb for instance with an error message.
+                                 We look for epsb' = 2^(-E) bisecting on the value of E, such
+                                 that sgn(f(epsb')) = sgnfa and set [u,v] = [epsb', epsb]
+                                 We arbitrarily decide to stop the bisection process after a
+                                 given number of iteration, and if we are still successless,
+                                 we declare that the zero of f cannot be determined accurately.
+                                 We can return the last value of epsb' with an error message.
      ( sgnfa  -sgnfa    *   ) -> idem with [epsa,0]
 
      ( sgnfa    NaN   -sgnfa) -> f changes its sign in [epsa, epsb].
@@ -362,7 +366,7 @@ void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, 
   int stop_algo = 0;
   int skip_step1 = 0;
   mp_prec_t prec_bounds;
-  int r;
+  int r, i;
 
   node *iterator;
   node *temp;
@@ -420,14 +424,6 @@ void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, 
        -1 is coded by 2
        NaN is coded by 3
     */
-    r = evaluateFaithfulWithCutOffFast(fepsa, f, f_diff, epsa, cutoff, prec);
-    if(r==0) mpfr_set_d(fepsa,0,GMP_RNDN);
-    if (!mpfr_number_p(fepsa)) sgnfepsa = 3;
-    else {
-      sgnfepsa = mpfr_sgn(fepsa);
-      if (sgnfepsa!=0) sgnfepsa = (sgnfepsa>0) ? 1 : 2;
-    }
-
     r = evaluateFaithfulWithCutOffFast(f0, f, f_diff, zero_mpfr, cutoff, prec);
     if(r==0) mpfr_set_d(f0,0,GMP_RNDN);
     if (!mpfr_number_p(f0)) sgnf0 = 3;
@@ -436,165 +432,146 @@ void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, 
       if (sgnf0!=0) sgnf0 = (sgnf0>0) ? 1 : 2;
     }
 
-    r = evaluateFaithfulWithCutOffFast(fepsb, f, f_diff, epsb, cutoff, prec);
-    if(r==0) mpfr_set_d(fepsb,0,GMP_RNDN);
-    if (!mpfr_number_p(fepsb)) sgnfepsb = 3;
+    /* It might be that a==0, in which case epsa==0 and we do not want to */
+    /* evaluate f again */
+    if (mpfr_cmp_ui(a,0)==0) {
+      mpfr_set(fepsa, f0, GMP_RNDN); /* exact */
+      sgnfepsa = sgnf0;
+    }
     else {
-      sgnfepsb = mpfr_sgn(fepsb);
-      if (sgnfepsb!=0) sgnfepsb = (sgnfepsb>0) ? 1 : 2;
+      r = evaluateFaithfulWithCutOffFast(fepsa, f, f_diff, epsa, cutoff, prec);
+      if(r==0) mpfr_set_d(fepsa,0,GMP_RNDN);
+      if (!mpfr_number_p(fepsa)) sgnfepsa = 3;
+      else {
+        sgnfepsa = mpfr_sgn(fepsa);
+        if (sgnfepsa!=0) sgnfepsa = (sgnfepsa>0) ? 1 : 2;
+      }
+    }
+
+    /* It might be that b==0, in which case epsb==0 and we do not want to */
+    /* evaluate f again */
+    if (mpfr_cmp_ui(b,0)==0) {
+      mpfr_set(fepsb, f0, GMP_RNDN); /* exact */
+      sgnfepsb = sgnf0;
+    }
+    else {
+      r = evaluateFaithfulWithCutOffFast(fepsb, f, f_diff, epsb, cutoff, prec);
+      if(r==0) mpfr_set_d(fepsb,0,GMP_RNDN);
+      if (!mpfr_number_p(fepsb)) sgnfepsb = 3;
+      else {
+        sgnfepsb = mpfr_sgn(fepsb);
+        if (sgnfepsb!=0) sgnfepsb = (sgnfepsb>0) ? 1 : 2;
+      }
     }
 
     if (sgnfa>0) { codefa = 1; codeNegfa = 2; }
     else { codefa = 2; codeNegfa = 1; }
 
-    if ( ((sgnfepsa==0) && (sgnf0==0) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==1) && (sgnf0==0) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==2) && (sgnf0==0) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==3) && (sgnf0==0) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==0) && (sgnf0==0) && (sgnfepsb==1)) ||
-	 ((sgnfepsa==1) && (sgnf0==0) && (sgnfepsb==1)) ||
-	 ((sgnfepsa==2) && (sgnf0==0) && (sgnfepsb==1)) ||
-	 ((sgnfepsa==3) && (sgnf0==0) && (sgnfepsb==1)) ||
-	 ((sgnfepsa==0) && (sgnf0==0) && (sgnfepsb==2)) ||
-	 ((sgnfepsa==1) && (sgnf0==0) && (sgnfepsb==2)) ||
-	 ((sgnfepsa==2) && (sgnf0==0) && (sgnfepsb==2)) ||
-	 ((sgnfepsa==3) && (sgnf0==0) && (sgnfepsb==2)) ||
-	 ((sgnfepsa==0) && (sgnf0==0) && (sgnfepsb==3)) ||
-	 ((sgnfepsa==1) && (sgnf0==0) && (sgnfepsb==3)) ||
-	 ((sgnfepsa==2) && (sgnf0==0) && (sgnfepsb==3)) ||
-	 ((sgnfepsa==3) && (sgnf0==0) && (sgnfepsb==3)) ) {
+    /* Start examining all possible subcases */
+    if (sgnf0==0) {
       printMessage(5, SOLLYA_MSG_NEWTON_ZERO_IS_EXACT_ZERO, "Information (Newton's algorithm): 0 is an exact 0.\n");
       mpfr_set(res, zero_mpfr, GMP_RNDN);
       stop_algo = 1;
     }
-    if ( ((sgnfepsa==0) && (sgnf0==1) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==0) && (sgnf0==2) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==0) && (sgnf0==3) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==0) && (sgnf0==1) && (sgnfepsb==1)) ||
-	 ((sgnfepsa==0) && (sgnf0==2) && (sgnfepsb==1)) ||
-	 ((sgnfepsa==0) && (sgnf0==3) && (sgnfepsb==1)) ||
-	 ((sgnfepsa==0) && (sgnf0==1) && (sgnfepsb==2)) ||
-	 ((sgnfepsa==0) && (sgnf0==2) && (sgnfepsb==2)) ||
-	 ((sgnfepsa==0) && (sgnf0==3) && (sgnfepsb==2)) ||
-	 ((sgnfepsa==0) && (sgnf0==1) && (sgnfepsb==3)) ||
-	 ((sgnfepsa==0) && (sgnf0==2) && (sgnfepsb==3)) ||
-	 ((sgnfepsa==0) && (sgnf0==3) && (sgnfepsb==3)) ) {
+    else if (sgnfepsa==0) {
       printMessage(5, SOLLYA_MSG_NEWTON_AN_EXACT_ZERO_HAS_BEEN_FOUND, "Information (Newton's algorithm): an exact 0 has been discovered.\n");
       mpfr_set(res, epsa, GMP_RNDN);
       stop_algo = 1;
     }
-    if ( ((sgnfepsa==1) && (sgnf0==1) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==2) && (sgnf0==1) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==3) && (sgnf0==1) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==1) && (sgnf0==2) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==2) && (sgnf0==2) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==3) && (sgnf0==2) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==1) && (sgnf0==3) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==2) && (sgnf0==3) && (sgnfepsb==0)) ||
-	 ((sgnfepsa==3) && (sgnf0==3) && (sgnfepsb==0)) ) {
+    else if (sgnfepsb==0) {
       printMessage(5, SOLLYA_MSG_NEWTON_AN_EXACT_ZERO_HAS_BEEN_FOUND, "Information (Newton's algorithm): an exact 0 has been discovered.\n");
       mpfr_set(res, epsb, GMP_RNDN);
       stop_algo = 1;
     }
-    /* The cases (-sngfa, * *) and (* * sgnfa) can be separated into subcases : */
-    if ((sgnfepsa==codeNegfa) && (sgnf0==3) && (sgnfepsb==codefa)) {
-      printMessage(4, SOLLYA_MSG_NEWTON_FUNC_APPEARS_TO_HAVE_MORE_THAN_ONE_ZERO, "Warning (Newton's algorithm): the function has more than one zero in the interval.\n");
-      printMessage(4, SOLLYA_MSG_CONTINUATION, "Warning (Newton's algorithm): 0 seems to be one of them but wa cannot prove it.\n");
-      mpfr_set(res, zero_mpfr, GMP_RNDN);
-      stop_algo = 1;
+    /* From now on, all sgnf* belong to {1,2,3} */
+
+    /* The cases (-sngfa, * *) can be separated into subcases: */
+    else if (sgnfepsa==codeNegfa) {
+      if ((sgnf0==codefa) || (sgnfepsb==codefa)) {
+          printMessage(4, SOLLYA_MSG_NEWTON_FUNC_APPEARS_TO_HAVE_MORE_THAN_ONE_ZERO, "Warning (Newton's algorithm): the function has more than one zero in the interval.\n");
+      }
+      if ((sgnf0==3) && (sgnfepsb==codefa)) {
+        printMessage(4, SOLLYA_MSG_NEWTON_ZERO_SEEMS_TO_BE_ZERO_NO_PROOF, "Warning (Newton's algorithm): 0 seems to be one of them but we cannot prove it.\n");
+        mpfr_set(res, zero_mpfr, GMP_RNDN);
+        stop_algo = 1;
+      }
+      else {
+        mpfr_set(u, a, GMP_RNDD);
+        mpfr_set(v, epsa, GMP_RNDU);
+      }
     }
-    if ((sgnfepsa==codeNegfa) && (sgnf0==codefa) && (sgnfepsb==codefa)) {
-      printMessage(4, SOLLYA_MSG_NEWTON_FUNC_APPEARS_TO_HAVE_MORE_THAN_ONE_ZERO, "Warning (Newton's algorithm): the function has more than one zero in the interval.\n");
-      printMessage(4, SOLLYA_MSG_CONTINUATION, "Warning (Newton's algorithm): one of them is too close to zero for being accurately determined.\n");
-      mpfr_set(res, epsa, GMP_RNDU);
-      stop_algo = 1;
-    }
-    if ((sgnfepsa==codeNegfa) && (sgnf0==codeNegfa) && (sgnfepsb==codefa)) {
-      printMessage(4, SOLLYA_MSG_NEWTON_FUNC_APPEARS_TO_HAVE_MORE_THAN_ONE_ZERO, "Warning (Newton's algorithm): the function has more than one zero in the interval.\n");
-      printMessage(4, SOLLYA_MSG_CONTINUATION, "Warning (Newton's algorithm): one of them is too close to zero for being accurately determined.\n");
-      mpfr_set(res, epsb, GMP_RNDD);
-      stop_algo = 1;
-    }
-    if ( ((sgnfepsa==codeNegfa) && (sgnf0==1) && (sgnfepsb==codeNegfa)) ||
-	 ((sgnfepsa==codeNegfa) && (sgnf0==2) && (sgnfepsb==codeNegfa)) ||
-	 ((sgnfepsa==codeNegfa) && (sgnf0==3) && (sgnfepsb==codeNegfa)) ||
-	 ((sgnfepsa==codeNegfa) && (sgnf0==1) && (sgnfepsb==3)) ||
-	 ((sgnfepsa==codeNegfa) && (sgnf0==2) && (sgnfepsb==3)) ||
-	 ((sgnfepsa==codeNegfa) && (sgnf0==3) && (sgnfepsb==3)) ) {
-      mpfr_set(u, a, GMP_RNDD);
-      mpfr_set(v, epsa, GMP_RNDU);
-    }
-    if ( ((sgnfepsa==codefa) && (sgnf0==1) && (sgnfepsb==codefa)) ||
-	 ((sgnfepsa==codefa) && (sgnf0==2) && (sgnfepsb==codefa)) ||
-	 ((sgnfepsa==codefa) && (sgnf0==3) && (sgnfepsb==codefa)) ||
-	 ((sgnfepsa==3) && (sgnf0==1) && (sgnfepsb==codefa)) ||
-	 ((sgnfepsa==3) && (sgnf0==2) && (sgnfepsb==codefa)) ||
-	 ((sgnfepsa==3) && (sgnf0==3) && (sgnfepsb==codefa)) ) {
+    /* From now on, sgnfepsa can only be 3 (NaN) or codefa */
+
+    /* Symmetric case from the previous one: (*,*,sgnfa) */
+    else if (sgnfepsb==codefa) {
+      if (sgnf0==codeNegfa) {
+        printMessage(4, SOLLYA_MSG_NEWTON_FUNC_APPEARS_TO_HAVE_MORE_THAN_ONE_ZERO, "Warning (Newton's algorithm): the function has more than one zero in the interval.\n");
+      }
       mpfr_set(u, epsb, GMP_RNDD);
       mpfr_set(v, b, GMP_RNDU);
     }
-    /* End of the subcases */
-    if ( ((sgnfepsa==codefa) && (sgnf0==codefa) && (sgnfepsb==codeNegfa)) ||
-	 ((sgnfepsa==3) && (sgnf0==codefa) && (sgnfepsb==codeNegfa)) ) {
-      printMessage(2, SOLLYA_MSG_NEWTON_ZERO_TOO_CLOSE_TO_ZERO_TO_BE_ACCURATE, "Warning (Newton's algorithm): the zero of f is too close to zero for being accurately determined.\n");
-      mpfr_set(res, epsb, GMP_RNDN);
-      stop_algo = 1;
-    }
-    if ( ((sgnfepsa==codefa) && (sgnf0==codeNegfa) && (sgnfepsb==codeNegfa)) ||
-	 ((sgnfepsa==codefa) && (sgnf0==codeNegfa) && (sgnfepsb==3)) ) {
-      printMessage(2, SOLLYA_MSG_NEWTON_ZERO_TOO_CLOSE_TO_ZERO_TO_BE_ACCURATE, "Warning (Newton's algorithm): the zero of f is too close to zero for being accurately determined.\n");
-      mpfr_set(res, epsa, GMP_RNDN);
-      stop_algo = 1;
-    }
-    if ((sgnfepsa==codefa) && (sgnf0==3) && (sgnfepsb==codeNegfa)) {
+    /* From now on, sgnfepsb can only be 3 (NaN) or codeNegfa */
+
+    else if (sgnf0 == 3) {
       printMessage(2, SOLLYA_MSG_NEWTON_ZERO_SEEMS_TO_BE_ZERO_NO_PROOF, "Warning (Newton's algorithm): 0 seems to be an exact zero but we cannot prove it.\n");
       mpfr_set(res, zero_mpfr, GMP_RNDN);
       stop_algo = 1;
     }
-    if ((sgnfepsa==codefa) && (sgnf0==3) && (sgnfepsb==3)) {
-      if (mpfr_cmp_ui(b,0)==0) {
-	printMessage(2, SOLLYA_MSG_NEWTON_ZERO_SEEMS_TO_BE_ZERO_NO_PROOF, "Warning (Newton's algorithm): 0 seems to be an exact zero but we cannot prove it.\n");
-	mpfr_set(res, zero_mpfr, GMP_RNDN);
-	stop_algo = 1;
+
+    else if ( ((sgnfepsa==codefa) && (sgnf0==codeNegfa)) ||
+              ((sgnf0==codefa) && (sgnfepsb==codeNegfa)) ) { /* We bisect over the exponents */
+      /* For the bisection we use variable epsa whatever the sign */
+      if (sgnf0==codefa) {
+        mpfr_set(epsa, epsb, GMP_RNDN); /* exact */
+        sgnfepsa = sgnfepsb;
       }
-      else {
-	printMessage(0, SOLLYA_MSG_NEWTON_ALGORITHM_FAILS_DUE_TO_NUMERICAL_ISSUES, "Error (Newton's algorithm): numerical problems have been encountered. Failed.\n");
-	mpfr_set_nan(res);
-	stop_algo = 1;
+      mpfr_set(u, epsa, GMP_RNDN);
+
+      i = 1;
+      while (1) {
+        mpfr_set_exp(epsa, 2*mpfr_get_exp(epsa));
+        r = evaluateFaithfulWithCutOffFast(fepsa, f, f_diff, epsa, cutoff, prec);
+        if(r==0) mpfr_set_d(fepsa,0,GMP_RNDN);
+        if (!mpfr_number_p(fepsa)) sgnfepsa = 3;
+        else {
+          sgnfepsa = mpfr_sgn(fepsa);
+          if (sgnfepsa!=0) sgnfepsa = (sgnfepsa>0) ? 1 : 2;
+        }
+
+        if (sgnfepsa == 0) {
+          printMessage(5, SOLLYA_MSG_NEWTON_AN_EXACT_ZERO_HAS_BEEN_FOUND, "Information (Newton's algorithm): an exact 0 has been discovered.\n");
+          mpfr_set(res, epsa, GMP_RNDN);
+          stop_algo = 1;
+          break;
+        }
+        else if (sgnfepsa == 3) {
+          printMessage(2, SOLLYA_MSG_NEWTON_ALGORITHM_FAILS_DUE_TO_NUMERICAL_ISSUES, "Error (Newton's algorithm): failed due to numerical issues.\n");
+          mpfr_set_nan(res);
+          stop_algo = 1;
+          break;
+        }
+        else if (sgnfepsa == sgnf0) {
+          mpfr_set(v, epsa, GMP_RNDN);
+          if (mpfr_cmp(u,v) > 0) {
+            mpfr_set(v,u,GMP_RNDN);
+            mpfr_set(u, epsa, GMP_RNDN);
+          }
+          break;
+        }
+        else {
+          mpfr_set(u, epsa, GMP_RNDN);
+        }
+
+        i++;
+        if (i==10) {
+          printMessage(2, SOLLYA_MSG_NEWTON_ZERO_TOO_CLOSE_TO_ZERO_TO_BE_ACCURATE, "Warning (Newton's algorithm): the zero of f is too close to zero for being accurately determined.\n");
+          mpfr_set(res, epsa, GMP_RNDN);
+          stop_algo = 1;
+          break;
+        }
       }
     }
-    if ((sgnfepsa==3) && (sgnf0==3) && (sgnfepsb==codeNegfa)) {
-      if (mpfr_cmp_ui(a,0)==0) {
-	printMessage(2, SOLLYA_MSG_NEWTON_ZERO_SEEMS_TO_BE_ZERO_NO_PROOF, "Warning (Newton's algorithm): 0 seems to be an exact zero but we cannot prove it.\n");
-	mpfr_set(res, zero_mpfr, GMP_RNDN);
-	stop_algo = 1;
-      }
-      else {
-	printMessage(0, SOLLYA_MSG_NEWTON_ALGORITHM_FAILS_DUE_TO_NUMERICAL_ISSUES, "Error (Newton's algorithm): numerical problems have been encountered. Failed.\n");
-	mpfr_set_nan(res);
-	stop_algo = 1;
-      }
-    }
-    if ((sgnfepsa==3) && (sgnf0==3) && (sgnfepsb==3)) {
-      if ( (mpfr_cmp_ui(a,0)==0)&&(mpfr_cmp_ui(b,0)==0) ) {
-	printMessage(2, SOLLYA_MSG_NEWTON_ZERO_SEEMS_TO_BE_ZERO_NO_PROOF, "Warning (Newton's algorithm): 0 seems to be an exact zero but we cannot prove it.\n");
-	mpfr_set(res, zero_mpfr, GMP_RNDN);
-	stop_algo = 1;
-      }
-      else {
-	printMessage(0, SOLLYA_MSG_NEWTON_ALGORITHM_FAILS_DUE_TO_NUMERICAL_ISSUES, "Error (Newton's algorithm): numerical problems have been encountered. Failed.\n");
-	mpfr_set_nan(res);
-	stop_algo = 1;
-      }
-    }
-    if ( ((sgnfepsa==codefa) && (sgnf0==codefa) && (sgnfepsb==3)) ||
-	 ((sgnfepsa==3) && (sgnf0==codefa) && (sgnfepsb==3)) ) {
-      printMessage(0, SOLLYA_MSG_NEWTON_ALGORITHM_FAILS_TO_LOCATE_ZERO, "Error (Newton's algorithm): failed to locate the zero\n");
-      mpfr_set_nan(res);
-      stop_algo = 1;
-    }
-    if ( ((sgnfepsa==3) && (sgnf0==codeNegfa) && (sgnfepsb==codeNegfa)) ||
-	 ((sgnfepsa==3) && (sgnf0==codeNegfa) && (sgnfepsb==3)) ) {
+    else {
       printMessage(0, SOLLYA_MSG_NEWTON_ALGORITHM_FAILS_TO_LOCATE_ZERO, "Error (Newton's algorithm): failed to locate the zero\n");
       mpfr_set_nan(res);
       stop_algo = 1;
@@ -633,10 +610,12 @@ void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, 
     iterator->child2 = addMemRef(temp);
 
     iterator = addMemRef(iterator);
-    
-    temp = simplifyTreeErrorfree(iterator);
-    free_memory(iterator);
-    iterator = temp;
+
+    if (autosimplify || (f->nodeType != MEMREF) || (f_diff->nodeType != MEMREF)) {
+      temp = simplifyTreeErrorfree(iterator);
+      free_memory(iterator);
+      iterator = temp;
+    }
 
     /* Main loop */
     nbr_iter = 0;
@@ -733,8 +712,8 @@ chain *uncertifiedFindZeros(node *tree, mpfr_t a, mpfr_t b, unsigned long int po
   chain *result=NULL;
 
   mpfr_init2(h,prec);
-  mpfr_init2(y1,prec);
-  mpfr_init2(y2,prec);
+  mpfr_init2(y1,5); /* Only the sign of this variable is required */
+  mpfr_init2(y2,5); /* Only the sign of this variable is required */
   mpfr_init2(x1,prec);
   mpfr_init2(x2,prec);
   mpfr_init2(cutoff,12);
@@ -742,7 +721,7 @@ chain *uncertifiedFindZeros(node *tree, mpfr_t a, mpfr_t b, unsigned long int po
   diff_tree = differentiate(tree);
 
   mpfr_set_si(cutoff, 0, GMP_RNDN);
-  
+
   mpfr_sub(h,b,a,GMP_RNDD);
   mpfr_div_si(h,h,points,GMP_RNDD);
 

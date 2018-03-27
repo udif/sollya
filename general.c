@@ -124,12 +124,15 @@ int oldAutoPrint = 0;
 int oldVoidPrint = 0;
 int oldExternalProcedurePrint = 0;
 int printMode = PRINT_MODE_LEGACY;
+int queuedMode = 0;
+int lastModeSent = -1;
 FILE *warnFile = NULL;
 char *variablename = NULL;
 bitfield suppressedMessages = NULL;
 mp_prec_t defaultprecision = DEFAULTPRECISION;
 mp_prec_t tools_precision = DEFAULTPRECISION;
 char *temporyDirectory = NULL;
+char *gnuplotName = NULL;
 char *uniqueIdentifier = NULL;
 unsigned int globalSeed = 0;
 int defaultpoints = DEFAULTPOINTS;
@@ -152,10 +155,8 @@ mpfr_t statediam;
 
 int eliminatePromptBackup;
 int libraryMode = 0;
-chain *readStack = NULL;
-chain *readStackTemp = NULL;
-chain *readStack2 = NULL;
 void *scanner = NULL;
+
 int promptToBePrinted = 0;
 int lastWasSyntaxError = 0;
 int lastCorrectlyExecuted = 0;
@@ -190,6 +191,8 @@ int inputFileOpened = 0;
 int flushOutput = 0;
 
 int executingExternalCode = 0;
+pid_t externalCodePid = ((pid_t) 0);
+int externalCodePidSet = 0;
 
 node *memRefChainStart = NULL;
 
@@ -197,10 +200,6 @@ node *memRefChainStart = NULL;
 
 /* HELPER VARIABLES FOR THE LEXER/ PARSER */
 
-char *newReadFilename = NULL;
-char *newReadFilenameTemp = NULL;
-FILE **tempFDPtr;
-FILE *temp_fd;
 char *constBuffer = NULL;
 char *constBuffer2 = NULL;
 char *tempString = NULL;
@@ -331,13 +330,46 @@ void freeGlobalReusedMPFIVars();
 void freeGlobalReusedMPFRVars();
 void freeTool();
 
+void unqueueMode();
+
 void enterExternalCode() {
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
+  unqueueMode();
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
+  if (!externalCodePidSet) {
+    externalCodePid = getpid();
+    externalCodePidSet = 1;
+  }
   if (executingExternalCode < 0) executingExternalCode = 0;
   executingExternalCode++;
   if (executingExternalCode <= 0) executingExternalCode = 1;
 }
 
 void leaveExternalCode() {
+  pid_t myPid;
+  if (externalCodePidSet) {
+    myPid = getpid();
+    if (myPid != externalCodePid) {
+      exit(0);
+    }
+    externalCodePidSet = 0;
+    externalCodePid = ((pid_t) 0);
+  }
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
+  unqueueMode();
+  deferSignalHandling();
+  fflush(NULL);
+  parserFlushInput();
+  resumeSignalHandling();
   if (executingExternalCode <= 0) executingExternalCode = 1;
   executingExternalCode--;
   if (executingExternalCode < 0) executingExternalCode = 0;
@@ -353,7 +385,7 @@ void readManipulate() {
   fflush(NULL);
   parserFlushInput();
   resumeSignalHandling();
-  wait(NULL);
+  
   deferSignalHandling();
   fflush(NULL);
   parserFlushInput();
@@ -537,11 +569,9 @@ void considerDyingOnError() {
   makeToolDie();
 }
 
-void normalMode() {
-  if (displayColor == 0) return;
-  displayColor = 0;
-  if (noColor) return;
-  if (eliminatePromptBackup) return;
+void sendNormalMode() {
+  if (lastModeSent == 1) return;
+  lastModeSent = 1;
   deferSignalHandling();
   fflush(NULL);
   printf("\e[0m");
@@ -549,11 +579,9 @@ void normalMode() {
   resumeSignalHandling();
 }
 
-void redMode() {
-  if (displayColor == 1) return;
-  displayColor = 1;
-  if (noColor) return;
-  if (eliminatePromptBackup) return;
+void sendRedMode() {
+  if (lastModeSent == 2) return;
+  lastModeSent = 2;
   deferSignalHandling();
   fflush(NULL);
   printf("\e[0m\e[31m");
@@ -561,16 +589,67 @@ void redMode() {
   resumeSignalHandling();
 }
 
-void blueMode() {
-  if (displayColor == 2) return;
-  displayColor = 2;
-  if (eliminatePromptBackup) return;
-  if (noColor) return;
+void sendBlueMode() {
+  if (lastModeSent == 3) return;
+  lastModeSent = 3;
   deferSignalHandling();
   fflush(NULL);
   printf("\e[0m\e[34m");
   fflush(NULL);
   resumeSignalHandling();
+}
+
+void queueNormalMode() {
+  queuedMode = 1;
+}
+
+void queueRedMode() {
+  queuedMode = 2;
+}
+
+void queueBlueMode() {
+  queuedMode = 3;
+}
+
+void unqueueMode() {
+  switch (queuedMode) {
+  case 1:
+    sendNormalMode();  
+    break;
+  case 2:
+    sendRedMode();  
+    break;
+  case 3:
+    sendBlueMode();  
+    break;
+  default:
+    break;
+  }
+  queuedMode = 0;
+}
+
+void normalMode() {
+  if (displayColor == 0) return;
+  displayColor = 0;
+  if (noColor) return;
+  if (eliminatePromptBackup) return;
+  queueNormalMode();
+}
+
+void redMode() {
+  if (displayColor == 1) return;
+  displayColor = 1;
+  if (noColor) return;
+  if (eliminatePromptBackup) return;
+  queueRedMode();
+}
+
+void blueMode() {
+  if (displayColor == 2) return;
+  displayColor = 2;
+  if (eliminatePromptBackup) return;
+  if (noColor) return;
+  queueBlueMode();
 }
 
 void setDisplayColor(int i) {
@@ -604,26 +683,6 @@ void restoreMode() {
   setDisplayColor(oldMode);
 }
 
-
-void blinkMode() {
-  if (eliminatePromptBackup) return;
-  deferSignalHandling();
-  fflush(NULL);
-  printf("\e[5m");
-  fflush(NULL);
-  resumeSignalHandling();
-}
-
-void unblinkMode() {
-  if (eliminatePromptBackup) return;
-  deferSignalHandling();
-  fflush(NULL);
-  printf("\e[25m");
-  fflush(NULL);
-  resumeSignalHandling();
-}
-
-
 void parseMode() {
   normalMode();
 }
@@ -635,7 +694,6 @@ void outputMode() {
 void warningMode() {
   redMode();
 }
-
 
 void *safeCalloc (size_t nmemb, size_t size) {
   void *ptr;
@@ -1033,24 +1091,31 @@ void newTokenLexed() {
   lastCorrectlyExecuted = 0;
 }
 
+int sollyaInternalVfprintfQueued(FILE *fd, const char *format, va_list varlist) {
+  if (fd == stdout) {
+    unqueueMode();
+  }
+  return sollyaInternalVfprintf(fd, format, varlist);
+}
+
 /* Precondition: fd can only be one of stdout and stderr */
 int sollyaVfprintfSpecial(FILE *fd, const char *format, va_list varlist) {
   int res;
 
-  if (printMode == PRINT_MODE_LEGACY) return sollyaInternalVfprintf(fd,format,varlist);
+  if (printMode == PRINT_MODE_LEGACY) return sollyaInternalVfprintfQueued(fd,format,varlist);
 
   if ((printMode == PRINT_MODE_WARNING_TO_STDERR) &&
       (displayColor == 1))
-    return sollyaInternalVfprintf(stderr,format,varlist);
+    return sollyaInternalVfprintfQueued(stderr,format,varlist);
 
   if ((printMode == PRINT_MODE_WARNING_TO_FILE) &&
       (displayColor == 1) &&
       (warnFile != NULL)) {
-    res = sollyaInternalVfprintf(warnFile,format,varlist);
+    res = sollyaInternalVfprintfQueued(warnFile,format,varlist);
     return res;
   }
 
-  return sollyaInternalVfprintf(fd,format,varlist);
+  return sollyaInternalVfprintfQueued(fd,format,varlist);
 }
 
 int sollyaVfprintf(FILE *fd, const char *format, va_list varlist) {
@@ -1058,7 +1123,7 @@ int sollyaVfprintf(FILE *fd, const char *format, va_list varlist) {
   if ((fd == stdout) || (fd == stderr))
     return sollyaVfprintfSpecial(fd,format,varlist);
 
-  return sollyaInternalVfprintf(fd,format,varlist);
+  return sollyaInternalVfprintfQueued(fd,format,varlist);
 }
 
 int installMessageCallback(int (*msgHandler) (sollya_msg_t, void *), void *data) {
@@ -1392,7 +1457,6 @@ void popTimeCounter(char *s) {
 
 void printPrompt(void) {
   if (eliminatePromptBackup) return;
-  if (readStack != NULL) return;
   parseMode();
   if (oldrlwrapcompatible && (!noColor)) {
     deferSignalHandling();
@@ -1431,25 +1495,12 @@ void freeFunctionSpecialVariables() {
 
 void freeTool() {
   if(variablename != NULL) safeFree(variablename);
-  if(newReadFilename != NULL) safeFree(newReadFilename);
   if(suppressedMessages != NULL) freeBitfield(suppressedMessages);
 
   if (!(eliminatePromptBackup == 1)) {
     removePlotFiles();
   }
 
-  while ((readStack != NULL) && (readStack2 != NULL)) {
-    temp_fd = *((FILE **) (readStack2->value));
-    fclose(temp_fd);
-    safeFree(readStack2->value);
-    readStackTemp = readStack2->next;
-    safeFree(readStack2);
-    readStack2 = readStackTemp;
-    safeFree(readStack->value);
-    readStackTemp = readStack->next;
-    safeFree(readStack);
-    readStack = readStackTemp;
-  }
   parserAlreadyRunning = 0;
   yylex_destroy(scanner);
   freeFunctionLibraries();
@@ -1468,6 +1519,7 @@ void freeTool() {
   backtraceStack = NULL;
   mpfr_clear(statediam);
   safeFree(temporyDirectory); temporyDirectory = NULL;
+  safeFree(gnuplotName); gnuplotName = NULL;
   safeFree(uniqueIdentifier); uniqueIdentifier = NULL;
   mpfr_free_cache();
   normalMode();
@@ -1590,6 +1642,7 @@ void restartTool() {
   mpfr_free_cache();
   initToolDefaults();
   executingExternalCode = 0;
+  queuedMode = 0;
   parseMode();
 }
 
@@ -1639,6 +1692,26 @@ char *initTempDir() {
   return res;
 }
 
+char *initGnuplotName() {
+  char *res;
+  char *staticRes;
+  size_t len;
+
+  staticRes = getenv("SOLLYA_GNUPLOT");
+  if ((staticRes != NULL) && ((len = strlen(staticRes)) != 0)) {
+    res = safeCalloc(len + 1, sizeof(char));
+    strcpy(res, staticRes);
+  } else {
+    staticRes = "gnuplot";
+    len = strlen(staticRes);
+    res = safeCalloc(len + 1, sizeof(char));
+    strcpy(res, staticRes);
+  }
+
+  return res;
+}
+
+
 char *initUniqueId() {
   char *res, *str;
   pid_t pid;
@@ -1665,6 +1738,15 @@ char *getTempDir() {
   }
 
   return temporyDirectory;
+}
+
+char *getGnuplotName() {
+
+  if (gnuplotName == NULL) {
+    gnuplotName = initGnuplotName();
+  }
+
+  return gnuplotName;
 }
 
 char *getUniqueId() {
@@ -1862,6 +1944,7 @@ int initializeLibraryMode(void *(*myActualMalloc)(size_t),
   inputFileOpened = 0;
   flushOutput = 0;
   executingExternalCode = 0;
+  queuedMode = 0;
   oldAutoPrint = 0;
   oldExternalProcedurePrint = 0;
   printMode = PRINT_MODE_LEGACY;
@@ -1906,8 +1989,6 @@ int finalizeLibraryMode() {
   }
   if(variablename != NULL) safeFree(variablename);
   variablename = NULL;
-  if(newReadFilename != NULL) safeFree(newReadFilename);
-  newReadFilename = NULL;
   if(suppressedMessages != NULL) freeBitfield(suppressedMessages);
   suppressedMessages = NULL;
 
@@ -1915,18 +1996,6 @@ int finalizeLibraryMode() {
     removePlotFiles();
   }
 
-  while ((readStack != NULL) && (readStack2 != NULL)) {
-    temp_fd = *((FILE **) (readStack2->value));
-    fclose(temp_fd);
-    safeFree(readStack2->value);
-    readStackTemp = readStack2->next;
-    safeFree(readStack2);
-    readStack2 = readStackTemp;
-    safeFree(readStack->value);
-    readStackTemp = readStack->next;
-    safeFree(readStack);
-    readStack = readStackTemp;
-  }
   freeFunctionLibraries();
   freeConstantLibraries();
   freeProcLibraries();
@@ -1943,6 +2012,7 @@ int finalizeLibraryMode() {
   backtraceStack = NULL;
   mpfr_clear(statediam);
   safeFree(temporyDirectory); temporyDirectory = NULL;
+  safeFree(gnuplotName); gnuplotName = NULL;
   safeFree(uniqueIdentifier); uniqueIdentifier = NULL;
   mpfr_free_cache();
   uninstallMessageCallback();
@@ -2392,6 +2462,7 @@ static int general(int argc, char *argv[]) {
   inputFileOpened = 0;
   flushOutput = 0;
   executingExternalCode = 0;
+  queuedMode = 0;
   oldAutoPrint = 0;
   oldExternalProcedurePrint = 0;
   printMode = PRINT_MODE_LEGACY;
@@ -2708,6 +2779,7 @@ static int general(int argc, char *argv[]) {
 	blockSignals(eliminatePromptBackup);
 	lastWasError = 1;
 	executingExternalCode = 0;
+	unqueueMode();
 	if (lastHandledSignal != 0) {
 	  switch (lastHandledSignal) {
 	  case HANDLING_SIGINT:
@@ -2769,6 +2841,7 @@ static int general(int argc, char *argv[]) {
     promptToBePrinted = 1;
     helpNotFinished = 0;
     executingExternalCode = 0;
+    unqueueMode();
   }
 
   freeTool();

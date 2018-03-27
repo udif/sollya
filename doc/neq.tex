@@ -25,10 +25,14 @@ Parameters:
    that are polynomials may not be structurally equal when \textbf{!$=$} evaluates 
    to \textbf{false}; in order to obtain purely structural tests, the user should 
    deactivate automatic simplification using \textbf{autosimplify}.
-     
-   Note that the expressions \textbf{!}(\emph{expr1} \textbf{!$=$} \emph{expr2}) and \emph{expr1}
-   \textbf{$==$} \emph{expr2} do not evaluate to the same boolean value. See \textbf{error}
-   for details.
+    
+   Following the IEEE 754 standard, NaN compares unequal to itself, even though
+   this corresponds to a case when \emph{expr1} and \emph{expr2} are syntactically equal
+   and different from error. Accordingly, the interval [NaN, NaN] compares
+   unequal to itself.
+    
+   Note that the expressions \textbf{!}(\emph{expr1} \textbf{!$=$} \emph{expr2}) and \emph{expr1} \textbf{$==$} \emph{expr2}
+   do not always evaluate to the same boolean value. See \textbf{error} for details.
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
@@ -68,6 +72,10 @@ false
 \end{minipage}\end{center}
 \noindent Example 5: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
+> NaN != NaN;
+true
+> [NaN,NaN] != [NaN,NaN];
+true
 > error != error;
 false
 \end{Verbatim}
