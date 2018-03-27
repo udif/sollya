@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2006-2017 by
+  Copyright 2006-2018 by
 
   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
   Sorbonne Universités
@@ -331,5 +331,7 @@ node *makeBinary(node *op1, node *op2, int opType);
 
 node* addMemRef(node *);
 node* accessThruMemRef(node *);
+
+void freeVariableCache();
 
 #endif /* ifdef EXPRESSION_H*/

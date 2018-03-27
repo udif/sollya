@@ -599,8 +599,7 @@ void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, 
 
     iterator = safeMalloc(sizeof(node));
     iterator->nodeType = SUB;
-    temp = safeMalloc(sizeof(node));
-    temp->nodeType = VARIABLE;
+    temp = makeVariable();
     iterator->child1 = addMemRef(temp);
 
     temp = safeMalloc(sizeof(node));

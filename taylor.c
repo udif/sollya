@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2006-2011 by
+  Copyright 2006-2018 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
@@ -101,7 +101,7 @@ node *taylor(node* tree, int degree, node* point, mp_prec_t prec) {
     free_memory(temp);
     mpz_fac_ui(denominatorGMP,(unsigned int) i);
     value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value,prec);
+    mpfr_init2(*value,((prec > 74) ? (prec) : (74)));
     if(mpfr_set_z(*value,denominatorGMP,GMP_RNDN) != 0) {
       if (!noRoundingWarnings) {
 	printMessage(1,SOLLYA_MSG_ROUNDING_ON_COMPUTATION_OF_TAYLOR_COEFFICIENT,"Warning: rounding occurred on computing a taylor constant factor.\n");
@@ -125,10 +125,9 @@ node *taylor(node* tree, int degree, node* point, mp_prec_t prec) {
     temp2->nodeType = MUL;
     temp2->child1 = temp;
     temp2->child2 = fderivsubst;
-    variable = (node *) safeMalloc(sizeof(node));
-    variable->nodeType = VARIABLE;
+    variable = makeVariable();
     value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value,prec);
+    mpfr_init2(*value,((prec > 74) ? (prec) : (74)));
     if(mpfr_set_si(*value,i,GMP_RNDN) != 0) {
       if (!noRoundingWarnings) {
 	printMessage(1,SOLLYA_MSG_ROUNDING_ON_COMPUTATION_OF_TAYLOR_POWER,"Warning: rounding occurred on computing a taylor exponent.\n");

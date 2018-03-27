@@ -1514,6 +1514,7 @@ void freeTool() {
   freeFunctionSpecialVariables();
   freeGlobalReusedMPFIVars();
   freeGlobalReusedMPFRVars();
+  freeVariableCache();
   polynomialFreeCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
@@ -1633,6 +1634,7 @@ void restartTool() {
   freeFunctionSpecialVariables();
   freeGlobalReusedMPFIVars();
   freeGlobalReusedMPFRVars();
+  freeVariableCache();
   polynomialFreeCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
@@ -2007,6 +2009,7 @@ int finalizeLibraryMode() {
   freeFunctionSpecialVariables();
   freeGlobalReusedMPFIVars();
   freeGlobalReusedMPFRVars();
+  freeVariableCache();
   polynomialFreeCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;

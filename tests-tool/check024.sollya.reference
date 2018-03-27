@@ -1,7 +1,7 @@
 The tool has been restarted.
 =============== Test number 1 ================
 The verbosity level has been set to 9.
-Information: expression '(diff(foo))(x + 1) * 1' has been simplified to expression '(diff(foo))(x + 1)'.
+Information: expression '(diff(foo))(1 + x) * 1' has been simplified to expression '(diff(foo))(1 + x)'.
 Warning: evaluateFaithful returned NaN.
 [0;1]
 The tool has been restarted.
