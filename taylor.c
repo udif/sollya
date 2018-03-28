@@ -59,7 +59,7 @@
 #include "taylor.h"
 #include "expression.h"
 #include "general.h"
-
+#include "execute.h"
 
 
 
@@ -96,8 +96,9 @@ node *taylor(node* tree, int degree, node* point, mp_prec_t prec) {
   mpz_init(denominatorGMP);
   fderiv = copyTree(tree);
   for (i=0;i<=degree;i++) {
-    temp = substitute(fderiv,pointTemp);
-    fderivsubst = simplifyTreeErrorfree(temp);
+    temp = addMemRef(substitute(fderiv,pointTemp));
+    fderivsubst = addMemRef(simplifyTreeErrorfree(temp));
+    tryRepresentAsPolynomial(fderivsubst);
     free_memory(temp);
     mpz_fac_ui(denominatorGMP,(unsigned int) i);
     value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -119,13 +120,13 @@ node *taylor(node* tree, int degree, node* point, mp_prec_t prec) {
     numerator->value = value;
     temp = (node *) safeMalloc(sizeof(node));
     temp->nodeType = DIV;
-    temp->child1 = numerator;
-    temp->child2 = denominator;
+    temp->child1 = addMemRef(numerator);
+    temp->child2 = addMemRef(denominator);
     temp2 = (node *) safeMalloc(sizeof(node));
     temp2->nodeType = MUL;
-    temp2->child1 = temp;
-    temp2->child2 = fderivsubst;
-    variable = makeVariable();
+    temp2->child1 = addMemRef(temp);
+    temp2->child2 = addMemRef(fderivsubst);
+    variable = addMemRef(makeVariable());
     value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,((prec > 74) ? (prec) : (74)));
     if(mpfr_set_si(*value,i,GMP_RNDN) != 0) {
@@ -140,25 +141,29 @@ node *taylor(node* tree, int degree, node* point, mp_prec_t prec) {
     temp = (node *) safeMalloc(sizeof(node));
     temp->nodeType = POW;
     temp->child1 = variable;
-    temp->child2 = expon;
+    temp->child2 = addMemRef(expon);
     term = (node *) safeMalloc(sizeof(node));
     term->nodeType = MUL;
-    term->child1 = temp2;
-    term->child2 = temp;
+    term->child1 = addMemRef(temp2);
+    term->child2 = addMemRef(temp);
     temp = (node *) safeMalloc(sizeof(node));
     temp->nodeType = ADD;
-    temp->child1 = copy;
-    temp->child2 = term;
-    copy = temp;
-    temp = differentiate(fderiv);
-    free_memory(fderiv);
-    fderiv = temp;
+    temp->child1 = addMemRef(copy);
+    temp->child2 = addMemRef(term);
+    copy = addMemRef(temp);
+    if (i < degree) {
+      temp = differentiate(fderiv);
+      free_memory(fderiv);
+      fderiv = temp;
+    }
   }
   mpz_clear(denominatorGMP);
 
   free_memory(fderiv);
 
-  temp = horner(copy);
+  copy = addMemRef(copy);
+  tryRepresentAsPolynomial(copy);
+  temp = addMemRef(horner(copy));
   free_memory(copy);
   free_memory(pointTemp);
   return temp;

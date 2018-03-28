@@ -5351,10 +5351,24 @@ char *getTimingStringForThing(node *tree) {
 
 
 int isPureTree(node *tree) {
+  int res;
+  
   switch (tree->nodeType) {
   case MEMREF:
-    if (tree->polynomialRepresentation != NULL) return 1;
-    return isPureTree(getMemRefChild(tree));
+    if (tree->isPureTreeIsCached) {
+      return tree->isPureTreeCacheResult;
+    }
+    res = 0;
+    if (tree->polynomialRepresentation != NULL) {
+      res = 1;
+    } else {
+      res = isPureTree(getMemRefChild(tree));
+    }
+    if (!tree->isPureTreeIsCached) {
+      tree->isPureTreeCacheResult = res;
+      tree->isPureTreeIsCached = 1;
+    }
+    return res;
     break;
   case VARIABLE:
     return 1;
@@ -15734,6 +15748,14 @@ void freeThing(node *tree) {
       if (tree->pointEvalCacheY != NULL) {
 	mpfr_clear(*(tree->pointEvalCacheY));
 	safeFree(tree->pointEvalCacheY);
+      }
+      if (tree->substituteCacheY != NULL) {
+	freeThing(tree->substituteCacheY);
+	tree->substituteCacheY = NULL;
+      }
+      if (tree->substituteCacheX != NULL) {
+	freeThing(tree->substituteCacheX);
+	tree->substituteCacheX = NULL;
       }
       safeFree(tree);
     }
