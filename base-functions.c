@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2006-2017 by
+  Copyright 2006-2018 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -505,7 +505,7 @@ void atanh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 
   if(n>=1) {
     sollya_mpfi_sqr(u, x);
-    sollya_mpfi_sub_ui(u, u, 1); /* TODO: FIX IT when MPFI is patched */
+    sollya_mpfi_sub_ui(u, u, 1);
     sollya_mpfi_neg(u, u);
 
     sollya_mpfi_inv(res[1], u);
@@ -590,7 +590,7 @@ void asin_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 
   if(n>=1) {
     sollya_mpfi_sqr(u, x);
-    sollya_mpfi_sub_ui(u, u, 1); /* TODO: FIX IT when MPFI is patched */
+    sollya_mpfi_sub_ui(u, u, 1);
     sollya_mpfi_neg(u, u);
     sollya_mpfi_sqrt(u, u);
 
@@ -1473,7 +1473,7 @@ node *simplify_integer_rounding_functions(baseFunction *f, node *g) {
     f->point_eval(*(xrange.b),*(yrange.b),GMP_RNDU);
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value, ((tools_precision > 128)? tools_precision : 128));
-    mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact. TODO: why should it be exact? */
+    mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
     ok = ( mpfr_number_p(*(xrange.a)) &&
            mpfr_number_p(*(xrange.b)) &&
            (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0) );
@@ -1495,13 +1495,13 @@ node *simplify_integer_rounding_functions(baseFunction *f, node *g) {
     return simplified;
   }
 
-  /* Else... (*value cannot be used. Maybe g can be structurally recognized as an integer, even though it is not representable? */
+  /* Else... (*value) cannot be used. Maybe g can be structurally recognized as an integer, even though it is not representable? */
   if (value != NULL) {
     mpfr_clear(*value);
     safeFree(value);
   }
   if (isIntegerConstant(g)) return g;
-  
+
   /* Default case: we do nothing but constructing f(g) */
   simplified = (node*) safeMalloc(sizeof(node));
   simplified->nodeType = UNARY_BASE_FUNC;

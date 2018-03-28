@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2014-2017 by
+  Copyright 2014-2018 by
 
   Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,
   Sophia Antipolis, France.
