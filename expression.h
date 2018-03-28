@@ -149,6 +149,18 @@ struct nodeStruct
   int hashComputed;
   int treeSizeCache;
   int treeSizeCacheFilled;
+  node *substituteCacheY;
+  node *substituteCacheX;
+  int substituteCacheMaySimplify;
+  int containsNotANumbersIsCached;
+  int containsNotANumbersCacheResult;
+  int containsHooksIsCached;
+  int containsHooksCacheResult;
+  unsigned int containsHooksCall;
+  int isPureTreeIsCached;
+  int isPureTreeCacheResult;
+  int isConstantIsCached;
+  int isConstantCacheResult;
 };
 
 /* HELPER TYPE FOR THE PARSER */
@@ -208,6 +220,18 @@ static inline node* addMemRefEvenOnNull(node *tree) {
   res->hashComputed = 0;
   res->treeSizeCache = -1;
   res->treeSizeCacheFilled = 0;
+  res->substituteCacheY = NULL;
+  res->substituteCacheX = NULL;
+  res->substituteCacheMaySimplify = 0;
+  res->containsNotANumbersIsCached = 0;
+  res->containsNotANumbersCacheResult = 1;
+  res->containsHooksIsCached = 0;
+  res->containsHooksCacheResult = 0;
+  res->containsHooksCall = 0u;
+  res->isPureTreeIsCached = 0;
+  res->isPureTreeCacheResult = 0;
+  res->isConstantIsCached = 0;
+  res->isConstantCacheResult = 0;
 
   return res;
 }

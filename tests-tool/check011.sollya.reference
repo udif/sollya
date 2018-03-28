@@ -31,7 +31,7 @@ The tool has been restarted.
 [|1, 2, 2, 3, 4, 5|]
 The tool has been restarted.
 =============== Test number 210 ================
-1 + x * (1 + x * (0.5 + x * (1 / 6 + x * (1 / 24 + x / 120))))
+1 + x * (1 + x * (0.5 + x * (1 / 6 + x * (1 / 24 + x * 1 / 120))))
 x * (1 + x^2 * (1 / 6 + x^2 / 120))
 The tool has been restarted.
 =============== Test number 211 ================
@@ -66,7 +66,7 @@ The number of recursions for Taylor evaluation has been set to 1.
 [-0.13813111495387910066337940912697015317218647208804;0.13921528433751369035056840155041899898444030238844]
 The tool has been restarted.
 =============== Test number 219 ================
-1 + x * (1 + x * (0.5 + x * (1 / 6 + x * (1 / 24 + x / 120))))
+1 + x * (1 + x * (0.5 + x * (1 / 6 + x * (1 / 24 + x * 1 / 120))))
 The tool has been restarted.
 =============== Test number 220 ================
 x * (1 + x^2 * (1 / 6 + x^2 * (3 / 40 + x^2 * 5 / 112)))

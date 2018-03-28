@@ -3380,9 +3380,21 @@ node *dividePolynomialByPowerOfVariableUnsafe(node *tree, int alpha);
 
 int containsNotANumbers(node * tree) {
   int numberChilds;
+  int res;
 
   if (tree->nodeType == MEMREF) {
-    return containsNotANumbers(getMemRefChild(tree));
+    if (tree->containsNotANumbersIsCached) {
+      return tree->containsNotANumbersCacheResult;
+    }
+
+    res = containsNotANumbers(getMemRefChild(tree));
+
+    if (!tree->containsNotANumbersIsCached) {
+      tree->containsNotANumbersCacheResult = res;
+      tree->containsNotANumbersIsCached = 1;
+    }
+
+    return res; 
   }
 
   if (tree->nodeType == CONSTANT) {
@@ -7698,20 +7710,36 @@ node* expand(node *tree) {
 
 int isConstant(node *tree) {
   int res;
+  int r;
 
   switch (tree->nodeType) {
   case MEMREF:
-    if (tree->arguments != NULL) return 1;
-    if (tree->value != NULL) return 0;
-    if (tree->polynomialRepresentation != NULL) {
-      res = (polynomialGetDegreeAsInt(tree->polynomialRepresentation) == 0);
+    if (tree->isConstantIsCached) {
+      return tree->isConstantCacheResult;
+    } 
+    r = 0;
+    if (tree->arguments != NULL) {
+      r = 1;
     } else {
-      res = isConstant(getMemRefChild(tree));
+      if (tree->value != NULL) {
+	r = 0;
+      } else {
+	if (tree->polynomialRepresentation != NULL) {
+	  res = (polynomialGetDegreeAsInt(tree->polynomialRepresentation) == 0);
+	} else {
+	  res = isConstant(getMemRefChild(tree));
+	}
+	if (!res) {
+	  tree->value = (mpfr_t *) (-1);
+	}
+	r = res;
+      }
     }
-    if (!res) {
-      tree->value = (mpfr_t *) (-1);
+    if (!tree->isConstantIsCached) {
+      tree->isConstantCacheResult = r;
+      tree->isConstantIsCached = 1;
     }
-    return res;
+    return r;
     break;
   case VARIABLE:
     return 0;
@@ -9492,22 +9520,63 @@ node *substituteEnhanced(node* tree, node *t, int doNotEvaluate, int maySimplify
   
   res = addMemRef(substituteEnhancedInner(tree, t, doNotEvaluate, maySimplify));
 
-
   return res;
 }
 
 node *substitute(node* tree, node *t) {
-  return substituteEnhanced(tree, t, 0, 1);
+  node *tt, *res;
+  int freeTT;
+  
+  freeTT = 0;
+  if ((t != NULL) && (t->nodeType == MEMREF)) {
+    tt = t;
+    freeTT = 0;
+  } else {
+    if (t == NULL) {
+      tt = t;
+      freeTT = 0;
+    } else {
+      tt = addMemRef(copyTree(t));
+      freeTT = 1;
+    }
+  }
+  
+  res = substituteEnhanced(tree, tt, 0, 1);
+
+  if (freeTT) {
+    free_memory(tt);
+  }
+  
+  return res;
 }
 
-int treeContainsHooks(node *tree) {
+static inline int treeContainsHooksInner(node *tree, unsigned int call) {
+  int res;
 
   if (tree == NULL) return 0;
   if (tree->nodeType == MEMREF) {
-    if (tree->evaluationHook != NULL) return 1;
-    if ((tree->child1 == NULL) && 
-	(tree->polynomialRepresentation != NULL)) return 0;
-    return treeContainsHooks(getMemRefChild(tree));
+    if (tree->containsHooksIsCached &&
+	(tree->containsHooksCall == call)) {
+      return tree->containsHooksCacheResult;
+    }
+    res = 0;
+    if (tree->evaluationHook != NULL) {
+      res = 1;
+    } else {
+      if ((tree->child1 == NULL) && 
+	  (tree->polynomialRepresentation != NULL)) {
+	res = 0;
+      } else {
+	res = treeContainsHooksInner(getMemRefChild(tree),call);
+      }
+    }
+    if (!(tree->containsHooksIsCached &&
+	  (tree->containsHooksCall == call))) {
+      tree->containsHooksCacheResult = res;
+      tree->containsHooksCall = call;
+      tree->containsHooksIsCached = 1;
+    }
+    return res;
   }
 
   switch (tree->nodeType) {
@@ -9522,22 +9591,34 @@ int treeContainsHooks(node *tree) {
   case MUL:
   case DIV:
   case POW:
-    if (treeContainsHooks(tree->child1)) return 1;
-    if (treeContainsHooks(tree->child2)) return 1;
+    if (treeContainsHooksInner(tree->child1,call)) return 1;
+    if (treeContainsHooksInner(tree->child2,call)) return 1;
     return 0;
     break;
   case UNARY_BASE_FUNC:
   case NEG:
   case LIBRARYFUNCTION:
   case PROCEDUREFUNCTION:
-    return treeContainsHooks(tree->child1);
+    return treeContainsHooksInner(tree->child1,call);
     break;
   default:
-    sollyaFprintf(stderr,"Error: treeContainsHooks: unknown identifier in the tree\n");
+    sollyaFprintf(stderr,"Error: treeContainsHooksInner: unknown identifier in the tree\n");
     exit(1);
   }
   
   return 0;
+}
+
+unsigned int treeContainsHooksGlobalCallCounter = 0u;
+
+int treeContainsHooks(node *tree) {
+  int res;
+
+  treeContainsHooksGlobalCallCounter++;
+  
+  res = treeContainsHooksInner(tree, treeContainsHooksGlobalCallCounter);
+  
+  return res;
 }
 
 node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
@@ -9628,39 +9709,66 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
       return copy;
     }
   }
-
+  
   if (tree->nodeType == MEMREF) {
-    copy = addMemRef(substituteInner(getMemRefChild(tree), t, 1, maySimplify));
+    if ((tree->substituteCacheY != NULL) &&
+	(tree->substituteCacheX != NULL) &&
+	(tree->substituteCacheX == t) &&
+	((!!tree->substituteCacheMaySimplify) == (!!maySimplify))) {
+      copy = addMemRef(copyTree(tree->substituteCacheY));
+    } else {
+      copy = addMemRef(substituteInner(getMemRefChild(tree), t, 1, maySimplify));
 
-    if ((copy->nodeType == MEMREF) && (tree->evaluationHook != NULL)) {
-      addEvaluationHookFromComposition(&(copy->evaluationHook), tree->evaluationHook, t);
-
-      if (((copy->derivCache == NULL) && 
-	   ((tree->derivCache != NULL) &&
-	    ((tree->derivCache->nodeType == MEMREF) &&
-	     (treeContainsHooks(tree->derivCache))))) && 
-	  (!isConstant(copy))) {
-	tempDerivCache = addMemRef(makeMul(addMemRef(substituteInner(tree->derivCache, t, 1, maySimplify)),
-					   addMemRef(differentiate(t))));
-	copy->derivCache = simplifyTreeErrorfree(tempDerivCache);
-	free_memory(tempDerivCache);
+      if ((copy != NULL) &&
+	  (t != NULL) &&
+	  (t != copy) &&
+	  (tree != copy) &&
+	  (tree != t)) {
+	if ((copy->nodeType == MEMREF) &&
+	    (t->nodeType == MEMREF)) {
+	  if (tree->substituteCacheY != NULL) {
+	    freeThing(tree->substituteCacheY);
+	    tree->substituteCacheY = NULL;
+	  }
+	  if (tree->substituteCacheX != NULL) {
+	    freeThing(tree->substituteCacheX);
+	    tree->substituteCacheX = NULL;
+	  }
+	  tree->substituteCacheX = addMemRef(copyTree(t));
+	  tree->substituteCacheY = addMemRef(copyTree(copy));
+	  tree->substituteCacheMaySimplify = !!maySimplify;
+	}
+      }
+      
+      if ((copy->nodeType == MEMREF) && (tree->evaluationHook != NULL)) {
+	addEvaluationHookFromComposition(&(copy->evaluationHook), tree->evaluationHook, t);
+	
+	if (((copy->derivCache == NULL) && 
+	     ((tree->derivCache != NULL) &&
+	      ((tree->derivCache->nodeType == MEMREF) &&
+	       (treeContainsHooks(tree->derivCache))))) && 
+	    (!isConstant(copy))) {
+	  tempDerivCache = addMemRef(makeMul(addMemRef(substituteInner(tree->derivCache, t, 1, maySimplify)),
+					     addMemRef(differentiate(t))));
+	  copy->derivCache = simplifyTreeErrorfree(tempDerivCache);
+	  free_memory(tempDerivCache);
+	}
+      }
+      
+      if (haveAPrioriBoundForConstantExpr) {
+	if (copy->nodeType == MEMREF) {
+	  if (copy->arguments == NULL) {
+	    precPtr = (mp_prec_t *) safeMalloc(sizeof(mp_prec_t));
+	    *precPtr = sollya_mpfi_get_prec(aPrioriBoundForConstantExpr);
+	    intervalPtr = (sollya_mpfi_t *) safeMalloc(sizeof(sollya_mpfi_t));
+	    sollya_mpfi_init2(*intervalPtr, sollya_mpfi_get_prec(aPrioriBoundForConstantExpr));
+	    sollya_mpfi_set(*intervalPtr, aPrioriBoundForConstantExpr);
+	    copy->arguments = addElement(addElement(NULL, intervalPtr), precPtr);
+	  } 
+	}
+	sollya_mpfi_clear(aPrioriBoundForConstantExpr);
       }
     }
-
-    if (haveAPrioriBoundForConstantExpr) {
-      if (copy->nodeType == MEMREF) {
-	if (copy->arguments == NULL) {
-	  precPtr = (mp_prec_t *) safeMalloc(sizeof(mp_prec_t));
-	  *precPtr = sollya_mpfi_get_prec(aPrioriBoundForConstantExpr);
-	  intervalPtr = (sollya_mpfi_t *) safeMalloc(sizeof(sollya_mpfi_t));
-	  sollya_mpfi_init2(*intervalPtr, sollya_mpfi_get_prec(aPrioriBoundForConstantExpr));
-	  sollya_mpfi_set(*intervalPtr, aPrioriBoundForConstantExpr);
-	  copy->arguments = addElement(addElement(NULL, intervalPtr), precPtr);
-	} 
-      }
-      sollya_mpfi_clear(aPrioriBoundForConstantExpr);
-    }
-    
     return copy;
   }
 
