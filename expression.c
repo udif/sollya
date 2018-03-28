@@ -3315,7 +3315,7 @@ static inline int __tryEvaluateConstantTermToMpqInner(mpq_t res, node *tree, nod
       return 1;
       break;
     case UNARY_BASE_FUNC:
-      r = tree->baseFun->try_exact_rational_eval(res, c1, tree->baseFun);
+      r = tree->baseFun->try_exact_rational_eval(res, c1);
       mpq_clear(c1);
       return r;
       break;

@@ -2954,7 +2954,7 @@ mp_exp_t getRecursePrec_expm1(mp_exp_t cutoffPrec, mp_prec_t prec, int considerC
 /******************************************************************************/
 
 
-int try_exact_rational_eval_special_cases(mpq_t res, mpq_t a, baseFunction *this) {
+int try_exact_rational_eval_special_cases(baseFunction *f, mpq_t res, mpq_t a) {
   int success = 1;
   mpfr_t num, den, numres, denres;
   int numtern, dentern;
@@ -2966,8 +2966,8 @@ int try_exact_rational_eval_special_cases(mpq_t res, mpq_t a, baseFunction *this
   mpfr_init2(den, 12); mpz_to_mpfr(den, mpq_denref(a));
   mpfr_init2(denres, mpfr_get_prec(den));
 
-  numtern = this->point_eval(numres, num, GMP_RNDN);
-  dentern = this->point_eval(denres, den, GMP_RNDN);
+  numtern = f->point_eval(numres, num, GMP_RNDN);
+  dentern = f->point_eval(denres, den, GMP_RNDN);
 
   if ((numtern != 0) || (dentern != 0) ||
       (!mpfr_number_p(numres)) ||
@@ -2981,21 +2981,21 @@ int try_exact_rational_eval_special_cases(mpq_t res, mpq_t a, baseFunction *this
   mpq_init(numresq); mpfr_to_mpq(numresq, numres);
   mpq_init(denresq); mpfr_to_mpq(denresq, denres);
   mpfr_clear(denres); mpfr_clear(numres);
-  if (this->baseFunctionCode == SQRT) {
+  if (f->baseFunctionCode == SQRT) {
     if (mpq_sgn(denresq) == 0)
       success = 0;
     else
       mpq_div(res, numresq, denresq);
   }
   else
-    mpq_sub(res, numresq, denresq); /* This corresponds to the case when this->baseFunctionCode == LOG_{2|10} */
+    mpq_sub(res, numresq, denresq); /* This corresponds to the case when f->baseFunctionCode == LOG_{2|10} */
 
   mpq_clear(denresq); mpq_clear(numresq);
   return success;
 }
 
 
-int try_exact_rational_eval_piecewise_constant_functions(mpq_t res, mpq_t a, baseFunction *this) {
+int try_exact_rational_eval_piecewise_constant_functions(baseFunction *f, mpq_t res, mpq_t a) {
   sollya_mpfi_t aI, rI;
   mpfr_t aF, rF;
   mp_prec_t prec;
@@ -3035,7 +3035,7 @@ int try_exact_rational_eval_piecewise_constant_functions(mpq_t res, mpq_t a, bas
 
   /* Evaluates rI = f(aI) */
   sollya_mpfi_init2(rI, sollya_mpfi_get_prec(aI) + 10);
-  this->interval_eval(rI, aI);
+  f->interval_eval(rI, aI);
   sollya_mpfi_clear(aI);
   if (!sollya_mpfi_is_point_and_real(rI)) {
     sollya_mpfi_clear(rI);
@@ -3054,8 +3054,7 @@ int try_exact_rational_eval_piecewise_constant_functions(mpq_t res, mpq_t a, bas
   return 1;
 }
 
-int try_exact_rational_eval_f0_eq_0(mpq_t res, mpq_t a, baseFunction *this) {
-  UNUSED_PARAM(this);
+int try_exact_rational_eval_f0_eq_0(mpq_t res, mpq_t a) {
   if (mpq_cmp_ui(a, 0, 1) == 0) {
     mpq_set_ui(res, 0, 1);
     return 1;
@@ -3063,8 +3062,7 @@ int try_exact_rational_eval_f0_eq_0(mpq_t res, mpq_t a, baseFunction *this) {
   return 0;
 }
 
-int try_exact_rational_eval_f0_eq_1(mpq_t res, mpq_t a, baseFunction *this) {
-  UNUSED_PARAM(this);
+int try_exact_rational_eval_f0_eq_1(mpq_t res, mpq_t a) {
   if (mpq_cmp_ui(a, 0, 1) == 0) {
     mpq_set_ui(res, 1, 1);
     return 1;
@@ -3072,8 +3070,7 @@ int try_exact_rational_eval_f0_eq_1(mpq_t res, mpq_t a, baseFunction *this) {
   return 0;
 }
 
-int try_exact_rational_eval_f1_eq_0(mpq_t res, mpq_t a, baseFunction *this) {
-  UNUSED_PARAM(this);
+int try_exact_rational_eval_f1_eq_0(mpq_t res, mpq_t a) {
   if (mpq_cmp_ui(a, 1, 1) == 0) {
     mpq_set_ui(res, 0, 1);
     return 1;
@@ -3081,9 +3078,24 @@ int try_exact_rational_eval_f1_eq_0(mpq_t res, mpq_t a, baseFunction *this) {
   return 0;
 }
 
-int try_exact_rational_eval_abs(mpq_t res, mpq_t x, baseFunction *this) {
-  UNUSED_PARAM(this); mpq_abs(res, x); return 1;
+int try_exact_rational_eval_abs(mpq_t res, mpq_t x) {
+  mpq_abs(res, x); return 1;
 }
+
+int try_exact_rational_eval_sqrt(mpq_t res, mpq_t x) { return try_exact_rational_eval_special_cases(basefun_sqrt, res, x); }
+int try_exact_rational_eval_log2(mpq_t res, mpq_t x) { return try_exact_rational_eval_special_cases(basefun_log2, res, x); }
+int try_exact_rational_eval_log10(mpq_t res, mpq_t x) { return try_exact_rational_eval_special_cases(basefun_log10, res, x); }
+
+int try_exact_rational_eval_double(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_double, res, x); }
+int try_exact_rational_eval_doubledouble(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_doubledouble, res, x); }
+int try_exact_rational_eval_tripledouble(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_tripledouble, res, x); }
+int try_exact_rational_eval_doubleextended(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_doubleextended, res, x); }
+int try_exact_rational_eval_quad(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_quad, res, x); }
+int try_exact_rational_eval_single(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_single, res, x); }
+int try_exact_rational_eval_halfprecision(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_halfprecision, res, x); }
+int try_exact_rational_eval_floor(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_floor, res, x); }
+int try_exact_rational_eval_ceil(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_ceil, res, x); }
+int try_exact_rational_eval_nearestint(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_nearestint, res, x); }
 
 
 /******************************************************************************/
@@ -3109,7 +3121,7 @@ baseFunction basefun_sqrt_obj = {
   .baseAutodiff = sqrt_diff,
   .interval_eval = sollya_mpfi_sqrt,
   .point_eval = mpfr_sqrt,
-  .try_exact_rational_eval = try_exact_rational_eval_special_cases,
+  .try_exact_rational_eval = try_exact_rational_eval_sqrt,
   .diff_expr = sqrt_diff_expr,
   .simplify = simplify_sqrt,
   .evalsign = sqrt_evalsign
@@ -3181,7 +3193,7 @@ baseFunction basefun_log2_obj = {
   .baseAutodiff = log2_diff,
   .interval_eval = sollya_mpfi_log2,
   .point_eval = mpfr_log2,
-  .try_exact_rational_eval = try_exact_rational_eval_special_cases,
+  .try_exact_rational_eval = try_exact_rational_eval_log2,
   .diff_expr = log2_diff_expr,
   .simplify = simplify_log2,
   .evalsign = log2_evalsign
@@ -3205,7 +3217,7 @@ baseFunction basefun_log10_obj = {
   .baseAutodiff = log10_diff,
   .interval_eval = sollya_mpfi_log10,
   .point_eval = mpfr_log10,
-  .try_exact_rational_eval = try_exact_rational_eval_special_cases,
+  .try_exact_rational_eval = try_exact_rational_eval_log10,
   .diff_expr = log10_diff_expr,
   .simplify = simplify_log10,
   .evalsign = log10_evalsign
@@ -3421,7 +3433,7 @@ baseFunction basefun_tanh_obj = {
   .baseAutodiff = tanh_diff,
   .interval_eval = sollya_mpfi_tanh,
   .point_eval = mpfr_tanh,
-    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
   .diff_expr = tanh_diff_expr,
   .simplify = simplify_tanh,
   .evalsign = tanh_evalsign
@@ -3637,7 +3649,7 @@ baseFunction basefun_double_obj = {
   .baseAutodiff = double_diff,
   .interval_eval = sollya_mpfi_round_to_double,
   .point_eval = double_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_piecewise_constant_functions,
+  .try_exact_rational_eval = try_exact_rational_eval_double,
   .diff_expr = double_diff_expr,
   .simplify = simplify_double,
   .evalsign = double_evalsign
@@ -3661,7 +3673,7 @@ baseFunction basefun_single_obj = {
   .baseAutodiff = single_diff,
   .interval_eval = sollya_mpfi_round_to_single,
   .point_eval = single_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_piecewise_constant_functions,
+  .try_exact_rational_eval = try_exact_rational_eval_single,
   .diff_expr = single_diff_expr,
   .simplify = simplify_single,
   .evalsign = single_evalsign
@@ -3685,7 +3697,7 @@ baseFunction basefun_halfprecision_obj = {
   .baseAutodiff = halfprecision_diff,
   .interval_eval = sollya_mpfi_round_to_halfprecision,
   .point_eval = halfprecision_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_piecewise_constant_functions,
+  .try_exact_rational_eval = try_exact_rational_eval_halfprecision,
   .diff_expr = halfprecision_diff_expr,
   .simplify = simplify_halfprecision,
   .evalsign = halfprecision_evalsign
@@ -3709,7 +3721,7 @@ baseFunction basefun_quad_obj = {
   .baseAutodiff = quad_diff,
   .interval_eval = sollya_mpfi_round_to_quad,
   .point_eval = quad_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_piecewise_constant_functions,
+  .try_exact_rational_eval = try_exact_rational_eval_quad,
   .diff_expr = quad_diff_expr,
   .simplify = simplify_quad,
   .evalsign = quad_evalsign
@@ -3733,7 +3745,7 @@ baseFunction basefun_doubledouble_obj = {
   .baseAutodiff = doubledouble_diff,
   .interval_eval = sollya_mpfi_round_to_doubledouble,
   .point_eval = doubledouble_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_piecewise_constant_functions,
+  .try_exact_rational_eval = try_exact_rational_eval_doubledouble,
   .diff_expr = doubledouble_diff_expr,
   .simplify = simplify_doubledouble,
   .evalsign = doubledouble_evalsign
@@ -3757,7 +3769,7 @@ baseFunction basefun_tripledouble_obj = {
   .baseAutodiff = tripledouble_diff,
   .interval_eval = sollya_mpfi_round_to_tripledouble,
   .point_eval = tripledouble_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_piecewise_constant_functions,
+  .try_exact_rational_eval = try_exact_rational_eval_tripledouble,
   .diff_expr = tripledouble_diff_expr,
   .simplify = simplify_tripledouble,
   .evalsign = tripledouble_evalsign
@@ -3781,7 +3793,7 @@ baseFunction basefun_doubleextended_obj = {
   .baseAutodiff = doubleextended_diff,
   .interval_eval = sollya_mpfi_round_to_doubleextended,
   .point_eval = doubleextended_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_piecewise_constant_functions,
+  .try_exact_rational_eval = try_exact_rational_eval_doubleextended,
   .diff_expr = doubleextended_diff_expr,
   .simplify = simplify_doubleextended,
   .evalsign = doubleextended_evalsign
@@ -3805,7 +3817,7 @@ baseFunction basefun_ceil_obj = {
   .baseAutodiff = ceil_diff,
   .interval_eval = sollya_mpfi_ceil,
   .point_eval = mpfr_rint_ceil,
-  .try_exact_rational_eval = try_exact_rational_eval_piecewise_constant_functions,
+  .try_exact_rational_eval = try_exact_rational_eval_ceil,
   .diff_expr = ceil_diff_expr,
   .simplify = simplify_ceil,
   .evalsign = ceil_evalsign
@@ -3829,7 +3841,7 @@ baseFunction basefun_floor_obj = {
   .onlyZeroIsZero = 0,
   .interval_eval = sollya_mpfi_floor,
   .point_eval = mpfr_rint_floor,
-  .try_exact_rational_eval = try_exact_rational_eval_piecewise_constant_functions,
+  .try_exact_rational_eval = try_exact_rational_eval_floor,
   .diff_expr = floor_diff_expr,
   .simplify = simplify_floor,
   .evalsign = floor_evalsign
@@ -3853,7 +3865,7 @@ baseFunction basefun_nearestint_obj = {
   .baseAutodiff = nearestint_diff,
   .interval_eval = sollya_mpfi_nearestint,
   .point_eval = sollya_mpfr_rint_nearestint,
-  .try_exact_rational_eval = try_exact_rational_eval_piecewise_constant_functions,
+  .try_exact_rational_eval = try_exact_rational_eval_nearestint,
   .diff_expr = nearestint_diff_expr,
   .simplify = simplify_nearestint,
   .evalsign = nearestint_evalsign
