@@ -1166,24 +1166,20 @@ node *exp_diff_expr(node *g) {
 }
 
 node *log_diff_expr(node *g) {
-  return makeMul( makeDiv(makeConstantDouble(1.0), copyTree(g)),
-                  differentiateUnsimplified(g)
+  return makeDiv( differentiateUnsimplified(g),
+                  copyTree(g)
                   );
 }
 
 node *log2_diff_expr(node *g) {
-  return makeMul( makeDiv( makeConstantDouble(1.0),
-                           makeMul(copyTree(g), makeLog(makeConstantDouble(2.0)))
-                           ),
-                  differentiateUnsimplified(g)
+  return makeDiv( differentiateUnsimplified(g),
+                  makeMul(copyTree(g), makeLog(makeConstantDouble(2.0)))
                   );
 }
 
 node *log10_diff_expr(node *g) {
-  return makeMul( makeDiv( makeConstantDouble(1.0),
-                           makeMul(copyTree(g), makeLog(makeConstantDouble(10.0)))
-                           ),
-                  differentiateUnsimplified(g)
+  return makeDiv( differentiateUnsimplified(g),
+                  makeMul(copyTree(g), makeLog(makeConstantDouble(10.0)))
                   );
 }
 
@@ -1194,8 +1190,9 @@ node *sin_diff_expr(node *g) {
 }
 
 node *cos_diff_expr(node *g) {
-  return makeMul( makeNeg(makeSin(copyTree(g))),
-                  differentiateUnsimplified(g)
+  return makeNeg( makeMul( makeSin(copyTree(g)),
+                           differentiateUnsimplified(g)
+                           )
                   );
 }
 
@@ -1208,34 +1205,29 @@ node *tan_diff_expr(node *g) {
 }
 
 node *asin_diff_expr(node *g) {
-  return makeMul( makeDiv(makeConstantDouble(1.0),
-                          makeSqrt(makeSub(makeConstantDouble(1.0),
-                                           makePow(copyTree(g), makeConstantDouble(2.0))
-                                           )
+  return makeDiv( differentiateUnsimplified(g),
+                  makeSqrt(makeSub(makeConstantDouble(1.0),
+                                   makePow(copyTree(g), makeConstantDouble(2.0))
                                    )
-                          ),
-                  differentiateUnsimplified(g)
+                           )
                   );
 }
 
 node *acos_diff_expr(node *g) {
-  return makeMul( makeDiv(makeConstantDouble(-1.0),
-                          makeSqrt(makeSub(makeConstantDouble(1.0),
-                                           makePow(copyTree(g), makeConstantDouble(2.0))
-                                           )
-                                   )
-                          ),
-                  differentiateUnsimplified(g)
+  return makeNeg( makeDiv( differentiateUnsimplified(g),
+                           makeSqrt(makeSub(makeConstantDouble(1.0),
+                                            makePow(copyTree(g), makeConstantDouble(2.0))
+                                            )
+                                    )
+                           )
                   );
 }
 
 node *atan_diff_expr(node *g) {
-  return makeMul( makeDiv(makeConstantDouble(1.0),
-                          makeAdd(makeConstantDouble(1.0),
-                                  makeMul(copyTree(g), copyTree(g))
-                                  )
-                          ),
-                  differentiateUnsimplified(g)
+  return makeDiv( differentiateUnsimplified(g),
+                  makeAdd(makeConstantDouble(1.0),
+                          makePow(copyTree(g), makeConstantDouble(2.0))
+                          )
                   );
 }
 
@@ -1260,61 +1252,54 @@ node *tanh_diff_expr(node *g) {
 }
 
 node *asinh_diff_expr(node *g) {
-  return makeMul( makeDiv(makeConstantDouble(1.0),
-                          makeSqrt(makeAdd(makeConstantDouble(1.0),
-                                           makeMul(copyTree(g), copyTree(g))
-                                           )
-                                   )
-                          ),
-                  differentiateUnsimplified(g)
-                  );
+  return makeDiv(differentiateUnsimplified(g),
+                 makeSqrt(makeAdd(makeConstantDouble(1.0),
+                                  makePow(copyTree(g), makeConstantDouble(2.0))
+                                  )
+                          )
+                 );
 }
 
 node *acosh_diff_expr(node *g) {
-  return makeMul( makeDiv(makeConstantDouble(1.0),
-                          makeSqrt(makeAdd(makeConstantDouble(-1.0),
-                                           makeMul(copyTree(g), copyTree(g))
-                                           )
-                                   )
-                          ),
-                  differentiateUnsimplified(g)
-                  );
+  return makeDiv(differentiateUnsimplified(g),
+                 makeSqrt(makeSub(makePow(copyTree(g), makeConstantDouble(2.0)),
+                                  makeConstantDouble(1.0)
+                                  )
+                          )
+                 );
 }
 
 node *atanh_diff_expr(node *g) {
-  return makeMul( makeDiv(makeConstantDouble(1.0),
-                          makeSub(makeConstantDouble(1.0),
-                                  makeMul(copyTree(g), copyTree(g))
-                                  )
-                          ),
-                  differentiateUnsimplified(g)
-                  );
+  return makeDiv(differentiateUnsimplified(g),
+                 makeSub(makeConstantDouble(1.0),
+                         makePow(copyTree(g), makeConstantDouble(2.0))
+                         )
+                 );
 }
 
 node *erf_diff_expr(node *g) {
-  return makeMul( makeDiv(makeExp(makeNeg(makePow(copyTree(g), makeConstantDouble(2.0)))),
-                          makeSqrt(makeAtan(makeConstantDouble(1.0)))
-                          ),
-                  differentiateUnsimplified(g)
+  return makeMul( makeDiv(makeConstantDouble(2.0), makeSqrt(makePi())),
+                  makeMul(makeExp(makeNeg(makePow(copyTree(g), makeConstantDouble(2.0)))),
+                          differentiateUnsimplified(g)
+                          )
                   );
 }
 
 node *erfc_diff_expr(node *g) {
-  return makeMul( makeDiv(makeNeg(makeExp(makeNeg(makePow(copyTree(g), makeConstantDouble(2.0))))),
-                          makeSqrt(makeAtan(makeConstantDouble(1.0)))
-                          ),
-                  differentiateUnsimplified(g)
-                  );
+  return makeNeg(makeMul( makeDiv(makeConstantDouble(2.0), makeSqrt(makePi())),
+                          makeMul(makeExp(makeNeg(makePow(copyTree(g), makeConstantDouble(2.0)))),
+                                  differentiateUnsimplified(g)
+                                  )
+                          )
+                 );
 }
 
 node *log1p_diff_expr(node *g) {
-  return makeMul( makeDiv(makeConstantDouble(1.0),
-                          makeAdd(makeConstantDouble(1.0),
-                                  copyTree(g)
-                                  )
-                          ),
-                  differentiateUnsimplified(g)
-                  );
+  return makeDiv(differentiateUnsimplified(g),
+                 makeAdd(makeConstantDouble(1.0),
+                         copyTree(g)
+                         )
+                 );
 }
 
 node *expm1_diff_expr(node *g) {
@@ -1324,9 +1309,9 @@ node *expm1_diff_expr(node *g) {
 }
 
 node *abs_diff_expr(node *g) {
-  return makeMul( makeDiv(copyTree(g),
-                          makeAbs(copyTree(g))
-                          ),
+  return makeMul( makeDiv( copyTree(g),
+                           makeAbs(copyTree(g))
+                           ),
                   differentiateUnsimplified(g)
                   );
 }
