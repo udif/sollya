@@ -1810,21 +1810,22 @@ node *simplify_abs(node *g) {
 }
 
 
-node *simplify_double(node *g) {
+node *simplify_rounding_function(baseFunction *rounding_func, node *g, mp_prec_t min_precx, mp_prec_t precy) {
   node *simplified;
   mpfr_t *value;
   rangetype xrange, yrange;
+  mp_prec_t precx = (tools_precision > min_precx) ? tools_precision : min_precx;
 
   simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
+    mpfr_init2(*value, precx);
     simplified->value = value;
-    sollya_mpfr_round_to_double(*value, *(accessThruMemRef(g)->value));
+    rounding_func->point_eval(*value, *(accessThruMemRef(g)->value), GMP_RNDN);
     if (!mpfr_number_p(*value)) {
       simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_double;
+      simplified->baseFun = rounding_func;
       simplified->child1 = g;
       mpfr_clear(*value);
       safeFree(value);
@@ -1837,27 +1838,27 @@ node *simplify_double(node *g) {
       xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
       yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
       yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*(yrange.a), 96);
-      mpfr_init2(*(yrange.b), 96);
-      mpfr_init2(*(xrange.a),((tools_precision > 64)? tools_precision : 64));
-      mpfr_init2(*(xrange.b),((tools_precision > 64)? tools_precision : 64));
+      mpfr_init2(*(yrange.a), precy);
+      mpfr_init2(*(yrange.b), precy);
+      mpfr_init2(*(xrange.a), precx);
+      mpfr_init2(*(xrange.b), precx);
       mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
       mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-      evaluateRangeFunction(yrange, g, xrange, 96);
-      sollya_mpfr_round_to_double(*(xrange.a),*(yrange.a));
-      sollya_mpfr_round_to_double(*(xrange.b),*(yrange.b));
+      evaluateRangeFunction(yrange, g, xrange, precy);
+      rounding_func->point_eval(*(xrange.a),*(yrange.a), GMP_RNDD); /* Not important: it is exact anyway. But put this way to do as for, e.g., floor. TODO: discuss that with Christoph */
+      rounding_func->point_eval(*(xrange.b),*(yrange.b), GMP_RNDU); /* Not important: it is exact anyway. But put this way to do as for, e.g., floor. TODO: discuss that with Christoph */
       if (mpfr_number_p(*(xrange.a)) &&
           mpfr_number_p(*(xrange.b)) &&
           (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
         simplified->nodeType = CONSTANT;
         value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
+        mpfr_init2(*value, precx);
         simplified->value = value;
         mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
         free_memory(g);
       } else {
         simplified->nodeType = UNARY_BASE_FUNC;
-        simplified->baseFun = basefun_double;
+        simplified->baseFun = rounding_func;
         simplified->child1 = g;
       }
       mpfr_clear(*(xrange.a));
@@ -1870,421 +1871,20 @@ node *simplify_double(node *g) {
       safeFree(yrange.b);
     } else {
       simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_double;
+      simplified->baseFun = rounding_func;
       simplified->child1 = g;
     }
   }
   return simplified;
 }
 
-
-node *simplify_single(node *g) {
-  node *simplified;
-  mpfr_t *value;
-  rangetype xrange, yrange;
-
-  simplified = allocateNode();
-  if (accessThruMemRef(g)->nodeType == CONSTANT) {
-    simplified->nodeType = CONSTANT;
-    value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
-    simplified->value = value;
-    sollya_mpfr_round_to_single(*value, *(accessThruMemRef(g)->value));
-    if (!mpfr_number_p(*value)) {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_single;
-      simplified->child1 = g;
-      mpfr_clear(*value);
-      safeFree(value);
-    } else {
-      free_memory(g);
-    }
-  } else {
-    if (isConstant(g)) {
-      xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*(yrange.a), 96);
-      mpfr_init2(*(yrange.b), 96);
-      mpfr_init2(*(xrange.a),((tools_precision > 64)? tools_precision : 64));
-      mpfr_init2(*(xrange.b),((tools_precision > 64)? tools_precision : 64));
-      mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
-      mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-      evaluateRangeFunction(yrange, g, xrange, 96);
-      sollya_mpfr_round_to_single(*(xrange.a),*(yrange.a));
-      sollya_mpfr_round_to_single(*(xrange.b),*(yrange.b));
-      if (mpfr_number_p(*(xrange.a)) &&
-          mpfr_number_p(*(xrange.b)) &&
-          (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
-        simplified->nodeType = CONSTANT;
-        value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
-        simplified->value = value;
-        mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
-        free_memory(g);
-      } else {
-        simplified->nodeType = UNARY_BASE_FUNC;
-        simplified->baseFun = basefun_single;
-        simplified->child1 = g;
-      }
-      mpfr_clear(*(xrange.a));
-      mpfr_clear(*(xrange.b));
-      mpfr_clear(*(yrange.a));
-      mpfr_clear(*(yrange.b));
-      safeFree(xrange.a);
-      safeFree(xrange.b);
-      safeFree(yrange.a);
-      safeFree(yrange.b);
-    } else {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_single;
-      simplified->child1 = g;
-    }
-  }
-  return simplified;
-}
-
-
-node *simplify_quad(node *g) {
-  node *simplified;
-  mpfr_t *value;
-  rangetype xrange, yrange;
-
-  simplified = allocateNode();
-  if (accessThruMemRef(g)->nodeType == CONSTANT) {
-    simplified->nodeType = CONSTANT;
-    value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
-    simplified->value = value;
-    sollya_mpfr_round_to_quad(*value, *(accessThruMemRef(g)->value));
-    if (!mpfr_number_p(*value)) {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_quad;
-      simplified->child1 = g;
-      mpfr_clear(*value);
-      safeFree(value);
-    } else {
-      free_memory(g);
-    }
-  } else {
-    if (isConstant(g)) {
-      xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*(yrange.a), 160);
-      mpfr_init2(*(yrange.b), 160);
-      mpfr_init2(*(xrange.a),((tools_precision > 128)? tools_precision : 128));
-      mpfr_init2(*(xrange.b),((tools_precision > 128)? tools_precision : 128));
-      mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
-      mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-      evaluateRangeFunction(yrange, g, xrange, 160);
-      sollya_mpfr_round_to_quad(*(xrange.a),*(yrange.a));
-      sollya_mpfr_round_to_quad(*(xrange.b),*(yrange.b));
-      if (mpfr_number_p(*(xrange.a)) &&
-          mpfr_number_p(*(xrange.b)) &&
-          (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
-        simplified->nodeType = CONSTANT;
-        value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
-        simplified->value = value;
-        mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
-        free_memory(g);
-      } else {
-        simplified->nodeType = UNARY_BASE_FUNC;
-        simplified->baseFun = basefun_quad;
-        simplified->child1 = g;
-      }
-      mpfr_clear(*(xrange.a));
-      mpfr_clear(*(xrange.b));
-      mpfr_clear(*(yrange.a));
-      mpfr_clear(*(yrange.b));
-      safeFree(xrange.a);
-      safeFree(xrange.b);
-      safeFree(yrange.a);
-      safeFree(yrange.b);
-    } else {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_quad;
-      simplified->child1 = g;
-    }
-  }
-  return simplified;
-}
-
-
-node *simplify_halfprecision(node *g) {
-  node *simplified;
-  mpfr_t *value;
-  rangetype xrange, yrange;
-
-  simplified = allocateNode();
-  if (accessThruMemRef(g)->nodeType == CONSTANT) {
-    simplified->nodeType = CONSTANT;
-    value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
-    simplified->value = value;
-    sollya_mpfr_round_to_halfprecision(*value, *(accessThruMemRef(g)->value));
-    if (!mpfr_number_p(*value)) {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_halfprecision;
-      simplified->child1 = g;
-      mpfr_clear(*value);
-      safeFree(value);
-    } else {
-      free_memory(g);
-    }
-  } else {
-    if (isConstant(g)) {
-      xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*(yrange.a), 32);
-      mpfr_init2(*(yrange.b), 32);
-      mpfr_init2(*(xrange.a),((tools_precision > 64)? tools_precision : 64));
-      mpfr_init2(*(xrange.b),((tools_precision > 64)? tools_precision : 64));
-      mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
-      mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-      evaluateRangeFunction(yrange, g, xrange, 32);
-      sollya_mpfr_round_to_halfprecision(*(xrange.a),*(yrange.a));
-      sollya_mpfr_round_to_halfprecision(*(xrange.b),*(yrange.b));
-      if (mpfr_number_p(*(xrange.a)) &&
-          mpfr_number_p(*(xrange.b)) &&
-          (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
-        simplified->nodeType = CONSTANT;
-        value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
-        simplified->value = value;
-        mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
-        free_memory(g);
-      } else {
-        simplified->nodeType = UNARY_BASE_FUNC;
-        simplified->baseFun = basefun_halfprecision;
-        simplified->child1 = g;
-      }
-      mpfr_clear(*(xrange.a));
-      mpfr_clear(*(xrange.b));
-      mpfr_clear(*(yrange.a));
-      mpfr_clear(*(yrange.b));
-      safeFree(xrange.a);
-      safeFree(xrange.b);
-      safeFree(yrange.a);
-      safeFree(yrange.b);
-    } else {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_halfprecision;
-      simplified->child1 = g;
-    }
-  }
-  return simplified;
-}
-
-
-node *simplify_doubledouble(node *g) {
-  node *simplified;
-  mpfr_t *value;
-  rangetype xrange, yrange;
-
-  simplified = allocateNode();
-  if (accessThruMemRef(g)->nodeType == CONSTANT) {
-    simplified->nodeType = CONSTANT;
-    value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value,((tools_precision > 129)? tools_precision : 129));
-    simplified->value = value;
-    sollya_mpfr_round_to_doubledouble(*value, *(accessThruMemRef(g)->value));
-    if (!mpfr_number_p(*value)) {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_doubledouble;
-      simplified->child1 = g;
-      mpfr_clear(*value);
-      safeFree(value);
-    } else {
-      free_memory(g);
-    }
-  } else {
-    if (isConstant(g)) {
-      xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*(yrange.a), 161);
-      mpfr_init2(*(yrange.b), 161);
-      mpfr_init2(*(xrange.a),((tools_precision > 129)? tools_precision : 129));
-      mpfr_init2(*(xrange.b),((tools_precision > 129)? tools_precision : 129));
-      mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
-      mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-      evaluateRangeFunction(yrange, g, xrange, 161);
-      sollya_mpfr_round_to_doubledouble(*(xrange.a),*(yrange.a));
-      sollya_mpfr_round_to_doubledouble(*(xrange.b),*(yrange.b));
-      if (mpfr_number_p(*(xrange.a)) &&
-          mpfr_number_p(*(xrange.b)) &&
-          (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
-        simplified->nodeType = CONSTANT;
-        value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*value,((tools_precision > 129)? tools_precision : 129));
-        simplified->value = value;
-        mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
-        free_memory(g);
-      } else {
-        simplified->nodeType = UNARY_BASE_FUNC;
-        simplified->baseFun = basefun_doubledouble;
-        simplified->child1 = g;
-      }
-      mpfr_clear(*(xrange.a));
-      mpfr_clear(*(xrange.b));
-      mpfr_clear(*(yrange.a));
-      mpfr_clear(*(yrange.b));
-      safeFree(xrange.a);
-      safeFree(xrange.b);
-      safeFree(yrange.a);
-      safeFree(yrange.b);
-    } else {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_doubledouble;
-      simplified->child1 = g;
-    }
-  }
-  return simplified;
-}
-
-
-node *simplify_tripledouble(node *g) {
-  node *simplified;
-  mpfr_t *value;
-  rangetype xrange, yrange;
-
-  simplified = allocateNode();
-  if (accessThruMemRef(g)->nodeType == CONSTANT) {
-    simplified->nodeType = CONSTANT;
-    value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value,((tools_precision > 200)? tools_precision : 200));
-    simplified->value = value;
-    sollya_mpfr_round_to_tripledouble(*value, *(accessThruMemRef(g)->value));
-    if (!mpfr_number_p(*value)) {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_tripledouble;
-      simplified->child1 = g;
-      mpfr_clear(*value);
-      safeFree(value);
-    } else {
-      free_memory(g);
-    }
-  } else {
-    if (isConstant(g)) {
-      xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*(yrange.a), 224);
-      mpfr_init2(*(yrange.b), 224);
-      mpfr_init2(*(xrange.a),((tools_precision > 200)? tools_precision : 200));
-      mpfr_init2(*(xrange.b),((tools_precision > 200)? tools_precision : 200));
-      mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
-      mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-      evaluateRangeFunction(yrange, g, xrange, 224);
-      sollya_mpfr_round_to_tripledouble(*(xrange.a),*(yrange.a));
-      sollya_mpfr_round_to_tripledouble(*(xrange.b),*(yrange.b));
-      if (mpfr_number_p(*(xrange.a)) &&
-          mpfr_number_p(*(xrange.b)) &&
-          (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
-        simplified->nodeType = CONSTANT;
-        value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*value,((tools_precision > 200)? tools_precision : 200));
-        simplified->value = value;
-        mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
-        free_memory(g);
-      } else {
-        simplified->nodeType = UNARY_BASE_FUNC;
-        simplified->baseFun = basefun_tripledouble;
-        simplified->child1 = g;
-      }
-      mpfr_clear(*(xrange.a));
-      mpfr_clear(*(xrange.b));
-      mpfr_clear(*(yrange.a));
-      mpfr_clear(*(yrange.b));
-      safeFree(xrange.a);
-      safeFree(xrange.b);
-      safeFree(yrange.a);
-      safeFree(yrange.b);
-    } else {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_tripledouble;
-      simplified->child1 = g;
-    }
-  }
-  return simplified;
-}
-
-
-node *simplify_doubleextended(node *g) {
-  node *simplified;
-  mpfr_t *value;
-  rangetype xrange, yrange;
-
-  simplified = allocateNode();
-  if (accessThruMemRef(g)->nodeType == CONSTANT) {
-    simplified->nodeType = CONSTANT;
-    value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
-    simplified->value = value;
-    sollya_mpfr_round_to_doubleextended(*value, *(accessThruMemRef(g)->value));
-    if (!mpfr_number_p(*value)) {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_doubleextended;
-      simplified->child1 = g;
-      mpfr_clear(*value);
-      safeFree(value);
-    } else {
-      free_memory(g);
-    }
-  } else {
-    if (isConstant(g)) {
-      xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      yrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*(yrange.a), 96);
-      mpfr_init2(*(yrange.b), 96);
-      mpfr_init2(*(xrange.a),((tools_precision > 128)? tools_precision : 128));
-      mpfr_init2(*(xrange.b),((tools_precision > 128)? tools_precision : 128));
-      mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
-      mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
-      evaluateRangeFunction(yrange, g, xrange, 96);
-      sollya_mpfr_round_to_doubleextended(*(xrange.a),*(yrange.a));
-      sollya_mpfr_round_to_doubleextended(*(xrange.b),*(yrange.b));
-      if (mpfr_number_p(*(xrange.a)) &&
-          mpfr_number_p(*(xrange.b)) &&
-          (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
-        simplified->nodeType = CONSTANT;
-        value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
-        simplified->value = value;
-        mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
-        free_memory(g);
-      } else {
-        simplified->nodeType = UNARY_BASE_FUNC;
-        simplified->baseFun = basefun_doubleextended;
-        simplified->child1 = g;
-      }
-      mpfr_clear(*(xrange.a));
-      mpfr_clear(*(xrange.b));
-      mpfr_clear(*(yrange.a));
-      mpfr_clear(*(yrange.b));
-      safeFree(xrange.a);
-      safeFree(xrange.b);
-      safeFree(yrange.a);
-      safeFree(yrange.b);
-    } else {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = basefun_doubleextended;
-      simplified->child1 = g;
-    }
-  }
-  return simplified;
-}
-
+node *simplify_double(node *g) { return simplify_rounding_function(basefun_double, g, 64, 96); }
+node *simplify_single(node *g) { return simplify_rounding_function(basefun_single, g, 64, 96); }
+node *simplify_quad(node *g) { return simplify_rounding_function(basefun_quad, g, 128, 160); }
+node *simplify_halfprecision(node *g) { return simplify_rounding_function(basefun_halfprecision, g, 64, 32); }
+node *simplify_doubledouble(node *g) { return simplify_rounding_function(basefun_doubledouble, g, 129, 161); }
+node *simplify_tripledouble(node *g) { return simplify_rounding_function(basefun_tripledouble, g, 200, 224); }
+node *simplify_doubleextended(node *g) { return simplify_rounding_function(basefun_doubleextended, g, 128, 96); }
 node *simplify_floor(node *g) { return simplify_integer_rounding_functions(basefun_floor, g); }
 node *simplify_ceil(node *g) { return simplify_integer_rounding_functions(basefun_ceil, g); }
 node *simplify_nearestint(node *g) { return simplify_integer_rounding_functions(basefun_nearestint, g); }
