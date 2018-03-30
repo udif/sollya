@@ -4949,11 +4949,11 @@ int isNotUniformlyZero(node *tree) {
   switch (accessThruMemRef(tree)->nodeType) {
   case EXP:
   case ERFC:
+  case COSH:
     return isNotUniformlyInfinite(accessThruMemRef(tree)->child1);
     break;
   case ATAN:
   case SINH:
-  case COSH:
   case TANH:
   case ASINH:
   case ERF:
