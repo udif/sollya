@@ -1456,12 +1456,14 @@ node *simplify_integer_rounding_functions(baseFunction *f, node *g) {
     evaluateRangeFunction(yrange, g, xrange, 128);
     f->point_eval(*(xrange.a),*(yrange.a),GMP_RNDD);
     f->point_eval(*(xrange.b),*(yrange.b),GMP_RNDU);
-    value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value, ((tools_precision > 128)? tools_precision : 128));
-    mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
     ok = ( mpfr_number_p(*(xrange.a)) &&
            mpfr_number_p(*(xrange.b)) &&
            (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0) );
+    if (ok) {
+      value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
+      mpfr_init2(*value, ((tools_precision > 128)? tools_precision : 128));
+      mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
+    }
     mpfr_clear(*(xrange.a));
     mpfr_clear(*(xrange.b));
     mpfr_clear(*(yrange.a));
@@ -1812,27 +1814,18 @@ node *simplify_abs(node *g) {
 
 node *simplify_rounding_function(baseFunction *rounding_func, node *g, mp_prec_t min_precx, mp_prec_t precy) {
   node *simplified;
-  mpfr_t *value;
+  mpfr_t *value = NULL;
+  int ok = 0; /* Boolean: stores whether we manage to exactly evaluate the value of f(g) in variable *value */
   rangetype xrange, yrange;
   mp_prec_t precx = (tools_precision > min_precx) ? tools_precision : min_precx;
 
-  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
-    simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value, precx);
-    simplified->value = value;
     rounding_func->point_eval(*value, *(accessThruMemRef(g)->value), GMP_RNDN);
-    if (!mpfr_number_p(*value)) {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = rounding_func;
-      simplified->child1 = g;
-      mpfr_clear(*value);
-      safeFree(value);
-    } else {
-      free_memory(g);
-    }
-  } else {
+    ok = mpfr_number_p(*value);
+  }
+  else {
     if (isConstant(g)) {
       xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
       xrange.b = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -1847,19 +1840,13 @@ node *simplify_rounding_function(baseFunction *rounding_func, node *g, mp_prec_t
       evaluateRangeFunction(yrange, g, xrange, precy);
       rounding_func->point_eval(*(xrange.a),*(yrange.a), GMP_RNDD); /* Not important: it is exact anyway. But put this way to do as for, e.g., floor. TODO: discuss that with Christoph */
       rounding_func->point_eval(*(xrange.b),*(yrange.b), GMP_RNDU); /* Not important: it is exact anyway. But put this way to do as for, e.g., floor. TODO: discuss that with Christoph */
-      if (mpfr_number_p(*(xrange.a)) &&
-          mpfr_number_p(*(xrange.b)) &&
-          (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
-        simplified->nodeType = CONSTANT;
+      ok = (mpfr_number_p(*(xrange.a)) &&
+            mpfr_number_p(*(xrange.b)) &&
+            (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0));
+      if (ok) {
         value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
         mpfr_init2(*value, precx);
-        simplified->value = value;
         mpfr_set(*value,*(xrange.a),GMP_RNDN); /* Exact */
-        free_memory(g);
-      } else {
-        simplified->nodeType = UNARY_BASE_FUNC;
-        simplified->baseFun = rounding_func;
-        simplified->child1 = g;
       }
       mpfr_clear(*(xrange.a));
       mpfr_clear(*(xrange.b));
@@ -1869,12 +1856,26 @@ node *simplify_rounding_function(baseFunction *rounding_func, node *g, mp_prec_t
       safeFree(xrange.b);
       safeFree(yrange.a);
       safeFree(yrange.b);
-    } else {
-      simplified->nodeType = UNARY_BASE_FUNC;
-      simplified->baseFun = rounding_func;
-      simplified->child1 = g;
     }
   }
+
+  simplified = allocateNode();
+  if (ok) {
+    simplified->nodeType = CONSTANT;
+    simplified->value = value;
+    free_memory(g);
+    return simplified;
+  }
+
+  /* Default case. If value has been allocated we clean it, and we return the
+     standard simplified expression */
+  if (value != NULL) {
+    mpfr_clear(*value);
+    safeFree(value);
+  }
+  simplified->nodeType = UNARY_BASE_FUNC;
+  simplified->baseFun = rounding_func;
+  simplified->child1 = g;
   return simplified;
 }
 
