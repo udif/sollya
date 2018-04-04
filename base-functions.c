@@ -1775,40 +1775,47 @@ node *simplify_atan(node *g) {
 node *simplify_abs(node *g) {
   node *simplified;
   mpfr_t *value;
+  int s = 17;
 
-  simplified = allocateNode();
-
-  if (accessThruMemRef(g)->nodeType == CONSTANT) {
-    value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value, mpfr_get_prec(*(accessThruMemRef(g)->value)));
-    if ( (mpfr_abs(*value, *(accessThruMemRef(g)->value), GMP_RNDN) == 0) &&
-         mpfr_number_p(*value) )  {
+  if ( (accessThruMemRef(g)->nodeType == CONSTANT) &&
+       mpfr_number_p(*(accessThruMemRef(g)->value)) ) {
+    s = mpfr_sgn(*(accessThruMemRef(g)->value));
+    if (s >= 0) return g;
+    else {
+      value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
+      mpfr_init2(*value, mpfr_get_prec(*(accessThruMemRef(g)->value)));
+      mpfr_abs(*value, *(accessThruMemRef(g)->value), GMP_RNDN); /* exact */
+      simplified = allocateNode();
       simplified->nodeType = CONSTANT;
       simplified->value = value;
       free_memory(g);
       return simplified;
     }
+  }
+
+  /* else... */
+  if (evaluateSign(&s, g)) { /* If g is not a constant expression, returns 0 */
+    /* Here, g is a constant expression and we managed to find its sign */
+    if (s == 0) {
+      free_memory(g);
+      return makeConstantDouble(0.0);
+    }
     else {
-      mpfr_clear(*value);
-      safeFree(value);
+      if (s > 0) return g;
+      else return makeNeg(g);
     }
   }
 
   /* abs(abs(something)) --> abs(something) */
   if ( (accessThruMemRef(g)->nodeType == UNARY_BASE_FUNC) &&
        (accessThruMemRef(g)->baseFun->baseFunctionCode == ABS) ) {
-    simplified->nodeType = UNARY_BASE_FUNC;
-    simplified->baseFun = basefun_abs;
-    simplified->child1 = copyTree(accessThruMemRef(g)->child1);
+    simplified = makeAbs(copyTree(accessThruMemRef(g)->child1));
     free_memory(g);
     return simplified;
   }
 
   /* Default case: we do nothing but constructing f(g) */
-  simplified->nodeType = UNARY_BASE_FUNC;
-  simplified->baseFun = basefun_abs;
-  simplified->child1 = g;
-  return simplified;
+  return makeAbs(g);
 }
 
 
