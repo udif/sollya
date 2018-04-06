@@ -3807,8 +3807,6 @@ int mpfr_to_mpz( mpz_t y, mpfr_t x){
 }
 
 static inline void mpz_to_mpfr(mpfr_t res, mpz_t a) {
-  mp_prec_t prec;
-
   mpfr_set_prec(res, getMpzPrecision(a));
   mpfr_set_z(res, a, GMP_RNDN);
 }

@@ -21837,7 +21837,7 @@ node *preevaluateMatcher(node *tree) {
   node *copy, *tempNode2, *tempNode, *tempNodeExtra;
   int rangeEvaluateLeft, rangeEvaluateRight;
   chain *tempChain, *curr, *newChain;
-  int resA, resB, resC, i;
+  int resC;
   mpfr_t a, infinity;
   mpz_t resAz, resBz, iz;
 

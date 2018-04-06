@@ -6330,7 +6330,7 @@ static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res
   mp_bitcnt_t sp, sq;
   unsigned int i;
   size_t wp, wq, w;
-  mpz_t a, b, c, d, r, s, t, t1, t2;
+  mpz_t a, b, c, d, r, s, t1, t2;
   sparse_polynomial_t g, h, z, rr, fpfqp;
   
   /* Handle stupid inputs */

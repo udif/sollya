@@ -491,10 +491,6 @@ NOP             "nop"
 
 %%
 
-%{
-  YY_BUFFER_STATE *currStatePtr;
-%}
-
 
 
 
