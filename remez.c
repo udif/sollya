@@ -572,7 +572,7 @@ void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, 
       }
     }
     else {
-      printMessage(0, SOLLYA_MSG_NEWTON_ALGORITHM_FAILS_TO_LOCATE_ZERO, "Error (Newton's algorithm): failed to locate the zero\n");
+      printMessage(2, SOLLYA_MSG_NEWTON_ALGORITHM_FAILS_TO_LOCATE_ZERO, "Error (Newton's algorithm): failed to locate the zero\n");
       mpfr_set_nan(res);
       stop_algo = 1;
     }
@@ -1046,7 +1046,7 @@ void quickFindZeros(mpfr_t *res, mpfr_t *curr_points,
 	  i++;
 	  if(i>deg+2) {
 	    if (!tooManyOscillations)
-              printMessage(1,SOLLYA_MSG_REMEZ_FUNCTION_OSCILLATES_TOO_MUCH,
+              printMessage(2,SOLLYA_MSG_REMEZ_FUNCTION_OSCILLATES_TOO_MUCH,
                            "Warning: the function oscillates too much. Nevertheless, we try to continue.\n");
             tooManyOscillations = 1;
           }
@@ -1067,7 +1067,7 @@ void quickFindZeros(mpfr_t *res, mpfr_t *curr_points,
            if (mpfr_sgn(z)*mpfr_sgn(alpha2)<0) {
            i++;
            if(i>deg+2)
-           printMessage(1,"Warning: the function oscillates too much. Nevertheless, we try to continue.\n");
+           printMessage(2,"Warning: the function oscillates too much. Nevertheless, we try to continue.\n");
            else mpfr_set(res[i-1], x2, GMP_RNDN);
            }
            if (mpfr_cmpabs(z,maxi)>0) {
@@ -1086,7 +1086,7 @@ void quickFindZeros(mpfr_t *res, mpfr_t *curr_points,
 	    i++;
 	    if(i>deg+2) {
               if (!tooManyOscillations)
-                printMessage(1,SOLLYA_MSG_REMEZ_FUNCTION_OSCILLATES_TOO_MUCH,
+                printMessage(2,SOLLYA_MSG_REMEZ_FUNCTION_OSCILLATES_TOO_MUCH,
                              "Warning: the function oscillates too much. Nevertheless, we try to continue.\n");
               tooManyOscillations = 1;
             }
@@ -1107,7 +1107,7 @@ void quickFindZeros(mpfr_t *res, mpfr_t *curr_points,
 	    i++;
 	    if(i>deg+2) {
               if (!tooManyOscillations)
-                printMessage(1,SOLLYA_MSG_REMEZ_FUNCTION_OSCILLATES_TOO_MUCH,
+                printMessage(2,SOLLYA_MSG_REMEZ_FUNCTION_OSCILLATES_TOO_MUCH,
                              "Warning: the function oscillates too much. Nevertheless, we try to continue.\n");
               tooManyOscillations = 1;
             }
@@ -1129,8 +1129,8 @@ void quickFindZeros(mpfr_t *res, mpfr_t *curr_points,
   }
 
   if ((i<deg)||(i>deg+2)||(!HaarCompliant)||(!test)) {
-    /* printMessage(1,"Warning: the function fails to oscillate enough.\n");
-       printMessage(1,"Check Haar condition and/or increase precision.\n");
+    /* printMessage(2,"Warning: the function fails to oscillate enough.\n");
+       printMessage(2,"Check Haar condition and/or increase precision.\n");
        *crash_report = -1; */
     test=0;
     printMessage(2, SOLLYA_MSG_REMEZ_PERFORMING_AN_EXCHANGE_STEP, "Performing an exchange step...\n");
@@ -1426,7 +1426,7 @@ int qualityOfError(mpfr_t computedQuality, mpfr_t infinityNorm, mpfr_t *x,
     }
 
     if (!test) {
-      printMessage(1,SOLLYA_MSG_REMEZ_MAIN_HEURISTIC_FAILED_USING_SLOWER_ALGO,"Warning in Remez: main heuristic failed. A slower algorithm is used for this step.\n");
+      printMessage(2,SOLLYA_MSG_REMEZ_MAIN_HEURISTIC_FAILED_USING_SLOWER_ALGO,"Warning in Remez: main heuristic failed. A slower algorithm is used for this step.\n");
       quickFindZeros(z, x, error, error_diff, error_diff2, monomials_tree, w, lambdai_vect, epsilon, HaarCompliant, freeDegrees-1, a, b, prec);
 
       if(crash_report==-1) {
@@ -1452,7 +1452,7 @@ int qualityOfError(mpfr_t computedQuality, mpfr_t infinityNorm, mpfr_t *x,
     }
   }
   else {
-    printMessage(1, SOLLYA_MSG_REMEZ_SLOWER_ALGORITHM_USED_FOR_A_STEP, "Warning in Remez: a slower algorithm is used for this step%s\n", ((!HaarCompliant) ? " (pseudo-alternation condition changed)" : ""));
+    printMessage(2, SOLLYA_MSG_REMEZ_SLOWER_ALGORITHM_USED_FOR_A_STEP, "Warning in Remez: a slower algorithm is used for this step%s\n", ((!HaarCompliant) ? " (pseudo-alternation condition changed)" : ""));
 
     quickFindZeros(z, x, error, error_diff, error_diff2, monomials_tree, w, lambdai_vect, epsilon, HaarCompliant, freeDegrees-1, a, b, prec);
 
@@ -1891,7 +1891,7 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
 	temp_tree = addMemRef(makeSub(makeMul(copyTree(poly), copyTree(w)), copyTree(f)));
 	uncertifiedInfnorm(infinityNorm, NULL, temp_tree, u, v, getToolPoints(), quality_prec);
 
-	printMessage(1,SOLLYA_MSG_REMEZ_THE_BEST_POLY_GIVES_A_CERTAIN_ERROR,"The best polynomial obtained gives an error of %v\n",infinityNorm);
+	printMessage(2,SOLLYA_MSG_REMEZ_THE_BEST_POLY_GIVES_A_CERTAIN_ERROR,"The best polynomial obtained gives an error of %v\n",infinityNorm);
 
 	free_memory(temp_tree);
 	/* end of the temporary check */
