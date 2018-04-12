@@ -341,8 +341,8 @@ int sturm_mpq(int *n, mpq_t *p, int p_degree, sollya_mpfi_t x, mp_prec_t precisi
   mpq_init(aq);
   mpq_init(bq);
 
-  mpfr_to_mpq(aq,a);
-  mpfr_to_mpq(bq,b);
+  sollya_mpfr_to_mpq(aq,a);
+  sollya_mpfr_to_mpq(bq,b);
 
   evalResA = (mpq_t *)safeMalloc((p_degree+1)*sizeof(mpq_t));
   evalResB = (mpq_t *)safeMalloc((p_degree+1)*sizeof(mpq_t));
@@ -826,12 +826,12 @@ int getNrRoots(mpfr_t res, node *f, sollya_mpfi_t range, mp_prec_t precision, in
 	      printMessage(1,SOLLYA_MSG_STURM_COEFF_ROUNDED_TO_ZERO,"Warning: Rounded the coefficient %d to 0.\n",i);
 	    }
 	  }
-	  mpfr_to_mpq(qCoefficients[i], tempValue2);
+	  sollya_mpfr_to_mpq(qCoefficients[i], tempValue2);
 	  printMessage(3,SOLLYA_MSG_STURM_COEFF_EVALUATED_TO_RATIONAL_NUMBER,"Information: evaluated the %dth coefficient to %r\n",i,qCoefficients[i]);
 	}
       }
       else {
-	mpfr_to_mpq(qCoefficients[i], *(accessThruMemRef(tempTree)->value));
+	sollya_mpfr_to_mpq(qCoefficients[i], *(accessThruMemRef(tempTree)->value));
       }
       free_memory(tempTree);
     } else {

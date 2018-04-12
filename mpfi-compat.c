@@ -235,11 +235,11 @@ int sollya_mpfi_is_zero(sollya_mpfi_t op) {
   else return ( (mpfr_sgn(&(op->left))==0) && (mpfr_sgn(&(op->right)) == 0) );
 }
 
-int mpfr_is_positive_infinity(mpfr_t op) {
+int sollya_mpfr_is_positive_infinity(mpfr_t op) {
   return (mpfr_inf_p(op) && (mpfr_sgn(op) > 0));
 }
 
-int mpfr_is_negative_infinity(mpfr_t op) {
+int sollya_mpfr_is_negative_infinity(mpfr_t op) {
   return (mpfr_inf_p(op) && (mpfr_sgn(op) < 0));
 }
 
@@ -285,7 +285,7 @@ int sollya_mpfi_has_positive_infinity(sollya_mpfi_t op) {
   */
   if ( sollya_mpfi_has_nan_opt(op) || sollya_mpfi_is_empty_opt(op) )
     return 0;
-  else return mpfr_is_positive_infinity(&(op->right));
+  else return sollya_mpfr_is_positive_infinity(&(op->right));
 }
 
 int sollya_mpfi_is_positive_infinity(sollya_mpfi_t op) {
@@ -294,7 +294,7 @@ int sollya_mpfi_is_positive_infinity(sollya_mpfi_t op) {
   */
   if ( sollya_mpfi_has_nan_opt(op) || sollya_mpfi_is_empty_opt(op) )
     return 0;
-  else return mpfr_is_positive_infinity(&(op->left));
+  else return sollya_mpfr_is_positive_infinity(&(op->left));
 }
 
 int sollya_mpfi_has_negative_infinity(sollya_mpfi_t op) {
@@ -303,7 +303,7 @@ int sollya_mpfi_has_negative_infinity(sollya_mpfi_t op) {
   */
   if ( sollya_mpfi_has_nan_opt(op) || sollya_mpfi_is_empty_opt(op) )
     return 0;
-  else return mpfr_is_negative_infinity(&(op->left));
+  else return sollya_mpfr_is_negative_infinity(&(op->left));
 }
 
 int sollya_mpfi_is_negative_infinity(sollya_mpfi_t op) {
@@ -312,7 +312,7 @@ int sollya_mpfi_is_negative_infinity(sollya_mpfi_t op) {
   */
   if ( sollya_mpfi_has_nan_opt(op) || sollya_mpfi_is_empty_opt(op) )
     return 0;
-  else return mpfr_is_negative_infinity(&(op->right));
+  else return sollya_mpfr_is_negative_infinity(&(op->right));
 }
 
 int sollya_mpfi_has_infinity(sollya_mpfi_t op) {

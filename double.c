@@ -162,7 +162,7 @@ int round_to_format(mpfr_t rop, mpfr_t op, int prec, mp_rnd_t mode) {
 
 
 
-int mpfr_round_to_double(mpfr_t rop, mpfr_t op) {
+int sollya_mpfr_round_to_double(mpfr_t rop, mpfr_t op) {
   double d;
   int res;
 
@@ -179,7 +179,7 @@ int mpfr_round_to_double(mpfr_t rop, mpfr_t op) {
   return res;
 }
 
-int mpfr_round_to_double_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
+int sollya_mpfr_round_to_double_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
   double d;
   int res;
 
@@ -197,7 +197,7 @@ int mpfr_round_to_double_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
 }
 
 
-int mpfr_round_to_prec(mpfr_t rop, mpfr_t op, mp_prec_t prec) {
+int sollya_mpfr_round_to_prec(mpfr_t rop, mpfr_t op, mp_prec_t prec) {
   mp_prec_t p;
   mpfr_t temp;
   int res;
@@ -219,7 +219,7 @@ int mpfr_round_to_prec(mpfr_t rop, mpfr_t op, mp_prec_t prec) {
 }
 
 
-int mpfr_round_to_doubledouble(mpfr_t rop, mpfr_t op) {
+int sollya_mpfr_round_to_doubledouble(mpfr_t rop, mpfr_t op) {
   double d;
   mpfr_t accu, temp, rest;
   mp_prec_t prec;
@@ -275,7 +275,7 @@ int mpfr_round_to_doubledouble(mpfr_t rop, mpfr_t op) {
   return res;
 }
 
-int mpfr_round_to_doubledouble_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
+int sollya_mpfr_round_to_doubledouble_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
   double d;
   mpfr_t accu, temp, rest;
   mp_prec_t prec;
@@ -332,7 +332,7 @@ int mpfr_round_to_doubledouble_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
 }
 
 
-int mpfr_round_to_tripledouble(mpfr_t rop, mpfr_t op) {
+int sollya_mpfr_round_to_tripledouble(mpfr_t rop, mpfr_t op) {
   double d;
   mpfr_t accu, temp, rest;
   mp_prec_t prec;
@@ -408,7 +408,7 @@ int mpfr_round_to_tripledouble(mpfr_t rop, mpfr_t op) {
   return res;
 }
 
-int mpfr_round_to_tripledouble_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
+int sollya_mpfr_round_to_tripledouble_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
   double d;
   mpfr_t accu, temp, rest;
   mp_prec_t prec;
@@ -542,7 +542,7 @@ int printSimpleInHexa(mpfr_t x) {
   }
 
   mpfr_init2(tempRound,24);
-  res = mpfr_round_to_single(tempRound, x);
+  res = sollya_mpfr_round_to_single(tempRound, x);
 
   d = sollya_mpfr_get_d(tempRound,GMP_RNDN);
   xfloat = d;
@@ -784,29 +784,29 @@ node *roundPolynomialCoefficients(node *poly, chain *formats, mp_prec_t prec) {
     }
     switch (formatsArray[i]) {
     case 7:
-      if (mpfr_round_to_quad(tempMpfr, fpcoefficients[i]) != 0) res = 1;
+      if (sollya_mpfr_round_to_quad(tempMpfr, fpcoefficients[i]) != 0) res = 1;
       break;
     case 6:
-      if (mpfr_round_to_halfprecision(tempMpfr, fpcoefficients[i]) != 0) res = 1;
+      if (sollya_mpfr_round_to_halfprecision(tempMpfr, fpcoefficients[i]) != 0) res = 1;
       break;
     case 5:
-      if (mpfr_round_to_single(tempMpfr, fpcoefficients[i]) != 0) res = 1;
+      if (sollya_mpfr_round_to_single(tempMpfr, fpcoefficients[i]) != 0) res = 1;
       break;
     case 4:
-      if (mpfr_round_to_doubleextended(tempMpfr, fpcoefficients[i]) != 0) res = 1;
+      if (sollya_mpfr_round_to_doubleextended(tempMpfr, fpcoefficients[i]) != 0) res = 1;
       break;
     case 3:
-      if (mpfr_round_to_tripledouble(tempMpfr, fpcoefficients[i]) != 0) res = 1;
+      if (sollya_mpfr_round_to_tripledouble(tempMpfr, fpcoefficients[i]) != 0) res = 1;
       break;
     case 2:
-      if (mpfr_round_to_doubledouble(tempMpfr, fpcoefficients[i]) != 0) res = 1;
+      if (sollya_mpfr_round_to_doubledouble(tempMpfr, fpcoefficients[i]) != 0) res = 1;
       break;
     case 1:
-      if (mpfr_round_to_double(tempMpfr, fpcoefficients[i]) != 0) res = 1;
+      if (sollya_mpfr_round_to_double(tempMpfr, fpcoefficients[i]) != 0) res = 1;
       break;
     default:
       if (formatsArray[i] > 7) {
-	if (mpfr_round_to_prec(tempMpfr, fpcoefficients[i], (mp_prec_t) (formatsArray[i] - 6)) != 0)
+	if (sollya_mpfr_round_to_prec(tempMpfr, fpcoefficients[i], (mp_prec_t) (formatsArray[i] - 6)) != 0)
 	  res = 1;
       } else {
 	printMessage(1,SOLLYA_MSG_ERROR_UNKNOWN_EXPANSION_FORMAT,"Warning: unknown expansion format found. No rounding will be performed.\n");
@@ -1021,28 +1021,28 @@ int printPolynomialAsDoubleExpansion(node *poly, mp_prec_t prec) {
 }
 
 
-void mpfr_round_to_format(mpfr_t rop, mpfr_t op, int format) {
+void sollya_mpfr_round_to_format(mpfr_t rop, mpfr_t op, int format) {
   switch (format) {
   case 7:
-    mpfr_round_to_quad(rop, op);
+    sollya_mpfr_round_to_quad(rop, op);
     break;
   case 6:
-    mpfr_round_to_halfprecision(rop, op);
+    sollya_mpfr_round_to_halfprecision(rop, op);
     break;
   case 5:
-    mpfr_round_to_single(rop, op);
+    sollya_mpfr_round_to_single(rop, op);
     break;
   case 4:
-    mpfr_round_to_doubleextended(rop, op);
+    sollya_mpfr_round_to_doubleextended(rop, op);
     break;
   case 3:
-    mpfr_round_to_tripledouble(rop, op);
+    sollya_mpfr_round_to_tripledouble(rop, op);
     break;
   case 2:
-    mpfr_round_to_doubledouble(rop, op);
+    sollya_mpfr_round_to_doubledouble(rop, op);
     break;
   case 1:
-    mpfr_round_to_double(rop, op);
+    sollya_mpfr_round_to_double(rop, op);
     break;
   default:
     sollyaFprintf(stderr,"Error: mpfr_round_to_format: unknown format type.\n");
@@ -1050,31 +1050,31 @@ void mpfr_round_to_format(mpfr_t rop, mpfr_t op, int format) {
   }
 }
 
-int mpfr_round_to_doubleextended_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode);
+int sollya_mpfr_round_to_doubleextended_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode);
 
 int round_to_expansion_format(mpfr_t rop, mpfr_t op, int format, mp_rnd_t mode) {
   int res;
   switch (format) {
   case 7:
-    mpfr_round_to_quad_mode(rop, op, mode);
+    sollya_mpfr_round_to_quad_mode(rop, op, mode);
     break;
   case 6:
-    mpfr_round_to_halfprecision_mode(rop, op, mode);
+    sollya_mpfr_round_to_halfprecision_mode(rop, op, mode);
     break;
   case 5:
-    mpfr_round_to_single_mode(rop, op, mode);
+    sollya_mpfr_round_to_single_mode(rop, op, mode);
     break;
   case 4:
-    mpfr_round_to_doubleextended_mode(rop, op, mode);
+    sollya_mpfr_round_to_doubleextended_mode(rop, op, mode);
     break;
   case 3:
-    mpfr_round_to_tripledouble_mode(rop, op, mode);
+    sollya_mpfr_round_to_tripledouble_mode(rop, op, mode);
     break;
   case 2:
-    mpfr_round_to_doubledouble_mode(rop, op, mode);
+    sollya_mpfr_round_to_doubledouble_mode(rop, op, mode);
     break;
   case 1:
-    mpfr_round_to_double_mode(rop, op, mode);
+    sollya_mpfr_round_to_double_mode(rop, op, mode);
     break;
   default:
     sollyaFprintf(stderr,"Error: round_to_expansion_format: unknown format type.\n");
@@ -1381,7 +1381,7 @@ int round_constant_expr_to_format_or_expansion_format(int *ternary, int *ternary
   return 1;
 }
 
-int mpfr_mant_exp(mpfr_t rop, mp_exp_t *expo, mpfr_t op) {
+int sollya_mpfr_mant_exp(mpfr_t rop, mp_exp_t *expo, mpfr_t op) {
   mp_exp_t e;
   mp_prec_t p;
   mpfr_t temp;
@@ -1588,7 +1588,7 @@ node *rationalApprox(mpfr_t x, int n) {
   return tree;
 }
 
-int mpfr_round_to_ieee_format(mpfr_t rop, mpfr_t op, mp_prec_t prec, unsigned int width, mp_rnd_t mode) {
+int sollya_mpfr_round_to_ieee_format(mpfr_t rop, mpfr_t op, mp_prec_t prec, unsigned int width, mp_rnd_t mode) {
   int res;
   mpfr_t result;
   unsigned int exponent;
@@ -1746,36 +1746,36 @@ int mpfr_round_to_ieee_format(mpfr_t rop, mpfr_t op, mp_prec_t prec, unsigned in
   return res;
 }
 
-int mpfr_round_to_single(mpfr_t rop, mpfr_t x) {
-  return mpfr_round_to_ieee_format(rop, x, 24, 8, GMP_RNDN);
+int sollya_mpfr_round_to_single(mpfr_t rop, mpfr_t x) {
+  return sollya_mpfr_round_to_ieee_format(rop, x, 24, 8, GMP_RNDN);
 }
 
-int mpfr_round_to_single_mode(mpfr_t rop, mpfr_t x, mp_rnd_t mode) {
-  return mpfr_round_to_ieee_format(rop, x, 24, 8, mode);
+int sollya_mpfr_round_to_single_mode(mpfr_t rop, mpfr_t x, mp_rnd_t mode) {
+  return sollya_mpfr_round_to_ieee_format(rop, x, 24, 8, mode);
 }
 
-int mpfr_round_to_quad(mpfr_t rop, mpfr_t x) {
-  return mpfr_round_to_ieee_format(rop, x, 113, 15, GMP_RNDN);
+int sollya_mpfr_round_to_quad(mpfr_t rop, mpfr_t x) {
+  return sollya_mpfr_round_to_ieee_format(rop, x, 113, 15, GMP_RNDN);
 }
 
-int mpfr_round_to_halfprecision(mpfr_t rop, mpfr_t x) {
-  return mpfr_round_to_ieee_format(rop, x, 11, 5, GMP_RNDN);
+int sollya_mpfr_round_to_halfprecision(mpfr_t rop, mpfr_t x) {
+  return sollya_mpfr_round_to_ieee_format(rop, x, 11, 5, GMP_RNDN);
 }
 
-int mpfr_round_to_quad_mode(mpfr_t rop, mpfr_t x, mp_rnd_t mode) {
-  return mpfr_round_to_ieee_format(rop, x, 113, 15, mode);
+int sollya_mpfr_round_to_quad_mode(mpfr_t rop, mpfr_t x, mp_rnd_t mode) {
+  return sollya_mpfr_round_to_ieee_format(rop, x, 113, 15, mode);
 }
 
-int mpfr_round_to_halfprecision_mode(mpfr_t rop, mpfr_t x, mp_rnd_t mode) {
-  return mpfr_round_to_ieee_format(rop, x, 11, 5, mode);
+int sollya_mpfr_round_to_halfprecision_mode(mpfr_t rop, mpfr_t x, mp_rnd_t mode) {
+  return sollya_mpfr_round_to_ieee_format(rop, x, 11, 5, mode);
 }
 
-int mpfr_round_to_doubleextended(mpfr_t rop, mpfr_t op) {
-  return mpfr_round_to_ieee_format(rop, op, 64, 15, GMP_RNDN);
+int sollya_mpfr_round_to_doubleextended(mpfr_t rop, mpfr_t op) {
+  return sollya_mpfr_round_to_ieee_format(rop, op, 64, 15, GMP_RNDN);
 }
 
-int mpfr_round_to_doubleextended_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
-  return mpfr_round_to_ieee_format(rop, op, 64, 15, mode);
+int sollya_mpfr_round_to_doubleextended_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
+  return sollya_mpfr_round_to_ieee_format(rop, op, 64, 15, mode);
 }
 
 int sollya_mpfr_rint_nearestint(mpfr_t rop, mpfr_t op, mpfr_rnd_t rnd) {

@@ -63,7 +63,7 @@ void polynomialBoundSharp(sollya_mpfi_t *bound, int n, sollya_mpfi_t *coeffs, so
 
 /* This function transforms a polynomial with interval coeffs
    into a poly with mpfr coeffs and a small remainder */
-void mpfr_get_poly(mpfr_t *rc, sollya_mpfi_t *errors_array, sollya_mpfi_t rest, int n, sollya_mpfi_t *p, sollya_mpfi_t x0, sollya_mpfi_t x);
+void sollya_mpfr_get_poly(mpfr_t *rc, sollya_mpfi_t *errors_array, sollya_mpfi_t rest, int n, sollya_mpfi_t *p, sollya_mpfi_t x0, sollya_mpfi_t x);
 
 /* Taylor model structure:
    n - order: polynomial of degree n-1, remainder of order O(x^n)

@@ -3214,7 +3214,7 @@ int sollya_lib_get_constant_as_mpz(mpz_t value, sollya_obj_t obj1) {
   roundOp = makeNearestInt(makeVariable());
   mpfr_init2(temp,64); /* sollya_lib_get_constant_inner may change the precision afterwards */
   if (__sollya_lib_get_constant_inner(temp, obj1, roundOp, &warning)) {
-    if (mpfr_to_mpz(value, temp)) {
+    if (sollya_mpfr_to_mpz(value, temp)) {
       mpfr_init2(reconvert, getMpzPrecision(value));
       mpfr_set_z(reconvert, value, GMP_RNDN); /* exact as precision determined to make it exact */
       if ((mpfr_cmp(temp, reconvert) != 0) &&
@@ -3440,7 +3440,7 @@ int sollya_lib_get_constant_as_mpq(mpq_t value, sollya_obj_t obj1) {
   freeThing(simplifiedObj);
 
   if (accessThruMemRef(rationalSimplifiedObj)->nodeType == CONSTANT) {
-    if (mpfr_to_mpq(value, *(accessThruMemRef(rationalSimplifiedObj)->value))) {
+    if (sollya_mpfr_to_mpq(value, *(accessThruMemRef(rationalSimplifiedObj)->value))) {
       freeThing(rationalSimplifiedObj);
       return 1;
     }
@@ -3451,8 +3451,8 @@ int sollya_lib_get_constant_as_mpq(mpq_t value, sollya_obj_t obj1) {
       (accessThruMemRef(accessThruMemRef(rationalSimplifiedObj)->child2)->nodeType == CONSTANT)) {
     mpq_init(numerator);
     mpq_init(denominator);
-    if (mpfr_to_mpq(numerator, *(accessThruMemRef(accessThruMemRef(rationalSimplifiedObj)->child1)->value)) && 
-	mpfr_to_mpq(denominator, *(accessThruMemRef(accessThruMemRef(rationalSimplifiedObj)->child2)->value))) {
+    if (sollya_mpfr_to_mpq(numerator, *(accessThruMemRef(accessThruMemRef(rationalSimplifiedObj)->child1)->value)) && 
+	sollya_mpfr_to_mpq(denominator, *(accessThruMemRef(accessThruMemRef(rationalSimplifiedObj)->child2)->value))) {
       mpq_div(value, numerator, denominator);
       mpq_clear(numerator);
       mpq_clear(denominator);

@@ -334,8 +334,8 @@ void sollya_mpfi_round_to_double(sollya_mpfi_t rop, sollya_mpfi_t op) {
   sollya_mpfi_get_left(l,op);
   sollya_mpfi_get_right(r,op);
 
-  mpfr_round_to_double(lres,l);
-  mpfr_round_to_double(rres,r);
+  sollya_mpfr_round_to_double(lres,l);
+  sollya_mpfr_round_to_double(rres,r);
 
   sollya_mpfi_interv_fr(rop,lres,rres);
 
@@ -363,8 +363,8 @@ void sollya_mpfi_round_to_single(sollya_mpfi_t rop, sollya_mpfi_t op) {
   sollya_mpfi_get_left(l,op);
   sollya_mpfi_get_right(r,op);
 
-  mpfr_round_to_single(lres,l);
-  mpfr_round_to_single(rres,r);
+  sollya_mpfr_round_to_single(lres,l);
+  sollya_mpfr_round_to_single(rres,r);
 
   sollya_mpfi_interv_fr(rop,lres,rres);
 
@@ -391,8 +391,8 @@ void sollya_mpfi_round_to_quad(sollya_mpfi_t rop, sollya_mpfi_t op) {
   sollya_mpfi_get_left(l,op);
   sollya_mpfi_get_right(r,op);
 
-  mpfr_round_to_quad(lres,l);
-  mpfr_round_to_quad(rres,r);
+  sollya_mpfr_round_to_quad(lres,l);
+  sollya_mpfr_round_to_quad(rres,r);
 
   sollya_mpfi_interv_fr(rop,lres,rres);
 
@@ -419,8 +419,8 @@ void sollya_mpfi_round_to_halfprecision(sollya_mpfi_t rop, sollya_mpfi_t op) {
   sollya_mpfi_get_left(l,op);
   sollya_mpfi_get_right(r,op);
 
-  mpfr_round_to_halfprecision(lres,l);
-  mpfr_round_to_halfprecision(rres,r);
+  sollya_mpfr_round_to_halfprecision(lres,l);
+  sollya_mpfr_round_to_halfprecision(rres,r);
 
   sollya_mpfi_interv_fr(rop,lres,rres);
 
@@ -447,8 +447,8 @@ void sollya_mpfi_round_to_doubledouble(sollya_mpfi_t rop, sollya_mpfi_t op) {
   sollya_mpfi_get_left(l,op);
   sollya_mpfi_get_right(r,op);
 
-  mpfr_round_to_doubledouble(lres,l);
-  mpfr_round_to_doubledouble(rres,r);
+  sollya_mpfr_round_to_doubledouble(lres,l);
+  sollya_mpfr_round_to_doubledouble(rres,r);
 
   sollya_mpfi_interv_fr(rop,lres,rres);
 
@@ -475,8 +475,8 @@ void sollya_mpfi_round_to_tripledouble(sollya_mpfi_t rop, sollya_mpfi_t op) {
   sollya_mpfi_get_left(l,op);
   sollya_mpfi_get_right(r,op);
 
-  mpfr_round_to_tripledouble(lres,l);
-  mpfr_round_to_tripledouble(rres,r);
+  sollya_mpfr_round_to_tripledouble(lres,l);
+  sollya_mpfr_round_to_tripledouble(rres,r);
 
   sollya_mpfi_interv_fr(rop,lres,rres);
 
@@ -503,8 +503,8 @@ void sollya_mpfi_round_to_doubleextended(sollya_mpfi_t rop, sollya_mpfi_t op) {
   sollya_mpfi_get_left(l,op);
   sollya_mpfi_get_right(r,op);
 
-  mpfr_round_to_doubleextended(lres,l);
-  mpfr_round_to_doubleextended(rres,r);
+  sollya_mpfr_round_to_doubleextended(lres,l);
+  sollya_mpfr_round_to_doubleextended(rres,r);
 
   sollya_mpfi_interv_fr(rop,lres,rres);
 

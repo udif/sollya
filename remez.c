@@ -221,7 +221,7 @@ void system_solve(mpfr_t *res, mpfr_t *M, mpfr_t *b, int n, mp_prec_t prec) {
 
 
 /* Bubble sort */
-void mpfr_sort(mpfr_t *vect, int n, mp_prec_t prec) {
+void sollya_mpfr_sort(mpfr_t *vect, int n, mp_prec_t prec) {
   int i,j;
   mpfr_t var;
 
@@ -954,7 +954,7 @@ void single_step_remez(mpfr_t newx, mpfr_t err_newx, mpfr_t *x,
     mpfr_set(x[argmaxi], newx, GMP_RNDN);
   }
 
-  mpfr_sort(x, freeDegrees+1, prec);
+  sollya_mpfr_sort(x, freeDegrees+1, prec);
 
 
   /* Freeing the memory */
@@ -1143,7 +1143,7 @@ void quickFindZeros(mpfr_t *res, mpfr_t *curr_points,
     if (i==deg) {
       mpfr_set(res[deg], a, GMP_RNDU);
       mpfr_set(res[deg+1], b, GMP_RNDD);
-      mpfr_sort(res, deg+2, prec);
+      sollya_mpfr_sort(res, deg+2, prec);
     }
     else {
       if (i==deg+1) {
@@ -1161,7 +1161,7 @@ void quickFindZeros(mpfr_t *res, mpfr_t *curr_points,
 	    else mpfr_set(res[deg+1], b, GMP_RNDD);
 	  }
 	}
-	mpfr_sort(res, deg+2, prec);
+	sollya_mpfr_sort(res, deg+2, prec);
       }
     }
   }

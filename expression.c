@@ -153,7 +153,7 @@ void simplifyMpfrPrec(mpfr_t rop, mpfr_t op) {
 
 
 
-void mpfr_from_mpfi(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpfi_t, sollya_mpfi_t, int)) {
+void sollya_mpfr_from_mpfi(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpfi_t, sollya_mpfi_t, int)) {
   sollya_mpfi_t opI, ropI, ropItemp;
 
   sollya_mpfi_init2(opI,mpfr_get_prec(op));
@@ -173,7 +173,7 @@ void mpfr_from_mpfi(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpfi_t, 
   sollya_mpfi_clear(ropItemp);
 }
 
-void mpfr_from_mpfi_data(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpfi_t, sollya_mpfi_t, int, void *), void *data) {
+void sollya_mpfr_from_mpfi_data(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpfi_t, sollya_mpfi_t, int, void *), void *data) {
   sollya_mpfi_t opI, ropI, ropItemp;
 
   sollya_mpfi_init2(opI,mpfr_get_prec(op));
@@ -3730,7 +3730,7 @@ node* copyTreeInner(node *tree) {
   return copy;
 }
 
-int mpfr_to_mpq( mpq_t y, mpfr_t x){
+int sollya_mpfr_to_mpq( mpq_t y, mpfr_t x){
   mpz_t mant;
   mp_exp_t expo;
   mpq_t aux;
@@ -3770,7 +3770,7 @@ mp_prec_t getMpzPrecision(mpz_t x) {
   return prec;
 }
 
-int mpfr_to_mpz( mpz_t y, mpfr_t x){
+int sollya_mpfr_to_mpz( mpz_t y, mpfr_t x){
   mpz_t aux;
   mp_exp_t expo;
   int negative;
@@ -4132,8 +4132,8 @@ static inline int __tryEvaluateConstantTermToMpqSpecialUnivariate(mpq_t res, mpq
     }
     mpq_init(numresq);
     mpq_init(denresq);
-    mpfr_to_mpq(numresq, numres);
-    mpfr_to_mpq(denresq, denres);
+    sollya_mpfr_to_mpq(numresq, numres);
+    sollya_mpfr_to_mpq(denresq, denres);
     mpfr_clear(denres);
     mpfr_clear(numres);
     mpfr_clear(den);
@@ -4241,7 +4241,7 @@ static inline int __tryEvaluateConstantTermToMpqSpecialUnivariate(mpq_t res, mpq
       mpfr_clear(rF);
       return 0;
     }
-    mpfr_to_mpq(res, rF);
+    sollya_mpfr_to_mpq(res, rF);
     return 1;
     break;
   default:
@@ -4354,7 +4354,7 @@ static inline int __tryEvaluateConstantTermToMpqOtherUnivariate(mpq_t res, mpfr_
       mpfr_clear(y);
       return 0;
     }
-    mpfr_to_mpq(res, y);
+    sollya_mpfr_to_mpq(res, y);
     mpfr_clear(y);
     return 1;
     break;
@@ -4367,7 +4367,7 @@ static inline int __tryEvaluateConstantTermToMpqOtherUnivariate(mpq_t res, mpfr_
       sollya_mpfi_get_left(y, Y);
       sollya_mpfi_clear(Y);
       if (mpfr_number_p(y)) {
-	mpfr_to_mpq(res, y);
+	sollya_mpfr_to_mpq(res, y);
 	mpfr_clear(y);
 	return 1;
       }
@@ -4400,7 +4400,7 @@ static inline int __tryEvaluateConstantTermToMpqInner(mpq_t res, node *tree, nod
     break;
   case CONSTANT:
     if (mpfr_number_p(*(tree->value))) {
-      mpfr_to_mpq(res,*(tree->value));
+      sollya_mpfr_to_mpq(res,*(tree->value));
       return 1;
     } 
     break;
@@ -4520,7 +4520,7 @@ static inline int __tryEvaluateConstantTermToMpqInner(mpq_t res, node *tree, nod
       mpfr_clear(t);
       return 0;
     }
-    mpfr_to_mpq(res, t);
+    sollya_mpfr_to_mpq(res, t);
     mpfr_clear(t);
     return 1;
     break;
@@ -6398,7 +6398,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
       simplified->value = value;
-      mpfr_round_to_double(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_double(*value, *(accessThruMemRef(simplChild1)->value));
       if (!mpfr_number_p(*value)) {
 	simplified->nodeType = DOUBLE;
 	simplified->child1 = simplChild1;
@@ -6420,8 +6420,8 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
         evaluateRangeFunction(yrange, simplChild1, xrange, 96);
-        mpfr_round_to_double(*(xrange.a),*(yrange.a));
-        mpfr_round_to_double(*(xrange.b),*(yrange.b));
+        sollya_mpfr_round_to_double(*(xrange.a),*(yrange.a));
+        sollya_mpfr_round_to_double(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
             mpfr_number_p(*(xrange.b)) &&
             (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -6457,7 +6457,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
       simplified->value = value;
-      mpfr_round_to_single(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_single(*value, *(accessThruMemRef(simplChild1)->value));
       if (!mpfr_number_p(*value)) {
 	simplified->nodeType = SINGLE;
 	simplified->child1 = simplChild1;
@@ -6479,8 +6479,8 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
         evaluateRangeFunction(yrange, simplChild1, xrange, 96);
-        mpfr_round_to_single(*(xrange.a),*(yrange.a));
-        mpfr_round_to_single(*(xrange.b),*(yrange.b));
+        sollya_mpfr_round_to_single(*(xrange.a),*(yrange.a));
+        sollya_mpfr_round_to_single(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
             mpfr_number_p(*(xrange.b)) &&
             (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -6516,7 +6516,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
       simplified->value = value;
-      mpfr_round_to_quad(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_quad(*value, *(accessThruMemRef(simplChild1)->value));
       if (!mpfr_number_p(*value)) {
 	simplified->nodeType = QUAD;
 	simplified->child1 = simplChild1;
@@ -6538,8 +6538,8 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
         evaluateRangeFunction(yrange, simplChild1, xrange, 160);
-        mpfr_round_to_quad(*(xrange.a),*(yrange.a));
-        mpfr_round_to_quad(*(xrange.b),*(yrange.b));
+        sollya_mpfr_round_to_quad(*(xrange.a),*(yrange.a));
+        sollya_mpfr_round_to_quad(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
             mpfr_number_p(*(xrange.b)) &&
             (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -6575,7 +6575,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
       simplified->value = value;
-      mpfr_round_to_halfprecision(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_halfprecision(*value, *(accessThruMemRef(simplChild1)->value));
       if (!mpfr_number_p(*value)) {
 	simplified->nodeType = HALFPRECISION;
 	simplified->child1 = simplChild1;
@@ -6597,8 +6597,8 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
         evaluateRangeFunction(yrange, simplChild1, xrange, 32);
-        mpfr_round_to_halfprecision(*(xrange.a),*(yrange.a));
-        mpfr_round_to_halfprecision(*(xrange.b),*(yrange.b));
+        sollya_mpfr_round_to_halfprecision(*(xrange.a),*(yrange.a));
+        sollya_mpfr_round_to_halfprecision(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
             mpfr_number_p(*(xrange.b)) &&
             (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -6634,7 +6634,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 129)? tools_precision : 129));
       simplified->value = value;
-      mpfr_round_to_doubledouble(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_doubledouble(*value, *(accessThruMemRef(simplChild1)->value));
       if (!mpfr_number_p(*value)) {
 	simplified->nodeType = DOUBLEDOUBLE;
 	simplified->child1 = simplChild1;
@@ -6656,8 +6656,8 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
         evaluateRangeFunction(yrange, simplChild1, xrange, 161);
-        mpfr_round_to_doubledouble(*(xrange.a),*(yrange.a));
-        mpfr_round_to_doubledouble(*(xrange.b),*(yrange.b));
+        sollya_mpfr_round_to_doubledouble(*(xrange.a),*(yrange.a));
+        sollya_mpfr_round_to_doubledouble(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
             mpfr_number_p(*(xrange.b)) &&
             (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -6693,7 +6693,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 200)? tools_precision : 200));
       simplified->value = value;
-      mpfr_round_to_tripledouble(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_tripledouble(*value, *(accessThruMemRef(simplChild1)->value));
       if (!mpfr_number_p(*value)) {
 	simplified->nodeType = TRIPLEDOUBLE;
 	simplified->child1 = simplChild1;
@@ -6715,8 +6715,8 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
         evaluateRangeFunction(yrange, simplChild1, xrange, 224);
-        mpfr_round_to_tripledouble(*(xrange.a),*(yrange.a));
-        mpfr_round_to_tripledouble(*(xrange.b),*(yrange.b));
+        sollya_mpfr_round_to_tripledouble(*(xrange.a),*(yrange.a));
+        sollya_mpfr_round_to_tripledouble(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
             mpfr_number_p(*(xrange.b)) &&
             (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -6840,7 +6840,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
       simplified->value = value;
-      mpfr_round_to_doubleextended(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_doubleextended(*value, *(accessThruMemRef(simplChild1)->value));
       if (!mpfr_number_p(*value)) {
 	simplified->nodeType = DOUBLEEXTENDED;
 	simplified->child1 = simplChild1;
@@ -6862,8 +6862,8 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
         mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
         mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
         evaluateRangeFunction(yrange, simplChild1, xrange, 96);
-        mpfr_round_to_doubleextended(*(xrange.a),*(yrange.a));
-        mpfr_round_to_doubleextended(*(xrange.b),*(yrange.b));
+        sollya_mpfr_round_to_doubleextended(*(xrange.a),*(yrange.a));
+        sollya_mpfr_round_to_doubleextended(*(xrange.b),*(yrange.b));
         if (mpfr_number_p(*(xrange.a)) &&
             mpfr_number_p(*(xrange.b)) &&
             (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -9081,7 +9081,7 @@ node* simplifyTreeInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
       simplified->value = value;
-      mpfr_round_to_double(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_double(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = DOUBLE;
@@ -9096,7 +9096,7 @@ node* simplifyTreeInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
       simplified->value = value;
-      mpfr_round_to_single(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_single(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = SINGLE;
@@ -9111,7 +9111,7 @@ node* simplifyTreeInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
       simplified->value = value;
-      mpfr_round_to_quad(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_quad(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = QUAD;
@@ -9126,7 +9126,7 @@ node* simplifyTreeInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
       simplified->value = value;
-      mpfr_round_to_halfprecision(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_halfprecision(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = HALFPRECISION;
@@ -9141,7 +9141,7 @@ node* simplifyTreeInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 129)? tools_precision : 129));
       simplified->value = value;
-      mpfr_round_to_doubledouble(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_doubledouble(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = DOUBLEDOUBLE;
@@ -9156,7 +9156,7 @@ node* simplifyTreeInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 200)? tools_precision : 200));
       simplified->value = value;
-      mpfr_round_to_tripledouble(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_tripledouble(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = TRIPLEDOUBLE;
@@ -9231,7 +9231,7 @@ node* simplifyTreeInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
       simplified->value = value;
-      mpfr_round_to_doubleextended(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_doubleextended(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = DOUBLEEXTENDED;
@@ -9247,9 +9247,9 @@ node* simplifyTreeInnerst(node *tree) {
       mpfr_init2(*value,tools_precision);
       simplified->value = value;
       if (tree->libFun->hasData) {
-	mpfr_from_mpfi_data(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
+	sollya_mpfr_from_mpfi_data(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
       } else {
-	mpfr_from_mpfi(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code);
+	sollya_mpfr_from_mpfi(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code);
       }
       free_memory(simplChild1);
     } else {
@@ -9827,7 +9827,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
       simplified->value = value;
-      mpfr_round_to_double(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_double(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = DOUBLE;
@@ -9842,7 +9842,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
       simplified->value = value;
-      mpfr_round_to_single(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_single(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = SINGLE;
@@ -9857,7 +9857,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
       simplified->value = value;
-      mpfr_round_to_halfprecision(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_halfprecision(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = HALFPRECISION;
@@ -9872,7 +9872,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
       simplified->value = value;
-      mpfr_round_to_quad(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_quad(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = QUAD;
@@ -9887,7 +9887,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 129)? tools_precision : 129));
       simplified->value = value;
-      mpfr_round_to_doubledouble(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_doubledouble(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = DOUBLEDOUBLE;
@@ -9902,7 +9902,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 200)? tools_precision : 200));
       simplified->value = value;
-      mpfr_round_to_tripledouble(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_tripledouble(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = TRIPLEDOUBLE;
@@ -9977,7 +9977,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
       simplified->value = value;
-      mpfr_round_to_doubleextended(*value, *(accessThruMemRef(simplChild1)->value));
+      sollya_mpfr_round_to_doubleextended(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = DOUBLEEXTENDED;
@@ -9993,9 +9993,9 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       mpfr_init2(*value,tools_precision);
       simplified->value = value;
       if (tree->libFun->hasData) {
-	mpfr_from_mpfi_data(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
+	sollya_mpfr_from_mpfi_data(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
       } else {
-	mpfr_from_mpfi(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code);
+	sollya_mpfr_from_mpfi(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code);
       }
       free_memory(simplChild1);
     } else {
@@ -10262,42 +10262,42 @@ void evaluate(mpfr_t result, node *tree, mpfr_t x, mp_prec_t prec) {
   case DOUBLE:
     evaluate(stack1, tree->child1, x, prec);
     mpfr_init2(myResult, ((mpfr_get_prec(result) > 64)? mpfr_get_prec(result) : 64));
-    mpfr_round_to_double(myResult, stack1);
+    sollya_mpfr_round_to_double(myResult, stack1);
     mpfr_set(result, myResult, GMP_RNDN);
     mpfr_clear(myResult);
     break;
   case SINGLE:
     evaluate(stack1, tree->child1, x, prec);
     mpfr_init2(myResult, ((mpfr_get_prec(result) > 64)? mpfr_get_prec(result) : 64));
-    mpfr_round_to_single(myResult, stack1);
+    sollya_mpfr_round_to_single(myResult, stack1);
     mpfr_set(result, myResult, GMP_RNDN);
     mpfr_clear(myResult);
     break;
   case QUAD:
     evaluate(stack1, tree->child1, x, prec);
     mpfr_init2(myResult, ((mpfr_get_prec(result) > 128)? mpfr_get_prec(result) : 128));
-    mpfr_round_to_single(myResult, stack1);
+    sollya_mpfr_round_to_single(myResult, stack1);
     mpfr_set(result, myResult, GMP_RNDN);
     mpfr_clear(myResult);
     break;
   case HALFPRECISION:
     evaluate(stack1, tree->child1, x, prec);
     mpfr_init2(myResult, ((mpfr_get_prec(result) > 64)? mpfr_get_prec(result) : 64));
-    mpfr_round_to_single(myResult, stack1);
+    sollya_mpfr_round_to_single(myResult, stack1);
     mpfr_set(result, myResult, GMP_RNDN);
     mpfr_clear(myResult);
     break;
   case DOUBLEDOUBLE:
     evaluate(stack1, tree->child1, x, prec);
     mpfr_init2(myResult, ((mpfr_get_prec(result) > 129)? mpfr_get_prec(result) : 129));
-    mpfr_round_to_single(myResult, stack1);
+    sollya_mpfr_round_to_single(myResult, stack1);
     mpfr_set(result, myResult, GMP_RNDN);
     mpfr_clear(myResult);
     break;
   case TRIPLEDOUBLE:
     evaluate(stack1, tree->child1, x, prec);
     mpfr_init2(myResult, ((mpfr_get_prec(result) > 200)? mpfr_get_prec(result) : 200));
-    mpfr_round_to_single(myResult, stack1);
+    sollya_mpfr_round_to_single(myResult, stack1);
     mpfr_set(result, myResult, GMP_RNDN);
     mpfr_clear(myResult);
     break;
@@ -10320,16 +10320,16 @@ void evaluate(mpfr_t result, node *tree, mpfr_t x, mp_prec_t prec) {
   case DOUBLEEXTENDED:
     evaluate(stack1, tree->child1, x, prec);
     mpfr_init2(myResult, ((mpfr_get_prec(result) > 128)? mpfr_get_prec(result) : 128));
-    mpfr_round_to_single(myResult, stack1);
+    sollya_mpfr_round_to_single(myResult, stack1);
     mpfr_set(result, myResult, GMP_RNDN);
     mpfr_clear(myResult);
     break;
   case LIBRARYFUNCTION:
     evaluate(stack1, tree->child1, x, prec);
     if (tree->libFun->hasData) {
-      mpfr_from_mpfi_data(result, stack1, tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
+      sollya_mpfr_from_mpfi_data(result, stack1, tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
     } else {
-      mpfr_from_mpfi(result, stack1, tree->libFunDeriv, tree->libFun->code);
+      sollya_mpfr_from_mpfi(result, stack1, tree->libFunDeriv, tree->libFun->code);
     }
     break;
   case PROCEDUREFUNCTION:

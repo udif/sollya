@@ -1225,7 +1225,7 @@ void chebyshevform(node **Ch, chain **errors, sollya_mpfi_t delta,
   }
   sollya_mpfi_init2(zero, prec);
   sollya_mpfi_set_ui(zero,0);
-  mpfr_get_poly(coeffsMpfr, coeffsErrors, *rest, t->n -1,*monomialCoeffs, zero, t->x);
+  sollya_mpfr_get_poly(coeffsMpfr, coeffsErrors, *rest, t->n -1,*monomialCoeffs, zero, t->x);
 
   /*create Ch;*/
   *Ch=makePolynomial(coeffsMpfr, (t->n)-1);
