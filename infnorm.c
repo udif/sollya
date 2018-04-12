@@ -8802,7 +8802,7 @@ int evaluateSign(int *s, node *rawFunc) {
 	okayA = compareConstant(&signA, accessThruMemRef(func)->child1, tempNode, NULL, 0);
 	if (okayA && (signA >= 0)) {
 	  okay = 1;
-	  sign = 1;
+	  sign = signA;
 	}
 	free_memory(tempNode);
 	break;

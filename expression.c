@@ -7247,7 +7247,6 @@ int containsNonDifferentiableSubfunctions(node *tree) {
   case ACOSH:
   case ATANH:
   case NEG:
-  case ABS:
   case ERF:
   case ERFC:
   case LOG_1P:
@@ -7266,6 +7265,7 @@ int containsNonDifferentiableSubfunctions(node *tree) {
   case CEIL:
   case FLOOR:
   case NEARESTINT:
+  case ABS:
     return 1;
     break;
   default:
