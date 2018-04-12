@@ -2514,7 +2514,7 @@ int acosh_evalsign(int *sign, node *c) {
   okayA = compareConstant(&signA, c, tempNode, NULL, 0);
   free_memory(tempNode);
   if (okayA && (signA >= 0)) {
-    *sign = 1;
+    *sign = signA;
     return 1;
   }
   return 0;
