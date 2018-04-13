@@ -2819,126 +2819,126 @@ mp_exp_t getRecurseCutoff_acosh(mp_exp_t cutoff, mp_prec_t prec) {
 /******************************************************************************/
 
 /* To use when one does not know what to do */
-mp_exp_t getRecursePrec_default(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_default(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   return prec+10;
 }
 
-mp_exp_t getRecursePrec_sqrt(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_sqrt(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere */
   return prec;
 }
-mp_exp_t getRecursePrec_exp(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_exp(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Range: double precision range */
   return prec + 12;
 }
-mp_exp_t getRecursePrec_log(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_log(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around 1 */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_exp_t getRecursePrec_log2(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_log2(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around 1 */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_exp_t getRecursePrec_log10(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_log10(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around 1 */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_exp_t getRecursePrec_sin(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_sin(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around zeros of sin */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_exp_t getRecursePrec_cos(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_cos(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around zeros of cos */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_exp_t getRecursePrec_tan(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_tan(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around zeros and poles of tan */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_exp_t getRecursePrec_asin(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_asin(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere but around +/- 1 */
   return prec + 10;
 }
-mp_exp_t getRecursePrec_acos(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_acos(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around + 1 */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_exp_t getRecursePrec_atan(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_atan(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere */
   return prec;
 }
-mp_exp_t getRecursePrec_sinh(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_sinh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Range: double precision range */
   return prec + 12;
 }
-mp_exp_t getRecursePrec_cosh(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_cosh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Range: double precision range */
   return prec + 12;
 }
-mp_exp_t getRecursePrec_tanh(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_tanh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* When x is large, very difficult function */
   return prec + 50;
 }
-mp_exp_t getRecursePrec_asinh(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_asinh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere */
   return prec;
 }
-mp_exp_t getRecursePrec_acosh(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_acosh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere but around + 1 */
   return prec + 10;
 }
-mp_exp_t getRecursePrec_atanh(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_atanh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere but around +/- 1 */
   return prec + 10;
 }
-mp_exp_t getRecursePrec_erf(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_erf(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere */
   return prec;
 }
-mp_exp_t getRecursePrec_erfc(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_erfc(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere in negative range, okay up to x = 100 */
   return prec + 15;
 }
-mp_exp_t getRecursePrec_log1p(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_log1p(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere but around - 1 */
   return prec + 10;
 }
-mp_exp_t getRecursePrec_expm1(mp_exp_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+mp_prec_t getRecursePrec_expm1(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Range: double precision range */

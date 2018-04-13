@@ -118,7 +118,7 @@ struct baseFunctionStruct
   int monotonicity; /* One of the monotonicity code, indicating the behavior of the function on its domain */
   int faithEvaluationOptimizedSupported; /* A boolean. True if the function behaves well for faithful evaluation */
   mp_exp_t (*getRecurseCutoff)(mp_exp_t cutoff, mp_prec_t prec); /* Supposing one desires to evaluate f(c) with accuracy 2^(-prec), allowing a cutoff of 2^(-cutoff), this function returns a guess on what cutoff should be used in the evaluation of c */
-  mp_exp_t (*getRecursePrec)(mp_exp_t cutoff, mp_prec_t prec, int considerCutoff);  /* Supposing one desires to evaluate f(c) with accuracy 2^(-prec), allowing a cutoff of 2^(-cutoff), this function returns a guess on what precision should be used in the evaluation of c */
+  mp_prec_t (*getRecursePrec)(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);  /* Supposing one desires to evaluate f(c) with accuracy 2^(-prec), allowing a precision cutoff cutoffPrec, this function returns a guess on what precision should be used in the evaluation of c */
   void (*baseAutodiff)(sollya_mpfi_t *, sollya_mpfi_t, int, int *); /* Computes the vector of the f^(k)(x0)/k!, k=0..n. The last parameter is a silent parameter */
   int (*interval_eval)(sollya_mpfi_t, sollya_mpfi_t); /* Performs an interval evaluation ``à la'' mpfi */
   int (*point_eval)(mpfr_ptr, mpfr_srcptr, mp_rnd_t); /* Performs an evaluation ``à la'' mpfr */
