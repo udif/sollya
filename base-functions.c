@@ -2129,22 +2129,14 @@ int atanh_evalsign(int *sign, node *c) {
   return 0;
 }
 
-int abs_evalsign(int *sign, node *c) {
-  int okayA, signA;
-  okayA = evaluateSign(&signA, c);
-  if (okayA) {
-    if (signA == 0) *sign = 0; else *sign = 1;
-    return 1;
-  }
-  return 0;
-}
-
 int void_evalsign(int *sign, node *c) {
   UNUSED_PARAM(sign);
   UNUSED_PARAM(c);
   return 0;
 }
 
+
+int abs_evalsign(int *sign, node *c)  { return void_evalsign(sign, c); }
 int double_evalsign(int *sign, node *c) { return void_evalsign(sign, c); }
 int single_evalsign(int *sign, node *c) { return void_evalsign(sign, c); }
 int quad_evalsign(int *sign, node *c) { return void_evalsign(sign, c); }
