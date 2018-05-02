@@ -324,19 +324,24 @@ int determinePrecisionsHelper(mpfr_t *coefficients, int degree,
   return res;
 }
 
+static inline int __implementCoefficientRoundWrapper(int (*roundFunc)(mpfr_t, mpfr_t), mpfr_t rop, mpfr_t op) {
+  roundFunc(rop, op);
+  return mpfr_cmp(rop, op);
+}
+
 int determineCoefficientFormat(mpfr_t coefficient) {
   mpfr_t temp;
   int res;
 
   mpfr_init2(temp,mpfr_get_prec(coefficient));
 
-  if (sollya_mpfr_round_to_double(temp,coefficient) == 0) {
+  if (__implementCoefficientRoundWrapper(sollya_mpfr_round_to_double,temp,coefficient) == 0) {
     res = 1;
   } else {
-    if (sollya_mpfr_round_to_doubledouble(temp,coefficient) == 0) {
+    if (__implementCoefficientRoundWrapper(sollya_mpfr_round_to_doubledouble,temp,coefficient) == 0) {
       res = 2;
     } else {
-      if (sollya_mpfr_round_to_tripledouble(temp,coefficient) == 0) {
+      if (__implementCoefficientRoundWrapper(sollya_mpfr_round_to_tripledouble,temp,coefficient) == 0) {
 	res = 3;
       } else {
 	res = 4;
@@ -445,7 +450,7 @@ int determinePrecisions(mpfr_t *coefficients, int *coeffsAutoRound, int degree,
       }
       if (currentPrec > 102) {
 	/* Round to triple-double */
-	if (sollya_mpfr_round_to_tripledouble(temp, coefficients[i]) != 0) {
+	if (__implementCoefficientRoundWrapper(sollya_mpfr_round_to_tripledouble,temp, coefficients[i]) != 0) {
 	  rounded = 1;
 	  printMessage(2,SOLLYA_MSG_COEFF_HAS_BEEN_ROUNDED_TO_TRIPLE_DOUBLE,"Information: the %dth coefficient of the polynomial has automatically been rounded to a triple-double.\n",i);
 	}
@@ -456,7 +461,7 @@ int determinePrecisions(mpfr_t *coefficients, int *coeffsAutoRound, int degree,
       } else {
 	if (currentPrec > 53) {
 	  /* Round to double-double */
-	  if (sollya_mpfr_round_to_doubledouble(temp, coefficients[i]) != 0) {
+	  if (__implementCoefficientRoundWrapper(sollya_mpfr_round_to_doubledouble,temp, coefficients[i]) != 0) {
 	    rounded = 1;
 	    printMessage(2,SOLLYA_MSG_COEFF_HAS_BEEN_ROUNDED_TO_DOUBLE_DOUBLE,"Information: the %dth coefficient of the polynomial has automatically been rounded to a double-double.\n",i);
 	  }
@@ -466,7 +471,7 @@ int determinePrecisions(mpfr_t *coefficients, int *coeffsAutoRound, int degree,
 	  }
 	} else {
 	  /* Round to double */
-	  if (sollya_mpfr_round_to_double(temp, coefficients[i]) != 0) {
+	  if (__implementCoefficientRoundWrapper(sollya_mpfr_round_to_double,temp, coefficients[i]) != 0) {
 	    rounded = 1;
 	    printMessage(2,SOLLYA_MSG_COEFF_HAS_BEEN_ROUNDED_TO_DOUBLE,"Information: the %dth coefficient of the polynomial has automatically been rounded to a double.\n",i);
 	  }
@@ -6116,7 +6121,7 @@ node *implementpoly(node *func, rangetype range, mpfr_t *accur, int variablePrec
 
   if (honorCoeffPrec) {
     for (i=0;i<=degree;i++) {
-      if (sollya_mpfr_round_to_tripledouble(temp, fpCoefficients[i]) != 0) {
+      if (__implementCoefficientRoundWrapper(sollya_mpfr_round_to_tripledouble,temp, fpCoefficients[i]) != 0) {
 	if (!noRoundingWarnings) {
 	  printMessage(2,SOLLYA_MSG_COEFF_DOES_NOT_HOLD_ON_TD_USING_FAITHFUL_EVAL,"Information: the %dth coefficient of the polynomial given cannot even be stored without rounding on a\n",i);
 	  printMessage(2,SOLLYA_MSG_CONTINUATION,"triple-double floating point variable. Automatic rounding will be used for maximally triple-double precision.\n");

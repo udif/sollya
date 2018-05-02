@@ -4081,7 +4081,7 @@ static inline int __tryEvaluateConstantTermToMpqSpecialBivariate(mpq_t res, mpq_
 
 static inline int __tryEvaluateConstantTermToMpqSpecialUnivariate(mpq_t res, mpq_t a, int nodeType) {
   mpfr_t num, den, numres, denres;
-  int numtern, dentern;
+  int numtern = 0, dentern = 0;
   mpq_t numresq, denresq;
   sollya_mpfi_t aI, rI;
   mpfr_t aF, rF;
