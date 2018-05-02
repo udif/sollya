@@ -5637,7 +5637,7 @@ node* simplifyTreeInnerst(node *tree) {
       simplified->child1 = simplChild1;
     }
     break;
-  case UNARY_BASE_FUNC: /* TODO: notice that in the case of double, single, etc., the precision of value used to be changed to be at least 64, 32, etc. */
+  case UNARY_BASE_FUNC:
     simplChild1 = simplifyTreeInner(tree->child1);
     simplified = allocateNode();
     if (accessThruMemRef(simplChild1)->nodeType == CONSTANT) {
@@ -5645,7 +5645,7 @@ node* simplifyTreeInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,tools_precision);
       simplified->value = value;
-      tree->baseFun->point_eval(*value, *(accessThruMemRef(simplChild1)->value), GMP_RNDN);
+      tree->baseFun->point_eval(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = UNARY_BASE_FUNC;
@@ -5919,7 +5919,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       simplified->child1 = simplChild1;
     }
     break;
-  case UNARY_BASE_FUNC: /* TODO: notice that in the case of double, single, etc., the precision of value used to be changed to be at least 64, 32, etc. */
+  case UNARY_BASE_FUNC:
     simplChild1 = simplifyAllButDivisionInner(tree->child1);
     simplified = allocateNode();
     if (accessThruMemRef(simplChild1)->nodeType == CONSTANT) {
@@ -5927,7 +5927,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,tools_precision);
       simplified->value = value;
-      tree->baseFun->point_eval(*value, *(accessThruMemRef(simplChild1)->value), GMP_RNDN);
+      tree->baseFun->point_eval(*value, *(accessThruMemRef(simplChild1)->value));
       free_memory(simplChild1);
     } else {
       simplified->nodeType = UNARY_BASE_FUNC;
@@ -6114,7 +6114,7 @@ void evaluate(mpfr_t result, node *tree, mpfr_t x, mp_prec_t prec) {
     break;
   case UNARY_BASE_FUNC:
     evaluate(stack1, tree->child1, x, prec);
-    tree->baseFun->point_eval(result, stack1, GMP_RNDN);
+    tree->baseFun->point_eval(result, stack1);
     break;
   case POW:
     evaluate(stack1, tree->child1, x, prec);

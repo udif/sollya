@@ -5390,7 +5390,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariate(mpfr_t y, nod
       }
       if ( (nodeType == UNARY_BASE_FUNC) &&
            (f->baseFun->faithEvaluationOptimizedSupported) )
-        ternary = f->baseFun->point_eval(y, gyptr, GMP_RNDN);
+        ternary = f->baseFun->point_eval(y, gyptr);
       else
 	return POINT_EVAL_FAILURE;
 
@@ -5422,7 +5422,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariate(mpfr_t y, nod
     switch (nodeType) {
     case  UNARY_BASE_FUNC:
       if (f->baseFun->faithEvaluationOptimizedSupported)
-        ternary = f->baseFun->point_eval(y, *t, GMP_RNDN);
+        ternary = f->baseFun->point_eval(y, *t);
       break;
     case LIBRARYFUNCTION:
     case PROCEDUREFUNCTION:

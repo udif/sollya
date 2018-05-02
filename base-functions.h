@@ -121,7 +121,7 @@ struct baseFunctionStruct
   mp_prec_t (*getRecursePrec)(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);  /* Supposing one desires to evaluate f(c) with accuracy 2^(-prec), allowing a precision cutoff cutoffPrec, this function returns a guess on what precision should be used in the evaluation of c */
   void (*baseAutodiff)(sollya_mpfi_t *, sollya_mpfi_t, int, int *); /* Computes the vector of the f^(k)(x0)/k!, k=0..n. The last parameter is a silent parameter */
   int (*interval_eval)(sollya_mpfi_t, sollya_mpfi_t); /* Performs an interval evaluation ``à la'' mpfi */
-  int (*point_eval)(mpfr_ptr, mpfr_srcptr, mp_rnd_t); /* Performs an evaluation ``à la'' mpfr */
+  int (*point_eval)(mpfr_ptr y, mpfr_srcptr x); /* Evaluates f(x) with infinite precision, and rounds the value to the nearest representable number that fits in variable y. Returns a ternary value indicating what has been the direction of the rounding (i.e., this function behaves like an evaluation ``à la'' mpfr, with MPFR_RNDN) */
   int (*try_exact_rational_eval)(mpq_t, mpq_t); /* Returns 1 and sets y=f(x) if it is provably an exact rational. Returns 0 and do nothing otherwise. */
   node *(*diff_expr)(node *); /* If g is the argument, returns a tree representing diff(f o g) */
   node *(*simplify)(node *); /* If g is the argument (supposed already simplified as much as possible), returns a tree representing a simplification
