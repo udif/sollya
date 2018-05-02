@@ -161,8 +161,23 @@ int round_to_format(mpfr_t rop, mpfr_t op, int prec, mp_rnd_t mode) {
 }
 
 
-int sollya_mpfr_round_to_double_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
+static inline int __sollya_mpfr_round_to_double_mode_impl(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
   return mpfr_set_d(rop, sollya_mpfr_get_d(op, mode), GMP_RNDN);
+}
+
+int sollya_mpfr_round_to_double_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
+  int tern;
+
+  tern = __sollya_mpfr_round_to_double_mode_impl(rop, op, mode);
+
+  if (tern != 0) {
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_DOUBLE_ROUNDING_IN_ROUND_TO_DOUBLE,"Warning: an undesired rounding occurred on a rounding to double.\n");
+      printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the working precision.\n");
+    }
+  }
+
+  return tern;
 }
 
 int sollya_mpfr_round_to_double(mpfr_t rop, mpfr_t op) { 
@@ -190,7 +205,7 @@ int sollya_mpfr_round_to_prec(mpfr_t rop, mpfr_t op, mp_prec_t prec) {
   return res;
 }
 
-int sollya_mpfr_round_to_doubledouble_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
+static inline int __sollya_mpfr_round_to_doubledouble_mode_impl(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
   mpfr_t h, d, l;
   int tern;
 
@@ -261,11 +276,26 @@ int sollya_mpfr_round_to_doubledouble_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode)
   return tern;
 }
 
+int sollya_mpfr_round_to_doubledouble_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
+  int tern;
+
+  tern = __sollya_mpfr_round_to_doubledouble_mode_impl(rop, op, mode);
+
+  if (tern != 0) {
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_DOUBLE_ROUNDING_IN_ROUND_TO_DOUBLE_DOUBLE,"Warning: an undesired rounding occurred on a rounding to double-double.\n");
+      printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the working precision.\n");
+    }
+  }
+  
+  return tern;
+}
+
 int sollya_mpfr_round_to_doubledouble(mpfr_t rop, mpfr_t op) {
   return sollya_mpfr_round_to_doubledouble_mode(rop, op, GMP_RNDN);
 }
 
-int sollya_mpfr_round_to_tripledouble_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
+static inline int __sollya_mpfr_round_to_tripledouble_mode_impl(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
   mpfr_t h, d, m, l, dd, t;
   int tern;
 
@@ -375,6 +405,21 @@ int sollya_mpfr_round_to_tripledouble_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode)
 
   /* Return the ternary */
   return tern;  
+}
+
+int sollya_mpfr_round_to_tripledouble_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
+  int tern;
+
+  tern = __sollya_mpfr_round_to_tripledouble_mode_impl(rop, op, mode);
+
+  if (tern != 0) {
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_DOUBLE_ROUNDING_IN_ROUND_TO_TRIPLE_DOUBLE,"Warning: an undesired rounding occurred on a rounding to triple-double.\n");
+      printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the working precision.\n");
+    }
+  }
+  
+  return tern;
 }
 
 int sollya_mpfr_round_to_tripledouble(mpfr_t rop, mpfr_t op) {
@@ -1494,7 +1539,7 @@ node *rationalApprox(mpfr_t x, int n) {
   return tree;
 }
 
-int sollya_mpfr_round_to_ieee_format(mpfr_t rop, mpfr_t op, mp_prec_t prec, unsigned int width, mp_rnd_t mode) {
+static inline int __sollya_mpfr_round_to_ieee_format(mpfr_t rop, mpfr_t op, mp_prec_t prec, unsigned int width, mp_rnd_t mode, int silent) {
   int res;
   mpfr_t result;
   unsigned int exponent;
@@ -1639,8 +1684,10 @@ int sollya_mpfr_round_to_ieee_format(mpfr_t rop, mpfr_t op, mp_prec_t prec, unsi
   /* Double-rounding may occur if the precision of rop is smaller than the prec.     */
   if (mpfr_set(rop,result,GMP_RNDN) != 0) {
     if (!noRoundingWarnings) {
-      printMessage(1,SOLLYA_MSG_DOUBLE_ROUNDING_IN_ROUND_IEEE_754_2008_OPERATOR,"Warning: double rounding occurred on invoking the IEEE 754-2008 general rounding operator.\n");
-      printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the working precision.\n");
+      if (!silent) {
+	printMessage(1,SOLLYA_MSG_DOUBLE_ROUNDING_IN_ROUND_IEEE_754_2008_OPERATOR,"Warning: double rounding occurred on invoking the IEEE 754-2008 general rounding operator.\n");
+	printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the working precision.\n");
+      }
     }
   }
   /* Compute the rounding direction that has finally been chosen */
@@ -1654,7 +1701,18 @@ int sollya_mpfr_round_to_ieee_format(mpfr_t rop, mpfr_t op, mp_prec_t prec, unsi
 }
 
 int sollya_mpfr_round_to_single_mode(mpfr_t rop, mpfr_t x, mp_rnd_t mode) {
-  return sollya_mpfr_round_to_ieee_format(rop, x, 24, 8, mode);
+  int tern;
+  
+  tern = __sollya_mpfr_round_to_ieee_format(rop, x, 24, 8, mode, 1);
+
+  if (tern != 0) {
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_DOUBLE_ROUNDING_IN_ROUND_TO_SINGLE,"Warning: an undesired rounding occurred on a rounding to single.\n");
+      printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the working precision.\n");
+    }
+  }
+
+  return tern;
 }
 
 int sollya_mpfr_round_to_single(mpfr_t rop, mpfr_t x) {
@@ -1662,7 +1720,7 @@ int sollya_mpfr_round_to_single(mpfr_t rop, mpfr_t x) {
 }
 
 int sollya_mpfr_round_to_quad_mode(mpfr_t rop, mpfr_t x, mp_rnd_t mode) {
-  return sollya_mpfr_round_to_ieee_format(rop, x, 113, 15, mode);
+  return __sollya_mpfr_round_to_ieee_format(rop, x, 113, 15, mode, 0);
 }
 
 int sollya_mpfr_round_to_quad(mpfr_t rop, mpfr_t x) {
@@ -1670,7 +1728,7 @@ int sollya_mpfr_round_to_quad(mpfr_t rop, mpfr_t x) {
 }
 
 int sollya_mpfr_round_to_halfprecision_mode(mpfr_t rop, mpfr_t x, mp_rnd_t mode) {
-  return sollya_mpfr_round_to_ieee_format(rop, x, 11, 5, mode);
+  return __sollya_mpfr_round_to_ieee_format(rop, x, 11, 5, mode, 0);
 }
 
 int sollya_mpfr_round_to_halfprecision(mpfr_t rop, mpfr_t x) {
@@ -1678,7 +1736,7 @@ int sollya_mpfr_round_to_halfprecision(mpfr_t rop, mpfr_t x) {
 }
 
 int sollya_mpfr_round_to_doubleextended_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode) {
-  return sollya_mpfr_round_to_ieee_format(rop, op, 64, 15, mode);
+  return __sollya_mpfr_round_to_ieee_format(rop, op, 64, 15, mode, 0);
 }
 
 int sollya_mpfr_round_to_doubleextended(mpfr_t rop, mpfr_t op) {
