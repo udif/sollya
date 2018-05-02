@@ -66,11 +66,8 @@ int round_to_format_or_expansion_format(mpfr_t rop, mpfr_t op, int expansion_for
 int round_constant_expr_to_format_or_expansion_format(int *ternary, int *ternaryOkay, mpfr_t rop, node *op, int expansion_format_round, int format, mp_prec_t prec, mp_rnd_t mode);
 int sollya_mpfr_round_to_double(mpfr_t rop, mpfr_t op);
 int sollya_mpfr_round_to_single(mpfr_t rop, mpfr_t op);
-int sollya_mpfr_round_to_single_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode);
 int sollya_mpfr_round_to_quad(mpfr_t rop, mpfr_t x);
 int sollya_mpfr_round_to_halfprecision(mpfr_t rop, mpfr_t x);
-int sollya_mpfr_round_to_quad_mode(mpfr_t rop, mpfr_t x, mp_rnd_t mode);
-int sollya_mpfr_round_to_halfprecision_mode(mpfr_t rop, mpfr_t x, mp_rnd_t mode);
 int sollya_mpfr_round_to_doubledouble(mpfr_t rop, mpfr_t op);
 int sollya_mpfr_round_to_tripledouble(mpfr_t rop, mpfr_t op);
 int sollya_mpfr_round_to_doubleextended(mpfr_t rop, mpfr_t op);

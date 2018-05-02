@@ -953,6 +953,9 @@ void sollya_mpfr_round_to_format(mpfr_t rop, mpfr_t op, int format) {
   }
 }
 
+int sollya_mpfr_round_to_quad_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode);
+int sollya_mpfr_round_to_halfprecision_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode);
+int sollya_mpfr_round_to_single_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode);
 int sollya_mpfr_round_to_doubleextended_mode(mpfr_t rop, mpfr_t op, mp_rnd_t mode);
 
 int round_to_expansion_format(mpfr_t rop, mpfr_t op, int format, mp_rnd_t mode) {
