@@ -85,7 +85,7 @@ static inline int evaluateSignAtPoint(int *sign, node *f, mpfr_t c) {
 
 /* Basic check if the polynomial f has a strictly positive zero */
 static inline int descartesRuleCoefficients(int *hasZero, node **coefficients, int n) {
-  int currSign, changes, i, s;
+  int currSign, changes, i, s = 0;
 
   for (i=n-1;i>0;i--) {
     if (coefficients[i] != NULL) {
@@ -351,7 +351,7 @@ static inline int descartesRule(int *hasZero, node *f, sollya_mpfi_t dom) {
   mp_prec_t p;
   mpfr_t a, b;
   sollya_mpfi_t domA, domB;
-  int res, resA, resB, hasZeroA, hasZeroB;
+  int res, resA, resB, hasZeroA, hasZeroB = 0;
   node *g, *h;
   int deg;
   
@@ -453,7 +453,7 @@ static inline int hookRoots(mpfr_t res, node *f, sollya_mpfi_t dom, mp_prec_t pr
   int okay, found;
   int deg;
   int pt;
-  int desc;
+  int desc = 0;
 
   p = sollya_mpfi_get_prec(dom);
   if (prec > p) p = prec;

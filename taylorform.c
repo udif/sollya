@@ -203,7 +203,7 @@ void polynomialBoundSharp(sollya_mpfi_t *bound, int n, sollya_mpfi_t *coeffs, so
    errors - errors around the coeffs rc
    rest - remainder
 */
-void mpfr_get_poly(mpfr_t *rc, sollya_mpfi_t *errors_array, sollya_mpfi_t rest, int n, sollya_mpfi_t *p, sollya_mpfi_t x0, sollya_mpfi_t x){
+void sollya_mpfr_get_poly(mpfr_t *rc, sollya_mpfi_t *errors_array, sollya_mpfi_t rest, int n, sollya_mpfi_t *p, sollya_mpfi_t x0, sollya_mpfi_t x){
   int i;
   sollya_mpfi_t *errors;
   sollya_mpfi_t temp;
@@ -1355,7 +1355,7 @@ void taylorform(node **T, chain **errors, sollya_mpfi_t **delta,
     mpfr_init2(coeffsMpfr[i],getToolPrecision());
   }
 
-  mpfr_get_poly(coeffsMpfr, coeffsErrors, *rest, t->n -1,t->poly_array, t->x0,t->x);
+  sollya_mpfr_get_poly(coeffsMpfr, coeffsErrors, *rest, t->n -1,t->poly_array, t->x0,t->x);
 
   /*create T;*/
   *T=makePolynomial(coeffsMpfr, (t->n)-1);

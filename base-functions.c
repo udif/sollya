@@ -1836,7 +1836,7 @@ node *simplify_double(node *g) {
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
     simplified->value = value;
-    mpfr_round_to_double(*value, *(accessThruMemRef(g)->value));
+    sollya_mpfr_round_to_double(*value, *(accessThruMemRef(g)->value));
     if (!mpfr_number_p(*value)) {
       simplified->nodeType = UNARY_BASE_FUNC;
       simplified->baseFun = basefun_double;
@@ -1859,8 +1859,8 @@ node *simplify_double(node *g) {
       mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
       mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
       evaluateRangeFunction(yrange, g, xrange, 96);
-      mpfr_round_to_double(*(xrange.a),*(yrange.a));
-      mpfr_round_to_double(*(xrange.b),*(yrange.b));
+      sollya_mpfr_round_to_double(*(xrange.a),*(yrange.a));
+      sollya_mpfr_round_to_double(*(xrange.b),*(yrange.b));
       if (mpfr_number_p(*(xrange.a)) &&
           mpfr_number_p(*(xrange.b)) &&
           (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -1904,7 +1904,7 @@ node *simplify_single(node *g) {
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
     simplified->value = value;
-    mpfr_round_to_single(*value, *(accessThruMemRef(g)->value));
+    sollya_mpfr_round_to_single(*value, *(accessThruMemRef(g)->value));
     if (!mpfr_number_p(*value)) {
       simplified->nodeType = UNARY_BASE_FUNC;
       simplified->baseFun = basefun_single;
@@ -1927,8 +1927,8 @@ node *simplify_single(node *g) {
       mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
       mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
       evaluateRangeFunction(yrange, g, xrange, 96);
-      mpfr_round_to_single(*(xrange.a),*(yrange.a));
-      mpfr_round_to_single(*(xrange.b),*(yrange.b));
+      sollya_mpfr_round_to_single(*(xrange.a),*(yrange.a));
+      sollya_mpfr_round_to_single(*(xrange.b),*(yrange.b));
       if (mpfr_number_p(*(xrange.a)) &&
           mpfr_number_p(*(xrange.b)) &&
           (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -1972,7 +1972,7 @@ node *simplify_quad(node *g) {
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
     simplified->value = value;
-    mpfr_round_to_quad(*value, *(accessThruMemRef(g)->value));
+    sollya_mpfr_round_to_quad(*value, *(accessThruMemRef(g)->value));
     if (!mpfr_number_p(*value)) {
       simplified->nodeType = UNARY_BASE_FUNC;
       simplified->baseFun = basefun_quad;
@@ -1995,8 +1995,8 @@ node *simplify_quad(node *g) {
       mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
       mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
       evaluateRangeFunction(yrange, g, xrange, 160);
-      mpfr_round_to_quad(*(xrange.a),*(yrange.a));
-      mpfr_round_to_quad(*(xrange.b),*(yrange.b));
+      sollya_mpfr_round_to_quad(*(xrange.a),*(yrange.a));
+      sollya_mpfr_round_to_quad(*(xrange.b),*(yrange.b));
       if (mpfr_number_p(*(xrange.a)) &&
           mpfr_number_p(*(xrange.b)) &&
           (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -2040,7 +2040,7 @@ node *simplify_halfprecision(node *g) {
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,((tools_precision > 64)? tools_precision : 64));
     simplified->value = value;
-    mpfr_round_to_halfprecision(*value, *(accessThruMemRef(g)->value));
+    sollya_mpfr_round_to_halfprecision(*value, *(accessThruMemRef(g)->value));
     if (!mpfr_number_p(*value)) {
       simplified->nodeType = UNARY_BASE_FUNC;
       simplified->baseFun = basefun_halfprecision;
@@ -2063,8 +2063,8 @@ node *simplify_halfprecision(node *g) {
       mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
       mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
       evaluateRangeFunction(yrange, g, xrange, 32);
-      mpfr_round_to_halfprecision(*(xrange.a),*(yrange.a));
-      mpfr_round_to_halfprecision(*(xrange.b),*(yrange.b));
+      sollya_mpfr_round_to_halfprecision(*(xrange.a),*(yrange.a));
+      sollya_mpfr_round_to_halfprecision(*(xrange.b),*(yrange.b));
       if (mpfr_number_p(*(xrange.a)) &&
           mpfr_number_p(*(xrange.b)) &&
           (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -2108,7 +2108,7 @@ node *simplify_doubledouble(node *g) {
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,((tools_precision > 129)? tools_precision : 129));
     simplified->value = value;
-    mpfr_round_to_doubledouble(*value, *(accessThruMemRef(g)->value));
+    sollya_mpfr_round_to_doubledouble(*value, *(accessThruMemRef(g)->value));
     if (!mpfr_number_p(*value)) {
       simplified->nodeType = UNARY_BASE_FUNC;
       simplified->baseFun = basefun_doubledouble;
@@ -2131,8 +2131,8 @@ node *simplify_doubledouble(node *g) {
       mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
       mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
       evaluateRangeFunction(yrange, g, xrange, 161);
-      mpfr_round_to_doubledouble(*(xrange.a),*(yrange.a));
-      mpfr_round_to_doubledouble(*(xrange.b),*(yrange.b));
+      sollya_mpfr_round_to_doubledouble(*(xrange.a),*(yrange.a));
+      sollya_mpfr_round_to_doubledouble(*(xrange.b),*(yrange.b));
       if (mpfr_number_p(*(xrange.a)) &&
           mpfr_number_p(*(xrange.b)) &&
           (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -2176,7 +2176,7 @@ node *simplify_tripledouble(node *g) {
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,((tools_precision > 200)? tools_precision : 200));
     simplified->value = value;
-    mpfr_round_to_tripledouble(*value, *(accessThruMemRef(g)->value));
+    sollya_mpfr_round_to_tripledouble(*value, *(accessThruMemRef(g)->value));
     if (!mpfr_number_p(*value)) {
       simplified->nodeType = UNARY_BASE_FUNC;
       simplified->baseFun = basefun_tripledouble;
@@ -2199,8 +2199,8 @@ node *simplify_tripledouble(node *g) {
       mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
       mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
       evaluateRangeFunction(yrange, g, xrange, 224);
-      mpfr_round_to_tripledouble(*(xrange.a),*(yrange.a));
-      mpfr_round_to_tripledouble(*(xrange.b),*(yrange.b));
+      sollya_mpfr_round_to_tripledouble(*(xrange.a),*(yrange.a));
+      sollya_mpfr_round_to_tripledouble(*(xrange.b),*(yrange.b));
       if (mpfr_number_p(*(xrange.a)) &&
           mpfr_number_p(*(xrange.b)) &&
           (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -2244,7 +2244,7 @@ node *simplify_doubleextended(node *g) {
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,((tools_precision > 128)? tools_precision : 128));
     simplified->value = value;
-    mpfr_round_to_doubleextended(*value, *(accessThruMemRef(g)->value));
+    sollya_mpfr_round_to_doubleextended(*value, *(accessThruMemRef(g)->value));
     if (!mpfr_number_p(*value)) {
       simplified->nodeType = UNARY_BASE_FUNC;
       simplified->baseFun = basefun_doubleextended;
@@ -2267,8 +2267,8 @@ node *simplify_doubleextended(node *g) {
       mpfr_set_ui(*(xrange.a),1,GMP_RNDD);
       mpfr_set_ui(*(xrange.b),1,GMP_RNDU);
       evaluateRangeFunction(yrange, g, xrange, 96);
-      mpfr_round_to_doubleextended(*(xrange.a),*(yrange.a));
-      mpfr_round_to_doubleextended(*(xrange.b),*(yrange.b));
+      sollya_mpfr_round_to_doubleextended(*(xrange.a),*(yrange.a));
+      sollya_mpfr_round_to_doubleextended(*(xrange.b),*(yrange.b));
       if (mpfr_number_p(*(xrange.a)) &&
           mpfr_number_p(*(xrange.b)) &&
           (mpfr_cmp(*(xrange.a),*(xrange.b)) == 0)) {
@@ -2674,7 +2674,7 @@ int double_point_eval(mpfr_ptr res, mpfr_srcptr x, mp_rnd_t rnd) {
   mpfr_t myResult;
   int r;
   mpfr_init2(myResult, ((mpfr_get_prec(res) > 64)? mpfr_get_prec(res) : 64));
-  mpfr_round_to_double(myResult, x);
+  sollya_mpfr_round_to_double(myResult, x);
   r = mpfr_set(res, myResult, rnd);
   mpfr_clear(myResult);
   return r;
@@ -2684,7 +2684,7 @@ int single_point_eval(mpfr_ptr res, mpfr_srcptr x, mp_rnd_t rnd) {
   mpfr_t myResult;
   int r;
   mpfr_init2(myResult, ((mpfr_get_prec(res) > 64)? mpfr_get_prec(res) : 64));
-  mpfr_round_to_single(myResult, x);
+  sollya_mpfr_round_to_single(myResult, x);
   r = mpfr_set(res, myResult, rnd);
   mpfr_clear(myResult);
   return r;
@@ -2694,7 +2694,7 @@ int quad_point_eval(mpfr_ptr res, mpfr_srcptr x, mp_rnd_t rnd) {
   mpfr_t myResult;
   int r;
   mpfr_init2(myResult, ((mpfr_get_prec(res) > 128)? mpfr_get_prec(res) : 128));
-  mpfr_round_to_quad(myResult, x);
+  sollya_mpfr_round_to_quad(myResult, x);
   r = mpfr_set(res, myResult, rnd);
   mpfr_clear(myResult);
   return r;
@@ -2704,7 +2704,7 @@ int halfprecision_point_eval(mpfr_ptr res, mpfr_srcptr x, mp_rnd_t rnd) {
   mpfr_t myResult;
   int r;
   mpfr_init2(myResult, ((mpfr_get_prec(res) > 64)? mpfr_get_prec(res) : 64));
-  mpfr_round_to_halfprecision(myResult, x);
+  sollya_mpfr_round_to_halfprecision(myResult, x);
   r = mpfr_set(res, myResult, rnd);
   mpfr_clear(myResult);
   return r;
@@ -2714,7 +2714,7 @@ int doubledouble_point_eval(mpfr_ptr res, mpfr_srcptr x, mp_rnd_t rnd) {
   mpfr_t myResult;
   int r;
   mpfr_init2(myResult, ((mpfr_get_prec(res) > 129)? mpfr_get_prec(res) : 129));
-  mpfr_round_to_doubledouble(myResult, x);
+  sollya_mpfr_round_to_doubledouble(myResult, x);
   r = mpfr_set(res, myResult, rnd);
   mpfr_clear(myResult);
   return r;
@@ -2724,7 +2724,7 @@ int tripledouble_point_eval(mpfr_ptr res, mpfr_srcptr x, mp_rnd_t rnd) {
   mpfr_t myResult;
   int r;
   mpfr_init2(myResult, ((mpfr_get_prec(res) > 200)? mpfr_get_prec(res) : 200));
-  mpfr_round_to_tripledouble(myResult, x);
+  sollya_mpfr_round_to_tripledouble(myResult, x);
   r = mpfr_set(res, myResult, rnd);
   mpfr_clear(myResult);
   return r;
@@ -2734,7 +2734,7 @@ int doubleextended_point_eval(mpfr_ptr res, mpfr_srcptr x, mp_rnd_t rnd) {
   mpfr_t myResult;
   int r;
   mpfr_init2(myResult, ((mpfr_get_prec(res) > 128)? mpfr_get_prec(res) : 128));
-  mpfr_round_to_doubleextended(myResult, x);
+  sollya_mpfr_round_to_doubleextended(myResult, x);
   r = mpfr_set(res, myResult, rnd);
   mpfr_clear(myResult);
   return r;
@@ -2978,8 +2978,8 @@ int try_exact_rational_eval_special_cases(baseFunction *f, mpq_t res, mpq_t a) {
   mpfr_clear(den); mpfr_clear(num);
   if (!success) return 0;
 
-  mpq_init(numresq); mpfr_to_mpq(numresq, numres);
-  mpq_init(denresq); mpfr_to_mpq(denresq, denres);
+  mpq_init(numresq); sollya_mpfr_to_mpq(numresq, numres);
+  mpq_init(denresq); sollya_mpfr_to_mpq(denresq, denres);
   mpfr_clear(denres); mpfr_clear(numres);
   if (f->baseFunctionCode == SQRT) {
     if (mpq_sgn(denresq) == 0)
@@ -3050,7 +3050,7 @@ int try_exact_rational_eval_piecewise_constant_functions(baseFunction *f, mpq_t 
     mpfr_clear(rF);
     return 0;
   }
-  mpfr_to_mpq(res, rF);
+  sollya_mpfr_to_mpq(res, rF);
   return 1;
 }
 

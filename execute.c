@@ -18847,7 +18847,7 @@ int evaluateFormatsListForFPminimax(chain **res, node *list, int n, int mode) {
   return 1;
 }
 
-void mpfr_zero_sign_normalize(mpfr_t op) {
+void sollya_mpfr_zero_sign_normalize(mpfr_t op) {
   if (mpfr_zero_p(op)) {
     mpfr_mul(op,op,op,GMP_RNDN); /* (+/- 0)^2 = +0 */
   }
@@ -18866,7 +18866,7 @@ int evaluateArgumentForExternalProc(void **res, node *argument, int type) {
     *res = safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*((mpfr_t *) (*res)), tools_precision);
     retVal = evaluateThingToConstant(*((mpfr_t *) (*res)), argument, NULL, 0,0);
-    mpfr_zero_sign_normalize(*((mpfr_t *) (*res)));
+    sollya_mpfr_zero_sign_normalize(*((mpfr_t *) (*res)));
     if (!retVal) {
       mpfr_clear(*((mpfr_t *) (*res)));
       safeFree(*res);
@@ -18915,7 +18915,7 @@ int evaluateArgumentForExternalProc(void **res, node *argument, int type) {
     } else {
       retVal = evaluateThingToConstantList((chain **) res, argument);
       for (curr=*((chain **) res); curr != NULL; curr = curr->next) {
-	mpfr_zero_sign_normalize(*((mpfr_t *) curr->value)); 
+	sollya_mpfr_zero_sign_normalize(*((mpfr_t *) curr->value)); 
       }
     }
     break;
@@ -20601,7 +20601,7 @@ node *preevaluateMatcher(node *tree) {
   node *copy, *tempNode2, *tempNode, *tempNodeExtra;
   int rangeEvaluateLeft, rangeEvaluateRight;
   chain *tempChain, *curr, *newChain;
-  int resA, resB, resC, i;
+  int resC;
   mpfr_t a, infinity;
   mpz_t resAz, resBz, iz;
 
@@ -27709,7 +27709,7 @@ node *evaluateThingInnerst(node *tree) {
       if (evaluateThingToConstant(a,copy->child1,NULL,0,0)) {
 	mpfr_init2(b,mpfr_get_prec(a));
 	if (timingString != NULL) pushTimeCounter();
-	if (mpfr_mant_exp(b, &expo, a) == 0) {
+	if (sollya_mpfr_mant_exp(b, &expo, a) == 0) {
 	  tempNode = makeConstant(b);
 	  freeThing(copy);
 	  copy = tempNode;
@@ -27727,7 +27727,7 @@ node *evaluateThingInnerst(node *tree) {
       if (evaluateThingToConstant(a,copy->child1,NULL,0,0)) {
 	mpfr_init2(b,mpfr_get_prec(a));
 	if (timingString != NULL) pushTimeCounter();
-	if (mpfr_mant_exp(b, &expo, a) == 0) {
+	if (sollya_mpfr_mant_exp(b, &expo, a) == 0) {
 	  mpfr_init2(c,sizeof(expo) * 8 + 5);
 	  mpfr_set_si(c,expo,GMP_RNDN);
 	  tempNode = makeConstant(c);
@@ -27748,7 +27748,7 @@ node *evaluateThingInnerst(node *tree) {
       if (evaluateThingToConstant(a,copy->child1,NULL,0,0)) {
 	mpfr_init2(b,mpfr_get_prec(a));
 	if (timingString != NULL) pushTimeCounter();
-	if (mpfr_mant_exp(b, &expo, a) == 0) {
+	if (sollya_mpfr_mant_exp(b, &expo, a) == 0) {
 	  if (mpfr_zero_p(b)) {
 	    tempNode = makeConstantDouble(0.0);
 	  } else {

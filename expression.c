@@ -156,7 +156,7 @@ void simplifyMpfrPrec(mpfr_t rop, mpfr_t op) {
 
 
 
-void mpfr_from_mpfi(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpfi_t, sollya_mpfi_t, int)) {
+void sollya_mpfr_from_mpfi(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpfi_t, sollya_mpfi_t, int)) {
   sollya_mpfi_t opI, ropI, ropItemp;
 
   sollya_mpfi_init2(opI,mpfr_get_prec(op));
@@ -176,7 +176,7 @@ void mpfr_from_mpfi(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpfi_t, 
   sollya_mpfi_clear(ropItemp);
 }
 
-void mpfr_from_mpfi_data(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpfi_t, sollya_mpfi_t, int, void *), void *data) {
+void sollya_mpfr_from_mpfi_data(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_mpfi_t, sollya_mpfi_t, int, void *), void *data) {
   sollya_mpfi_t opI, ropI, ropItemp;
 
   sollya_mpfi_init2(opI,mpfr_get_prec(op));
@@ -2867,7 +2867,7 @@ node* copyTreeInner(node *tree) {
   return copy;
 }
 
-int mpfr_to_mpq( mpq_t y, mpfr_t x){
+int sollya_mpfr_to_mpq( mpq_t y, mpfr_t x){
   mpz_t mant;
   mp_exp_t expo;
   mpq_t aux;
@@ -2907,7 +2907,7 @@ mp_prec_t getMpzPrecision(mpz_t x) {
   return prec;
 }
 
-int mpfr_to_mpz( mpz_t y, mpfr_t x){
+int sollya_mpfr_to_mpz( mpz_t y, mpfr_t x){
   mpz_t aux;
   mp_exp_t expo;
   int negative;
@@ -2944,8 +2944,6 @@ int mpfr_to_mpz( mpz_t y, mpfr_t x){
 }
 
 void mpz_to_mpfr(mpfr_t res, mpz_t a) {
-  mp_prec_t prec;
-
   mpfr_set_prec(res, getMpzPrecision(a));
   mpfr_set_z(res, a, GMP_RNDN);
 }
@@ -3220,7 +3218,6 @@ static inline int __tryEvaluateConstantTermToMpqSpecialBivariate(mpq_t res, mpq_
 
 static inline int __tryEvaluateConstantTermToMpqOtherUnivariate(mpq_t res, mpfr_t a, node *t, node *memreftree) {
   mpfr_t y;
-  int tern;
   sollya_mpfi_t Y;
   node *tree;
 
@@ -3241,7 +3238,7 @@ static inline int __tryEvaluateConstantTermToMpqOtherUnivariate(mpq_t res, mpfr_
       sollya_mpfi_get_left(y, Y);
       sollya_mpfi_clear(Y);
       if (mpfr_number_p(y)) {
-        mpfr_to_mpq(res, y);
+	sollya_mpfr_to_mpq(res, y);
         mpfr_clear(y);
         return 1;
       }
@@ -3274,7 +3271,7 @@ static inline int __tryEvaluateConstantTermToMpqInner(mpq_t res, node *tree, nod
     break;
   case CONSTANT:
     if (mpfr_number_p(*(tree->value))) {
-      mpfr_to_mpq(res,*(tree->value));
+      sollya_mpfr_to_mpq(res,*(tree->value));
       return 1;
     } 
     break;
@@ -3360,7 +3357,7 @@ static inline int __tryEvaluateConstantTermToMpqInner(mpq_t res, node *tree, nod
       mpfr_clear(t);
       return 0;
     }
-    mpfr_to_mpq(res, t);
+    sollya_mpfr_to_mpq(res, t);
     mpfr_clear(t);
     return 1;
     break;
@@ -4841,6 +4838,7 @@ int containsNonDifferentiableSubfunctions(node *tree) {
   case PROCEDUREFUNCTION:
     return containsNonDifferentiableSubfunctions(tree->child1);
     break;
+  case ABS:
   default:
     sollyaFprintf(stderr,"Error: containsNonDifferentiableSubfunctions: unknown identifier (%d) in the tree\n", tree->nodeType);
     exit(1);
@@ -5689,9 +5687,9 @@ node* simplifyTreeInnerst(node *tree) {
       mpfr_init2(*value,tools_precision);
       simplified->value = value;
       if (tree->libFun->hasData) {
-	mpfr_from_mpfi_data(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
+	sollya_mpfr_from_mpfi_data(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
       } else {
-	mpfr_from_mpfi(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code);
+	sollya_mpfr_from_mpfi(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code);
       }
       free_memory(simplChild1);
     } else {
@@ -5971,9 +5969,9 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       mpfr_init2(*value,tools_precision);
       simplified->value = value;
       if (tree->libFun->hasData) {
-	mpfr_from_mpfi_data(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
+	sollya_mpfr_from_mpfi_data(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
       } else {
-	mpfr_from_mpfi(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code);
+	sollya_mpfr_from_mpfi(*value, *(accessThruMemRef(simplChild1)->value), tree->libFunDeriv, tree->libFun->code);
       }
       free_memory(simplChild1);
     } else {
@@ -6127,9 +6125,9 @@ void evaluate(mpfr_t result, node *tree, mpfr_t x, mp_prec_t prec) {
   case LIBRARYFUNCTION:
     evaluate(stack1, tree->child1, x, prec);
     if (tree->libFun->hasData) {
-      mpfr_from_mpfi_data(result, stack1, tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
+      sollya_mpfr_from_mpfi_data(result, stack1, tree->libFunDeriv, tree->libFun->code, tree->libFun->data);
     } else {
-      mpfr_from_mpfi(result, stack1, tree->libFunDeriv, tree->libFun->code);
+      sollya_mpfr_from_mpfi(result, stack1, tree->libFunDeriv, tree->libFun->code);
     }
     break;
   case PROCEDUREFUNCTION:
