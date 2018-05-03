@@ -868,16 +868,16 @@ uint64_t hashThingInner(node *tree) {
   if (tree == NULL) return hashPointer(NULL);
 
   if (tree->nodeType == MEMREF) {
-    if (tree->hashComputed) {
-      return tree->hash;
+    if (tree->cache->hashComputed) {
+      return tree->cache->hash;
     }
-    if (tree->polynomialRepresentation != NULL) {
-      hash = polynomialHash(tree->polynomialRepresentation);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      hash = polynomialHash(tree->cache->polynomialRepresentation);
     } else {
       tryRepresentAsPolynomial(tree);
-      if (tree->polynomialRepresentation != NULL) {
-	if (!polynomialReferencesExpression(tree->polynomialRepresentation, tree)) {
-	  hash = polynomialHash(tree->polynomialRepresentation);
+      if (tree->cache->polynomialRepresentation != NULL) {
+	if (!polynomialReferencesExpression(tree->cache->polynomialRepresentation, tree)) {
+	  hash = polynomialHash(tree->cache->polynomialRepresentation);
 	} else {
 	  hash = hashThingInnerst(getMemRefChild(tree));
 	}
@@ -894,8 +894,8 @@ uint64_t hashThingInner(node *tree) {
 	}
       }
     }
-    tree->hash = hash;
-    tree->hashComputed = 1;
+    tree->cache->hash = hash;
+    tree->cache->hashComputed = 1;
     return hash;
   }
 
@@ -3536,9 +3536,9 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
     return copyThing(tree);
   }
   if (tree->nodeType == MEMREF) {
-    if ((tree->evaluationHook != NULL) || 
-	(tree->derivCache != NULL) ||
-	(tree->simplifyCache != NULL)) {
+    if ((tree->cache->evaluationHook != NULL) || 
+	(tree->cache->derivCache != NULL) ||
+	(tree->cache->simplifyCache != NULL)) {
       return copyThing(tree);
     }
     myDidReuse = 0;
@@ -3551,9 +3551,9 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
       freeThing(copy);
       return copyThing(tree);
     }
-    if ((copy->evaluationHook != NULL) || 
-	(copy->derivCache != NULL) ||
-	(copy->simplifyCache != NULL)) {
+    if ((copy->cache->evaluationHook != NULL) || 
+	(copy->cache->derivCache != NULL) ||
+	(copy->cache->simplifyCache != NULL)) {
       *didReuse = *didReuse || myDidReuse;
       return copy;
     }    
@@ -5355,18 +5355,18 @@ int isPureTree(node *tree) {
   
   switch (tree->nodeType) {
   case MEMREF:
-    if (tree->isPureTreeIsCached) {
-      return tree->isPureTreeCacheResult;
+    if (tree->cache->isPureTreeIsCached) {
+      return tree->cache->isPureTreeCacheResult;
     }
     res = 0;
-    if (tree->polynomialRepresentation != NULL) {
+    if (tree->cache->polynomialRepresentation != NULL) {
       res = 1;
     } else {
       res = isPureTree(getMemRefChild(tree));
     }
-    if (!tree->isPureTreeIsCached) {
-      tree->isPureTreeCacheResult = res;
-      tree->isPureTreeIsCached = 1;
+    if (!tree->cache->isPureTreeIsCached) {
+      tree->cache->isPureTreeCacheResult = res;
+      tree->cache->isPureTreeIsCached = 1;
     }
     return res;
     break;
@@ -5510,7 +5510,7 @@ int isPureTree(node *tree) {
 int isExtendedPureTree(node *tree) {
   switch (tree->nodeType) {
   case MEMREF:
-    if (tree->polynomialRepresentation != NULL) return 1;
+    if (tree->cache->polynomialRepresentation != NULL) return 1;
     return isExtendedPureTree(getMemRefChild(tree));
     break;
   case DEFAULT:
@@ -5871,7 +5871,7 @@ int isRangeNonEmpty(node *tree) {
 
 int isError(node *tree) {
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 0;
+    if (tree->cache->polynomialRepresentation != NULL) return 0;
     return isError(getMemRefChild(tree));
   }
   if (tree->nodeType == ERRORSPECIAL) return 1;
@@ -5888,7 +5888,7 @@ int isBoolean(node *tree) {
 
 int isUnit(node *tree) {
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 0;
+    if (tree->cache->polynomialRepresentation != NULL) return 0;
     return isUnit(getMemRefChild(tree));
   }
   if (tree->nodeType == UNIT) return 1;
@@ -5922,7 +5922,7 @@ int isFalseRestart(node *tree) {
 
 int isExternalProcedureUsage(node *tree) {
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 0;
+    if (tree->cache->polynomialRepresentation != NULL) return 0;
     return isExternalProcedureUsage(getMemRefChild(tree));
   }
   if (tree->nodeType == EXTERNALPROCEDUREUSAGE) return 1;
@@ -9761,7 +9761,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
   faithfulRoundingIsExact = 0;
   shown = 0; shown2 = 0;
   if (isPureTree(thing)) {
-    if (((thing->nodeType == MEMREF) && (thing->polynomialRepresentation != NULL)) ||
+    if (((thing->nodeType == MEMREF) && (thing->cache->polynomialRepresentation != NULL)) ||
 	(treeSize(thing) < CHEAPSIMPLIFYSIZE) || 
 	rationalMode) {
       tempNode2 = simplifyTreeErrorfree(thing);
@@ -9936,12 +9936,12 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 	  shown = 1;
 	}
       }
-      if (((!((tempNode3->nodeType == MEMREF) && (tempNode3->polynomialRepresentation != NULL))) && (treeSize(tempNode3) > MAXHORNERTREESIZE)) || 
+      if (((!((tempNode3->nodeType == MEMREF) && (tempNode3->cache->polynomialRepresentation != NULL))) && (treeSize(tempNode3) > MAXHORNERTREESIZE)) || 
 	  (isPolynomialExtraSafe(tempNode3) && (((deg = getDegreeSilent(tempNode3)) > MAXHORNERDEGREE) || (deg < 0)))) {
 	if (canonical)
 	  printMessage(1,SOLLYA_MSG_EXPRESSION_TOO_BIG_FOR_CANONICAL_FORM,"Warning: the expression is too big for being written in canonical form.\n");
 	else {
-	  if (!(isHorner(tempNode3) || ((tempNode3->nodeType == MEMREF) && (tempNode3->polynomialRepresentation != NULL)) || isPowerOfVariable(tempNode3))) {
+	  if (!(isHorner(tempNode3) || ((tempNode3->nodeType == MEMREF) && (tempNode3->cache->polynomialRepresentation != NULL)) || isPowerOfVariable(tempNode3))) {
 	    printMessage(1,SOLLYA_MSG_EXPRESSION_TOO_BIG_FOR_HORNER_FORM,"Warning: the expression is too big for being written in Horner form.\n");
 	  }
 	}
@@ -15707,25 +15707,25 @@ void freeThing(node *tree) {
   if (tree->nodeType == MEMREF) {
     tree->libFunDeriv--;
     if (tree->libFunDeriv < 1) {
-      if (tree->simplifyCache != NULL) {
-	freeThing(tree->simplifyCache);
-	tree->simplifyCache = NULL;
+      if (tree->cache->simplifyCache != NULL) {
+	freeThing(tree->cache->simplifyCache);
+	tree->cache->simplifyCache = NULL;
       }
-      if (tree->hornerCache != NULL) {
-	freeThing(tree->hornerCache);
-	tree->hornerCache = NULL;
+      if (tree->cache->hornerCache != NULL) {
+	freeThing(tree->cache->hornerCache);
+	tree->cache->hornerCache = NULL;
       }
-      if (tree->derivCache != NULL) {
-	freeThing(tree->derivCache);
-	tree->derivCache = NULL;
+      if (tree->cache->derivCache != NULL) {
+	freeThing(tree->cache->derivCache);
+	tree->cache->derivCache = NULL;
       }
-      if (tree->derivUnsimplCache != NULL) {
-	freeThing(tree->derivUnsimplCache);
-	tree->derivUnsimplCache = NULL;
+      if (tree->cache->derivUnsimplCache != NULL) {
+	freeThing(tree->cache->derivUnsimplCache);
+	tree->cache->derivUnsimplCache = NULL;
       }
-      freeEvaluationHook(&(tree->evaluationHook));
+      freeEvaluationHook(&(tree->cache->evaluationHook));
       if (tree->child1 != NULL) freeThing(tree->child1);
-      if (tree->polynomialRepresentation != NULL) polynomialFree(tree->polynomialRepresentation);
+      if (tree->cache->polynomialRepresentation != NULL) polynomialFree(tree->cache->polynomialRepresentation);
       if (tree->arguments != NULL) {
 	sollya_mpfi_clear(*((sollya_mpfi_t *) tree->arguments->next->value));
 	safeFree(tree->arguments->next->value);
@@ -15733,29 +15733,29 @@ void freeThing(node *tree) {
 	safeFree(tree->arguments->value);
 	safeFree(tree->arguments);
       }
-      if (tree->evalCacheX != NULL) {
-	sollya_mpfi_clear(*(tree->evalCacheX));
-	safeFree(tree->evalCacheX);
+      if (tree->cache->evalCacheX != NULL) {
+	sollya_mpfi_clear(*(tree->cache->evalCacheX));
+	safeFree(tree->cache->evalCacheX);
       }
-      if (tree->evalCacheY != NULL) {
-	sollya_mpfi_clear(*(tree->evalCacheY));
-	safeFree(tree->evalCacheY);
+      if (tree->cache->evalCacheY != NULL) {
+	sollya_mpfi_clear(*(tree->cache->evalCacheY));
+	safeFree(tree->cache->evalCacheY);
       }
-      if (tree->pointEvalCacheX != NULL) {
-	mpfr_clear(*(tree->pointEvalCacheX));
-	safeFree(tree->pointEvalCacheX);
+      if (tree->cache->pointEvalCacheX != NULL) {
+	mpfr_clear(*(tree->cache->pointEvalCacheX));
+	safeFree(tree->cache->pointEvalCacheX);
       }
-      if (tree->pointEvalCacheY != NULL) {
-	mpfr_clear(*(tree->pointEvalCacheY));
-	safeFree(tree->pointEvalCacheY);
+      if (tree->cache->pointEvalCacheY != NULL) {
+	mpfr_clear(*(tree->cache->pointEvalCacheY));
+	safeFree(tree->cache->pointEvalCacheY);
       }
-      if (tree->substituteCacheY != NULL) {
-	freeThing(tree->substituteCacheY);
-	tree->substituteCacheY = NULL;
+      if (tree->cache->substituteCacheY != NULL) {
+	freeThing(tree->cache->substituteCacheY);
+	tree->cache->substituteCacheY = NULL;
       }
-      if (tree->substituteCacheX != NULL) {
-	freeThing(tree->substituteCacheX);
-	tree->substituteCacheX = NULL;
+      if (tree->cache->substituteCacheX != NULL) {
+	freeThing(tree->cache->substituteCacheX);
+	tree->cache->substituteCacheX = NULL;
       }
       safeFree(tree);
     }
@@ -17060,19 +17060,19 @@ static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
 
   if (((tree->nodeType == MEMREF) &&
        (tree2->nodeType == MEMREF)) &&
-      ((tree->hashComputed) &&
-       (tree2->hashComputed))) {
-    if (tree->hash != tree2->hash) return 0;
+      ((tree->cache->hashComputed) &&
+       (tree2->cache->hashComputed))) {
+    if (tree->cache->hash != tree2->cache->hash) return 0;
   }
 
   if ((tree->nodeType == MEMREF) && 
       (tree2->nodeType == MEMREF) &&
-      (tree->polynomialRepresentation != NULL) &&
-      (tree2->polynomialRepresentation != NULL) &&
+      (tree->cache->polynomialRepresentation != NULL) &&
+      (tree2->cache->polynomialRepresentation != NULL) &&
       (tree->child1 == NULL) &&
       (tree2->child2 == NULL)) {
-    return polynomialStructurallyEqual(tree->polynomialRepresentation, 
-				       tree2->polynomialRepresentation, 0);
+    return polynomialStructurallyEqual(tree->cache->polynomialRepresentation, 
+				       tree2->cache->polynomialRepresentation, 0);
   }
 
   if (tree->nodeType == MEMREF) {
@@ -17976,17 +17976,17 @@ int isEqualThing(node *tree, node *tree2) {
 
   if (((tree->nodeType == MEMREF) &&
        (tree2->nodeType == MEMREF)) &&
-      ((tree->hashComputed) &&
-       (tree2->hashComputed))) {
-    if (tree->hash != tree2->hash) return 0;
+      ((tree->cache->hashComputed) &&
+       (tree2->cache->hashComputed))) {
+    if (tree->cache->hash != tree2->cache->hash) return 0;
   }
   
   if ((tree->nodeType == MEMREF) && 
       (tree2->nodeType == MEMREF) &&
-      (tree->polynomialRepresentation != NULL) &&
-      (tree2->polynomialRepresentation != NULL)) {
-    return polynomialEqual(tree->polynomialRepresentation, 
-			   tree2->polynomialRepresentation, 0);
+      (tree->cache->polynomialRepresentation != NULL) &&
+      (tree2->cache->polynomialRepresentation != NULL)) {
+    return polynomialEqual(tree->cache->polynomialRepresentation, 
+			   tree2->cache->polynomialRepresentation, 0);
   }
 
   if (tree->nodeType == MEMREF) {
@@ -18876,9 +18876,9 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
 
   if ((tree->nodeType == MEMREF) && 
       (tree2->nodeType == MEMREF) &&
-      (tree->polynomialRepresentation != NULL) &&
-      (tree2->polynomialRepresentation != NULL)) {
-    if (tree->polynomialRepresentation == tree2->polynomialRepresentation) 
+      (tree->cache->polynomialRepresentation != NULL) &&
+      (tree2->cache->polynomialRepresentation != NULL)) {
+    if (tree->cache->polynomialRepresentation == tree2->cache->polynomialRepresentation) 
       return 1;
   }
 
@@ -19801,7 +19801,7 @@ int isCorrectlyTypedBaseSymbol(node *tree) {
   if (tree == NULL) return 0;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 0;
+    if (tree->cache->polynomialRepresentation != NULL) return 0;
     return isCorrectlyTypedBaseSymbol(getMemRefChild(tree));
   }
 
@@ -19867,8 +19867,8 @@ int associationContainsDoubleEntries(chain *assoc) {
 int isCorrectlyTyped(node *tree) {
   chain *curr;
 
-  if ((tree->nodeType == MEMREF) && (tree->isCorrectlyTyped)) return 1;
-  if ((tree->nodeType == MEMREF) && (tree->polynomialRepresentation != NULL)) return 1;
+  if ((tree->nodeType == MEMREF) && (tree->cache->isCorrectlyTyped)) return 1;
+  if ((tree->nodeType == MEMREF) && (tree->cache->polynomialRepresentation != NULL)) return 1;
 
   if (isPureTree(tree)) return 1;
   if (isCorrectlyTypedBaseSymbol(tree)) return 1;
@@ -19906,15 +19906,15 @@ int tryRepresentAsPolynomialNoConstants(node *tree) {
   polynomial_t p;
 
   if (tree->nodeType != MEMREF) return 0;
-  if (tree->polynomialRepresentation != NULL) return 0;
+  if (tree->cache->polynomialRepresentation != NULL) return 0;
   if (!isPureTree(tree)) return 0;
   if (isConstant(tree)) return 0; /* We don't want every constant to
 				     be represented twice: once as
 				     itself, once as a constant
 				     polynomial */
   if (!polynomialFromExpressionOnlyRealCoeffs(&p, tree)) return 0;
-  if ((tree->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(p, tree))) {
-    tree->polynomialRepresentation = p;
+  if ((tree->cache->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(p, tree))) {
+    tree->cache->polynomialRepresentation = p;
     return 1;
   } else {
     polynomialFree(p);
@@ -19926,11 +19926,11 @@ int tryRepresentAsPolynomial(node *tree) {
   polynomial_t p;
 
   if (tree->nodeType != MEMREF) return 0;
-  if (tree->polynomialRepresentation != NULL) return 0;
+  if (tree->cache->polynomialRepresentation != NULL) return 0;
   if (!isPureTree(tree)) return 0;
   if (!polynomialFromExpressionOnlyRealCoeffs(&p, tree)) return 0;
-  if ((tree->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(p, tree))) {
-    tree->polynomialRepresentation = p;
+  if ((tree->cache->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(p, tree))) {
+    tree->cache->polynomialRepresentation = p;
     return 1;
   } else {
     polynomialFree(p);
@@ -19946,12 +19946,12 @@ node *evaluateThing(node *tree) {
 
   if ((tree != NULL) &&
       (tree->nodeType == MEMREF) &&
-      ((tree->isCorrectlyTyped) ||
+      ((tree->cache->isCorrectlyTyped) ||
        (isCorrectlyTyped(tree) &&
 	(!(autosimplify && (isPureTree(tree) && (treeSize(tree) < MAXAUTOSIMPLSIZE))))))) {
     evaluated = addMemRef(copyThing(tree));
     if (evaluated->nodeType == MEMREF) {
-      evaluated->isCorrectlyTyped = 1;
+      evaluated->cache->isCorrectlyTyped = 1;
     }
     return evaluated;
   }
@@ -19980,7 +19980,7 @@ node *evaluateThing(node *tree) {
   }
 
   if (autosimplify && isPureTree(evaluated)) {
-    if (((evaluated->nodeType == MEMREF) && (evaluated->polynomialRepresentation != NULL)) || 
+    if (((evaluated->nodeType == MEMREF) && (evaluated->cache->polynomialRepresentation != NULL)) || 
 	(treeSize(evaluated) < MAXAUTOSIMPLSIZE)) {
       tempNode = simplifyTreeErrorfree(evaluated);
       freeThing(evaluated);
@@ -19992,7 +19992,7 @@ node *evaluateThing(node *tree) {
 
   if (okay && (evaluated->nodeType == MEMREF)) {
     tryRepresentAsPolynomialNoConstants(evaluated);
-    evaluated->isCorrectlyTyped = 1;
+    evaluated->cache->isCorrectlyTyped = 1;
   }
 
   return evaluated;
@@ -20678,13 +20678,13 @@ void computeFunctionWithProcedure(sollya_mpfi_t y, node *proc, sollya_mpfi_t x, 
       (mr->child1 != NULL) &&
       (mr->child1->nodeType == PROCEDUREFUNCTION) &&
       (mr->child1->child2 == proc) &&
-      (mr->evalCacheX != NULL) &&
-      (mr->evalCacheY != NULL) &&
+      (mr->cache->evalCacheX != NULL) &&
+      (mr->cache->evalCacheY != NULL) &&
       (accessThruMemRef(mr->child1->child1)->nodeType == VARIABLE) &&
-      (sollya_mpfi_get_prec(*(mr->evalCacheY)) >= sollya_mpfi_get_prec(y)) &&
-      (mr->evalCachePrec >= sollya_mpfi_get_prec(y)) &&
-      (sollya_mpfi_equal_p(*(mr->evalCacheX), x))) {
-    sollya_mpfi_set(y, *(mr->evalCacheY));
+      (sollya_mpfi_get_prec(*(mr->cache->evalCacheY)) >= sollya_mpfi_get_prec(y)) &&
+      (mr->cache->evalCachePrec >= sollya_mpfi_get_prec(y)) &&
+      (sollya_mpfi_equal_p(*(mr->cache->evalCacheX), x))) {
+    sollya_mpfi_set(y, *(mr->cache->evalCacheY));
     return;
   }
   computeFunctionWithProcedureInner(y, proc, x, derivN);
@@ -23429,7 +23429,7 @@ node *evaluateThingInner(node *tree) {
 
   if ((tree != NULL) &&
       (tree->nodeType == MEMREF) &&
-      ((tree->isCorrectlyTyped) || isCorrectlyTyped(tree))) {
+      ((tree->cache->isCorrectlyTyped) || isCorrectlyTyped(tree))) {
     return addMemRef(copyThing(tree));
   }
 
@@ -23496,7 +23496,7 @@ node *evaluateThingInnerst(node *tree) {
   if (tree == NULL) return NULL;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return copyThing(tree);
+    if (tree->cache->polynomialRepresentation != NULL) return copyThing(tree);
     return evaluateThingInner(getMemRefChild(tree));
   }
 
@@ -26675,8 +26675,8 @@ node *evaluateThingInnerst(node *tree) {
 	if (evaluateThingToPureTree(&tempNode2,(node *) (tree->arguments->value))) {
 	  safeFree(copy);
 	  if ((tempNode->nodeType == MEMREF) &&
-	      (tempNode->polynomialRepresentation != NULL)) {
-	    if (polynomialIsIdentity(tempNode->polynomialRepresentation, 0)) {
+	      (tempNode->cache->polynomialRepresentation != NULL)) {
+	    if (polynomialIsIdentity(tempNode->cache->polynomialRepresentation, 0)) {
 	      if (variablename != NULL) {
 		printMessage(1,SOLLYA_MSG_FREE_VAR_INTERPRETED_AS_IDENTITY_FUNCTION,"Warning: the identifier \"%s\" is bound to the current free variable. In a functional context it will be considered as the identity function.\n",
 			     variablename);
@@ -26840,8 +26840,8 @@ node *evaluateThingInnerst(node *tree) {
 	if (evaluateThingToPureTree(&tempNode2,(node *) (tree->arguments->value))) {
 	  safeFree(copy);
 	  if ((tempNode->nodeType == MEMREF) &&
-	      (tempNode->polynomialRepresentation != NULL)) {
-	    if (polynomialIsIdentity(tempNode->polynomialRepresentation, 0)) {
+	      (tempNode->cache->polynomialRepresentation != NULL)) {
+	    if (polynomialIsIdentity(tempNode->cache->polynomialRepresentation, 0)) {
 	      if (variablename != NULL) {
 		printMessage(1,SOLLYA_MSG_FREE_VAR_INTERPRETED_AS_IDENTITY_FUNCTION,"Warning: the identifier \"%s\" is bound to the current free variable. In a functional context it will be considered as the identity function.\n",
 			     variablename);

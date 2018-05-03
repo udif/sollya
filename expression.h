@@ -137,20 +137,8 @@ typedef enum __point_eval_enum_t point_eval_t;
 
 typedef struct nodeStruct node;
 
-struct nodeStruct
-{
-  int nodeType;
-  mpfr_t *value;
-  node *child1;
-  node *child2;
-  libraryFunction *libFun;
-  int libFunDeriv;
-  char *string;
-  chain *arguments;
-  libraryProcedure *libProc;
-  node **argArray;
-  int argArraySize;
-  size_t argArrayAllocSize;
+typedef struct memRefCacheStruct *memRefCache;
+struct memRefCacheStruct {
   sollya_mpfi_t *evalCacheX, *evalCacheY;
   mp_prec_t evalCachePrec;
   node *derivCache;
@@ -184,6 +172,23 @@ struct nodeStruct
   int isConstantCacheResult;
 };
 
+struct nodeStruct
+{
+  int nodeType;
+  mpfr_t *value;
+  node *child1;
+  node *child2;
+  libraryFunction *libFun;
+  int libFunDeriv;
+  char *string;
+  chain *arguments;
+  libraryProcedure *libProc;
+  node **argArray;
+  int argArraySize;
+  size_t argArrayAllocSize;
+  memRefCache cache;
+};
+
 /* HELPER TYPE FOR THE PARSER */
 typedef struct doubleNodeStruct doubleNode;
 struct doubleNodeStruct
@@ -211,48 +216,57 @@ struct rangetypeStruct
 
 #define MEMREF 278
 
+/* A friedly offset constant */
+#define SOLLYA_FRIENDLY_OFFSET   ((size_t) (16))
+
 void *safeMalloc (size_t);
 
 static inline node* addMemRefEvenOnNull(node *tree) {
+  void *ptr, *ptrCache;
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  ptr = safeMalloc(sizeof(node) + SOLLYA_FRIENDLY_OFFSET + sizeof(struct memRefCacheStruct));
+  ptrCache = ptr + sizeof(node) + SOLLYA_FRIENDLY_OFFSET;
+  res = (node *) ptr;
+  
   res->nodeType = MEMREF;
   res->child1 = tree;
   res->libFunDeriv = 1;
   res->child2 = NULL;
   res->arguments = NULL;
   res->value = NULL;
-  res->evalCacheX = NULL;
-  res->evalCacheY = NULL;
-  res->evalCachePrec = 0;
-  res->derivCache = NULL;
-  res->derivUnsimplCache = NULL;
-  res->simplifyCacheDoesNotSimplify = -1;
-  res->simplifyCacheRationalMode = -1;
-  res->simplifyCache = NULL;
-  res->hornerCache = NULL;
-  res->isCorrectlyTyped = 0;
-  res->evaluationHook = NULL;
-  res->polynomialRepresentation = NULL;
-  res->memRefChildFromPolynomial = 0;
-  res->pointEvalCacheX = NULL;
-  res->pointEvalCacheY = NULL;
-  res->hashComputed = 0;
-  res->treeSizeCache = -1;
-  res->treeSizeCacheFilled = 0;
-  res->substituteCacheY = NULL;
-  res->substituteCacheX = NULL;
-  res->substituteCacheMaySimplify = 0;
-  res->containsNotANumbersIsCached = 0;
-  res->containsNotANumbersCacheResult = 1;
-  res->containsHooksIsCached = 0;
-  res->containsHooksCacheResult = 0;
-  res->containsHooksCall = 0u;
-  res->isPureTreeIsCached = 0;
-  res->isPureTreeCacheResult = 0;
-  res->isConstantIsCached = 0;
-  res->isConstantCacheResult = 0;
+  res->cache = (memRefCache) ptrCache;
+  
+  res->cache->evalCacheX = NULL;
+  res->cache->evalCacheY = NULL;
+  res->cache->evalCachePrec = 0;
+  res->cache->derivCache = NULL;
+  res->cache->derivUnsimplCache = NULL;
+  res->cache->simplifyCacheDoesNotSimplify = -1;
+  res->cache->simplifyCacheRationalMode = -1;
+  res->cache->simplifyCache = NULL;
+  res->cache->hornerCache = NULL;
+  res->cache->isCorrectlyTyped = 0;
+  res->cache->evaluationHook = NULL;
+  res->cache->polynomialRepresentation = NULL;
+  res->cache->memRefChildFromPolynomial = 0;
+  res->cache->pointEvalCacheX = NULL;
+  res->cache->pointEvalCacheY = NULL;
+  res->cache->hashComputed = 0;
+  res->cache->treeSizeCache = -1;
+  res->cache->treeSizeCacheFilled = 0;
+  res->cache->substituteCacheY = NULL;
+  res->cache->substituteCacheX = NULL;
+  res->cache->substituteCacheMaySimplify = 0;
+  res->cache->containsNotANumbersIsCached = 0;
+  res->cache->containsNotANumbersCacheResult = 1;
+  res->cache->containsHooksIsCached = 0;
+  res->cache->containsHooksCacheResult = 0;
+  res->cache->containsHooksCall = 0u;
+  res->cache->isPureTreeIsCached = 0;
+  res->cache->isPureTreeCacheResult = 0;
+  res->cache->isConstantIsCached = 0;
+  res->cache->isConstantCacheResult = 0;
 
   return res;
 }
@@ -266,9 +280,9 @@ static inline node* addMemRef(node *tree) {
 static inline node* getMemRefChild(node *tree) {
   if (tree->nodeType != MEMREF) return tree->child1;
   if (tree->child1 != NULL) return tree->child1;
-  if (tree->polynomialRepresentation == NULL) return NULL;
-  tree->child1 = polynomialGetExpressionExplicit(tree->polynomialRepresentation);
-  tree->memRefChildFromPolynomial = 1;
+  if (tree->cache->polynomialRepresentation == NULL) return NULL;
+  tree->child1 = polynomialGetExpressionExplicit(tree->cache->polynomialRepresentation);
+  tree->cache->memRefChildFromPolynomial = 1;
   return tree->child1;
 }
 

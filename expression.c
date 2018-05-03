@@ -101,23 +101,23 @@ static inline void copyTreeAnnotations(node *new, node *old) {
   if (new->nodeType != MEMREF) return;
   if (old->nodeType != MEMREF) return;
   if (new == old) return;
-  new->isCorrectlyTyped = old->isCorrectlyTyped;
-  if ((old->derivCache != NULL) && (new->derivCache == NULL)) {
-    new->derivCache = copyThing(old->derivCache);
+  new->cache->isCorrectlyTyped = old->cache->isCorrectlyTyped;
+  if ((old->cache->derivCache != NULL) && (new->cache->derivCache == NULL)) {
+    new->cache->derivCache = copyThing(old->cache->derivCache);
   } 
-  if ((old->derivUnsimplCache != NULL) && (new->derivUnsimplCache == NULL)) {
-    new->derivUnsimplCache = copyThing(old->derivUnsimplCache);
+  if ((old->cache->derivUnsimplCache != NULL) && (new->cache->derivUnsimplCache == NULL)) {
+    new->cache->derivUnsimplCache = copyThing(old->cache->derivUnsimplCache);
   } 
-  if ((old->simplifyCache != NULL) && (new->simplifyCache == NULL)) {
-    new->simplifyCache = copyThing(old->simplifyCache);
+  if ((old->cache->simplifyCache != NULL) && (new->cache->simplifyCache == NULL)) {
+    new->cache->simplifyCache = copyThing(old->cache->simplifyCache);
   } 
-  if ((old->simplifyCacheRationalMode >= 0) && (new->simplifyCacheRationalMode < 0)) {
-    new->simplifyCacheRationalMode = old->simplifyCacheRationalMode;
+  if ((old->cache->simplifyCacheRationalMode >= 0) && (new->cache->simplifyCacheRationalMode < 0)) {
+    new->cache->simplifyCacheRationalMode = old->cache->simplifyCacheRationalMode;
   }
-  if ((old->simplifyCacheDoesNotSimplify >= 0) && (new->simplifyCacheDoesNotSimplify < 0)) {
-    new->simplifyCacheDoesNotSimplify = old->simplifyCacheDoesNotSimplify;
+  if ((old->cache->simplifyCacheDoesNotSimplify >= 0) && (new->cache->simplifyCacheDoesNotSimplify < 0)) {
+    new->cache->simplifyCacheDoesNotSimplify = old->cache->simplifyCacheDoesNotSimplify;
   }
-  addEvaluationHookFromCopy(&(new->evaluationHook), old->evaluationHook);
+  addEvaluationHookFromCopy(&(new->cache->evaluationHook), old->cache->evaluationHook);
 }
 
 static inline void copyTreeAnnotationsNoSimplifications(node *new, node *old) {
@@ -126,14 +126,14 @@ static inline void copyTreeAnnotationsNoSimplifications(node *new, node *old) {
   if (new->nodeType != MEMREF) return;
   if (old->nodeType != MEMREF) return;
   if (new == old) return;
-  new->isCorrectlyTyped = old->isCorrectlyTyped;
-  if ((old->derivCache != NULL) && (new->derivCache == NULL)) {
-    new->derivCache = copyThing(old->derivCache);
+  new->cache->isCorrectlyTyped = old->cache->isCorrectlyTyped;
+  if ((old->cache->derivCache != NULL) && (new->cache->derivCache == NULL)) {
+    new->cache->derivCache = copyThing(old->cache->derivCache);
   } 
-  if ((old->derivUnsimplCache != NULL) && (new->derivUnsimplCache == NULL)) {
-    new->derivUnsimplCache = copyThing(old->derivUnsimplCache);
+  if ((old->cache->derivUnsimplCache != NULL) && (new->cache->derivUnsimplCache == NULL)) {
+    new->cache->derivUnsimplCache = copyThing(old->cache->derivUnsimplCache);
   } 
-  addEvaluationHookFromCopy(&(new->evaluationHook), old->evaluationHook);
+  addEvaluationHookFromCopy(&(new->cache->evaluationHook), old->cache->evaluationHook);
 }
 
 void tryCopyTreeAnnotations(node *newTree, node *oldTree) {
@@ -4543,15 +4543,15 @@ int containsNotANumbers(node * tree) {
   int res;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->containsNotANumbersIsCached) {
-      return tree->containsNotANumbersCacheResult;
+    if (tree->cache->containsNotANumbersIsCached) {
+      return tree->cache->containsNotANumbersCacheResult;
     }
 
     res = containsNotANumbers(getMemRefChild(tree));
 
-    if (!tree->containsNotANumbersIsCached) {
-      tree->containsNotANumbersCacheResult = res;
-      tree->containsNotANumbersIsCached = 1;
+    if (!tree->cache->containsNotANumbersIsCached) {
+      tree->cache->containsNotANumbersCacheResult = res;
+      tree->cache->containsNotANumbersIsCached = 1;
     }
 
     return res; 
@@ -4592,7 +4592,7 @@ int containsOnlyRealNumbers(node * tree) {
   int numberChilds;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 1;
+    if (tree->cache->polynomialRepresentation != NULL) return 1;
     return containsOnlyRealNumbers(getMemRefChild(tree));
   }
 
@@ -4634,12 +4634,12 @@ node* simplifyTreeErrorfreeInnerNoHookHandling(node *tree, int rec, int doRation
 
   if ((tree != NULL) &&
       ((tree->nodeType == MEMREF) &&
-       (tree->simplifyCacheRationalMode >= doRational))) {
-    if (tree->simplifyCacheDoesNotSimplify == 1) {
+       (tree->cache->simplifyCacheRationalMode >= doRational))) {
+    if (tree->cache->simplifyCacheDoesNotSimplify == 1) {
       return copyTree(tree);
     } else {
-      if (tree->simplifyCache != NULL) {
-	return copyTree(tree->simplifyCache);
+      if (tree->cache->simplifyCache != NULL) {
+	return copyTree(tree->cache->simplifyCache);
       }
     }
   }
@@ -4651,42 +4651,42 @@ node* simplifyTreeErrorfreeInnerNoHookHandling(node *tree, int rec, int doRation
     if (isSyntacticallyEqualCheap(tree,res)) {
       free_memory(res);
       res = copyTree(tree);
-      tree->simplifyCacheDoesNotSimplify = 1;
-      tree->simplifyCacheRationalMode = doRational;
+      tree->cache->simplifyCacheDoesNotSimplify = 1;
+      tree->cache->simplifyCacheRationalMode = doRational;
     } else {
       if (((tree->nodeType == MEMREF) && 
-	   (tree->evaluationHook != NULL)) &&
+	   (tree->cache->evaluationHook != NULL)) &&
 	  ((res->nodeType == MEMREF) && 
-	   (res->evaluationHook == NULL))) {
-	res->isCorrectlyTyped = tree->isCorrectlyTyped;
-	addEvaluationHookFromCopy(&(res->evaluationHook), tree->evaluationHook);
-	if ((res->derivCache == NULL) && (tree->derivCache != NULL)) {
-	  res->derivCache = copyTree(tree->derivCache); 
+	   (res->cache->evaluationHook == NULL))) {
+	res->cache->isCorrectlyTyped = tree->cache->isCorrectlyTyped;
+	addEvaluationHookFromCopy(&(res->cache->evaluationHook), tree->cache->evaluationHook);
+	if ((res->cache->derivCache == NULL) && (tree->cache->derivCache != NULL)) {
+	  res->cache->derivCache = copyTree(tree->cache->derivCache); 
 	}
       }
-      if (tree->simplifyCache == NULL) {
+      if (tree->cache->simplifyCache == NULL) {
 	if (res->nodeType == MEMREF) {
-	  tree->simplifyCache = copyTree(res);
-	  tree->simplifyCacheRationalMode = doRational;
-	  tree->simplifyCacheDoesNotSimplify = 0;
+	  tree->cache->simplifyCache = copyTree(res);
+	  tree->cache->simplifyCacheRationalMode = doRational;
+	  tree->cache->simplifyCacheDoesNotSimplify = 0;
 	}
       } else {
-	if ((tree->simplifyCacheRationalMode >= 0) &&
-	    (tree->simplifyCacheRationalMode < doRational)) {
-	  free_memory(tree->simplifyCache);
-	  tree->simplifyCache = copyTree(res);
-	  tree->simplifyCacheRationalMode = doRational;
-	  tree->simplifyCacheDoesNotSimplify = 0;
+	if ((tree->cache->simplifyCacheRationalMode >= 0) &&
+	    (tree->cache->simplifyCacheRationalMode < doRational)) {
+	  free_memory(tree->cache->simplifyCache);
+	  tree->cache->simplifyCache = copyTree(res);
+	  tree->cache->simplifyCacheRationalMode = doRational;
+	  tree->cache->simplifyCacheDoesNotSimplify = 0;
 	}
       }
       if (res->nodeType == MEMREF) {
-	if ((tree->derivCache != NULL) &&
-	    (res->derivCache == NULL)) {
-	  res->derivCache = copyTree(tree->derivCache);
+	if ((tree->cache->derivCache != NULL) &&
+	    (res->cache->derivCache == NULL)) {
+	  res->cache->derivCache = copyTree(tree->cache->derivCache);
 	} 
-	if ((tree->derivUnsimplCache != NULL) &&
-	    (res->derivUnsimplCache == NULL)) {
-	  res->derivUnsimplCache = copyTree(tree->derivUnsimplCache);
+	if ((tree->cache->derivUnsimplCache != NULL) &&
+	    (res->cache->derivUnsimplCache == NULL)) {
+	  res->cache->derivUnsimplCache = copyTree(tree->cache->derivUnsimplCache);
 	} 
       }
     }
@@ -5111,7 +5111,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
   if (tree == NULL) return NULL;
   if ((tree->nodeType == MEMREF) &&
       (tree->child1 != NULL) &&
-      (tree->polynomialRepresentation == NULL)) {
+      (tree->cache->polynomialRepresentation == NULL)) {
     kind = getMemRefChild(tree);
     if (accessThruMemRef(kind)->nodeType == CONSTANT) {
       return copyTree(tree);
@@ -5127,11 +5127,11 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       mpfr_clear(temp);
       return addMemRef(res);
     }
-    if (tree->polynomialRepresentation != NULL) {
-      if ((tree->child1 == NULL) || tree->memRefChildFromPolynomial) return copyTree(tree);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if ((tree->child1 == NULL) || tree->cache->memRefChildFromPolynomial) return copyTree(tree);
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialFromCopy(tree->polynomialRepresentation);
+	res->cache->polynomialRepresentation = polynomialFromCopy(tree->cache->polynomialRepresentation);
 	copyTreeAnnotationsNoSimplifications(res, tree);
 	return res;
       }
@@ -7174,21 +7174,21 @@ node* differentiateUnsimplified(node *tree) {
   node *res;
 
   if ((tree->nodeType == MEMREF) &&
-      (tree->derivCache != NULL)) {
-    return copyTree(tree->derivCache);
+      (tree->cache->derivCache != NULL)) {
+    return copyTree(tree->cache->derivCache);
   }
 
   if ((tree->nodeType == MEMREF) &&
-      (tree->derivUnsimplCache != NULL)) {
-    return copyTree(tree->derivUnsimplCache);
+      (tree->cache->derivUnsimplCache != NULL)) {
+    return copyTree(tree->cache->derivUnsimplCache);
   }
 
   res = addMemRef(differentiateUnsimplifiedInner(tree));
 
   if ((tree->nodeType == MEMREF) &&
-      (tree->derivUnsimplCache == NULL) &&
+      (tree->cache->derivUnsimplCache == NULL) &&
       (res->nodeType == MEMREF)) {
-    tree->derivUnsimplCache = copyTree(res);
+    tree->cache->derivUnsimplCache = copyTree(res);
   }
 
   return res;
@@ -7198,7 +7198,7 @@ int containsNonDifferentiableSubfunctions(node *tree) {
 
   /* Memory references */
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
+    if (tree->cache->polynomialRepresentation != NULL) {
       return 0; /* Polynomials are always differentiable */
     }
     return containsNonDifferentiableSubfunctions(getMemRefChild(tree));
@@ -7282,10 +7282,10 @@ node* differentiateUnsimplifiedInner(node *tree) {
   int deg;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
+    if (tree->cache->polynomialRepresentation != NULL) {
       temp = addMemRefEvenOnNull(NULL);
       if (temp != NULL) {
-	temp->polynomialRepresentation = polynomialDeriv(tree->polynomialRepresentation);
+	temp->cache->polynomialRepresentation = polynomialDeriv(tree->cache->polynomialRepresentation);
 	return temp;
       }
     }
@@ -8235,16 +8235,16 @@ node* differentiate(node *tree) {
   node *res;
 
   if ((tree->nodeType == MEMREF) &&
-      (tree->derivCache != NULL)) {
-    return copyTree(tree->derivCache);
+      (tree->cache->derivCache != NULL)) {
+    return copyTree(tree->cache->derivCache);
   }
 
   res = addMemRef(differentiateInner(tree));
 
   if ((tree->nodeType == MEMREF) &&
-      (tree->derivCache == NULL) && 
+      (tree->cache->derivCache == NULL) && 
       (res->nodeType == MEMREF)) {
-    tree->derivCache = copyTree(res);
+    tree->cache->derivCache = copyTree(res);
   }
 
   return res;
@@ -8258,10 +8258,10 @@ node* differentiateInner(node *tree) {
   printMessage(11,SOLLYA_MSG_FORMALLY_DIFFERENTIATING_A_PARTICULAR_EXPR,"Information: differentiating the expression '%b'\n",tree);
 
   if ((tree->nodeType == MEMREF) && 
-      (tree->polynomialRepresentation != NULL)) {
+      (tree->cache->polynomialRepresentation != NULL)) {
     temp = addMemRefEvenOnNull(NULL);
     if (temp != NULL) {
-      temp->polynomialRepresentation = polynomialDeriv(tree->polynomialRepresentation);
+      temp->cache->polynomialRepresentation = polynomialDeriv(tree->cache->polynomialRepresentation);
       return temp;
     }
   }
@@ -8291,10 +8291,10 @@ node *gcd(node *a, node *b) {
   
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
-      (a->polynomialRepresentation != NULL) &&
-      (b->polynomialRepresentation != NULL)) {
-    r = polynomialGcd(a->polynomialRepresentation,
-		      b->polynomialRepresentation);
+      (a->cache->polynomialRepresentation != NULL) &&
+      (b->cache->polynomialRepresentation != NULL)) {
+    r = polynomialGcd(a->cache->polynomialRepresentation,
+		      b->cache->polynomialRepresentation);
     res = polynomialGetExpression(r);
     polynomialFree(r);
     return res;
@@ -8332,11 +8332,11 @@ node *polydiv(node *a, node *b) {
   
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
-      (a->polynomialRepresentation != NULL) &&
-      (b->polynomialRepresentation != NULL)) {
+      (a->cache->polynomialRepresentation != NULL) &&
+      (b->cache->polynomialRepresentation != NULL)) {
     polynomialDivExtended(&rq, &rr,
-			  a->polynomialRepresentation,
-			  b->polynomialRepresentation);
+			  a->cache->polynomialRepresentation,
+			  b->cache->polynomialRepresentation);
     res = polynomialGetExpression(rq);
     polynomialFree(rq);
     polynomialFree(rr);
@@ -8376,11 +8376,11 @@ node *polymod(node *a, node *b) {
   
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
-      (a->polynomialRepresentation != NULL) &&
-      (b->polynomialRepresentation != NULL)) {
+      (a->cache->polynomialRepresentation != NULL) &&
+      (b->cache->polynomialRepresentation != NULL)) {
     polynomialDivExtended(&rq, &rr,
-			  a->polynomialRepresentation,
-			  b->polynomialRepresentation);
+			  a->cache->polynomialRepresentation,
+			  b->cache->polynomialRepresentation);
     res = polynomialGetExpression(rr);
     polynomialFree(rq);
     polynomialFree(rr);
@@ -8420,11 +8420,11 @@ node *eucldiv(node *a, node *b) {
   
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
-      (a->polynomialRepresentation != NULL) &&
-      (b->polynomialRepresentation != NULL)) {
+      (a->cache->polynomialRepresentation != NULL) &&
+      (b->cache->polynomialRepresentation != NULL)) {
     polynomialDivExtended(&rq, &rr,
-			  a->polynomialRepresentation,
-			  b->polynomialRepresentation);
+			  a->cache->polynomialRepresentation,
+			  b->cache->polynomialRepresentation);
     res = polynomialGetExpression(rq);
     polynomialFree(rq);
     polynomialFree(rr);
@@ -8464,11 +8464,11 @@ node *euclmod(node *a, node *b) {
   
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
-      (a->polynomialRepresentation != NULL) &&
-      (b->polynomialRepresentation != NULL)) {
+      (a->cache->polynomialRepresentation != NULL) &&
+      (b->cache->polynomialRepresentation != NULL)) {
     polynomialDivExtended(&rq, &rr,
-			  a->polynomialRepresentation,
-			  b->polynomialRepresentation);
+			  a->cache->polynomialRepresentation,
+			  b->cache->polynomialRepresentation);
     res = polynomialGetExpression(rr);
     polynomialFree(rq);
     polynomialFree(rr);
@@ -8526,7 +8526,7 @@ node* simplifyTreeInner(node *tree) {
 
   if ((tree != NULL) && (res != NULL) &&
       (tree->nodeType == MEMREF) && 
-      (!((res->nodeType == MEMREF) && (((tree->child1 != NULL) && (!tree->memRefChildFromPolynomial)) && (res->child1 == NULL)))) &&
+      (!((res->nodeType == MEMREF) && (((tree->child1 != NULL) && (!tree->cache->memRefChildFromPolynomial)) && (res->child1 == NULL)))) &&
       isSyntacticallyEqualCheap(tree,res)) {
     free_memory(res);
     res = copyTree(tree);
@@ -8546,7 +8546,7 @@ node* simplifyTreeInnerst(node *tree) {
 
   if ((tree->nodeType == MEMREF) &&
       (tree->child1 != NULL) &&
-      (tree->polynomialRepresentation == NULL)) {
+      (tree->cache->polynomialRepresentation == NULL)) {
     kind = getMemRefChild(tree);
     if (accessThruMemRef(kind)->nodeType == CONSTANT) {
       if (mpfr_get_prec(*(accessThruMemRef(kind)->value)) <= tools_precision) {
@@ -8555,13 +8555,13 @@ node* simplifyTreeInnerst(node *tree) {
     }
   }
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (((tree->child1 == NULL) || tree->memRefChildFromPolynomial) && polynomialCoefficientsAreDyadic(tree->polynomialRepresentation, 0)) {
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (((tree->child1 == NULL) || tree->cache->memRefChildFromPolynomial) && polynomialCoefficientsAreDyadic(tree->cache->polynomialRepresentation, 0)) {
 	return copyTree(tree);
       }
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialRoundDyadic(tree->polynomialRepresentation,
+	res->cache->polynomialRepresentation = polynomialRoundDyadic(tree->cache->polynomialRepresentation,
 							      tools_precision);
 	return res;
       }
@@ -9373,12 +9373,12 @@ node* simplifyAllButDivisionInnerst(node *tree) {
   node *res;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (((tree->child1 == NULL) || tree->memRefChildFromPolynomial) && polynomialCoefficientsAreRational(tree->polynomialRepresentation, 0))
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (((tree->child1 == NULL) || tree->cache->memRefChildFromPolynomial) && polynomialCoefficientsAreRational(tree->cache->polynomialRepresentation, 0))
 	return copyTree(tree);
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialRoundRational(tree->polynomialRepresentation,
+	res->cache->polynomialRepresentation = polynomialRoundRational(tree->cache->polynomialRepresentation,
 								tools_precision);
 	return res;
       }
@@ -10123,15 +10123,15 @@ void evaluate(mpfr_t result, node *tree, mpfr_t x, mp_prec_t prec) {
   sollya_mpfi_t stackI, X, Y;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      polynomialEvalMpfr(result, tree->polynomialRepresentation, x);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      polynomialEvalMpfr(result, tree->cache->polynomialRepresentation, x);
       return;
     }
-    if (tree->evaluationHook != NULL) {
+    if (tree->cache->evaluationHook != NULL) {
       sollya_mpfi_init2(X,mpfr_get_prec(x));
       sollya_mpfi_set_fr(X, x);
       sollya_mpfi_init2(Y,mpfr_get_prec(result));
-      if (evaluateWithEvaluationHook(Y, X, prec, 1, tree->evaluationHook)) {
+      if (evaluateWithEvaluationHook(Y, X, prec, 1, tree->cache->evaluationHook)) {
 	if (sollya_mpfi_has_zero(Y)) {
 	  mpfr_set_si(result, 0, GMP_RNDN);
 	} else {
@@ -10439,9 +10439,9 @@ int isSyntacticallyEqualCheap(node *tree1, node *tree2) {
 
   if ((tree1->nodeType == MEMREF) &&
       (tree2->nodeType == MEMREF) &&
-      (tree1->polynomialRepresentation != NULL) &&
-      (tree2->polynomialRepresentation != NULL) &&
-      (tree1->polynomialRepresentation == tree2->polynomialRepresentation)) return 1;
+      (tree1->cache->polynomialRepresentation != NULL) &&
+      (tree2->cache->polynomialRepresentation != NULL) &&
+      (tree1->cache->polynomialRepresentation == tree2->cache->polynomialRepresentation)) return 1;
 
   if (tree1->nodeType == MEMREF) return isSyntacticallyEqualCheap(getMemRefChild(tree1), tree2);
   if (tree2->nodeType == MEMREF) return isSyntacticallyEqualCheap(tree1, getMemRefChild(tree2));
@@ -10477,10 +10477,10 @@ int isSyntacticallyEqualCheap(node *tree1, node *tree2) {
 int isSyntacticallyEqual(node *tree1, node *tree2) {
   if ((tree1->nodeType == MEMREF) &&
       (tree2->nodeType == MEMREF) &&
-      (tree1->polynomialRepresentation != NULL) &&
-      (tree2->polynomialRepresentation != NULL)) {
-    return polynomialEqual(tree1->polynomialRepresentation, 
-			   tree2->polynomialRepresentation, 0);
+      (tree1->cache->polynomialRepresentation != NULL) &&
+      (tree2->cache->polynomialRepresentation != NULL)) {
+    return polynomialEqual(tree1->cache->polynomialRepresentation, 
+			   tree2->cache->polynomialRepresentation, 0);
   }
   
   return isSyntacticallyEqualCheap(tree1, tree2);
@@ -10493,7 +10493,7 @@ int isPolynomial(node *tree) {
   node *temp;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 1;
+    if (tree->cache->polynomialRepresentation != NULL) return 1;
     return isPolynomial(getMemRefChild(tree));
   }
 
@@ -10762,8 +10762,8 @@ int getDegreeUnsafe(node *tree, int silent) {
   if (isConstant(tree)) return 0;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      return polynomialGetDegreeAsInt(tree->polynomialRepresentation);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      return polynomialGetDegreeAsInt(tree->cache->polynomialRepresentation);
     }
     return getDegreeUnsafe(getMemRefChild(tree), silent);
   }
@@ -10864,8 +10864,8 @@ int getDegreeUnsafeMpz(mpz_t res, node *tree) {
   }
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      polynomialGetDegree(res, tree->polynomialRepresentation);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      polynomialGetDegree(res, tree->cache->polynomialRepresentation);
       return 1;
     }    
     return getDegreeUnsafeMpz(res, getMemRefChild(tree));
@@ -11014,11 +11014,11 @@ int getDegreeMpzVerified(mpz_t res, node *tree) {
   node *tempNode;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation == NULL) {
+    if (tree->cache->polynomialRepresentation == NULL) {
       tryRepresentAsPolynomial(tree);
     }
-    if (tree->polynomialRepresentation != NULL) {
-      polynomialGetDegree(res, tree->polynomialRepresentation);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      polynomialGetDegree(res, tree->cache->polynomialRepresentation);
       if (mpz_cmp_si(res, -1) == 0) {
 	printMessage(1,SOLLYA_MSG_DEGREE_OF_POLYNOMIAL_LARGER_THAN_MULTIPRECISION_INT,
 		     "Warning: the degree of the given polynomial is larger than the largest multiprecision integer that can be held in memory. The polynomial's degree will be returned as -1.\n");
@@ -12329,8 +12329,8 @@ int isConstant(node *tree) {
 
   switch (tree->nodeType) {
   case MEMREF:
-    if (tree->isConstantIsCached) {
-      return tree->isConstantCacheResult;
+    if (tree->cache->isConstantIsCached) {
+      return tree->cache->isConstantCacheResult;
     } 
     r = 0;
     if (tree->arguments != NULL) {
@@ -12339,8 +12339,8 @@ int isConstant(node *tree) {
       if (tree->value != NULL) {
 	r = 0;
       } else {
-	if (tree->polynomialRepresentation != NULL) {
-	  res = (polynomialGetDegreeAsInt(tree->polynomialRepresentation) == 0);
+	if (tree->cache->polynomialRepresentation != NULL) {
+	  res = (polynomialGetDegreeAsInt(tree->cache->polynomialRepresentation) == 0);
 	} else {
 	  res = isConstant(getMemRefChild(tree));
 	}
@@ -12350,9 +12350,9 @@ int isConstant(node *tree) {
 	r = res;
       }
     }
-    if (!tree->isConstantIsCached) {
-      tree->isConstantCacheResult = r;
-      tree->isConstantIsCached = 1;
+    if (!tree->cache->isConstantIsCached) {
+      tree->cache->isConstantCacheResult = r;
+      tree->cache->isConstantIsCached = 1;
     }
     return r;
     break;
@@ -13094,11 +13094,11 @@ void getCoefficients(int *degree, node ***coefficients, node *poly) {
   node **myCoeffs;
 
   if (poly->nodeType == MEMREF) {
-    if (poly->polynomialRepresentation == NULL) {
+    if (poly->cache->polynomialRepresentation == NULL) {
       tryRepresentAsPolynomial(poly);
     }
-    if (poly->polynomialRepresentation != NULL) {
-      if (polynomialGetCoefficients(&myCoeffs, &myDegree, poly->polynomialRepresentation)) {
+    if (poly->cache->polynomialRepresentation != NULL) {
+      if (polynomialGetCoefficients(&myCoeffs, &myDegree, poly->cache->polynomialRepresentation)) {
 	deg = myDegree;
 	t = deg;
 	if ((deg >= 0) && (t == myDegree)) {
@@ -13359,17 +13359,17 @@ node* hornerUnsimplified(node *tree) {
   polynomial_t p;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (polynomialIsHornerized(tree->polynomialRepresentation)) return copyTree(tree);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (polynomialIsHornerized(tree->cache->polynomialRepresentation)) return copyTree(tree);
       if (tree->child1 == NULL) {
-	p = polynomialHornerize(tree->polynomialRepresentation);
-	polynomialFree(tree->polynomialRepresentation);
-	tree->polynomialRepresentation = p;
+	p = polynomialHornerize(tree->cache->polynomialRepresentation);
+	polynomialFree(tree->cache->polynomialRepresentation);
+	tree->cache->polynomialRepresentation = p;
 	return copyTree(tree);
       }
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialHornerize(tree->polynomialRepresentation);
+	res->cache->polynomialRepresentation = polynomialHornerize(tree->cache->polynomialRepresentation);
 	copyTreeAnnotationsNoSimplifications(res, tree);
 	return res;
       }
@@ -13660,8 +13660,8 @@ int isHornerUnsafe(node *tree) {
 
 int isHorner(node *tree) {
   if (tree->nodeType == MEMREF) {
-    if (((tree->child1 == NULL) || (tree->memRefChildFromPolynomial)) && (tree->polynomialRepresentation != NULL)) {
-      return polynomialIsHornerized(tree->polynomialRepresentation);
+    if (((tree->child1 == NULL) || (tree->cache->memRefChildFromPolynomial)) && (tree->cache->polynomialRepresentation != NULL)) {
+      return polynomialIsHornerized(tree->cache->polynomialRepresentation);
     }
     return isHorner(getMemRefChild(tree));
   }
@@ -13680,17 +13680,17 @@ node* hornerWork(node *tree) {
   polynomial_t p;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (polynomialIsHornerized(tree->polynomialRepresentation)) return copyTree(tree);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (polynomialIsHornerized(tree->cache->polynomialRepresentation)) return copyTree(tree);
       if (tree->child1 == NULL) {
-	p = polynomialHornerize(tree->polynomialRepresentation);
-	polynomialFree(tree->polynomialRepresentation);
-	tree->polynomialRepresentation = p;
+	p = polynomialHornerize(tree->cache->polynomialRepresentation);
+	polynomialFree(tree->cache->polynomialRepresentation);
+	tree->cache->polynomialRepresentation = p;
 	return copyTree(tree);
       }
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialHornerize(tree->polynomialRepresentation);
+	res->cache->polynomialRepresentation = polynomialHornerize(tree->cache->polynomialRepresentation);
 	copyTreeAnnotationsNoSimplifications(res, tree);
 	return res;
       }
@@ -13707,13 +13707,13 @@ node* hornerWork(node *tree) {
   }
   
   if (((tree->nodeType == MEMREF) && 
-       (tree->evaluationHook != NULL)) &&
+       (tree->cache->evaluationHook != NULL)) &&
       ((res->nodeType == MEMREF) && 
-       (res->evaluationHook == NULL))) {
-    res->isCorrectlyTyped = tree->isCorrectlyTyped;
-    addEvaluationHookFromCopy(&(res->evaluationHook), tree->evaluationHook);
-    if ((res->derivCache == NULL) && (tree->derivCache != NULL)) {
-      res->derivCache = copyTree(tree->derivCache); 
+       (res->cache->evaluationHook == NULL))) {
+    res->cache->isCorrectlyTyped = tree->cache->isCorrectlyTyped;
+    addEvaluationHookFromCopy(&(res->cache->evaluationHook), tree->cache->evaluationHook);
+    if ((res->cache->derivCache == NULL) && (tree->cache->derivCache != NULL)) {
+      res->cache->derivCache = copyTree(tree->cache->derivCache); 
     }
   }
 
@@ -13724,13 +13724,13 @@ node* horner(node *tree) {
   node *res;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->hornerCache != NULL) {
-      res = copyTree(tree->hornerCache);
+    if (tree->cache->hornerCache != NULL) {
+      res = copyTree(tree->cache->hornerCache);
     } else {
       res = hornerWork(tree);
-      if ((tree->hornerCache != NULL) &&
+      if ((tree->cache->hornerCache != NULL) &&
 	  (res->nodeType == MEMREF)) {
-	tree->hornerCache = copyTree(res);
+	tree->cache->hornerCache = copyTree(res);
       }
     }
   } else {
@@ -13738,13 +13738,13 @@ node* horner(node *tree) {
   }
 
   if (((tree->nodeType == MEMREF) && 
-       (tree->evaluationHook != NULL)) &&
+       (tree->cache->evaluationHook != NULL)) &&
       ((res->nodeType == MEMREF) && 
-       (res->evaluationHook == NULL))) {
-    res->isCorrectlyTyped = tree->isCorrectlyTyped;
-    addEvaluationHookFromCopy(&(res->evaluationHook), tree->evaluationHook);
-    if ((res->derivCache == NULL) && (tree->derivCache != NULL)) {
-      res->derivCache = copyTree(tree->derivCache); 
+       (res->cache->evaluationHook == NULL))) {
+    res->cache->isCorrectlyTyped = tree->cache->isCorrectlyTyped;
+    addEvaluationHookFromCopy(&(res->cache->evaluationHook), tree->cache->evaluationHook);
+    if ((res->cache->derivCache == NULL) && (tree->cache->derivCache != NULL)) {
+      res->cache->derivCache = copyTree(tree->cache->derivCache); 
     }
   }
 
@@ -14082,8 +14082,8 @@ node *differentiatePolynomialUnsafe(node *tree) {
 
 int getNumeratorDenominator(node **numerator, node **denominator, node *tree) {
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (polynomialGetDegreeAsInt(tree->polynomialRepresentation) != 0) {
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (polynomialGetDegreeAsInt(tree->cache->polynomialRepresentation) != 0) {
 	*numerator = copyTree(tree);
 	*denominator = NULL;
 	return 0;
@@ -14293,19 +14293,19 @@ static inline node *substituteEnhancedInner(node* tree, node *t, int doNotEvalua
   if (maySimplify) {
     if ((tree->nodeType == MEMREF) &&
 	(t->nodeType == MEMREF)) {
-      if (tree->polynomialRepresentation == NULL) {
+      if (tree->cache->polynomialRepresentation == NULL) {
 	tryRepresentAsPolynomial(tree);
       }
-      if ((tree->polynomialRepresentation != NULL) &&
-	  (t->polynomialRepresentation == NULL)) {
+      if ((tree->cache->polynomialRepresentation != NULL) &&
+	  (t->cache->polynomialRepresentation == NULL)) {
 	tryRepresentAsPolynomial(t);
       }
-      if ((tree->polynomialRepresentation != NULL) &&
-	  (t->polynomialRepresentation != NULL)) {
+      if ((tree->cache->polynomialRepresentation != NULL) &&
+	  (t->cache->polynomialRepresentation != NULL)) {
 	res = addMemRefEvenOnNull(NULL);
 	if (res != NULL) {
-	  res->polynomialRepresentation = polynomialCompose(tree->polynomialRepresentation,
-							    t->polynomialRepresentation);
+	  res->cache->polynomialRepresentation = polynomialCompose(tree->cache->polynomialRepresentation,
+							    t->cache->polynomialRepresentation);
 	  return res;
 	}
       }
@@ -14355,26 +14355,26 @@ static inline int treeContainsHooksInner(node *tree, unsigned int call) {
 
   if (tree == NULL) return 0;
   if (tree->nodeType == MEMREF) {
-    if (tree->containsHooksIsCached &&
-	(tree->containsHooksCall == call)) {
-      return tree->containsHooksCacheResult;
+    if (tree->cache->containsHooksIsCached &&
+	(tree->cache->containsHooksCall == call)) {
+      return tree->cache->containsHooksCacheResult;
     }
     res = 0;
-    if (tree->evaluationHook != NULL) {
+    if (tree->cache->evaluationHook != NULL) {
       res = 1;
     } else {
       if ((tree->child1 == NULL) && 
-	  (tree->polynomialRepresentation != NULL)) {
+	  (tree->cache->polynomialRepresentation != NULL)) {
 	res = 0;
       } else {
 	res = treeContainsHooksInner(getMemRefChild(tree),call);
       }
     }
-    if (!(tree->containsHooksIsCached &&
-	  (tree->containsHooksCall == call))) {
-      tree->containsHooksCacheResult = res;
-      tree->containsHooksCall = call;
-      tree->containsHooksIsCached = 1;
+    if (!(tree->cache->containsHooksIsCached &&
+	  (tree->cache->containsHooksCall == call))) {
+      tree->cache->containsHooksCacheResult = res;
+      tree->cache->containsHooksCall = call;
+      tree->cache->containsHooksIsCached = 1;
     }
     return res;
   }
@@ -14542,11 +14542,11 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
   }
   
   if (tree->nodeType == MEMREF) {
-    if ((tree->substituteCacheY != NULL) &&
-	(tree->substituteCacheX != NULL) &&
-	(tree->substituteCacheX == t) &&
-	((!!tree->substituteCacheMaySimplify) == (!!maySimplify))) {
-      copy = addMemRef(copyTree(tree->substituteCacheY));
+    if ((tree->cache->substituteCacheY != NULL) &&
+	(tree->cache->substituteCacheX != NULL) &&
+	(tree->cache->substituteCacheX == t) &&
+	((!!tree->cache->substituteCacheMaySimplify) == (!!maySimplify))) {
+      copy = addMemRef(copyTree(tree->cache->substituteCacheY));
     } else {
       copy = addMemRef(substituteInner(getMemRefChild(tree), t, 1, maySimplify));
 
@@ -14557,31 +14557,31 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
 	  (tree != t)) {
 	if ((copy->nodeType == MEMREF) &&
 	    (t->nodeType == MEMREF)) {
-	  if (tree->substituteCacheY != NULL) {
-	    freeThing(tree->substituteCacheY);
-	    tree->substituteCacheY = NULL;
+	  if (tree->cache->substituteCacheY != NULL) {
+	    freeThing(tree->cache->substituteCacheY);
+	    tree->cache->substituteCacheY = NULL;
 	  }
-	  if (tree->substituteCacheX != NULL) {
-	    freeThing(tree->substituteCacheX);
-	    tree->substituteCacheX = NULL;
+	  if (tree->cache->substituteCacheX != NULL) {
+	    freeThing(tree->cache->substituteCacheX);
+	    tree->cache->substituteCacheX = NULL;
 	  }
-	  tree->substituteCacheX = addMemRef(copyTree(t));
-	  tree->substituteCacheY = addMemRef(copyTree(copy));
-	  tree->substituteCacheMaySimplify = !!maySimplify;
+	  tree->cache->substituteCacheX = addMemRef(copyTree(t));
+	  tree->cache->substituteCacheY = addMemRef(copyTree(copy));
+	  tree->cache->substituteCacheMaySimplify = !!maySimplify;
 	}
       }
       
-      if ((copy->nodeType == MEMREF) && (tree->evaluationHook != NULL)) {
-	addEvaluationHookFromComposition(&(copy->evaluationHook), tree->evaluationHook, t);
+      if ((copy->nodeType == MEMREF) && (tree->cache->evaluationHook != NULL)) {
+	addEvaluationHookFromComposition(&(copy->cache->evaluationHook), tree->cache->evaluationHook, t);
 	
-	if (((copy->derivCache == NULL) && 
-	     ((tree->derivCache != NULL) &&
-	      ((tree->derivCache->nodeType == MEMREF) &&
-	       (treeContainsHooks(tree->derivCache))))) && 
+	if (((copy->cache->derivCache == NULL) && 
+	     ((tree->cache->derivCache != NULL) &&
+	      ((tree->cache->derivCache->nodeType == MEMREF) &&
+	       (treeContainsHooks(tree->cache->derivCache))))) && 
 	    (!isConstant(copy))) {
-	  tempDerivCache = addMemRef(makeMul(addMemRef(substituteInner(tree->derivCache, t, 1, maySimplify)),
+	  tempDerivCache = addMemRef(makeMul(addMemRef(substituteInner(tree->cache->derivCache, t, 1, maySimplify)),
 					     addMemRef(differentiate(t))));
-	  copy->derivCache = simplifyTreeErrorfree(tempDerivCache);
+	  copy->cache->derivCache = simplifyTreeErrorfree(tempDerivCache);
 	  free_memory(tempDerivCache);
 	}
       }
@@ -15195,10 +15195,10 @@ node *makePolynomialConstantExpressions(node **coeffs, int deg) {
   if (res != NULL) {
     degU = deg;
     if (polynomialFromConstantExpressionCoefficients(&p, coeffs, degU)) {
-      res->polynomialRepresentation = p;
+      res->cache->polynomialRepresentation = p;
       return res;
     } else {
-      res->polynomialRepresentation = polynomialFromIntConstant(1);
+      res->cache->polynomialRepresentation = polynomialFromIntConstant(1);
       free_memory(res);
     }
   }
@@ -15327,14 +15327,14 @@ int treeSize(node *tree) {
   if (tree == NULL) return 0;
   switch (tree->nodeType) {
   case MEMREF:
-    if (tree->treeSizeCacheFilled) {
-      return tree->treeSizeCache;
+    if (tree->cache->treeSizeCacheFilled) {
+      return tree->cache->treeSizeCache;
     }
     
     size = treeSize(getMemRefChild(tree));
 
-    tree->treeSizeCache = size;
-    tree->treeSizeCacheFilled = 1;
+    tree->cache->treeSizeCache = size;
+    tree->cache->treeSizeCacheFilled = 1;
     
     return size;
     break;
@@ -15742,11 +15742,11 @@ node *getIthCoefficient(node *poly, int i) {
   int degree, k;
 
   if (poly->nodeType == MEMREF) {
-    if (poly->polynomialRepresentation == NULL) {
+    if (poly->cache->polynomialRepresentation == NULL) {
       tryRepresentAsPolynomial(poly);
     }
-    if (poly->polynomialRepresentation != NULL) {
-      return polynomialGetIthCoefficientIntIndex(poly->polynomialRepresentation, i);
+    if (poly->cache->polynomialRepresentation != NULL) {
+      return polynomialGetIthCoefficientIntIndex(poly->cache->polynomialRepresentation, i);
     }
   }
 
@@ -15968,8 +15968,8 @@ int isCanonicalUnsafe(node *tree) {
   int deg1, deg2;
 
   if (tree->nodeType == MEMREF) {
-    if (((tree->child1 == NULL) || (tree->memRefChildFromPolynomial)) && (tree->polynomialRepresentation != NULL)) {
-      return polynomialIsCanonicalized(tree->polynomialRepresentation);
+    if (((tree->child1 == NULL) || (tree->cache->memRefChildFromPolynomial)) && (tree->cache->polynomialRepresentation != NULL)) {
+      return polynomialIsCanonicalized(tree->cache->polynomialRepresentation);
     }
     return isCanonicalUnsafe(getMemRefChild(tree));
   }
@@ -16002,17 +16002,17 @@ node *makeCanonical(node *tree, mp_prec_t prec) {
   polynomial_t p;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (polynomialIsCanonicalized(tree->polynomialRepresentation)) return copyTree(tree);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (polynomialIsCanonicalized(tree->cache->polynomialRepresentation)) return copyTree(tree);
       if (tree->child1 == NULL) {
-	p = polynomialCanonicalize(tree->polynomialRepresentation);
-	polynomialFree(tree->polynomialRepresentation);
-	tree->polynomialRepresentation = p;
+	p = polynomialCanonicalize(tree->cache->polynomialRepresentation);
+	polynomialFree(tree->cache->polynomialRepresentation);
+	tree->cache->polynomialRepresentation = p;
 	return copyTree(tree);
       }
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialCanonicalize(tree->polynomialRepresentation);
+	res->cache->polynomialRepresentation = polynomialCanonicalize(tree->cache->polynomialRepresentation);
 	copyTreeAnnotationsNoSimplifications(res, tree);
 	return res;
       }
