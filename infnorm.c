@@ -2024,7 +2024,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 	      printMessage(12,SOLLYA_MSG_DIFFERENTIATING_FOR_HOPITALS_RULE,"Information: Differentiating while evaluating for Hopital's rule.\n");
 	      derivNumerator = differentiate(tree->child1);
 
-	      tempNode = (node *) safeMalloc(sizeof(node));
+	      tempNode = allocateNode();
 	      tempNode->nodeType = DIV;
 	      tempNode->child1 = derivNumerator;
 	      tempNode->child2 = copyTree(derivDenominator);
@@ -2112,7 +2112,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 
 		if (mpfr_zero_p(al) && mpfr_zero_p(ar) && mpfr_zero_p(bl) && mpfr_zero_p(br)) {
 
-		  tempNode = (node *) safeMalloc(sizeof(node));
+		  tempNode = allocateNode();
 		  tempNode->nodeType = DIV;
 		  tempNode->child1 = derivNumerator;
 		  tempNode->child2 = copyTree(derivDenominator);
@@ -8340,7 +8340,7 @@ int evaluateFaithfulWithCutOff(mpfr_t result, node *func, mpfr_t x, mpfr_t cutof
 node *makeDoubleConstant(double d) {
   node *tempNode;
 
-  tempNode = (node *) safeMalloc(sizeof(node));
+  tempNode = allocateNode();
   tempNode->nodeType = CONSTANT;
   tempNode->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
   mpfr_init2(*(tempNode->value),64);
@@ -8367,7 +8367,7 @@ node *convertConstantToFunctionInPiInner(node *tree) {
     res = copyTree(tree);
     break;
   case 1:
-    res = (node *) safeMalloc(sizeof(node));
+    res = allocateNode();
     res->nodeType = tree->nodeType;
     if (tree->nodeType == LIBRARYFUNCTION) {
       res->libFun = tree->libFun;
@@ -8380,7 +8380,7 @@ node *convertConstantToFunctionInPiInner(node *tree) {
     res->child1 = convertConstantToFunctionInPiInner(tree->child1);
     break;
   case 2:
-    res = (node *) safeMalloc(sizeof(node));
+    res = allocateNode();
     res->nodeType = tree->nodeType;
     res->child1 = convertConstantToFunctionInPiInner(tree->child1);
     res->child2 = convertConstantToFunctionInPiInner(tree->child2);

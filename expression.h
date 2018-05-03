@@ -216,17 +216,29 @@ struct rangetypeStruct
 
 #define MEMREF 278
 
-/* A friedly offset constant */
-#define SOLLYA_FRIENDLY_OFFSET   ((size_t) (16))
+void *safeMalloc(size_t);
+void safeFree(void *);
 
-void *safeMalloc (size_t);
+static inline node* allocateNode() {
+  node *res;
+  res = (node *) safeMalloc(sizeof(node));
+  return res;
+}
+
+static inline void freeNode(node *ptr) {
+  safeFree(ptr);
+}
+
+static inline void freeMemRef(node *ptr) {
+  safeFree(ptr);
+}
 
 static inline node* addMemRefEvenOnNull(node *tree) {
   void *ptr, *ptrCache;
   node *res;
 
-  ptr = safeMalloc(sizeof(node) + SOLLYA_FRIENDLY_OFFSET + sizeof(struct memRefCacheStruct));
-  ptrCache = ptr + sizeof(node) + SOLLYA_FRIENDLY_OFFSET;
+  ptr = safeMalloc(sizeof(node) + sizeof(struct memRefCacheStruct));
+  ptrCache = ptr + sizeof(node);
   res = (node *) ptr;
   
   res->nodeType = MEMREF;

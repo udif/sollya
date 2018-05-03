@@ -3988,7 +3988,7 @@ int sollya_lib_v_decompose_function(sollya_obj_t obj1, sollya_base_function_t *b
       case 2:
 	switch (obj1->nodeType) {
 	case LIBRARYFUNCTION:
-	  *elem = (node *) safeMalloc(sizeof(node));
+	  *elem = allocateNode();
 	  (*elem)->nodeType = LIBRARYFUNCTION;
 	  (*elem)->libFun = obj1->libFun;
 	  (*elem)->libFunDeriv = obj1->libFunDeriv;
@@ -3996,7 +3996,7 @@ int sollya_lib_v_decompose_function(sollya_obj_t obj1, sollya_base_function_t *b
 	  *elem = addMemRef(*elem);
 	  break;
 	case PROCEDUREFUNCTION:
-	  *elem = (node *) safeMalloc(sizeof(node));
+	  *elem = allocateNode();
 	  (*elem)->nodeType = PROCEDUREFUNCTION;
 	  (*elem)->libFunDeriv = obj1->libFunDeriv;
 	  (*elem)->child1 = addMemRef(makeVariable());
@@ -5186,7 +5186,7 @@ int sollya_lib_create_structure(sollya_obj_t *object, sollya_obj_t obj1, char *i
 
   if (!isStructure(obj1)) return 0;
 
-  tempObj = (node *) safeMalloc(sizeof(node));
+  tempObj = allocateNode();
   tempObj->nodeType = STRUCTURE;
   tempObj->arguments = NULL;
   added = 0;
@@ -6443,7 +6443,7 @@ sollya_obj_t sollya_lib_build_function_libraryconstant(char *name, void (*func)(
 
   libFunc = bindConstantFunctionByPtr(name, func);
   if (libFunc == NULL) return NULL;
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = LIBRARYCONSTANT;
   res->libFun = libFunc;
 
@@ -6457,7 +6457,7 @@ sollya_obj_t sollya_lib_build_function_libraryfunction(sollya_obj_t obj1, char *
   if (obj1 == NULL) return NULL;
   libFunc = bindFunctionByPtr(name, func);
   if (libFunc == NULL) return NULL;
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = LIBRARYFUNCTION;
   res->libFun = libFunc;
   res->libFunDeriv = 0;
@@ -6472,7 +6472,7 @@ sollya_obj_t sollya_lib_build_function_libraryconstant_with_data(char *name, voi
 
   libFunc = bindConstantFunctionByPtrWithData(name, func, data, dealloc);
   if (libFunc == NULL) return NULL;
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = LIBRARYCONSTANT;
   res->libFun = libFunc;
 
@@ -6486,7 +6486,7 @@ sollya_obj_t sollya_lib_build_function_libraryfunction_with_data(sollya_obj_t ob
   if (obj1 == NULL) return NULL;
   libFunc = bindFunctionByPtrWithData(name, func, data, dealloc);
   if (libFunc == NULL) return NULL;
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = LIBRARYFUNCTION;
   res->libFun = libFunc;
   res->libFunDeriv = 0;
@@ -6499,7 +6499,7 @@ sollya_obj_t sollya_lib_build_function_procedurefunction(sollya_obj_t obj1, soll
   sollya_obj_t res;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PROCEDUREFUNCTION;
   res->libFunDeriv = 0;
   res->child1 = obj1;

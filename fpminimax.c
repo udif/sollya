@@ -146,8 +146,8 @@ int exact_system_solve(mpq_t *res, mpq_t *M, mpq_t *b, int p, int n) {
   int i0, j0, i, j, k;
   int *var;
   mpq_t max,lambda;
-  int *order_i = (int *)safeMalloc(n*sizeof(int));
-  int *order_j = (int *)safeMalloc(n*sizeof(int));
+  int *order_i = (int *)safeCalloc(n,sizeof(int));
+  int *order_j = (int *)safeCalloc(n,sizeof(int));
 
   mpq_init(max);
   mpq_init(lambda);
@@ -772,7 +772,7 @@ node *FPminimaxMain(node *f,
       }
       if((test==0) || (r==0) || (!mpfr_number_p(var2))) {
 	printMessage(2,SOLLYA_MSG_FPMINIMAX_COMP_OF_MATRIX_ENTRY_USES_SLOWER_ALGO,(const char *) "Information: the construction of M[%d,%d] uses a slower algorithm\n",i,j);
-	temp_tree = (node *)safeMalloc(sizeof(node));
+	temp_tree = allocateNode();
 	temp_tree->nodeType = MUL;
 	temp_tree->child1 = copyTree(monomials_tree[j-1]);
 	temp_tree->child2 = copyTree(w);

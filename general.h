@@ -181,6 +181,8 @@ struct __sollya_time_struct_t {
 };
 typedef struct __sollya_time_struct_t sollya_time_t;
 
+void safeFree(void *);
+
 void printPrompt(void);
 void recoverFromError(void);
 void demaskString(char*, char*);
@@ -188,7 +190,6 @@ char *maskString(char *);
 void *safeCalloc (size_t nmemb, size_t size);
 void *safeMalloc (size_t size);
 void *safeRealloc (void *ptr, size_t size);
-void safeFree(void *ptr);
 int printMessage(int verb, int msgNum, const char *format, ...);
 int messageHasEnoughVerbosityAndIsNotSuppressed(int verb, int msgNum);
 int sollyaVfprintf(FILE *fd, const char *format, va_list varlist);

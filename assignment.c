@@ -352,7 +352,7 @@ int performListPrependOnEntry(chain *symTbl, char *ident, node *tree) {
 	  if ((getMemRefChild(oldNode)->nodeType == LIST) ||
 	      (getMemRefChild(oldNode)->nodeType == FINALELLIPTICLIST)) {
 	    newArgs = addElement(copyChainWithoutReversal(getMemRefChild(oldNode)->arguments, copyThingOnVoid), tree);
-	    newNode = (node *) safeMalloc(sizeof(node));
+	    newNode = allocateNode();
 	    newNode->nodeType = getMemRefChild(oldNode)->nodeType;
 	    newNode->argArray = NULL;
 	    newNode->argArraySize = 0;
@@ -470,7 +470,7 @@ int performListTailOnEntry(chain *symTbl, char *ident) {
 	       (getMemRefChild(oldNode)->arguments->next != NULL) &&
 	       (getMemRefChild(oldNode)->arguments->next != NULL))) {
 	    newArgs = copyChainWithoutReversal(getMemRefChild(oldNode)->arguments->next, copyThingOnVoid);
-	    newNode = (node *) safeMalloc(sizeof(node));
+	    newNode = allocateNode();
 	    newNode->nodeType = getMemRefChild(oldNode)->nodeType;
 	    newNode->arguments = newArgs;
 	    newNode->argArray = NULL;
