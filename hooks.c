@@ -1461,7 +1461,7 @@ int copyFunctionAndChooseAndAddEvaluationHook(node **copyPtr, node *orig, node *
     return 0;
   }
 
-  okay = chooseAndAddEvaluationHook(&(copy->evaluationHook), func, dom, delta, t, prec);
+  okay = chooseAndAddEvaluationHook(&(copy->cache->evaluationHook), func, dom, delta, t, prec);
     
   if (okay) {
     *copyPtr = copy;

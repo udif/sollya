@@ -841,16 +841,16 @@ uint64_t hashThingInner(node *tree) {
   if (tree == NULL) return hashPointer(NULL);
 
   if (tree->nodeType == MEMREF) {
-    if (tree->hashComputed) {
-      return tree->hash;
+    if (tree->cache->hashComputed) {
+      return tree->cache->hash;
     }
-    if (tree->polynomialRepresentation != NULL) {
-      hash = polynomialHash(tree->polynomialRepresentation);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      hash = polynomialHash(tree->cache->polynomialRepresentation);
     } else {
       tryRepresentAsPolynomial(tree);
-      if (tree->polynomialRepresentation != NULL) {
-	if (!polynomialReferencesExpression(tree->polynomialRepresentation, tree)) {
-	  hash = polynomialHash(tree->polynomialRepresentation);
+      if (tree->cache->polynomialRepresentation != NULL) {
+	if (!polynomialReferencesExpression(tree->cache->polynomialRepresentation, tree)) {
+	  hash = polynomialHash(tree->cache->polynomialRepresentation);
 	} else {
 	  hash = hashThingInnerst(getMemRefChild(tree));
 	}
@@ -867,8 +867,8 @@ uint64_t hashThingInner(node *tree) {
 	}
       }
     }
-    tree->hash = hash;
-    tree->hashComputed = 1;
+    tree->cache->hash = hash;
+    tree->cache->hashComputed = 1;
     return hash;
   }
 
@@ -1281,7 +1281,7 @@ node *copyThingInner(node *tree) {
     return makeVariable();
   }
   
-  copy = (node *) safeMalloc(sizeof(node));
+  copy = allocateNode();
   copy->nodeType = tree->nodeType;
 
   switch (tree->nodeType) {
@@ -2093,7 +2093,7 @@ node *deepCopyThing(node *tree) {
     return deepCopyThing(getMemRefChild(tree));
   }
 
-  copy = (node *) safeMalloc(sizeof(node));
+  copy = allocateNode();
   copy->nodeType = tree->nodeType;
 
   switch (tree->nodeType) {
@@ -3263,9 +3263,9 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
     return copyThing(tree);
   }
   if (tree->nodeType == MEMREF) {
-    if ((tree->evaluationHook != NULL) || 
-	(tree->derivCache != NULL) ||
-	(tree->simplifyCache != NULL)) {
+    if ((tree->cache->evaluationHook != NULL) || 
+	(tree->cache->derivCache != NULL) ||
+	(tree->cache->simplifyCache != NULL)) {
       return copyThing(tree);
     }
     myDidReuse = 0;
@@ -3278,9 +3278,9 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
       freeThing(copy);
       return copyThing(tree);
     }
-    if ((copy->evaluationHook != NULL) || 
-	(copy->derivCache != NULL) ||
-	(copy->simplifyCache != NULL)) {
+    if ((copy->cache->evaluationHook != NULL) || 
+	(copy->cache->derivCache != NULL) ||
+	(copy->cache->simplifyCache != NULL)) {
       *didReuse = *didReuse || myDidReuse;
       return copy;
     }    
@@ -3306,7 +3306,7 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
     return addMemRef(makeVariable());
   }
   
-  copy = (node *) safeMalloc(sizeof(node));
+  copy = allocateNode();
   copy->nodeType = tree->nodeType;
 
   switch (tree->nodeType) {
@@ -4897,18 +4897,18 @@ int isPureTree(node *tree) {
   
   switch (tree->nodeType) {
   case MEMREF:
-    if (tree->isPureTreeIsCached) {
-      return tree->isPureTreeCacheResult;
+    if (tree->cache->isPureTreeIsCached) {
+      return tree->cache->isPureTreeCacheResult;
     }
     res = 0;
-    if (tree->polynomialRepresentation != NULL) {
+    if (tree->cache->polynomialRepresentation != NULL) {
       res = 1;
     } else {
       res = isPureTree(getMemRefChild(tree));
     }
-    if (!tree->isPureTreeIsCached) {
-      tree->isPureTreeCacheResult = res;
-      tree->isPureTreeIsCached = 1;
+    if (!tree->cache->isPureTreeIsCached) {
+      tree->cache->isPureTreeCacheResult = res;
+      tree->cache->isPureTreeIsCached = 1;
     }
     return res;
     break;
@@ -4959,7 +4959,7 @@ int isPureTree(node *tree) {
 int isExtendedPureTree(node *tree) {
   switch (tree->nodeType) {
   case MEMREF:
-    if (tree->polynomialRepresentation != NULL) return 1;
+    if (tree->cache->polynomialRepresentation != NULL) return 1;
     return isExtendedPureTree(getMemRefChild(tree));
     break;
   case DEFAULT:
@@ -5224,7 +5224,7 @@ int isRangeNonEmpty(node *tree) {
 
 int isError(node *tree) {
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 0;
+    if (tree->cache->polynomialRepresentation != NULL) return 0;
     return isError(getMemRefChild(tree));
   }
   if (tree->nodeType == ERRORSPECIAL) return 1;
@@ -5241,7 +5241,7 @@ int isBoolean(node *tree) {
 
 int isUnit(node *tree) {
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 0;
+    if (tree->cache->polynomialRepresentation != NULL) return 0;
     return isUnit(getMemRefChild(tree));
   }
   if (tree->nodeType == UNIT) return 1;
@@ -5275,7 +5275,7 @@ int isFalseRestart(node *tree) {
 
 int isExternalProcedureUsage(node *tree) {
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 0;
+    if (tree->cache->polynomialRepresentation != NULL) return 0;
     return isExternalProcedureUsage(getMemRefChild(tree));
   }
   if (tree->nodeType == EXTERNALPROCEDUREUSAGE) return 1;
@@ -8781,7 +8781,7 @@ node *getThingFromTable(char *identifier, int doCopy, int *didCopy) {
   }
 
   if ((tempLibraryFunction = getFunction(identifier)) != NULL) {
-    temp_node = (node *) safeMalloc(sizeof(node));
+    temp_node = allocateNode();
     temp_node->nodeType = LIBRARYFUNCTION;
     temp_node->libFun = tempLibraryFunction;
     temp_node->libFunDeriv = 0;
@@ -8791,7 +8791,7 @@ node *getThingFromTable(char *identifier, int doCopy, int *didCopy) {
   }
 
   if ((tempLibraryFunction = getConstantFunction(identifier)) != NULL) {
-    temp_node = (node *) safeMalloc(sizeof(node));
+    temp_node = allocateNode();
     temp_node->nodeType = LIBRARYCONSTANT;
     temp_node->libFun = tempLibraryFunction;
     if (didCopy != NULL) *didCopy = 1;
@@ -8960,7 +8960,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
   faithfulRoundingIsExact = 0;
   shown = 0; shown2 = 0;
   if (isPureTree(thing)) {
-    if (((thing->nodeType == MEMREF) && (thing->polynomialRepresentation != NULL)) ||
+    if (((thing->nodeType == MEMREF) && (thing->cache->polynomialRepresentation != NULL)) ||
 	(treeSize(thing) < CHEAPSIMPLIFYSIZE) || 
 	rationalMode) {
       tempNode2 = simplifyTreeErrorfree(thing);
@@ -9135,12 +9135,12 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 	  shown = 1;
 	}
       }
-      if (((!((tempNode3->nodeType == MEMREF) && (tempNode3->polynomialRepresentation != NULL))) && (treeSize(tempNode3) > MAXHORNERTREESIZE)) || 
+      if (((!((tempNode3->nodeType == MEMREF) && (tempNode3->cache->polynomialRepresentation != NULL))) && (treeSize(tempNode3) > MAXHORNERTREESIZE)) || 
 	  (isPolynomialExtraSafe(tempNode3) && (((deg = getDegreeSilent(tempNode3)) > MAXHORNERDEGREE) || (deg < 0)))) {
 	if (canonical)
 	  printMessage(1,SOLLYA_MSG_EXPRESSION_TOO_BIG_FOR_CANONICAL_FORM,"Warning: the expression is too big for being written in canonical form.\n");
 	else {
-	  if (!(isHorner(tempNode3) || ((tempNode3->nodeType == MEMREF) && (tempNode3->polynomialRepresentation != NULL)) || isPowerOfVariable(tempNode3))) {
+	  if (!(isHorner(tempNode3) || ((tempNode3->nodeType == MEMREF) && (tempNode3->cache->polynomialRepresentation != NULL)) || isPowerOfVariable(tempNode3))) {
 	    printMessage(1,SOLLYA_MSG_EXPRESSION_TOO_BIG_FOR_HORNER_FORM,"Warning: the expression is too big for being written in Horner form.\n");
 	  }
 	}
@@ -12205,7 +12205,7 @@ int executeCommandInner(node *tree) {
 node *makeCommandList(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = COMMANDLIST;
   res->arguments = thinglist;
 
@@ -12216,7 +12216,7 @@ node *makeCommandList(chain *thinglist) {
 node *makeWhile(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = WHILE;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -12228,7 +12228,7 @@ node *makeWhile(node *thing1, node *thing2) {
 node *makeIfElse(node *thing1, node *thing2, node *thing3) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = IFELSE;
   res->arguments = addElement(addElement(addElement(NULL, thing3), thing2), thing1);
 
@@ -12239,7 +12239,7 @@ node *makeIfElse(node *thing1, node *thing2, node *thing3) {
 node *makeIf(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = IF;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -12251,7 +12251,7 @@ node *makeIf(node *thing1, node *thing2) {
 node *makeFor(char *string, node *thing1, node *thing2, node *thing3, node *thing4) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FOR;
   res->string = (char *) safeCalloc(strlen(string) + 1,sizeof(char));
   strcpy(res->string, string);
@@ -12264,7 +12264,7 @@ node *makeFor(char *string, node *thing1, node *thing2, node *thing3, node *thin
 node *makeForIn(char *string, node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FORIN;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -12278,7 +12278,7 @@ node *makeForIn(char *string, node *thing1, node *thing2) {
 node *makeQuit() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = QUIT;
 
   return res;
@@ -12288,7 +12288,7 @@ node *makeQuit() {
 node *makeNop() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = NOP;
 
   return res;
@@ -12298,7 +12298,7 @@ node *makeNop() {
 node *makeNopArg(node *thing1) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = NOPARG;
   res->child1 = thing1;
 
@@ -12310,7 +12310,7 @@ node *makeNopArg(node *thing1) {
 node *makeFalseQuit() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FALSEQUIT;
 
   return res;
@@ -12320,7 +12320,7 @@ node *makeFalseQuit() {
 node *makeFalseRestart() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FALSERESTART;
 
   return res;
@@ -12331,7 +12331,7 @@ node *makeFalseRestart() {
 node *makeRestart() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = RESTART;
 
   return res;
@@ -12341,7 +12341,7 @@ node *makeRestart() {
 node *makePrint(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRINT;
   res->arguments = thinglist;
 
@@ -12352,7 +12352,7 @@ node *makePrint(chain *thinglist) {
 node *makeSuppressMessage(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SUPPRESSMESSAGE;
   res->arguments = thinglist;
 
@@ -12363,7 +12363,7 @@ node *makeSuppressMessage(chain *thinglist) {
 node *makeUnsuppressMessage(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = UNSUPPRESSMESSAGE;
   res->arguments = thinglist;
 
@@ -12374,7 +12374,7 @@ node *makeUnsuppressMessage(chain *thinglist) {
 node *makeVariableDeclaration(chain *stringlist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = VARIABLEDECLARATION;
   res->arguments = stringlist;
 
@@ -12386,7 +12386,7 @@ node *makeVariableDeclaration(chain *stringlist) {
 node *makePrintXml(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRINTXML;
   res->child1 = thing;
 
@@ -12397,7 +12397,7 @@ node *makePrintXml(node *thing) {
 node *makePrintXmlNewFile(node *thing, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRINTXMLNEWFILE;
   res->child1 = thing;
   res->child2 = thing2;
@@ -12409,7 +12409,7 @@ node *makePrintXmlNewFile(node *thing, node *thing2) {
 node *makePrintXmlAppendFile(node *thing, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRINTXMLAPPENDFILE;
   res->child1 = thing;
   res->child2 = thing2;
@@ -12422,7 +12422,7 @@ node *makePrintXmlAppendFile(node *thing, node *thing2) {
 node *makeNewFilePrint(node *thing, chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = NEWFILEPRINT;
   res->arguments = thinglist;
   res->child1 = thing;
@@ -12434,7 +12434,7 @@ node *makeNewFilePrint(node *thing, chain *thinglist) {
 node *makeAppendFilePrint(node *thing, chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = APPENDFILEPRINT;
   res->arguments = thinglist;
   res->child1 = thing;
@@ -12447,7 +12447,7 @@ node *makeAppendFilePrint(node *thing, chain *thinglist) {
 node *makePlot(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PLOT;
   res->arguments = thinglist;
 
@@ -12458,7 +12458,7 @@ node *makePlot(chain *thinglist) {
 node *makePrintHexa(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRINTHEXA;
   res->child1 = thing;
 
@@ -12469,7 +12469,7 @@ node *makePrintHexa(node *thing) {
 node *makePrintFloat(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRINTFLOAT;
   res->child1 = thing;
 
@@ -12481,7 +12481,7 @@ node *makePrintFloat(node *thing) {
 node *makePrintBinary(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRINTBINARY;
   res->child1 = thing;
 
@@ -12492,7 +12492,7 @@ node *makePrintBinary(node *thing) {
 node *makePrintExpansion(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRINTEXPANSION;
   res->child1 = thing;
 
@@ -12503,7 +12503,7 @@ node *makePrintExpansion(node *thing) {
 node *makeBashExecute(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = BASHEXECUTE;
   res->child1 = thing;
 
@@ -12514,7 +12514,7 @@ node *makeBashExecute(node *thing) {
 node *makeExternalPlot(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = EXTERNALPLOT;
   res->arguments = thinglist;
 
@@ -12525,7 +12525,7 @@ node *makeExternalPlot(chain *thinglist) {
 node *makeWrite(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = WRITE;
   res->arguments = thinglist;
 
@@ -12536,7 +12536,7 @@ node *makeWrite(chain *thinglist) {
 node *makeNewFileWrite(node *thing, chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = NEWFILEWRITE;
   res->child1 = thing;
   res->arguments = thinglist;
@@ -12548,7 +12548,7 @@ node *makeNewFileWrite(node *thing, chain *thinglist) {
 node *makeAppendFileWrite(node *thing, chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = APPENDFILEWRITE;
   res->child1 = thing;
   res->arguments = thinglist;
@@ -12560,7 +12560,7 @@ node *makeAppendFileWrite(node *thing, chain *thinglist) {
 node *makeAsciiPlot(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ASCIIPLOT;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -12572,7 +12572,7 @@ node *makeAsciiPlot(node *thing1, node *thing2) {
 node *makeWorstCase(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = WORSTCASE;
   res->arguments = thinglist;
 
@@ -12584,7 +12584,7 @@ node *makeRename(char *string1, char *string2) {
   node *res;
   char *tempString;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = RENAME;
   res->string = (char *) safeCalloc(strlen(string1) + 1, sizeof(char));
   strcpy(res->string,string1);
@@ -12599,7 +12599,7 @@ node *makeRename(char *string1, char *string2) {
 node *makeAutoprint(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = AUTOPRINT;
   res->arguments = thinglist;
 
@@ -12610,7 +12610,7 @@ node *makeAutoprint(chain *thinglist) {
 node *makeAssignment(char *string, node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ASSIGNMENT;
   res->child1 = thing;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
@@ -12623,7 +12623,7 @@ node *makeAssignment(char *string, node *thing) {
 node *makeFloatAssignment(char *string, node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FLOATASSIGNMENT;
   res->child1 = thing;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
@@ -12637,7 +12637,7 @@ node *makeFloatAssignment(char *string, node *thing) {
 node *makeExternalProc(char *string, node *thing, chain *typelist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = EXTERNALPROC;
   res->child1 = thing;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
@@ -12652,7 +12652,7 @@ node *makeExternalProc(char *string, node *thing, chain *typelist) {
 node *makeLibraryBinding(char *string, node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = LIBRARYBINDING;
   res->child1 = thing;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
@@ -12664,7 +12664,7 @@ node *makeLibraryBinding(char *string, node *thing) {
 node *makeLibraryConstantBinding(char *string, node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = LIBRARYCONSTANTBINDING;
   res->child1 = thing;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
@@ -12677,7 +12677,7 @@ node *makeLibraryConstantBinding(char *string, node *thing) {
 node *makePrecAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRECASSIGN;
   res->child1 = thing;
 
@@ -12688,7 +12688,7 @@ node *makePrecAssign(node *thing) {
 node *makeProcedureFunction(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PROCEDUREFUNCTION;
   res->libFunDeriv = 0;
   res->child2 = thing;
@@ -12701,7 +12701,7 @@ node *makeProcedureFunction(node *thing) {
 node *makePointsAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = POINTSASSIGN;
   res->child1 = thing;
 
@@ -12712,7 +12712,7 @@ node *makePointsAssign(node *thing) {
 node *makeDiamAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DIAMASSIGN;
   res->child1 = thing;
 
@@ -12723,7 +12723,7 @@ node *makeDiamAssign(node *thing) {
 node *makeDisplayAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DISPLAYASSIGN;
   res->child1 = thing;
 
@@ -12734,7 +12734,7 @@ node *makeDisplayAssign(node *thing) {
 node *makeVerbosityAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = VERBOSITYASSIGN;
   res->child1 = thing;
 
@@ -12745,7 +12745,7 @@ node *makeVerbosityAssign(node *thing) {
 node *makeCanonicalAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CANONICALASSIGN;
   res->child1 = thing;
 
@@ -12756,7 +12756,7 @@ node *makeCanonicalAssign(node *thing) {
 node *makeAutoSimplifyAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = AUTOSIMPLIFYASSIGN;
   res->child1 = thing;
 
@@ -12767,7 +12767,7 @@ node *makeAutoSimplifyAssign(node *thing) {
 node *makeShowMessageNumbersAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SHOWMESSAGENUMBERSASSIGN;
   res->child1 = thing;
 
@@ -12778,7 +12778,7 @@ node *makeShowMessageNumbersAssign(node *thing) {
 node *makeTaylorRecursAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TAYLORRECURSASSIGN;
   res->child1 = thing;
 
@@ -12789,7 +12789,7 @@ node *makeTaylorRecursAssign(node *thing) {
 node *makeTimingAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TIMINGASSIGN;
   res->child1 = thing;
 
@@ -12800,7 +12800,7 @@ node *makeTimingAssign(node *thing) {
 node *makeTime(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TIME;
   res->child1 = thing;
 
@@ -12811,7 +12811,7 @@ node *makeTime(node *thing) {
 node *makeFullParenAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FULLPARENASSIGN;
   res->child1 = thing;
 
@@ -12822,7 +12822,7 @@ node *makeFullParenAssign(node *thing) {
 node *makeMidpointAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = MIDPOINTASSIGN;
   res->child1 = thing;
 
@@ -12833,7 +12833,7 @@ node *makeMidpointAssign(node *thing) {
 node *makeDieOnErrorAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DIEONERRORMODEASSIGN;
   res->child1 = thing;
 
@@ -12844,7 +12844,7 @@ node *makeDieOnErrorAssign(node *thing) {
 node *makeRationalModeAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = RATIONALMODEASSIGN;
   res->child1 = thing;
 
@@ -12857,7 +12857,7 @@ node *makeRationalModeAssign(node *thing) {
 node *makeSuppressWarningsAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SUPPRESSWARNINGSASSIGN;
   res->child1 = thing;
 
@@ -12869,7 +12869,7 @@ node *makeSuppressWarningsAssign(node *thing) {
 node *makeHopitalRecursAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = HOPITALRECURSASSIGN;
   res->child1 = thing;
 
@@ -12880,7 +12880,7 @@ node *makeHopitalRecursAssign(node *thing) {
 node *makePrecStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRECSTILLASSIGN;
   res->child1 = thing;
 
@@ -12891,7 +12891,7 @@ node *makePrecStillAssign(node *thing) {
 node *makePointsStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = POINTSSTILLASSIGN;
   res->child1 = thing;
 
@@ -12902,7 +12902,7 @@ node *makePointsStillAssign(node *thing) {
 node *makeDiamStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DIAMSTILLASSIGN;
   res->child1 = thing;
 
@@ -12913,7 +12913,7 @@ node *makeDiamStillAssign(node *thing) {
 node *makeDisplayStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DISPLAYSTILLASSIGN;
   res->child1 = thing;
 
@@ -12924,7 +12924,7 @@ node *makeDisplayStillAssign(node *thing) {
 node *makeVerbosityStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = VERBOSITYSTILLASSIGN;
   res->child1 = thing;
 
@@ -12935,7 +12935,7 @@ node *makeVerbosityStillAssign(node *thing) {
 node *makeCanonicalStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CANONICALSTILLASSIGN;
   res->child1 = thing;
 
@@ -12946,7 +12946,7 @@ node *makeCanonicalStillAssign(node *thing) {
 node *makeAutoSimplifyStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = AUTOSIMPLIFYSTILLASSIGN;
   res->child1 = thing;
 
@@ -12957,7 +12957,7 @@ node *makeAutoSimplifyStillAssign(node *thing) {
 node *makeShowMessageNumbersStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SHOWMESSAGENUMBERSSTILLASSIGN;
   res->child1 = thing;
 
@@ -12968,7 +12968,7 @@ node *makeShowMessageNumbersStillAssign(node *thing) {
 node *makeTaylorRecursStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TAYLORRECURSSTILLASSIGN;
   res->child1 = thing;
 
@@ -12979,7 +12979,7 @@ node *makeTaylorRecursStillAssign(node *thing) {
 node *makeTimingStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TIMINGSTILLASSIGN;
   res->child1 = thing;
 
@@ -12990,7 +12990,7 @@ node *makeTimingStillAssign(node *thing) {
 node *makeFullParenStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FULLPARENSTILLASSIGN;
   res->child1 = thing;
 
@@ -13001,7 +13001,7 @@ node *makeFullParenStillAssign(node *thing) {
 node *makeMidpointStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = MIDPOINTSTILLASSIGN;
   res->child1 = thing;
 
@@ -13012,7 +13012,7 @@ node *makeMidpointStillAssign(node *thing) {
 node *makeDieOnErrorStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DIEONERRORMODESTILLASSIGN;
   res->child1 = thing;
 
@@ -13023,7 +13023,7 @@ node *makeDieOnErrorStillAssign(node *thing) {
 node *makeRationalModeStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = RATIONALMODESTILLASSIGN;
   res->child1 = thing;
 
@@ -13035,7 +13035,7 @@ node *makeRationalModeStillAssign(node *thing) {
 node *makeSuppressWarningsStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SUPPRESSWARNINGSSTILLASSIGN;
   res->child1 = thing;
 
@@ -13047,7 +13047,7 @@ node *makeSuppressWarningsStillAssign(node *thing) {
 node *makeHopitalRecursStillAssign(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = HOPITALRECURSSTILLASSIGN;
   res->child1 = thing;
 
@@ -13058,7 +13058,7 @@ node *makeHopitalRecursStillAssign(node *thing) {
 node *makeAnd(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = AND;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13070,7 +13070,7 @@ node *makeAnd(node *thing1, node *thing2) {
 node *makeOr(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = OR;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13082,7 +13082,7 @@ node *makeOr(node *thing1, node *thing2) {
 node *makeNegation(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = NEGATION;
   res->child1 = thing;
 
@@ -13093,7 +13093,7 @@ node *makeNegation(node *thing) {
 node *makeIndex(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = INDEX;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13105,7 +13105,7 @@ node *makeIndex(node *thing1, node *thing2) {
 node *makeMatch(node *thing, chain *matchlist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = MATCH;
   res->child1 = thing;
   res->arguments = matchlist;
@@ -13116,7 +13116,7 @@ node *makeMatch(node *thing, chain *matchlist) {
 node *makeCompareEqual(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = COMPAREEQUAL;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13128,7 +13128,7 @@ node *makeCompareEqual(node *thing1, node *thing2) {
 node *makeCompareIn(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = COMPAREIN;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13140,7 +13140,7 @@ node *makeCompareIn(node *thing1, node *thing2) {
 node *makeCompareLess(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = COMPARELESS;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13152,7 +13152,7 @@ node *makeCompareLess(node *thing1, node *thing2) {
 node *makeCompareGreater(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = COMPAREGREATER;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13164,7 +13164,7 @@ node *makeCompareGreater(node *thing1, node *thing2) {
 node *makeCompareLessEqual(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = COMPARELESSEQUAL;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13176,7 +13176,7 @@ node *makeCompareLessEqual(node *thing1, node *thing2) {
 node *makeCompareGreaterEqual(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = COMPAREGREATEREQUAL;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13188,7 +13188,7 @@ node *makeCompareGreaterEqual(node *thing1, node *thing2) {
 node *makeCompareNotEqual(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = COMPARENOTEQUAL;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13200,7 +13200,7 @@ node *makeCompareNotEqual(node *thing1, node *thing2) {
 node *makeConcat(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CONCAT;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13212,7 +13212,7 @@ node *makeConcat(node *thing1, node *thing2) {
 node *makeAddToList(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ADDTOLIST;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13224,7 +13224,7 @@ node *makeAddToList(node *thing1, node *thing2) {
 node *makePrepend(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PREPEND;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13236,7 +13236,7 @@ node *makePrepend(node *thing1, node *thing2) {
 node *makeAppend(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = APPEND;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13249,7 +13249,7 @@ node *makeAppend(node *thing1, node *thing2) {
 node *makeOn() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ON;
 
   return res;
@@ -13259,7 +13259,7 @@ node *makeOn() {
 node *makeOff() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = OFF;
 
   return res;
@@ -13269,7 +13269,7 @@ node *makeOff() {
 node *makeDyadic() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DYADIC;
 
   return res;
@@ -13279,7 +13279,7 @@ node *makeDyadic() {
 node *makePowers() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = POWERS;
 
   return res;
@@ -13289,7 +13289,7 @@ node *makePowers() {
 node *makeBinaryThing() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = BINARY;
 
   return res;
@@ -13299,7 +13299,7 @@ node *makeBinaryThing() {
 node *makeHexadecimalThing() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = HEXADECIMAL;
 
   return res;
@@ -13310,7 +13310,7 @@ node *makeHexadecimalThing() {
 node *makeFile() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FILESYM;
 
   return res;
@@ -13320,7 +13320,7 @@ node *makeFile() {
 node *makePostscript() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = POSTSCRIPT;
 
   return res;
@@ -13330,7 +13330,7 @@ node *makePostscript() {
 node *makePostscriptFile() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = POSTSCRIPTFILE;
 
   return res;
@@ -13340,7 +13340,7 @@ node *makePostscriptFile() {
 node *makePerturb() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PERTURB;
 
   return res;
@@ -13350,7 +13350,7 @@ node *makePerturb() {
 node *makeRoundDown() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ROUNDDOWN;
 
   return res;
@@ -13360,7 +13360,7 @@ node *makeRoundDown() {
 node *makeRoundUp() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ROUNDUP;
 
   return res;
@@ -13370,7 +13370,7 @@ node *makeRoundUp() {
 node *makeRoundToZero() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ROUNDTOZERO;
 
   return res;
@@ -13380,7 +13380,7 @@ node *makeRoundToZero() {
 node *makeRoundToNearest() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ROUNDTONEAREST;
 
   return res;
@@ -13390,7 +13390,7 @@ node *makeRoundToNearest() {
 node *makeHonorCoeff() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = HONORCOEFF;
 
   return res;
@@ -13400,7 +13400,7 @@ node *makeHonorCoeff() {
 node *makeTrue() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TRUE;
 
   return res;
@@ -13410,7 +13410,7 @@ node *makeTrue() {
 node *makeUnit() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = UNIT;
 
   return res;
@@ -13421,7 +13421,7 @@ node *makeUnit() {
 node *makeFalse() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FALSE;
 
   return res;
@@ -13431,7 +13431,7 @@ node *makeFalse() {
 node *makeDefault() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DEFAULT;
 
   return res;
@@ -13441,7 +13441,7 @@ node *makeDefault() {
 node *makeDecimal() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DECIMAL;
 
   return res;
@@ -13451,7 +13451,7 @@ node *makeDecimal() {
 node *makeAbsolute() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ABSOLUTESYM;
 
   return res;
@@ -13461,7 +13461,7 @@ node *makeAbsolute() {
 node *makeRelative() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = RELATIVESYM;
 
   return res;
@@ -13471,7 +13471,7 @@ node *makeRelative() {
 node *makeFixed() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FIXED;
 
   return res;
@@ -13481,7 +13481,7 @@ node *makeFixed() {
 node *makeFloating() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FLOATING;
 
   return res;
@@ -13491,7 +13491,7 @@ node *makeFloating() {
 node *makeError() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ERRORSPECIAL;
 
   return res;
@@ -13502,7 +13502,7 @@ node *makeError() {
 node *makeDoubleSymbol() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DOUBLESYMBOL;
 
   return res;
@@ -13512,7 +13512,7 @@ node *makeDoubleSymbol() {
 node *makeSingleSymbol() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SINGLESYMBOL;
 
   return res;
@@ -13522,7 +13522,7 @@ node *makeSingleSymbol() {
 node *makeHalfPrecisionSymbol() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = HALFPRECISIONSYMBOL;
 
   return res;
@@ -13532,7 +13532,7 @@ node *makeHalfPrecisionSymbol() {
 node *makeQuadSymbol() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = QUADSYMBOL;
 
   return res;
@@ -13542,7 +13542,7 @@ node *makeQuadSymbol() {
 node *makeDoubleextendedSymbol() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DOUBLEEXTENDEDSYMBOL;
 
   return res;
@@ -13553,7 +13553,7 @@ node *makeDoubleextendedSymbol() {
 node *makeDoubleDoubleSymbol() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DOUBLEDOUBLESYMBOL;
 
   return res;
@@ -13563,7 +13563,7 @@ node *makeDoubleDoubleSymbol() {
 node *makeTripleDoubleSymbol() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TRIPLEDOUBLESYMBOL;
 
   return res;
@@ -13573,7 +13573,7 @@ node *makeTripleDoubleSymbol() {
 node *makeString(char *string) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = STRING;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
   strcpy(res->string, string);
@@ -13585,7 +13585,7 @@ node *makeString(char *string) {
 node *makeTableAccess(char *string) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TABLEACCESS;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
   strcpy(res->string, string);
@@ -13597,7 +13597,7 @@ node *makeTableAccess(char *string) {
 node *makeIsBound(char *string) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ISBOUND;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
   strcpy(res->string, string);
@@ -13610,7 +13610,7 @@ node *makeIsBound(char *string) {
 node *makeTableAccessWithSubstitute(char *string, chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TABLEACCESSWITHSUBSTITUTE;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
   strcpy(res->string, string);
@@ -13623,7 +13623,7 @@ node *makeTableAccessWithSubstitute(char *string, chain *thinglist) {
 node *makeStructAccess(node *thing, char *string) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = STRUCTACCESS;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
   strcpy(res->string, string);
@@ -13636,7 +13636,7 @@ node *makeStructAccess(node *thing, char *string) {
 node *makeApply(node *thing, chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = APPLY;
   res->child1 = thing;
   res->arguments = thinglist;
@@ -13649,7 +13649,7 @@ node *makeApply(node *thing, chain *thinglist) {
 node *makeDecimalConstant(char *string) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DECIMALCONSTANT;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
   strcpy(res->string, string);
@@ -13661,7 +13661,7 @@ node *makeDecimalConstant(char *string) {
 node *makeMidpointConstant(char *string) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = MIDPOINTCONSTANT;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
   strcpy(res->string, string);
@@ -13674,7 +13674,7 @@ node *makeMidpointConstant(char *string) {
 node *makeDyadicConstant(char *string) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DYADICCONSTANT;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
   strcpy(res->string, string);
@@ -13686,7 +13686,7 @@ node *makeDyadicConstant(char *string) {
 node *makeHexConstant(char *string) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = HEXCONSTANT;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
   strcpy(res->string, string);
@@ -13698,7 +13698,7 @@ node *makeHexConstant(char *string) {
 node *makeHexadecimalConstant(char *string) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = HEXADECIMALCONSTANT;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
   strcpy(res->string, string);
@@ -13711,7 +13711,7 @@ node *makeHexadecimalConstant(char *string) {
 node *makeBinaryConstant(char *string) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = BINARYCONSTANT;
   res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
   strcpy(res->string, string);
@@ -13723,7 +13723,7 @@ node *makeBinaryConstant(char *string) {
 node *makeEmptyList() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = EMPTYLIST;
 
   return res;
@@ -13733,7 +13733,7 @@ node *makeEmptyList() {
 node *makeList(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = LIST;
   res->arguments = thinglist;
   res->argArray = NULL;
@@ -13748,7 +13748,7 @@ node *makeList(chain *thinglist) {
 node *makeStructure(chain *assoclist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = STRUCTURE;
   res->arguments = assoclist;
 
@@ -13758,7 +13758,7 @@ node *makeStructure(chain *assoclist) {
 node *makeRevertedStructure(chain *assoclist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = STRUCTURE;
   res->arguments = copyChain(assoclist,copyEntryOnVoid);
   freeChain(assoclist,freeEntryOnVoid);
@@ -13771,7 +13771,7 @@ node *makeRevertedList(chain *thinglist) {
   node *res;
   chain *tempList;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = LIST;
   tempList = copyChain(thinglist,copyThingOnVoid);
   freeChain(thinglist,freeThingOnVoid);
@@ -13788,7 +13788,7 @@ node *makeRevertedList(chain *thinglist) {
 node *makeFinalEllipticList(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FINALELLIPTICLIST;
   res->arguments = thinglist;
   res->argArray = NULL;
@@ -13804,7 +13804,7 @@ node *makeRevertedFinalEllipticList(chain *thinglist) {
   node *res;
   chain *tempList;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FINALELLIPTICLIST;
   tempList = copyChain(thinglist,copyThingOnVoid);
   freeChain(thinglist,freeThingOnVoid);
@@ -13822,7 +13822,7 @@ node *makeRevertedFinalEllipticList(chain *thinglist) {
 node *makeElliptic() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ELLIPTIC;
 
   return res;
@@ -13832,7 +13832,7 @@ node *makeElliptic() {
 node *makeRange(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = RANGE;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13845,7 +13845,7 @@ node *makeRange(node *thing1, node *thing2) {
 node *makeDeboundMax(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DEBOUNDMAX;
   res->child1 = thing;
 
@@ -13856,7 +13856,7 @@ node *makeDeboundMax(node *thing) {
 node *makeEvalConst(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = EVALCONST;
   res->child1 = thing;
 
@@ -13868,7 +13868,7 @@ node *makeEvalConst(node *thing) {
 node *makeDeboundMin(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DEBOUNDMIN;
   res->child1 = thing;
 
@@ -13879,7 +13879,7 @@ node *makeDeboundMin(node *thing) {
 node *makeDeboundMid(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DEBOUNDMID;
   res->child1 = thing;
 
@@ -13890,7 +13890,7 @@ node *makeDeboundMid(node *thing) {
 node *makeDiff(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DIFF;
   res->child1 = thing;
 
@@ -13901,7 +13901,7 @@ node *makeDiff(node *thing) {
 node *makeDirtysimplify(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DIRTYSIMPLIFY;
   res->child1 = thing;
 
@@ -13912,7 +13912,7 @@ node *makeDirtysimplify(node *thing) {
 node *makeRemez(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = REMEZ;
   res->arguments = thinglist;
 
@@ -13923,7 +13923,7 @@ node *makeRemez(chain *thinglist) {
 node *makeAnnotateFunction(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ANNOTATEFUNCTION;
   res->arguments = thinglist;
 
@@ -13934,7 +13934,7 @@ node *makeAnnotateFunction(chain *thinglist) {
 node *makeBind(node *thing1, char *string1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = BIND;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -13948,7 +13948,7 @@ node *makeBind(node *thing1, char *string1, node *thing2) {
 node *makeMax(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = MAX;
   res->arguments = thinglist;
 
@@ -13959,7 +13959,7 @@ node *makeMax(chain *thinglist) {
 node *makeMin(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = MIN;
   res->arguments = thinglist;
 
@@ -13970,7 +13970,7 @@ node *makeMin(chain *thinglist) {
 node *makeFPminimax(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FPMINIMAX;
   res->arguments = thinglist;
 
@@ -13981,7 +13981,7 @@ node *makeFPminimax(chain *thinglist) {
 node *makeHorner(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = HORNER;
   res->child1 = thing;
 
@@ -13992,7 +13992,7 @@ node *makeHorner(node *thing) {
 node *makeCanonicalThing(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CANONICAL;
   res->child1 = thing;
 
@@ -14003,7 +14003,7 @@ node *makeCanonicalThing(node *thing) {
 node *makeExpand(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = EXPAND;
   res->child1 = thing;
 
@@ -14014,7 +14014,7 @@ node *makeExpand(node *thing) {
 node *makeSimplifySafe(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SIMPLIFYSAFE;
   res->child1 = thing;
 
@@ -14025,7 +14025,7 @@ node *makeSimplifySafe(node *thing) {
 node *makeTaylor(node *thing1, node *thing2, node *thing3) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TAYLOR;
   res->arguments = addElement(addElement(addElement(NULL, thing3), thing2), thing1);
 
@@ -14036,7 +14036,7 @@ node *makeTaylor(node *thing1, node *thing2, node *thing3) {
 node *makeTaylorform(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TAYLORFORM;
   res->arguments = thinglist;
 
@@ -14047,7 +14047,7 @@ node *makeTaylorform(chain *thinglist) {
 node *makeChebyshevform(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CHEBYSHEVFORM;
   res->arguments = thinglist;
 
@@ -14058,7 +14058,7 @@ node *makeChebyshevform(chain *thinglist) {
 node *makeAutodiff(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = AUTODIFF;
   res->arguments = thinglist;
 
@@ -14069,7 +14069,7 @@ node *makeAutodiff(chain *thinglist) {
 node *makeDegree(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DEGREE;
   res->child1 = thing;
 
@@ -14080,7 +14080,7 @@ node *makeDegree(node *thing) {
 node *makeNumerator(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = NUMERATOR;
   res->child1 = thing;
 
@@ -14091,7 +14091,7 @@ node *makeNumerator(node *thing) {
 node *makeDenominator(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DENOMINATOR;
   res->child1 = thing;
 
@@ -14102,7 +14102,7 @@ node *makeDenominator(node *thing) {
 node *makeSubstitute(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SUBSTITUTE;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14114,7 +14114,7 @@ node *makeSubstitute(node *thing1, node *thing2) {
 node *makeComposePolynomials(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = COMPOSEPOLYNOMIALS;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14126,7 +14126,7 @@ node *makeComposePolynomials(node *thing1, node *thing2) {
 node *makeCoeff(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = COEFF;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14138,7 +14138,7 @@ node *makeCoeff(node *thing1, node *thing2) {
 node *makeSubpoly(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SUBPOLY;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14150,7 +14150,7 @@ node *makeSubpoly(node *thing1, node *thing2) {
 node *makeRoundcoefficients(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ROUNDCOEFFICIENTS;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14162,7 +14162,7 @@ node *makeRoundcoefficients(node *thing1, node *thing2) {
 node *makeRationalapprox(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = RATIONALAPPROX;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14174,7 +14174,7 @@ node *makeRationalapprox(node *thing1, node *thing2) {
 node *makeAccurateInfnorm(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ACCURATEINFNORM;
   res->arguments = thinglist;
 
@@ -14185,7 +14185,7 @@ node *makeAccurateInfnorm(chain *thinglist) {
 node *makeRoundToFormat(node *thing1, node *thing2, node *thing3) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ROUNDTOFORMAT;
   res->arguments = addElement(addElement(addElement(NULL, thing3), thing2), thing1);
 
@@ -14196,7 +14196,7 @@ node *makeRoundToFormat(node *thing1, node *thing2, node *thing3) {
 node *makeEvaluate(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = EVALUATE;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14208,7 +14208,7 @@ node *makeEvaluate(node *thing1, node *thing2) {
 node *makeParse(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PARSE;
   res->child1 = thing;
 
@@ -14219,7 +14219,7 @@ node *makeParse(node *thing) {
 node *makeReadXml(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = READXML;
   res->child1 = thing;
 
@@ -14230,7 +14230,7 @@ node *makeReadXml(node *thing) {
 node *makeExecute(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = EXECUTE;
   res->child1 = thing;
 
@@ -14242,7 +14242,7 @@ node *makeExecute(node *thing) {
 node *makeInfnorm(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = INFNORM;
   res->arguments = thinglist;
 
@@ -14253,7 +14253,7 @@ node *makeInfnorm(chain *thinglist) {
 node *makeSupnorm(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SUPNORM;
   res->arguments = thinglist;
 
@@ -14264,7 +14264,7 @@ node *makeSupnorm(chain *thinglist) {
 node *makeFindZeros(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FINDZEROS;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14276,7 +14276,7 @@ node *makeFindZeros(node *thing1, node *thing2) {
 node *makeFPFindZeros(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FPFINDZEROS;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14288,7 +14288,7 @@ node *makeFPFindZeros(node *thing1, node *thing2) {
 node *makeDirtyInfnorm(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DIRTYINFNORM;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14300,7 +14300,7 @@ node *makeDirtyInfnorm(node *thing1, node *thing2) {
 node *makeGcd(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = GCD;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14312,7 +14312,7 @@ node *makeGcd(node *thing1, node *thing2) {
 node *makeEuclDiv(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = EUCLDIV;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14324,7 +14324,7 @@ node *makeEuclDiv(node *thing1, node *thing2) {
 node *makeEuclMod(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = EUCLMOD;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14336,7 +14336,7 @@ node *makeEuclMod(node *thing1, node *thing2) {
 node *makeNumberRoots(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = NUMBERROOTS;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14348,7 +14348,7 @@ node *makeNumberRoots(node *thing1, node *thing2) {
 node *makeIntegral(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = INTEGRAL;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14360,7 +14360,7 @@ node *makeIntegral(node *thing1, node *thing2) {
 node *makeDirtyIntegral(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DIRTYINTEGRAL;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14372,7 +14372,7 @@ node *makeDirtyIntegral(node *thing1, node *thing2) {
 node *makeImplementPoly(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = IMPLEMENTPOLY;
   res->arguments = thinglist;
 
@@ -14383,7 +14383,7 @@ node *makeImplementPoly(chain *thinglist) {
 node *makeImplementConst(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = IMPLEMENTCONST;
   res->arguments = thinglist;
 
@@ -14394,7 +14394,7 @@ node *makeImplementConst(chain *thinglist) {
 node *makeCheckInfnorm(node *thing1, node *thing2, node *thing3) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CHECKINFNORM;
   res->arguments = addElement(addElement(addElement(NULL, thing3), thing2), thing1);
 
@@ -14405,7 +14405,7 @@ node *makeCheckInfnorm(node *thing1, node *thing2, node *thing3) {
 node *makeZeroDenominators(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ZERODENOMINATORS;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14417,7 +14417,7 @@ node *makeZeroDenominators(node *thing1, node *thing2) {
 node *makeIsEvaluable(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ISEVALUABLE;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14429,7 +14429,7 @@ node *makeIsEvaluable(node *thing1, node *thing2) {
 node *makeSearchGal(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SEARCHGAL;
   res->arguments = thinglist;
 
@@ -14440,7 +14440,7 @@ node *makeSearchGal(chain *thinglist) {
 node *makeGuessDegree(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = GUESSDEGREE;
   res->arguments = thinglist;
 
@@ -14451,7 +14451,7 @@ node *makeGuessDegree(chain *thinglist) {
 node *makeDirtyFindZeros(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DIRTYFINDZEROS;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14463,7 +14463,7 @@ node *makeDirtyFindZeros(node *thing1, node *thing2) {
 node *makeHead(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = HEAD;
   res->child1 = thing;
 
@@ -14474,7 +14474,7 @@ node *makeHead(node *thing) {
 node *makeRoundCorrectly(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ROUNDCORRECTLY;
   res->child1 = thing;
 
@@ -14486,7 +14486,7 @@ node *makeRoundCorrectly(node *thing) {
 node *makeReadFile(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = READFILE;
   res->child1 = thing;
 
@@ -14497,7 +14497,7 @@ node *makeReadFile(node *thing) {
 node *makeBashevaluate(chain *thinglist) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = BASHEVALUATE;
   res->arguments = thinglist;
 
@@ -14508,7 +14508,7 @@ node *makeBashevaluate(chain *thinglist) {
 node *makeGetSuppressedMessages() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = GETSUPPRESSEDMESSAGES;
 
   return res;
@@ -14518,7 +14518,7 @@ node *makeGetSuppressedMessages() {
 node *makeGetBacktrace() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = GETBACKTRACE;
 
   return res;
@@ -14528,7 +14528,7 @@ node *makeGetBacktrace() {
 node *makeRevert(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = REVERT;
   res->child1 = thing;
 
@@ -14539,7 +14539,7 @@ node *makeRevert(node *thing) {
 node *makeSort(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SORT;
   res->child1 = thing;
 
@@ -14551,7 +14551,7 @@ node *makeSort(node *thing) {
 node *makeMantissa(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = MANTISSA;
   res->child1 = thing;
 
@@ -14562,7 +14562,7 @@ node *makeMantissa(node *thing) {
 node *makeExponent(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = EXPONENT;
   res->child1 = thing;
 
@@ -14573,7 +14573,7 @@ node *makeExponent(node *thing) {
 node *makePrecision(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRECISION;
   res->child1 = thing;
 
@@ -14584,7 +14584,7 @@ node *makePrecision(node *thing) {
 node *makeTail(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TAIL;
   res->child1 = thing;
 
@@ -14595,7 +14595,7 @@ node *makeTail(node *thing) {
 node *makeLength(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = LENGTH;
   res->child1 = thing;
 
@@ -14606,7 +14606,7 @@ node *makeLength(node *thing) {
 node *makeObjectName(node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = OBJECTNAME;
   res->child1 = thing;
 
@@ -14617,7 +14617,7 @@ node *makeObjectName(node *thing) {
 node *makeExternalProcedureUsage(libraryProcedure *proc) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = EXTERNALPROCEDUREUSAGE;
   res->libProc = proc;
 
@@ -14627,7 +14627,7 @@ node *makeExternalProcedureUsage(libraryProcedure *proc) {
 node *makeProc(chain *stringlist, node *body, node *returnVal) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PROC;
   res->arguments = stringlist;
   res->child1 = body;
@@ -14639,7 +14639,7 @@ node *makeProc(chain *stringlist, node *body, node *returnVal) {
 node *makeMatchElement(node *matcher, node *commands, node *returnVal) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = MATCHELEMENT;
   res->arguments = addElement(NULL,commands);
   res->child1 = matcher;
@@ -14652,7 +14652,7 @@ node *makeProcIllim(char *arg, node *body, node *returnVal) {
   node *res;
   chain *argList;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PROCILLIM;
   argList = addElement(NULL,arg);
   res->arguments = argList;
@@ -14665,7 +14665,7 @@ node *makeProcIllim(char *arg, node *body, node *returnVal) {
 node *makePrecDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PRECDEREF;
 
   return res;
@@ -14675,7 +14675,7 @@ node *makePrecDeref() {
 node *makePointsDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = POINTSDEREF;
 
   return res;
@@ -14686,7 +14686,7 @@ node *makePointsDeref() {
 node *makeDiamDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DIAMDEREF;
 
   return res;
@@ -14697,7 +14697,7 @@ node *makeDiamDeref() {
 node *makeDisplayDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DISPLAYDEREF;
 
   return res;
@@ -14708,7 +14708,7 @@ node *makeDisplayDeref() {
 node *makeVerbosityDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = VERBOSITYDEREF;
 
   return res;
@@ -14719,7 +14719,7 @@ node *makeVerbosityDeref() {
 node *makeCanonicalDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CANONICALDEREF;
 
   return res;
@@ -14730,7 +14730,7 @@ node *makeCanonicalDeref() {
 node *makeAutoSimplifyDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = AUTOSIMPLIFYDEREF;
 
   return res;
@@ -14740,7 +14740,7 @@ node *makeAutoSimplifyDeref() {
 node *makeShowMessageNumbersDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SHOWMESSAGENUMBERSDEREF;
 
   return res;
@@ -14750,7 +14750,7 @@ node *makeShowMessageNumbersDeref() {
 node *makeTaylorRecursDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TAYLORRECURSDEREF;
 
   return res;
@@ -14761,7 +14761,7 @@ node *makeTaylorRecursDeref() {
 node *makeTimingDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = TIMINGDEREF;
 
   return res;
@@ -14772,7 +14772,7 @@ node *makeTimingDeref() {
 node *makeFullParenDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FULLPARENDEREF;
 
   return res;
@@ -14783,7 +14783,7 @@ node *makeFullParenDeref() {
 node *makeMidpointDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = MIDPOINTDEREF;
 
   return res;
@@ -14793,7 +14793,7 @@ node *makeMidpointDeref() {
 node *makeDieOnErrorDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = DIEONERRORMODEDEREF;
 
   return res;
@@ -14803,7 +14803,7 @@ node *makeDieOnErrorDeref() {
 node *makeRationalModeDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = RATIONALMODEDEREF;
 
   return res;
@@ -14814,7 +14814,7 @@ node *makeRationalModeDeref() {
 node *makeSuppressWarningsDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = SUPPRESSWARNINGSDEREF;
 
   return res;
@@ -14825,7 +14825,7 @@ node *makeSuppressWarningsDeref() {
 node *makeHopitalRecursDeref() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = HOPITALRECURSDEREF;
 
   return res;
@@ -14835,7 +14835,7 @@ node *makeHopitalRecursDeref() {
 node *makeAssignmentInIndexing(node *thing1, node *thing2, node *thing3) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ASSIGNMENTININDEXING;
   res->arguments = addElement(addElement(addElement(NULL,thing3),thing2),thing1);
 
@@ -14845,7 +14845,7 @@ node *makeAssignmentInIndexing(node *thing1, node *thing2, node *thing3) {
 node *makeFloatAssignmentInIndexing(node *thing1, node *thing2, node *thing3) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FLOATASSIGNMENTININDEXING;
   res->arguments = addElement(addElement(addElement(NULL,thing3),thing2),thing1);
 
@@ -14855,7 +14855,7 @@ node *makeFloatAssignmentInIndexing(node *thing1, node *thing2, node *thing3) {
 node *makeAssignmentInStructure(chain *idents, node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = ASSIGNMENTINSTRUCTURE;
   res->arguments = idents;
   res->child1 = thing;
@@ -14866,7 +14866,7 @@ node *makeAssignmentInStructure(chain *idents, node *thing) {
 node *makeFloatAssignmentInStructure(chain *idents, node *thing) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = FLOATASSIGNMENTINSTRUCTURE;
   res->arguments = idents;
   res->child1 = thing;
@@ -14877,7 +14877,7 @@ node *makeFloatAssignmentInStructure(chain *idents, node *thing) {
 node *makeProtoAssignmentInStructure(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PROTOASSIGNMENTINSTRUCTURE;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14888,7 +14888,7 @@ node *makeProtoAssignmentInStructure(node *thing1, node *thing2) {
 node *makeProtoFloatAssignmentInStructure(node *thing1, node *thing2) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PROTOFLOATASSIGNMENTINSTRUCTURE;
   res->child1 = thing1;
   res->child2 = thing2;
@@ -14906,25 +14906,25 @@ void freeThing(node *tree) {
   if (tree->nodeType == MEMREF) {
     tree->libFunDeriv--;
     if (tree->libFunDeriv < 1) {
-      if (tree->simplifyCache != NULL) {
-	freeThing(tree->simplifyCache);
-	tree->simplifyCache = NULL;
+      if (tree->cache->simplifyCache != NULL) {
+	freeThing(tree->cache->simplifyCache);
+	tree->cache->simplifyCache = NULL;
       }
-      if (tree->hornerCache != NULL) {
-	freeThing(tree->hornerCache);
-	tree->hornerCache = NULL;
+      if (tree->cache->hornerCache != NULL) {
+	freeThing(tree->cache->hornerCache);
+	tree->cache->hornerCache = NULL;
       }
-      if (tree->derivCache != NULL) {
-	freeThing(tree->derivCache);
-	tree->derivCache = NULL;
+      if (tree->cache->derivCache != NULL) {
+	freeThing(tree->cache->derivCache);
+	tree->cache->derivCache = NULL;
       }
-      if (tree->derivUnsimplCache != NULL) {
-	freeThing(tree->derivUnsimplCache);
-	tree->derivUnsimplCache = NULL;
+      if (tree->cache->derivUnsimplCache != NULL) {
+	freeThing(tree->cache->derivUnsimplCache);
+	tree->cache->derivUnsimplCache = NULL;
       }
-      freeEvaluationHook(&(tree->evaluationHook));
+      freeEvaluationHook(&(tree->cache->evaluationHook));
       if (tree->child1 != NULL) freeThing(tree->child1);
-      if (tree->polynomialRepresentation != NULL) polynomialFree(tree->polynomialRepresentation);
+      if (tree->cache->polynomialRepresentation != NULL) polynomialFree(tree->cache->polynomialRepresentation);
       if (tree->arguments != NULL) {
 	sollya_mpfi_clear(*((sollya_mpfi_t *) tree->arguments->next->value));
 	safeFree(tree->arguments->next->value);
@@ -14932,617 +14932,617 @@ void freeThing(node *tree) {
 	safeFree(tree->arguments->value);
 	safeFree(tree->arguments);
       }
-      if (tree->evalCacheX != NULL) {
-	sollya_mpfi_clear(*(tree->evalCacheX));
-	safeFree(tree->evalCacheX);
+      if (tree->cache->evalCacheX != NULL) {
+	sollya_mpfi_clear(*(tree->cache->evalCacheX));
+	safeFree(tree->cache->evalCacheX);
       }
-      if (tree->evalCacheY != NULL) {
-	sollya_mpfi_clear(*(tree->evalCacheY));
-	safeFree(tree->evalCacheY);
+      if (tree->cache->evalCacheY != NULL) {
+	sollya_mpfi_clear(*(tree->cache->evalCacheY));
+	safeFree(tree->cache->evalCacheY);
       }
-      if (tree->pointEvalCacheX != NULL) {
-	mpfr_clear(*(tree->pointEvalCacheX));
-	safeFree(tree->pointEvalCacheX);
+      if (tree->cache->pointEvalCacheX != NULL) {
+	mpfr_clear(*(tree->cache->pointEvalCacheX));
+	safeFree(tree->cache->pointEvalCacheX);
       }
-      if (tree->pointEvalCacheY != NULL) {
-	mpfr_clear(*(tree->pointEvalCacheY));
-	safeFree(tree->pointEvalCacheY);
+      if (tree->cache->pointEvalCacheY != NULL) {
+	mpfr_clear(*(tree->cache->pointEvalCacheY));
+	safeFree(tree->cache->pointEvalCacheY);
       }
-      if (tree->substituteCacheY != NULL) {
-	freeThing(tree->substituteCacheY);
-	tree->substituteCacheY = NULL;
+      if (tree->cache->substituteCacheY != NULL) {
+	freeThing(tree->cache->substituteCacheY);
+	tree->cache->substituteCacheY = NULL;
       }
-      if (tree->substituteCacheX != NULL) {
-	freeThing(tree->substituteCacheX);
-	tree->substituteCacheX = NULL;
+      if (tree->cache->substituteCacheX != NULL) {
+	freeThing(tree->cache->substituteCacheX);
+	tree->cache->substituteCacheX = NULL;
       }
-      safeFree(tree);
+      freeMemRef(tree);
     }
     return;
   }
 
   switch (tree->nodeType) {
   case VARIABLE:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case CONSTANT:
     mpfr_clear(*(tree->value));
     safeFree(tree->value);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ADD:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SUB:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case MUL:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIV:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case NEG:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case UNARY_BASE_FUNC:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case POW:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case LIBRARYFUNCTION:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case LIBRARYCONSTANT:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PROCEDUREFUNCTION:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PI_CONST:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case COMMANDLIST:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case WHILE:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case IFELSE:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case IF:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FOR:
     safeFree(tree->string);
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FORIN:
     freeThing(tree->child1);
     freeThing(tree->child2);
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case QUIT:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case NOP:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case NOPARG:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FALSEQUIT:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FALSERESTART:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case RESTART:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRINT:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SUPPRESSMESSAGE:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case UNSUPPRESSMESSAGE:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case VARIABLEDECLARATION:
     freeChain(tree->arguments, safeFree);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case NEWFILEPRINT:
     freeChain(tree->arguments, freeThingOnVoid);
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case APPENDFILEPRINT:
     freeChain(tree->arguments, freeThingOnVoid);
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PLOT:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRINTHEXA:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRINTFLOAT:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRINTBINARY:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRINTEXPANSION:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case BASHEXECUTE:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case EXTERNALPLOT:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case WRITE:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case NEWFILEWRITE:
     freeChain(tree->arguments, freeThingOnVoid);
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case APPENDFILEWRITE:
     freeChain(tree->arguments, freeThingOnVoid);
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ASCIIPLOT:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRINTXML:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRINTXMLNEWFILE:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRINTXMLAPPENDFILE:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case WORSTCASE:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case RENAME:
     safeFree(tree->string);
     freeChain(tree->arguments, safeFree);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case AUTOPRINT:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ASSIGNMENT:
     freeThing(tree->child1);
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FLOATASSIGNMENT:
     freeThing(tree->child1);
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case EXTERNALPROC:
     freeThing(tree->child1);
     safeFree(tree->string);
     freeChain(tree->arguments, freeIntPtr);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case LIBRARYBINDING:
     freeThing(tree->child1);
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case LIBRARYCONSTANTBINDING:
     freeThing(tree->child1);
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRECASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case POINTSASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIAMASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DISPLAYASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case VERBOSITYASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case CANONICALASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case AUTOSIMPLIFYASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SHOWMESSAGENUMBERSASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TAYLORRECURSASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TIMINGASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FULLPARENASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case MIDPOINTASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIEONERRORMODEASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case RATIONALMODEASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SUPPRESSWARNINGSASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case HOPITALRECURSASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRECSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case POINTSSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIAMSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DISPLAYSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case VERBOSITYSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case CANONICALSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case AUTOSIMPLIFYSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SHOWMESSAGENUMBERSSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TAYLORRECURSSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TIMINGSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FULLPARENSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case MIDPOINTSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIEONERRORMODESTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case RATIONALMODESTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SUPPRESSWARNINGSSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case HOPITALRECURSSTILLASSIGN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case AND:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case OR:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case NEGATION:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case INDEX:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case COMPAREEQUAL:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case COMPAREIN:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case COMPARELESS:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case COMPAREGREATER:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case COMPARELESSEQUAL:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case COMPAREGREATEREQUAL:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case COMPARENOTEQUAL:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case CONCAT:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ADDTOLIST:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PREPEND:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case APPEND:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ON:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case OFF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DYADIC:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case POWERS:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case BINARY:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case HEXADECIMAL:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FILESYM:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case POSTSCRIPT:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case POSTSCRIPTFILE:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PERTURB:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ROUNDDOWN:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ROUNDUP:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ROUNDTOZERO:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ROUNDTONEAREST:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case HONORCOEFF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TRUE:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case UNIT:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FALSE:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DEFAULT:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DECIMAL:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ABSOLUTESYM:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case RELATIVESYM:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FIXED:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FLOATING:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ERRORSPECIAL:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DOUBLESYMBOL:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SINGLESYMBOL:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case HALFPRECISIONSYMBOL:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case QUADSYMBOL:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DOUBLEEXTENDEDSYMBOL:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DOUBLEDOUBLESYMBOL:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TRIPLEDOUBLESYMBOL:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case STRING:
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TABLEACCESS:
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ISBOUND:
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TABLEACCESSWITHSUBSTITUTE:
     safeFree(tree->string);
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case STRUCTACCESS:
     safeFree(tree->string);
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case APPLY:
     freeThing(tree->child1);
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DECIMALCONSTANT:
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case MIDPOINTCONSTANT:
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DYADICCONSTANT:
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case HEXCONSTANT:
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case HEXADECIMALCONSTANT:
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case BINARYCONSTANT:
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case EMPTYLIST:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case LIST:
     freeChain(tree->arguments, freeThingOnVoid);
@@ -15552,11 +15552,11 @@ void freeThing(node *tree) {
       tree->argArraySize = 0;
       tree->argArrayAllocSize = 0;
     }
-    safeFree(tree);
+    freeNode(tree);
     break;
   case STRUCTURE:
     freeChain(tree->arguments, freeEntryOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FINALELLIPTICLIST:
     freeChain(tree->arguments, freeThingOnVoid);
@@ -15566,412 +15566,412 @@ void freeThing(node *tree) {
       tree->argArraySize = 0;
       tree->argArrayAllocSize = 0;
     }
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ELLIPTIC:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case RANGE:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DEBOUNDMAX:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case EVALCONST:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DEBOUNDMIN:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DEBOUNDMID:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIFF:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case BASHEVALUATE:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case GETSUPPRESSEDMESSAGES:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case GETBACKTRACE:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIRTYSIMPLIFY:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SIMPLIFYSAFE:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TIME:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case REMEZ:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ANNOTATEFUNCTION:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case MATCH:
     freeThing(tree->child1);
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case MATCHELEMENT:
     freeThing(tree->child1);
     freeThing(tree->child2);
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case MIN:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case MAX:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FPMINIMAX:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case HORNER:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case CANONICAL:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case EXPAND:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TAYLOR:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TAYLORFORM:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case CHEBYSHEVFORM:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case AUTODIFF:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DEGREE:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case NUMERATOR:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DENOMINATOR:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SUBSTITUTE:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case COMPOSEPOLYNOMIALS:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case COEFF:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SUBPOLY:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ROUNDCOEFFICIENTS:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case RATIONALAPPROX:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ACCURATEINFNORM:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ROUNDTOFORMAT:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case EVALUATE:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PARSE:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case READXML:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case EXECUTE:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case INFNORM:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SUPNORM:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FINDZEROS:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FPFINDZEROS:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIRTYINFNORM:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case GCD:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case EUCLDIV:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case EUCLMOD:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;    
   case NUMBERROOTS:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case INTEGRAL:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIRTYINTEGRAL:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case IMPLEMENTPOLY:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case IMPLEMENTCONST:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case CHECKINFNORM:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ZERODENOMINATORS:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ISEVALUABLE:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SEARCHGAL:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case GUESSDEGREE:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ASSIGNMENTININDEXING:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FLOATASSIGNMENTININDEXING:
     freeChain(tree->arguments, freeThingOnVoid);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ASSIGNMENTINSTRUCTURE:
     freeChain(tree->arguments, freeStringPtr);
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FLOATASSIGNMENTINSTRUCTURE:
     freeChain(tree->arguments, freeStringPtr);
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PROTOASSIGNMENTINSTRUCTURE:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PROTOFLOATASSIGNMENTINSTRUCTURE:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIRTYFINDZEROS:
     freeThing(tree->child1);
     freeThing(tree->child2);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case HEAD:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case ROUNDCORRECTLY:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case READFILE:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case REVERT:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SORT:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case MANTISSA:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case EXPONENT:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRECISION:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TAIL:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case LENGTH:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case OBJECTNAME:
     freeThing(tree->child1);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case EXTERNALPROCEDUREUSAGE:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PROC:
     freeThing(tree->child1);
     freeThing(tree->child2);
     freeChain(tree->arguments, safeFree);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case BIND:
     freeThing(tree->child1);
     freeThing(tree->child2);
     safeFree(tree->string);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PROCILLIM:
     freeThing(tree->child1);
     freeThing(tree->child2);
     freeChain(tree->arguments, safeFree);
-    safeFree(tree);
+    freeNode(tree);
     break;
   case PRECDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case POINTSDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIAMDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DISPLAYDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case VERBOSITYDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case CANONICALDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case AUTOSIMPLIFYDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SHOWMESSAGENUMBERSDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TAYLORRECURSDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case TIMINGDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case FULLPARENDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case MIDPOINTDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case DIEONERRORMODEDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case RATIONALMODEDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case SUPPRESSWARNINGSDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   case HOPITALRECURSDEREF:
-    safeFree(tree);
+    freeNode(tree);
     break;
   default:
     sollyaFprintf(stderr,"Error: freeThing: unknown identifier (%d) in the tree\n",tree->nodeType);
@@ -16135,19 +16135,19 @@ static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
 
   if (((tree->nodeType == MEMREF) &&
        (tree2->nodeType == MEMREF)) &&
-      ((tree->hashComputed) &&
-       (tree2->hashComputed))) {
-    if (tree->hash != tree2->hash) return 0;
+      ((tree->cache->hashComputed) &&
+       (tree2->cache->hashComputed))) {
+    if (tree->cache->hash != tree2->cache->hash) return 0;
   }
 
   if ((tree->nodeType == MEMREF) && 
       (tree2->nodeType == MEMREF) &&
-      (tree->polynomialRepresentation != NULL) &&
-      (tree2->polynomialRepresentation != NULL) &&
+      (tree->cache->polynomialRepresentation != NULL) &&
+      (tree2->cache->polynomialRepresentation != NULL) &&
       (tree->child1 == NULL) &&
       (tree2->child2 == NULL)) {
-    return polynomialStructurallyEqual(tree->polynomialRepresentation, 
-				       tree2->polynomialRepresentation, 0);
+    return polynomialStructurallyEqual(tree->cache->polynomialRepresentation, 
+				       tree2->cache->polynomialRepresentation, 0);
   }
 
   if (tree->nodeType == MEMREF) {
@@ -16956,17 +16956,17 @@ int isEqualThing(node *tree, node *tree2) {
 
   if (((tree->nodeType == MEMREF) &&
        (tree2->nodeType == MEMREF)) &&
-      ((tree->hashComputed) &&
-       (tree2->hashComputed))) {
-    if (tree->hash != tree2->hash) return 0;
+      ((tree->cache->hashComputed) &&
+       (tree2->cache->hashComputed))) {
+    if (tree->cache->hash != tree2->cache->hash) return 0;
   }
   
   if ((tree->nodeType == MEMREF) && 
       (tree2->nodeType == MEMREF) &&
-      (tree->polynomialRepresentation != NULL) &&
-      (tree2->polynomialRepresentation != NULL)) {
-    return polynomialEqual(tree->polynomialRepresentation, 
-			   tree2->polynomialRepresentation, 0);
+      (tree->cache->polynomialRepresentation != NULL) &&
+      (tree2->cache->polynomialRepresentation != NULL)) {
+    return polynomialEqual(tree->cache->polynomialRepresentation, 
+			   tree2->cache->polynomialRepresentation, 0);
   }
 
   if (tree->nodeType == MEMREF) {
@@ -17764,9 +17764,9 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
 
   if ((tree->nodeType == MEMREF) && 
       (tree2->nodeType == MEMREF) &&
-      (tree->polynomialRepresentation != NULL) &&
-      (tree2->polynomialRepresentation != NULL)) {
-    if (tree->polynomialRepresentation == tree2->polynomialRepresentation) 
+      (tree->cache->polynomialRepresentation != NULL) &&
+      (tree2->cache->polynomialRepresentation != NULL)) {
+    if (tree->cache->polynomialRepresentation == tree2->cache->polynomialRepresentation) 
       return 1;
   }
 
@@ -18596,7 +18596,7 @@ int isCorrectlyTypedBaseSymbol(node *tree) {
   if (tree == NULL) return 0;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 0;
+    if (tree->cache->polynomialRepresentation != NULL) return 0;
     return isCorrectlyTypedBaseSymbol(getMemRefChild(tree));
   }
 
@@ -18662,8 +18662,8 @@ int associationContainsDoubleEntries(chain *assoc) {
 int isCorrectlyTyped(node *tree) {
   chain *curr;
 
-  if ((tree->nodeType == MEMREF) && (tree->isCorrectlyTyped)) return 1;
-  if ((tree->nodeType == MEMREF) && (tree->polynomialRepresentation != NULL)) return 1;
+  if ((tree->nodeType == MEMREF) && (tree->cache->isCorrectlyTyped)) return 1;
+  if ((tree->nodeType == MEMREF) && (tree->cache->polynomialRepresentation != NULL)) return 1;
 
   if (isPureTree(tree)) return 1;
   if (isCorrectlyTypedBaseSymbol(tree)) return 1;
@@ -18701,15 +18701,15 @@ int tryRepresentAsPolynomialNoConstants(node *tree) {
   polynomial_t p;
 
   if (tree->nodeType != MEMREF) return 0;
-  if (tree->polynomialRepresentation != NULL) return 0;
+  if (tree->cache->polynomialRepresentation != NULL) return 0;
   if (!isPureTree(tree)) return 0;
   if (isConstant(tree)) return 0; /* We don't want every constant to
 				     be represented twice: once as
 				     itself, once as a constant
 				     polynomial */
   if (!polynomialFromExpressionOnlyRealCoeffs(&p, tree)) return 0;
-  if ((tree->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(p, tree))) {
-    tree->polynomialRepresentation = p;
+  if ((tree->cache->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(p, tree))) {
+    tree->cache->polynomialRepresentation = p;
     return 1;
   } else {
     polynomialFree(p);
@@ -18721,11 +18721,11 @@ int tryRepresentAsPolynomial(node *tree) {
   polynomial_t p;
 
   if (tree->nodeType != MEMREF) return 0;
-  if (tree->polynomialRepresentation != NULL) return 0;
+  if (tree->cache->polynomialRepresentation != NULL) return 0;
   if (!isPureTree(tree)) return 0;
   if (!polynomialFromExpressionOnlyRealCoeffs(&p, tree)) return 0;
-  if ((tree->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(p, tree))) {
-    tree->polynomialRepresentation = p;
+  if ((tree->cache->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(p, tree))) {
+    tree->cache->polynomialRepresentation = p;
     return 1;
   } else {
     polynomialFree(p);
@@ -18741,12 +18741,12 @@ node *evaluateThing(node *tree) {
 
   if ((tree != NULL) &&
       (tree->nodeType == MEMREF) &&
-      ((tree->isCorrectlyTyped) ||
+      ((tree->cache->isCorrectlyTyped) ||
        (isCorrectlyTyped(tree) &&
 	(!(autosimplify && (isPureTree(tree) && (treeSize(tree) < MAXAUTOSIMPLSIZE))))))) {
     evaluated = addMemRef(copyThing(tree));
     if (evaluated->nodeType == MEMREF) {
-      evaluated->isCorrectlyTyped = 1;
+      evaluated->cache->isCorrectlyTyped = 1;
     }
     return evaluated;
   }
@@ -18775,7 +18775,7 @@ node *evaluateThing(node *tree) {
   }
 
   if (autosimplify && isPureTree(evaluated)) {
-    if (((evaluated->nodeType == MEMREF) && (evaluated->polynomialRepresentation != NULL)) || 
+    if (((evaluated->nodeType == MEMREF) && (evaluated->cache->polynomialRepresentation != NULL)) || 
 	(treeSize(evaluated) < MAXAUTOSIMPLSIZE)) {
       tempNode = simplifyTreeErrorfree(evaluated);
       freeThing(evaluated);
@@ -18787,7 +18787,7 @@ node *evaluateThing(node *tree) {
 
   if (okay && (evaluated->nodeType == MEMREF)) {
     tryRepresentAsPolynomialNoConstants(evaluated);
-    evaluated->isCorrectlyTyped = 1;
+    evaluated->cache->isCorrectlyTyped = 1;
   }
 
   return evaluated;
@@ -19473,13 +19473,13 @@ void computeFunctionWithProcedure(sollya_mpfi_t y, node *proc, sollya_mpfi_t x, 
       (mr->child1 != NULL) &&
       (mr->child1->nodeType == PROCEDUREFUNCTION) &&
       (mr->child1->child2 == proc) &&
-      (mr->evalCacheX != NULL) &&
-      (mr->evalCacheY != NULL) &&
+      (mr->cache->evalCacheX != NULL) &&
+      (mr->cache->evalCacheY != NULL) &&
       (accessThruMemRef(mr->child1->child1)->nodeType == VARIABLE) &&
-      (sollya_mpfi_get_prec(*(mr->evalCacheY)) >= sollya_mpfi_get_prec(y)) &&
-      (mr->evalCachePrec >= sollya_mpfi_get_prec(y)) &&
-      (sollya_mpfi_equal_p(*(mr->evalCacheX), x))) {
-    sollya_mpfi_set(y, *(mr->evalCacheY));
+      (sollya_mpfi_get_prec(*(mr->cache->evalCacheY)) >= sollya_mpfi_get_prec(y)) &&
+      (mr->cache->evalCachePrec >= sollya_mpfi_get_prec(y)) &&
+      (sollya_mpfi_equal_p(*(mr->cache->evalCacheX), x))) {
+    sollya_mpfi_set(y, *(mr->cache->evalCacheY));
     return;
   }
   computeFunctionWithProcedureInner(y, proc, x, derivN);
@@ -20611,7 +20611,7 @@ node *preevaluateMatcher(node *tree) {
     return preevaluateMatcher(getMemRefChild(tree));
   }
 
-  copy = (node *) safeMalloc(sizeof(node));
+  copy = allocateNode();
   copy->nodeType = tree->nodeType;
 
   switch (tree->nodeType) {
@@ -20621,18 +20621,18 @@ node *preevaluateMatcher(node *tree) {
   case HEXCONSTANT:
   case HEXADECIMALCONSTANT:
   case BINARYCONSTANT:
-    safeFree(copy);
+    freeNode(copy);
     copy = evaluateThingPreevaluateMatcher(tree);
     break;
   case RANGE:
     rangeEvaluateLeft = !variableUsePreventsPreevaluation(tree->child1);
     rangeEvaluateRight = !variableUsePreventsPreevaluation(tree->child2);
     if (rangeEvaluateLeft && rangeEvaluateRight) {
-      safeFree(copy);
+      freeNode(copy);
       copy = evaluateThingPreevaluateMatcher(tree);
       if (accessThruMemRef(copy)->nodeType != RANGE) {
 	freeThing(copy);
-	copy = (node *) safeMalloc(sizeof(node));
+	copy = allocateNode();
 	copy->nodeType = tree->nodeType;
 	copy->child1 = preevaluateMatcher(tree->child1);
 	copy->child2 = preevaluateMatcher(tree->child2);
@@ -20640,7 +20640,7 @@ node *preevaluateMatcher(node *tree) {
     } else {
       if (rangeEvaluateLeft) {
 	copy->child2 = preevaluateMatcher(tree->child2);
-	tempNode = (node *) safeMalloc(sizeof(node));
+	tempNode = allocateNode();
 	tempNode->nodeType = RANGE;
 	tempNode->child1 = copyThing(tree->child1);
 	mpfr_init2(infinity,12);
@@ -20653,7 +20653,7 @@ node *preevaluateMatcher(node *tree) {
 	if (tempNode2->nodeType == RANGE) {
 	  copy->child1 = tempNode2->child1;
 	  freeThing(tempNode2->child2);
-	  safeFree(tempNode2);
+	  freeNode(tempNode2);
 	} else {
 	  copy->child1 = preevaluateMatcher(tree->child1);
 	  freeThing(tempNode2);
@@ -20662,7 +20662,7 @@ node *preevaluateMatcher(node *tree) {
       } else {
 	if (rangeEvaluateRight) {
 	  copy->child1 = preevaluateMatcher(tree->child1);
-	  tempNode = (node *) safeMalloc(sizeof(node));
+	  tempNode = allocateNode();
 	  tempNode->nodeType = RANGE;
 	  mpfr_init2(infinity,12);
 	  mpfr_set_inf(infinity,-1);
@@ -20675,7 +20675,7 @@ node *preevaluateMatcher(node *tree) {
 	  if (tempNode2->nodeType == RANGE) {
 	    copy->child2 = tempNode2->child2;
 	    freeThing(tempNode2->child1);
-	    safeFree(tempNode2);
+	    freeNode(tempNode2);
 	  } else {
 	    copy->child2 = preevaluateMatcher(tree->child2);
 	    freeThing(tempNode2);
@@ -20696,7 +20696,7 @@ node *preevaluateMatcher(node *tree) {
 	  ((variablename != NULL) &&
 	   ((accessThruMemRef(accessThruMemRef(tree->child1)->child1)->nodeType == TABLEACCESS) &&
 	    (!strcmp(variablename,accessThruMemRef(accessThruMemRef(tree->child1)->child1)->string))))) {
-	safeFree(copy);
+	freeNode(copy);
 	copy = evaluateThingPreevaluateMatcher(tree);
       } else {
 	copy->child1 = preevaluateMatcher(tree->child1);
@@ -22101,7 +22101,7 @@ node *evaluateThingInner(node *tree) {
 
   if ((tree != NULL) &&
       (tree->nodeType == MEMREF) &&
-      ((tree->isCorrectlyTyped) || isCorrectlyTyped(tree))) {
+      ((tree->cache->isCorrectlyTyped) || isCorrectlyTyped(tree))) {
     return addMemRef(copyThing(tree));
   }
 
@@ -22168,7 +22168,7 @@ node *evaluateThingInnerst(node *tree) {
   if (tree == NULL) return NULL;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return copyThing(tree);
+    if (tree->cache->polynomialRepresentation != NULL) return copyThing(tree);
     return evaluateThingInner(getMemRefChild(tree));
   }
 
@@ -22181,7 +22181,7 @@ node *evaluateThingInnerst(node *tree) {
     return makeVariable();
   }
   
-  copy = (node *) safeMalloc(sizeof(node));
+  copy = allocateNode();
   copy->nodeType = tree->nodeType;
 
   switch (tree->nodeType) {
@@ -24609,7 +24609,7 @@ node *evaluateThingInnerst(node *tree) {
       }
       tempNode = makeVariable();
     }
-    safeFree(copy);
+    freeNode(copy);
     copy = evaluateThingInner(tempNode);
     freeThing(tempNode);
     if (timingString != NULL) popTimeCounter(timingString);
@@ -24627,7 +24627,7 @@ node *evaluateThingInnerst(node *tree) {
 	tempNode = makeFalse();
       }
     }
-    safeFree(copy);
+    freeNode(copy);
     copy = tempNode;
     if (timingString != NULL) popTimeCounter(timingString);
     break;
@@ -24664,10 +24664,10 @@ node *evaluateThingInnerst(node *tree) {
     if (isPureTree(tempNode)) {
       if (lengthChain(tree->arguments) == 1) {
 	if (evaluateThingToPureTree(&tempNode2,(node *) (tree->arguments->value))) {
-	  safeFree(copy);
+	  freeNode(copy);
 	  if ((tempNode->nodeType == MEMREF) &&
-	      (tempNode->polynomialRepresentation != NULL)) {
-	    if (polynomialIsIdentity(tempNode->polynomialRepresentation, 0)) {
+	      (tempNode->cache->polynomialRepresentation != NULL)) {
+	    if (polynomialIsIdentity(tempNode->cache->polynomialRepresentation, 0)) {
 	      if (variablename != NULL) {
 		printMessage(1,SOLLYA_MSG_FREE_VAR_INTERPRETED_AS_IDENTITY_FUNCTION,"Warning: the identifier \"%s\" is bound to the current free variable. In a functional context it will be considered as the identity function.\n",
 			     variablename);
@@ -24702,7 +24702,7 @@ node *evaluateThingInnerst(node *tree) {
 	    mpfr_set(*(xrange.a),a,GMP_RNDD);
 	    mpfr_set(*(xrange.b),b,GMP_RNDU);
 	    evaluateRangeFunction(yrange, tempNode, xrange, tools_precision);
-	    safeFree(copy);
+	    freeNode(copy);
 	    copy = makeRange(makeConstant(*(yrange.a)),makeConstant(*(yrange.b)));
 	    mpfr_clear(*(xrange.a));
 	    mpfr_clear(*(xrange.b));
@@ -24731,7 +24731,7 @@ node *evaluateThingInnerst(node *tree) {
 	tempNode2 = NULL;
 	if (executeExternalProcedure(&tempNode2, accessThruMemRef(tempNode)->libProc, tempChain)) {
 	  if (tempNode2 != NULL) {
-	    safeFree(copy);
+	    freeNode(copy);
 	    copy = tempNode2;
 	    freeChain(tempChain, freeThingOnVoid);
 	  } else {
@@ -24742,7 +24742,7 @@ node *evaluateThingInnerst(node *tree) {
 	} else {
 	  printMessage(1,SOLLYA_MSG_EXTERNAL_PROCEDURE_SIGNALED_FAILURE,"Warning: external procedure has signalized failure.\n");
           considerDyingOnError();
-	  safeFree(copy);
+	  freeNode(copy);
 	  copy = makeError();
 	  freeChain(tempChain, freeThingOnVoid);
 	}
@@ -24752,7 +24752,7 @@ node *evaluateThingInnerst(node *tree) {
 	  tempNode2 = NULL;
 	  if (executeProcedure(&tempNode2, tempNode, tempChain, 0)) {
 	    if (tempNode2 != NULL) {
-	      safeFree(copy);
+	      freeNode(copy);
 	      copy = tempNode2;
 	      freeChain(tempChain, freeThingOnVoid);
 	    } else {
@@ -24763,7 +24763,7 @@ node *evaluateThingInnerst(node *tree) {
 	  } else {
 	    printMessage(1,SOLLYA_MSG_ERROR_WHILE_EXECUTING_A_PROCEDURE,"Warning: an error occurred while executing a procedure.\n");
             considerDyingOnError();
-	    safeFree(copy);
+	    freeNode(copy);
 	    copy = makeError();
 	    freeChain(tempChain, freeThingOnVoid);
 	  }
@@ -24790,7 +24790,7 @@ node *evaluateThingInnerst(node *tree) {
 	tempChain = tempChain->next;
       }
       if ((resA) && (tempNode != NULL)) {
-	safeFree(copy);
+	freeNode(copy);
 	copy = evaluateThing(tempNode);
       } else {
         copy->child1 = evaluateThingInner(tree->child1);
@@ -24829,10 +24829,10 @@ node *evaluateThingInnerst(node *tree) {
     if (isPureTree(tempNode)) {
       if (lengthChain(tree->arguments) == 1) {
 	if (evaluateThingToPureTree(&tempNode2,(node *) (tree->arguments->value))) {
-	  safeFree(copy);
+	  freeNode(copy);
 	  if ((tempNode->nodeType == MEMREF) &&
-	      (tempNode->polynomialRepresentation != NULL)) {
-	    if (polynomialIsIdentity(tempNode->polynomialRepresentation, 0)) {
+	      (tempNode->cache->polynomialRepresentation != NULL)) {
+	    if (polynomialIsIdentity(tempNode->cache->polynomialRepresentation, 0)) {
 	      if (variablename != NULL) {
 		printMessage(1,SOLLYA_MSG_FREE_VAR_INTERPRETED_AS_IDENTITY_FUNCTION,"Warning: the identifier \"%s\" is bound to the current free variable. In a functional context it will be considered as the identity function.\n",
 			     variablename);
@@ -24867,7 +24867,7 @@ node *evaluateThingInnerst(node *tree) {
 	    mpfr_set(*(xrange.a),a,GMP_RNDD);
 	    mpfr_set(*(xrange.b),b,GMP_RNDU);
 	    evaluateRangeFunction(yrange, tempNode, xrange, tools_precision);
-	    safeFree(copy);
+	    freeNode(copy);
 	    copy = makeRange(makeConstant(*(yrange.a)),makeConstant(*(yrange.b)));
 	    mpfr_clear(*(xrange.a));
 	    mpfr_clear(*(xrange.b));
@@ -24894,7 +24894,7 @@ node *evaluateThingInnerst(node *tree) {
 	tempNode2 = NULL;
 	if (executeExternalProcedure(&tempNode2, accessThruMemRef(tempNode)->libProc, tempChain)) {
 	  if (tempNode2 != NULL) {
-	    safeFree(copy);
+	    freeNode(copy);
 	    copy = tempNode2;
 	    freeChain(tempChain, freeThingOnVoid);
 	  } else {
@@ -24904,7 +24904,7 @@ node *evaluateThingInnerst(node *tree) {
 	} else {
 	  printMessage(1,SOLLYA_MSG_EXTERNAL_PROCEDURE_SIGNALED_FAILURE,"Warning: external procedure has signalized failure.\n");
           considerDyingOnError();
-	  safeFree(copy);
+	  freeNode(copy);
 	  copy = makeError();
 	  freeChain(tempChain, freeThingOnVoid);
 	}
@@ -24914,7 +24914,7 @@ node *evaluateThingInnerst(node *tree) {
 	  tempNode2 = NULL;
 	  if (executeProcedure(&tempNode2, tempNode, tempChain, 0)) {
 	    if (tempNode2 != NULL) {
-	      safeFree(copy);
+	      freeNode(copy);
 	      copy = tempNode2;
 	      freeChain(tempChain, freeThingOnVoid);
 	    } else {
@@ -24924,7 +24924,7 @@ node *evaluateThingInnerst(node *tree) {
 	  } else {
 	    printMessage(1,SOLLYA_MSG_ERROR_WHILE_EXECUTING_A_PROCEDURE,"Warning: an error occurred while executing a procedure.\n");
             considerDyingOnError();
-	    safeFree(copy);
+	    freeNode(copy);
 	    copy = makeError();
 	    freeChain(tempChain, freeThingOnVoid);
 	  }
@@ -25002,7 +25002,7 @@ node *evaluateThingInnerst(node *tree) {
       mpfr_clear(c);
       mpfr_clear(b);
       mpfr_clear(a);
-      safeFree(copy);
+      freeNode(copy);
       copy = tempNode;
     }
     safeFree(tempString);
@@ -25083,7 +25083,7 @@ node *evaluateThingInnerst(node *tree) {
     mpfr_clear(b);
     mpfr_clear(a);
     tempNode3 = makeRange(tempNode,tempNode2);
-    safeFree(copy);
+    freeNode(copy);
     copy = tempNode3;
     safeFree(str1); safeFree(str2);
     if (timingString != NULL) popTimeCounter(timingString);
@@ -25103,7 +25103,7 @@ node *evaluateThingInnerst(node *tree) {
     }
     tempNode = makeConstant(a);
     mpfr_clear(a);
-    safeFree(copy);
+    freeNode(copy);
     copy = tempNode;
     if (timingString != NULL) popTimeCounter(timingString);
     break;
@@ -25122,7 +25122,7 @@ node *evaluateThingInnerst(node *tree) {
     }
     tempNode = makeConstant(a);
     mpfr_clear(a);
-    safeFree(copy);
+    freeNode(copy);
     copy = tempNode;
     if (timingString != NULL) popTimeCounter(timingString);
     break;
@@ -25141,7 +25141,7 @@ node *evaluateThingInnerst(node *tree) {
     }
     tempNode = makeConstant(a);
     mpfr_clear(a);
-    safeFree(copy);
+    freeNode(copy);
     copy = tempNode;
     if (timingString != NULL) popTimeCounter(timingString);
     break;
@@ -25165,7 +25165,7 @@ node *evaluateThingInnerst(node *tree) {
     tempNode = makeConstant(a);
     mpfr_clear(b);
     mpfr_clear(a);
-    safeFree(copy);
+    freeNode(copy);
     copy = tempNode;
     if (timingString != NULL) popTimeCounter(timingString);
     break;
@@ -25676,19 +25676,19 @@ node *evaluateThingInnerst(node *tree) {
 	  copy = tempNode2;
 	} else {
 	  tempNode2 = copy->child1;
-	  safeFree(copy);
+	  freeNode(copy);
 	  copy = tempNode2;
 	}
 	mpfr_clear(a);
       } else {
 	tempNode2 = copy->child1;
-	safeFree(copy);
+	freeNode(copy);
 	copy = tempNode2;
       }
       freeThing(tempNode);
     } else {
       tempNode2 = copy->child1;
-      safeFree(copy);
+      freeNode(copy);
       copy = tempNode2;
     }
     break;
@@ -25779,7 +25779,7 @@ node *evaluateThingInnerst(node *tree) {
     if (timingString != NULL) pushTimeCounter();
     resA = timeCommand(a,tree->child1);
     if (timingString != NULL) popTimeCounter(timingString);
-    safeFree(copy);
+    freeNode(copy);
     copy = makeConstant(a);
     mpfr_clear(a);
     if (resA) {
@@ -25787,7 +25787,7 @@ node *evaluateThingInnerst(node *tree) {
     }
     break;
   case REMEZ:
-    safeFree(copy);
+    freeNode(copy);
     copy = evaluateThingInnerRemez(tree, timingString);
     break;
   case ANNOTATEFUNCTION:
@@ -25926,7 +25926,7 @@ node *evaluateThingInnerst(node *tree) {
     copy->arguments = copyChainWithoutReversal(tree->arguments, copyThingOnVoid);
     break;
   case FPMINIMAX:
-    safeFree(copy);
+    freeNode(copy);
     copy = evaluateThingInnerFpminimax(tree, timingString);
     break;
   case HORNER:
@@ -26439,7 +26439,7 @@ node *evaluateThingInnerst(node *tree) {
     }
     break;
   case RATIONALAPPROX:
-    safeFree(copy);
+    freeNode(copy);
     copy = evaluateThingInnerRationalapprox(tree, timingString);
     break;
   case ACCURATEINFNORM:
@@ -28063,11 +28063,11 @@ node *evaluateThingInnerst(node *tree) {
     if (timingString != NULL) popTimeCounter(timingString);
     break;
   case PROC:
-    safeFree(copy);
+    freeNode(copy);
     copy = copyThing(tree);
     break;
   case PROCILLIM:
-    safeFree(copy);
+    freeNode(copy);
     copy = copyThing(tree);
     break;
   default:

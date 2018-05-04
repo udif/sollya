@@ -2293,11 +2293,11 @@ static inline constant_t constantFromExpression(node *c) {
   if (c == NULL) return NULL;
   if (!isConstant(c)) return NULL;
   if ((c->nodeType == MEMREF) &&
-      (c->polynomialRepresentation != NULL)) {
+      (c->cache->polynomialRepresentation != NULL)) {
     /* The expression is a polynomial but is constant. The constant of
        degree 0 does the job 
     */
-    return __polynomialGetIthCoefficientAsConstantIntIndex(c->polynomialRepresentation, 0);
+    return __polynomialGetIthCoefficientAsConstantIntIndex(c->cache->polynomialRepresentation, 0);
   }
   if (accessThruMemRef(c)->nodeType == CONSTANT) {
     return constantFromMpfr(*(accessThruMemRef(c)->value));
@@ -7795,8 +7795,8 @@ int sparsePolynomialFromExpression(sparse_polynomial_t *r, node *p) {
   /* Try to decompose expressions built on c, x, +, -, *, /, -, ^ */
   switch (p->nodeType) {
   case MEMREF:
-    if (p->polynomialRepresentation != NULL) {
-      *r = __polynomialGetSparsePolynomial(p->polynomialRepresentation);
+    if (p->cache->polynomialRepresentation != NULL) {
+      *r = __polynomialGetSparsePolynomial(p->cache->polynomialRepresentation);
       return 1;
     }
     return sparsePolynomialFromExpression(r, getMemRefChild(p));
@@ -10990,7 +10990,7 @@ node *polynomialGetExpression(polynomial_t p) {
   res = addMemRefEvenOnNull(NULL);
   if (res != NULL) {
     if (res->nodeType == MEMREF) {
-      res->polynomialRepresentation = polynomialFromCopy(p);
+      res->cache->polynomialRepresentation = polynomialFromCopy(p);
       return res;
     } else {
       freeThing(res);
@@ -11774,13 +11774,13 @@ static inline int __polynomialFromExpressionInner(polynomial_t *r, node *p, node
   /* Try to decompose expressions built on c, x, +, -, *, /, -, ^ */
   switch (p->nodeType) {
   case MEMREF:
-    if (p->polynomialRepresentation != NULL) {
-      *r = polynomialFromCopy(p->polynomialRepresentation);
+    if (p->cache->polynomialRepresentation != NULL) {
+      *r = polynomialFromCopy(p->cache->polynomialRepresentation);
       return 1;
     }
     res = __polynomialFromExpressionInner(r, getMemRefChild(p), p);
-    if (res && (p->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(*r, p))) {
-      p->polynomialRepresentation = polynomialFromCopy(*r);
+    if (res && (p->cache->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(*r, p))) {
+      p->cache->polynomialRepresentation = polynomialFromCopy(*r);
     }
     return res;
     break;
@@ -11893,13 +11893,13 @@ static inline int __polynomialFromExpressionOnlyRealCoeffsInner(polynomial_t *r,
   /* Try to decompose expressions built on c, x, +, -, *, /, -, ^ */
   switch (p->nodeType) {
   case MEMREF:
-    if (p->polynomialRepresentation != NULL) {
-      *r = polynomialFromCopy(p->polynomialRepresentation);
+    if (p->cache->polynomialRepresentation != NULL) {
+      *r = polynomialFromCopy(p->cache->polynomialRepresentation);
       return 1;
     }
     res = __polynomialFromExpressionOnlyRealCoeffsInner(r, getMemRefChild(p), p);
-    if (res && (p->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(*r, p))) {
-      p->polynomialRepresentation = polynomialFromCopy(*r);
+    if (res && (p->cache->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(*r, p))) {
+      p->cache->polynomialRepresentation = polynomialFromCopy(*r);
     }
     return res;
     break;

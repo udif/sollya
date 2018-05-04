@@ -104,23 +104,23 @@ static inline void copyTreeAnnotations(node *new, node *old) {
   if (new->nodeType != MEMREF) return;
   if (old->nodeType != MEMREF) return;
   if (new == old) return;
-  new->isCorrectlyTyped = old->isCorrectlyTyped;
-  if ((old->derivCache != NULL) && (new->derivCache == NULL)) {
-    new->derivCache = copyThing(old->derivCache);
+  new->cache->isCorrectlyTyped = old->cache->isCorrectlyTyped;
+  if ((old->cache->derivCache != NULL) && (new->cache->derivCache == NULL)) {
+    new->cache->derivCache = copyThing(old->cache->derivCache);
   } 
-  if ((old->derivUnsimplCache != NULL) && (new->derivUnsimplCache == NULL)) {
-    new->derivUnsimplCache = copyThing(old->derivUnsimplCache);
+  if ((old->cache->derivUnsimplCache != NULL) && (new->cache->derivUnsimplCache == NULL)) {
+    new->cache->derivUnsimplCache = copyThing(old->cache->derivUnsimplCache);
   } 
-  if ((old->simplifyCache != NULL) && (new->simplifyCache == NULL)) {
-    new->simplifyCache = copyThing(old->simplifyCache);
+  if ((old->cache->simplifyCache != NULL) && (new->cache->simplifyCache == NULL)) {
+    new->cache->simplifyCache = copyThing(old->cache->simplifyCache);
   } 
-  if ((old->simplifyCacheRationalMode >= 0) && (new->simplifyCacheRationalMode < 0)) {
-    new->simplifyCacheRationalMode = old->simplifyCacheRationalMode;
+  if ((old->cache->simplifyCacheRationalMode >= 0) && (new->cache->simplifyCacheRationalMode < 0)) {
+    new->cache->simplifyCacheRationalMode = old->cache->simplifyCacheRationalMode;
   }
-  if ((old->simplifyCacheDoesNotSimplify >= 0) && (new->simplifyCacheDoesNotSimplify < 0)) {
-    new->simplifyCacheDoesNotSimplify = old->simplifyCacheDoesNotSimplify;
+  if ((old->cache->simplifyCacheDoesNotSimplify >= 0) && (new->cache->simplifyCacheDoesNotSimplify < 0)) {
+    new->cache->simplifyCacheDoesNotSimplify = old->cache->simplifyCacheDoesNotSimplify;
   }
-  addEvaluationHookFromCopy(&(new->evaluationHook), old->evaluationHook);
+  addEvaluationHookFromCopy(&(new->cache->evaluationHook), old->cache->evaluationHook);
 }
 
 static inline void copyTreeAnnotationsNoSimplifications(node *new, node *old) {
@@ -129,14 +129,14 @@ static inline void copyTreeAnnotationsNoSimplifications(node *new, node *old) {
   if (new->nodeType != MEMREF) return;
   if (old->nodeType != MEMREF) return;
   if (new == old) return;
-  new->isCorrectlyTyped = old->isCorrectlyTyped;
-  if ((old->derivCache != NULL) && (new->derivCache == NULL)) {
-    new->derivCache = copyThing(old->derivCache);
+  new->cache->isCorrectlyTyped = old->cache->isCorrectlyTyped;
+  if ((old->cache->derivCache != NULL) && (new->cache->derivCache == NULL)) {
+    new->cache->derivCache = copyThing(old->cache->derivCache);
   } 
-  if ((old->derivUnsimplCache != NULL) && (new->derivUnsimplCache == NULL)) {
-    new->derivUnsimplCache = copyThing(old->derivUnsimplCache);
+  if ((old->cache->derivUnsimplCache != NULL) && (new->cache->derivUnsimplCache == NULL)) {
+    new->cache->derivUnsimplCache = copyThing(old->cache->derivUnsimplCache);
   } 
-  addEvaluationHookFromCopy(&(new->evaluationHook), old->evaluationHook);
+  addEvaluationHookFromCopy(&(new->cache->evaluationHook), old->cache->evaluationHook);
 }
 
 void tryCopyTreeAnnotations(node *newTree, node *oldTree) {
@@ -2783,7 +2783,7 @@ node* copyTreeInner(node *tree) {
     copy = makeVariable();
     break;
   case CONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     prec = tools_precision;
@@ -2797,66 +2797,66 @@ node* copyTreeInner(node *tree) {
     copy->value = value;
     break;
   case ADD:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = ADD;
     copy->child1 = copyTreeInner(tree->child1);
     copy->child2 = copyTreeInner(tree->child2);
     break;
   case SUB:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = SUB;
     copy->child1 = copyTreeInner(tree->child1);
     copy->child2 = copyTreeInner(tree->child2);
     break;
   case MUL:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = MUL;
     copy->child1 = copyTreeInner(tree->child1);
     copy->child2 = copyTreeInner(tree->child2);
     break;
   case DIV:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = DIV;
     copy->child1 = copyTreeInner(tree->child1);
     copy->child2 = copyTreeInner(tree->child2);
     break;
   case NEG:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = NEG;
     copy->child1 = copyTreeInner(tree->child1);
     break;
   case UNARY_BASE_FUNC:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = UNARY_BASE_FUNC;
     copy->baseFun = tree->baseFun;
     copy->child1 = copyTreeInner(tree->child1);
     break;
   case POW:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = POW;
     copy->child1 = copyTreeInner(tree->child1);
     copy->child2 = copyTreeInner(tree->child2);
     break;
   case LIBRARYFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYFUNCTION;
     copy->libFun = tree->libFun;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = copyTreeInner(tree->child1);
     break;
   case PROCEDUREFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PROCEDUREFUNCTION;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = copyTreeInner(tree->child1);
     copy->child2 = copyThing(tree->child2);
     break;
   case PI_CONST:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PI_CONST;
     break;
   case LIBRARYCONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYCONSTANT;
     copy->libFun = tree->libFun;
     break;
@@ -3380,15 +3380,15 @@ int containsNotANumbers(node * tree) {
   int res;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->containsNotANumbersIsCached) {
-      return tree->containsNotANumbersCacheResult;
+    if (tree->cache->containsNotANumbersIsCached) {
+      return tree->cache->containsNotANumbersCacheResult;
     }
 
     res = containsNotANumbers(getMemRefChild(tree));
 
-    if (!tree->containsNotANumbersIsCached) {
-      tree->containsNotANumbersCacheResult = res;
-      tree->containsNotANumbersIsCached = 1;
+    if (!tree->cache->containsNotANumbersIsCached) {
+      tree->cache->containsNotANumbersCacheResult = res;
+      tree->cache->containsNotANumbersIsCached = 1;
     }
 
     return res; 
@@ -3429,7 +3429,7 @@ int containsOnlyRealNumbers(node * tree) {
   int numberChilds;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 1;
+    if (tree->cache->polynomialRepresentation != NULL) return 1;
     return containsOnlyRealNumbers(getMemRefChild(tree));
   }
 
@@ -3471,12 +3471,12 @@ node* simplifyTreeErrorfreeInnerNoHookHandling(node *tree, int rec, int doRation
 
   if ((tree != NULL) &&
       ((tree->nodeType == MEMREF) &&
-       (tree->simplifyCacheRationalMode >= doRational))) {
-    if (tree->simplifyCacheDoesNotSimplify == 1) {
+       (tree->cache->simplifyCacheRationalMode >= doRational))) {
+    if (tree->cache->simplifyCacheDoesNotSimplify == 1) {
       return copyTree(tree);
     } else {
-      if (tree->simplifyCache != NULL) {
-	return copyTree(tree->simplifyCache);
+      if (tree->cache->simplifyCache != NULL) {
+	return copyTree(tree->cache->simplifyCache);
       }
     }
   }
@@ -3488,42 +3488,42 @@ node* simplifyTreeErrorfreeInnerNoHookHandling(node *tree, int rec, int doRation
     if (isSyntacticallyEqualCheap(tree,res)) {
       free_memory(res);
       res = copyTree(tree);
-      tree->simplifyCacheDoesNotSimplify = 1;
-      tree->simplifyCacheRationalMode = doRational;
+      tree->cache->simplifyCacheDoesNotSimplify = 1;
+      tree->cache->simplifyCacheRationalMode = doRational;
     } else {
       if (((tree->nodeType == MEMREF) && 
-	   (tree->evaluationHook != NULL)) &&
+	   (tree->cache->evaluationHook != NULL)) &&
 	  ((res->nodeType == MEMREF) && 
-	   (res->evaluationHook == NULL))) {
-	res->isCorrectlyTyped = tree->isCorrectlyTyped;
-	addEvaluationHookFromCopy(&(res->evaluationHook), tree->evaluationHook);
-	if ((res->derivCache == NULL) && (tree->derivCache != NULL)) {
-	  res->derivCache = copyTree(tree->derivCache); 
+	   (res->cache->evaluationHook == NULL))) {
+	res->cache->isCorrectlyTyped = tree->cache->isCorrectlyTyped;
+	addEvaluationHookFromCopy(&(res->cache->evaluationHook), tree->cache->evaluationHook);
+	if ((res->cache->derivCache == NULL) && (tree->cache->derivCache != NULL)) {
+	  res->cache->derivCache = copyTree(tree->cache->derivCache); 
 	}
       }
-      if (tree->simplifyCache == NULL) {
+      if (tree->cache->simplifyCache == NULL) {
 	if (res->nodeType == MEMREF) {
-	  tree->simplifyCache = copyTree(res);
-	  tree->simplifyCacheRationalMode = doRational;
-	  tree->simplifyCacheDoesNotSimplify = 0;
+	  tree->cache->simplifyCache = copyTree(res);
+	  tree->cache->simplifyCacheRationalMode = doRational;
+	  tree->cache->simplifyCacheDoesNotSimplify = 0;
 	}
       } else {
-	if ((tree->simplifyCacheRationalMode >= 0) &&
-	    (tree->simplifyCacheRationalMode < doRational)) {
-	  free_memory(tree->simplifyCache);
-	  tree->simplifyCache = copyTree(res);
-	  tree->simplifyCacheRationalMode = doRational;
-	  tree->simplifyCacheDoesNotSimplify = 0;
+	if ((tree->cache->simplifyCacheRationalMode >= 0) &&
+	    (tree->cache->simplifyCacheRationalMode < doRational)) {
+	  free_memory(tree->cache->simplifyCache);
+	  tree->cache->simplifyCache = copyTree(res);
+	  tree->cache->simplifyCacheRationalMode = doRational;
+	  tree->cache->simplifyCacheDoesNotSimplify = 0;
 	}
       }
       if (res->nodeType == MEMREF) {
-	if ((tree->derivCache != NULL) &&
-	    (res->derivCache == NULL)) {
-	  res->derivCache = copyTree(tree->derivCache);
+	if ((tree->cache->derivCache != NULL) &&
+	    (res->cache->derivCache == NULL)) {
+	  res->cache->derivCache = copyTree(tree->cache->derivCache);
 	} 
-	if ((tree->derivUnsimplCache != NULL) &&
-	    (res->derivUnsimplCache == NULL)) {
-	  res->derivUnsimplCache = copyTree(tree->derivUnsimplCache);
+	if ((tree->cache->derivUnsimplCache != NULL) &&
+	    (res->cache->derivUnsimplCache == NULL)) {
+	  res->cache->derivUnsimplCache = copyTree(tree->cache->derivUnsimplCache);
 	} 
       }
     }
@@ -3928,7 +3928,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
   if (tree == NULL) return NULL;
   if ((tree->nodeType == MEMREF) &&
       (tree->child1 != NULL) &&
-      (tree->polynomialRepresentation == NULL)) {
+      (tree->cache->polynomialRepresentation == NULL)) {
     kind = getMemRefChild(tree);
     if (accessThruMemRef(kind)->nodeType == CONSTANT) {
       return copyTree(tree);
@@ -3944,11 +3944,11 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       mpfr_clear(temp);
       return addMemRef(res);
     }
-    if (tree->polynomialRepresentation != NULL) {
-      if ((tree->child1 == NULL) || tree->memRefChildFromPolynomial) return copyTree(tree);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if ((tree->child1 == NULL) || tree->cache->memRefChildFromPolynomial) return copyTree(tree);
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialFromCopy(tree->polynomialRepresentation);
+	res->cache->polynomialRepresentation = polynomialFromCopy(tree->cache->polynomialRepresentation);
 	copyTreeAnnotationsNoSimplifications(res, tree);
 	return res;
       }
@@ -4031,7 +4031,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
     if (alpha == beta) {
       temp1 = dividePolynomialByPowerOfVariableUnsafe(tree->child1, alpha);
       temp2 = dividePolynomialByPowerOfVariableUnsafe(tree->child2, alpha);
-      temp3 = (node *) safeMalloc(sizeof(node));
+      temp3 = allocateNode();
       temp3->nodeType = DIV;
       temp3->child1 = temp1;
       temp3->child2 = temp2;
@@ -4039,68 +4039,68 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       free_memory(temp3);
       return temp4;
     } else {
-      temp1 = (node *) safeMalloc(sizeof(node));
+      temp1 = allocateNode();
       temp1->nodeType = DIV;
       temp1->child1 = copyTree(tree->child1);
-      temp2 = (node *) safeMalloc(sizeof(node));
+      temp2 = allocateNode();
       temp1->child2 = temp2;
       temp2->nodeType = POW;
       temp2->child1 = makeVariable();
-      temp2->child2 = (node *) safeMalloc(sizeof(node));
+      temp2->child2 = allocateNode();
       temp2->child2->nodeType = CONSTANT;
       temp2->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*(temp2->child2->value),8 * sizeof(int) + 10);
       mpfr_set_si(*(temp2->child2->value),alpha,GMP_RNDN);
       temp3 = simplifyTreeErrorfreeInner(temp1, rec, doRational);
       free_memory(temp1);
-      temp1 = (node *) safeMalloc(sizeof(node));
+      temp1 = allocateNode();
       temp1->nodeType = DIV;
       temp1->child1 = copyTree(tree->child2);
-      temp2 = (node *) safeMalloc(sizeof(node));
+      temp2 = allocateNode();
       temp1->child2 = temp2;
       temp2->nodeType = POW;
       temp2->child1 = makeVariable();
-      temp2->child2 = (node *) safeMalloc(sizeof(node));
+      temp2->child2 = allocateNode();
       temp2->child2->nodeType = CONSTANT;
       temp2->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*(temp2->child2->value),8 * sizeof(int) + 10);
       mpfr_set_si(*(temp2->child2->value),beta,GMP_RNDN);
       temp4 = simplifyTreeErrorfreeInner(temp1, rec, doRational);
       free_memory(temp1);
-      temp1 = (node *) safeMalloc(sizeof(node));
+      temp1 = allocateNode();
       temp1->nodeType = DIV;
       temp1->child1 = temp3;
       temp1->child2 = temp4;
       temp2 = simplifyTreeErrorfreeInner(temp1, rec, doRational);
       free_memory(temp1);
       if (alpha > beta) {
-	temp1 = (node *) safeMalloc(sizeof(node));
+	temp1 = allocateNode();
 	temp1->nodeType = POW;
 	temp1->child1 = makeVariable();
-	temp1->child2 = (node *) safeMalloc(sizeof(node));
+	temp1->child2 = allocateNode();
 	temp1->child2->nodeType = CONSTANT;
 	temp1->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*(temp1->child2->value),8 * sizeof(int) + 10);
 	mpfr_set_si(*(temp1->child2->value),alpha - beta,GMP_RNDN);
       } else {
-	temp3 = (node *) safeMalloc(sizeof(node));
+	temp3 = allocateNode();
 	temp3->nodeType = POW;
 	temp3->child1 = makeVariable();
-	temp3->child2 = (node *) safeMalloc(sizeof(node));
+	temp3->child2 = allocateNode();
 	temp3->child2->nodeType = CONSTANT;
 	temp3->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*(temp3->child2->value),8 * sizeof(int) + 10);
 	mpfr_set_si(*(temp3->child2->value),beta - alpha,GMP_RNDN);
-	temp1 = (node *) safeMalloc(sizeof(node));
+	temp1 = allocateNode();
 	temp1->nodeType = DIV;
 	temp1->child2 = temp3;
-	temp1->child1 = (node *) safeMalloc(sizeof(node));
+	temp1->child1 = allocateNode();
 	temp1->child1->nodeType = CONSTANT;
 	temp1->child1->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*(temp1->child1->value),12);
 	mpfr_set_si(*(temp1->child1->value),1,GMP_RNDN);
       }
-      temp4 = (node *) safeMalloc(sizeof(node));
+      temp4 = allocateNode();
       temp4->nodeType = MUL;
       temp4->child1 = temp2;
       temp4->child2 = simplifyTreeErrorfreeInner(temp1,rec, doRational);
@@ -4114,7 +4114,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
     simplified = makeVariable();
     break;
   case CONSTANT:
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(temp,mpfr_get_prec(*(tree->value)) + 10);
@@ -4127,7 +4127,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
   case ADD:
     simplChild1 = simplifyTreeErrorfreeInner(tree->child1,rec, doRational);
     simplChild2 = simplifyTreeErrorfreeInner(tree->child2,rec, doRational);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -4154,12 +4154,12 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
     } else {
       if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild1)->value)))) {
 	free_memory(simplChild1);
-	safeFree(simplified);
+	freeNode(simplified);
 	simplified = simplChild2;
       } else {
 	if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild2)->value)))) {
 	  free_memory(simplChild2);
-	  safeFree(simplified);
+	  freeNode(simplified);
 	  simplified = simplChild1;
 	} else {
 	  if (accessThruMemRef(simplChild1)->nodeType == NEG) {
@@ -4186,7 +4186,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 	    } else {
 	      if (isSyntacticallyEqualCheap(simplChild1,simplChild2)) {
 		simplified->nodeType = MUL;
-		simplified->child1 = (node *) safeMalloc(sizeof(node));
+		simplified->child1 = allocateNode();
 		simplified->child1->nodeType = CONSTANT;
 		simplified->child1->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
 		mpfr_init2(*(simplified->child1->value),tools_precision);
@@ -4212,7 +4212,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
   case SUB:
     simplChild1 = simplifyTreeErrorfreeInner(tree->child1,rec, doRational);
     simplChild2 = simplifyTreeErrorfreeInner(tree->child2,rec, doRational);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       prec = 2 * tools_precision;
@@ -4244,7 +4244,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       } else {
 	if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild2)->value)))) {
 	  free_memory(simplChild2);
-	  safeFree(simplified);
+	  freeNode(simplified);
 	  simplified = simplChild1;
 	} else {
 	  if (isSyntacticallyEqualCheap(simplChild1,simplChild2) && canDoSimplificationSubtraction(simplChild1)) { 
@@ -4286,7 +4286,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
   case MUL:
     simplChild1 = simplifyTreeErrorfreeInner(tree->child1,rec, doRational);
     simplChild2 = simplifyTreeErrorfreeInner(tree->child2,rec, doRational);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       prec = 2 * tools_precision;
@@ -4324,12 +4324,12 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       } else {
 	if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (mpfr_cmp_d(*(accessThruMemRef(simplChild1)->value),1.0) == 0) && (!mpfr_nan_p(*(accessThruMemRef(simplChild1)->value)))) {
 	  free_memory(simplChild1);
-	  safeFree(simplified);
+	  freeNode(simplified);
 	  simplified = simplChild2;
 	} else {
 	  if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_cmp_d(*(accessThruMemRef(simplChild2)->value),1.0) == 0) && (!mpfr_nan_p(*(accessThruMemRef(simplChild2)->value)))) {
 	    free_memory(simplChild2);
-	    safeFree(simplified);
+	    freeNode(simplified);
 	    simplified = simplChild1;
 	  } else {
 	    if ((accessThruMemRef(simplChild1)->nodeType == DIV) &&
@@ -4360,7 +4360,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 		} else {
 		  if (accessThruMemRef(simplChild1)->nodeType == NEG) {
 		    simplified->nodeType = NEG;
-		    simplified->child1 = (node *) safeMalloc(sizeof(node));
+		    simplified->child1 = allocateNode();
 		    simplified->child1->nodeType = MUL;
 		    simplified->child1->child1 = copyTree(accessThruMemRef(simplChild1)->child1);
 		    simplified->child1->child2 = simplChild2;
@@ -4368,7 +4368,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 		  } else {
 		    if (accessThruMemRef(simplChild2)->nodeType == NEG) {
 		      simplified->nodeType = NEG;
-		      simplified->child1 = (node *) safeMalloc(sizeof(node));
+		      simplified->child1 = allocateNode();
 		      simplified->child1->nodeType = MUL;
 		      simplified->child1->child2 = copyTree(accessThruMemRef(simplChild2)->child1);
 		      simplified->child1->child1 = simplChild1;
@@ -4378,7 +4378,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 			  (isConstant(simplChild2)) &&
 			  (isConstant(accessThruMemRef(simplChild1)->child1))) {
 			simplified->nodeType = MUL;
-			simplified->child1 = (node *) safeMalloc(sizeof(node));
+			simplified->child1 = allocateNode();
 			simplified->child1->nodeType = MUL;
 			simplified->child1->child2 = simplChild2;
 			simplified->child1->child1 = copyTree(accessThruMemRef(simplChild1)->child1);
@@ -4394,7 +4394,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 			    (isConstant(simplChild2)) &&
 			    (isConstant(accessThruMemRef(simplChild1)->child2))) {
 			  simplified->nodeType = MUL;
-			  simplified->child1 = (node *) safeMalloc(sizeof(node));
+			  simplified->child1 = allocateNode();
 			  simplified->child1->nodeType = MUL;
 			  simplified->child1->child1 = simplChild2;
 			  simplified->child1->child2 = copyTree(accessThruMemRef(simplChild1)->child2);
@@ -4410,7 +4410,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 			      (isConstant(simplChild1)) &&
 			      (isConstant(accessThruMemRef(simplChild2)->child1))) {
 			    simplified->nodeType = MUL;
-			    simplified->child2 = (node *) safeMalloc(sizeof(node));
+			    simplified->child2 = allocateNode();
 			    simplified->child2->nodeType = MUL;
 			    simplified->child2->child2 = simplChild1;
 			    simplified->child2->child1 = copyTree(accessThruMemRef(simplChild2)->child1);
@@ -4426,7 +4426,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 				(isConstant(simplChild1)) &&
 				(isConstant(accessThruMemRef(simplChild2)->child2))) {
 			      simplified->nodeType = MUL;
-			      simplified->child2 = (node *) safeMalloc(sizeof(node));
+			      simplified->child2 = allocateNode();
 			      simplified->child2->nodeType = MUL;
 			      simplified->child2->child1 = simplChild1;
 			      simplified->child2->child2 = copyTree(accessThruMemRef(simplChild2)->child2);
@@ -4440,14 +4440,14 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 			    } else {
 			      if ((accessThruMemRef(simplChild2)->nodeType == DIV) &&
 				  (isSyntacticallyEqualCheap(simplChild1,accessThruMemRef(simplChild2)->child2) && canDoSimplificationDivision(simplChild1))) { 
-				safeFree(simplified);
+				freeNode(simplified);
 				free_memory(simplChild1);
 				simplified = copyTree(accessThruMemRef(simplChild2)->child1);
 				free_memory(simplChild2);
 			      } else {
 				if ((accessThruMemRef(simplChild1)->nodeType == DIV) &&
 				    (isSyntacticallyEqualCheap(simplChild2,accessThruMemRef(simplChild1)->child2) && canDoSimplificationDivision(simplChild2))) {
-				  safeFree(simplified);
+				  freeNode(simplified);
 				  free_memory(simplChild2);
 				  simplified = copyTree(accessThruMemRef(simplChild1)->child1);
 				  free_memory(simplChild1);
@@ -4474,7 +4474,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
   case DIV:
     simplChild1 = simplifyTreeErrorfreeInner(tree->child1,rec, doRational);
     simplChild2 = simplifyTreeErrorfreeInner(tree->child2,rec, doRational);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       prec = 2 * tools_precision;
@@ -4527,7 +4527,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       } else {
 	if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_cmp_d(*(accessThruMemRef(simplChild2)->value),1.0) == 0) && (!mpfr_nan_p(*(accessThruMemRef(simplChild2)->value)))) {
 	  free_memory(simplChild2);
-	  safeFree(simplified);
+	  freeNode(simplified);
 	  simplified = simplChild1;
 	} else {
 	  if (isSyntacticallyEqualCheap(simplChild1,simplChild2) && canDoSimplificationDivision(simplChild1)) {
@@ -4549,7 +4549,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 	    } else {
 	      if (accessThruMemRef(simplChild1)->nodeType == NEG) {
 		simplified->nodeType = NEG;
-		simplified->child1 = (node *) safeMalloc(sizeof(node));
+		simplified->child1 = allocateNode();
 		simplified->child1->nodeType = DIV;
 		simplified->child1->child1 = copyTree(accessThruMemRef(simplChild1)->child1);
 		simplified->child1->child2 = simplChild2;
@@ -4557,7 +4557,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 	      } else {
 		if (accessThruMemRef(simplChild2)->nodeType == NEG) {
 		  simplified->nodeType = NEG;
-		  simplified->child1 = (node *) safeMalloc(sizeof(node));
+		  simplified->child1 = allocateNode();
 		  simplified->child1->nodeType = DIV;
 		  simplified->child1->child2 = copyTree(accessThruMemRef(simplChild2)->child1);
 		  simplified->child1->child1 = simplChild1;
@@ -4566,7 +4566,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 		  if (accessThruMemRef(simplChild2)->nodeType == DIV) {
 		    simplified->nodeType = MUL;
 		    simplified->child1 = simplChild1;
-		    simplified->child2 = (node *) safeMalloc(sizeof(node));
+		    simplified->child2 = allocateNode();
 		    simplified->child2->nodeType = DIV;
 		    simplified->child2->child1 = copyTree(accessThruMemRef(simplChild2)->child2);
 		    simplified->child2->child2 = copyTree(accessThruMemRef(simplChild2)->child1);
@@ -4580,7 +4580,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 		    if (accessThruMemRef(simplChild1)->nodeType == DIV) {
 		      simplified->nodeType = DIV;
 		      simplified->child1 = copyTree(accessThruMemRef(simplChild1)->child1);
-		      simplified->child2 = (node *) safeMalloc(sizeof(node));
+		      simplified->child2 = allocateNode();
 		      simplified->child2->nodeType = MUL;
 		      simplified->child2->child1 = simplChild2;
 		      simplified->child2->child2 = copyTree(accessThruMemRef(simplChild1)->child2);
@@ -4618,7 +4618,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
     break;
   case NEG:
     simplChild1 = simplifyTreeErrorfreeInner(tree->child1,rec, doRational);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if (accessThruMemRef(simplChild1)->nodeType == CONSTANT) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -4656,7 +4656,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
   case POW:
     simplChild1 = simplifyTreeErrorfreeInner(tree->child1,rec, doRational);
     simplChild2 = simplifyTreeErrorfreeInner(tree->child2,rec, doRational);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -4675,7 +4675,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       }
     } else {
       if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_cmp_d(*(accessThruMemRef(simplChild2)->value),1.0) == 0) && (!mpfr_nan_p(*(accessThruMemRef(simplChild2)->value)))) {
-	safeFree(simplified);
+	freeNode(simplified);
 	free_memory(simplChild2);
 	simplified = simplChild1;
       } else {
@@ -4687,7 +4687,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 	    (mpfr_mul(*value,*(accessThruMemRef(simplChild2)->value),*(accessThruMemRef(accessThruMemRef(simplChild1)->child2)->value),GMP_RNDN) == 0)) {
 	  simplified->nodeType = POW;
 	  simplified->child1 = copyTree(accessThruMemRef(simplChild1)->child1);
-	  simplified->child2 = (node *) safeMalloc(sizeof(node));
+	  simplified->child2 = allocateNode();
 	  simplified->child2->nodeType = CONSTANT;
 	  simplified->child2->value = value;
 	  free_memory(simplChild1);
@@ -4700,7 +4700,6 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 	      (!mpfr_nan_p(*(accessThruMemRef(simplChild2)->value))) &&
 	      (accessThruMemRef(simplChild1)->nodeType == UNARY_BASE_FUNC) &&
               (accessThruMemRef(simplChild1)->baseFun->baseFunctionCode == SQRT)) {
-	    safeFree(simplified);
 	    simplified = copyTree(accessThruMemRef(simplChild1)->child1);
 	    free_memory(simplChild1);
 	    free_memory(simplChild2);
@@ -4714,14 +4713,14 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
     }
     break;
   case LIBRARYFUNCTION:
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = LIBRARYFUNCTION;
     simplified->libFun = tree->libFun;
     simplified->libFunDeriv = tree->libFunDeriv;
     simplified->child1 = simplifyTreeErrorfreeInner(tree->child1,rec, doRational);
     break;
   case PROCEDUREFUNCTION:
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = PROCEDUREFUNCTION;
     simplified->libFunDeriv = tree->libFunDeriv;
     simplified->child2 = copyThing(tree->child2);
@@ -4729,11 +4728,11 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
     break;
 
   case PI_CONST:
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = PI_CONST;
     break;
   case LIBRARYCONSTANT:
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = LIBRARYCONSTANT;
     simplified->libFun = tree->libFun;
     break;
@@ -4775,21 +4774,21 @@ node* differentiateUnsimplified(node *tree) {
   node *res;
 
   if ((tree->nodeType == MEMREF) &&
-      (tree->derivCache != NULL)) {
-    return copyTree(tree->derivCache);
+      (tree->cache->derivCache != NULL)) {
+    return copyTree(tree->cache->derivCache);
   }
 
   if ((tree->nodeType == MEMREF) &&
-      (tree->derivUnsimplCache != NULL)) {
-    return copyTree(tree->derivUnsimplCache);
+      (tree->cache->derivUnsimplCache != NULL)) {
+    return copyTree(tree->cache->derivUnsimplCache);
   }
 
   res = addMemRef(differentiateUnsimplifiedInner(tree));
 
   if ((tree->nodeType == MEMREF) &&
-      (tree->derivUnsimplCache == NULL) &&
+      (tree->cache->derivUnsimplCache == NULL) &&
       (res->nodeType == MEMREF)) {
-    tree->derivUnsimplCache = copyTree(res);
+    tree->cache->derivUnsimplCache = copyTree(res);
   }
 
   return res;
@@ -4799,7 +4798,7 @@ int containsNonDifferentiableSubfunctions(node *tree) {
 
   /* Memory references */
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
+    if (tree->cache->polynomialRepresentation != NULL) {
       return 0; /* Polynomials are always differentiable */
     }
     return containsNonDifferentiableSubfunctions(getMemRefChild(tree));
@@ -4855,10 +4854,10 @@ node* differentiateUnsimplifiedInner(node *tree) {
   int deg;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
+    if (tree->cache->polynomialRepresentation != NULL) {
       temp = addMemRefEvenOnNull(NULL);
       if (temp != NULL) {
-	temp->polynomialRepresentation = polynomialDeriv(tree->polynomialRepresentation);
+	temp->cache->polynomialRepresentation = polynomialDeriv(tree->cache->polynomialRepresentation);
 	return temp;
       }
     }
@@ -4869,7 +4868,7 @@ node* differentiateUnsimplifiedInner(node *tree) {
     mpfr_temp = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*mpfr_temp,tools_precision);
     mpfr_set_d(*mpfr_temp,0.0,GMP_RNDN);
-    temp_node = (node*) safeMalloc(sizeof(node));
+    temp_node = allocateNode();
     temp_node->nodeType = CONSTANT;
     temp_node->value = mpfr_temp;
     derivative = temp_node;
@@ -4883,7 +4882,7 @@ node* differentiateUnsimplifiedInner(node *tree) {
 	mpfr_temp = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*mpfr_temp,tools_precision);
 	mpfr_set_d(*mpfr_temp,1.0,GMP_RNDN);
-	temp_node = (node*) safeMalloc(sizeof(node));
+	temp_node = allocateNode();
 	temp_node->nodeType = CONSTANT;
 	temp_node->value = mpfr_temp;
 	derivative = temp_node;
@@ -4892,20 +4891,20 @@ node* differentiateUnsimplifiedInner(node *tree) {
 	mpfr_temp = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*mpfr_temp,tools_precision);
 	mpfr_set_d(*mpfr_temp,0.0,GMP_RNDN);
-	temp_node = (node*) safeMalloc(sizeof(node));
+	temp_node = allocateNode();
 	temp_node->nodeType = CONSTANT;
 	temp_node->value = mpfr_temp;
 	derivative = temp_node;
 	break;
       case ADD:
-	temp_node = (node*) safeMalloc(sizeof(node));
+	temp_node = allocateNode();
 	temp_node->nodeType = ADD;
 	temp_node->child1 = differentiateUnsimplified(tree->child1);
 	temp_node->child2 = differentiateUnsimplified(tree->child2);
 	derivative = temp_node;
 	break;
       case SUB:
-	temp_node = (node*) safeMalloc(sizeof(node));
+	temp_node = allocateNode();
 	temp_node->nodeType = SUB;
 	temp_node->child1 = differentiateUnsimplified(tree->child1);
 	temp_node->child2 = differentiateUnsimplified(tree->child2);
@@ -4915,7 +4914,7 @@ node* differentiateUnsimplifiedInner(node *tree) {
 	if (isConstant(tree->child1)) {
 	  f_diff = differentiateUnsimplified(tree->child2);
 	  g_copy = copyTree(tree->child1);
-	  temp_node = (node*) safeMalloc(sizeof(node));
+	  temp_node = allocateNode();
 	  temp_node->nodeType = MUL;
 	  temp_node->child1 = g_copy;
 	  temp_node->child2 = f_diff;
@@ -4924,7 +4923,7 @@ node* differentiateUnsimplifiedInner(node *tree) {
 	  if (isConstant(tree->child2)) {
 	    f_diff = differentiateUnsimplified(tree->child1);
 	    g_copy = copyTree(tree->child2);
-	    temp_node = (node*) safeMalloc(sizeof(node));
+	    temp_node = allocateNode();
 	    temp_node->nodeType = MUL;
 	    temp_node->child2 = g_copy;
 	    temp_node->child1 = f_diff;
@@ -4934,11 +4933,11 @@ node* differentiateUnsimplifiedInner(node *tree) {
 	    g_copy = copyTree(tree->child2);
 	    f_diff = differentiateUnsimplified(tree->child1);
 	    g_diff = differentiateUnsimplified(tree->child2);
-	    temp_node = (node*) safeMalloc(sizeof(node));
+	    temp_node = allocateNode();
 	    temp_node->nodeType = ADD;
-	    temp_node2 = (node*) safeMalloc(sizeof(node));
+	    temp_node2 = allocateNode();
 	    temp_node2->nodeType = MUL;
-	    temp_node3 = (node*) safeMalloc(sizeof(node));
+	    temp_node3 = allocateNode();
 	    temp_node3->nodeType = MUL;
 	    temp_node->child1 = temp_node2;
 	    temp_node->child2 = temp_node3;
@@ -4955,11 +4954,11 @@ node* differentiateUnsimplifiedInner(node *tree) {
 	g_copy = copyTree(tree->child2);
 	f_diff = differentiateUnsimplified(tree->child1);
 	g_diff = differentiateUnsimplified(tree->child2);
-	temp_node = (node*) safeMalloc(sizeof(node));
+	temp_node = allocateNode();
 	temp_node->nodeType = SUB;
-	temp_node2 = (node*) safeMalloc(sizeof(node));
+	temp_node2 = allocateNode();
 	temp_node2->nodeType = MUL;
-	temp_node3 = (node*) safeMalloc(sizeof(node));
+	temp_node3 = allocateNode();
 	temp_node3->nodeType = MUL;
 	temp_node->child1 = temp_node2;
 	temp_node->child2 = temp_node3;
@@ -4968,17 +4967,17 @@ node* differentiateUnsimplifiedInner(node *tree) {
 	temp_node3->child1 = f_copy;
 	temp_node3->child2 = g_diff;
 	g_copy = copyTree(tree->child2);
-	temp_node2 = (node*) safeMalloc(sizeof(node));
+	temp_node2 = allocateNode();
 	temp_node2->nodeType = POW;
 	temp_node2->child1 = g_copy;
-	temp_node4 = (node*) safeMalloc(sizeof(node));
+	temp_node4 = allocateNode();
 	temp_node4->nodeType = CONSTANT;
 	mpfr_temp = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*mpfr_temp,tools_precision);
 	mpfr_set_d(*mpfr_temp,2.0,GMP_RNDN);
 	temp_node4->value = mpfr_temp;
 	temp_node2->child2 = temp_node4;
-	temp_node3 = (node*) safeMalloc(sizeof(node));
+	temp_node3 = allocateNode();
 	temp_node3->nodeType = DIV;
 	temp_node3->child1 = temp_node;
 	temp_node3->child2 = temp_node2;
@@ -4986,7 +4985,7 @@ node* differentiateUnsimplifiedInner(node *tree) {
 	break;
       case NEG:
 	g_diff = differentiateUnsimplified(tree->child1);
-	temp_node = (node*) safeMalloc(sizeof(node));
+	temp_node = allocateNode();
 	temp_node->nodeType = NEG;
 	temp_node->child1 = g_diff;
 	derivative = temp_node;
@@ -5000,13 +4999,13 @@ node* differentiateUnsimplifiedInner(node *tree) {
 	  g_copy2 = copyTree(tree->child2);
 	  f_diff = differentiateUnsimplified(tree->child1);
 	  f_copy = copyTree(tree->child1);
-	  temp_node2 = (node*) safeMalloc(sizeof(node));
+	  temp_node2 = allocateNode();
 	  temp_node2->nodeType = MUL;
 	  temp_node2->child1 = g_copy;
 	  temp_node2->child2 = f_diff;
-	  temp_node3 = (node*) safeMalloc(sizeof(node));
+	  temp_node3 = allocateNode();
 	  temp_node3->nodeType = SUB;
-	  temp_node4 = (node*) safeMalloc(sizeof(node));
+	  temp_node4 = allocateNode();
 	  temp_node4->nodeType = CONSTANT;
 	  mpfr_temp = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	  mpfr_init2(*mpfr_temp,tools_precision);
@@ -5014,11 +5013,11 @@ node* differentiateUnsimplifiedInner(node *tree) {
 	  temp_node4->value = mpfr_temp;
 	  temp_node3->child2 = temp_node4;
 	  temp_node3->child1 = g_copy2;
-	  temp_node4 = (node*) safeMalloc(sizeof(node));
+	  temp_node4 = allocateNode();
 	  temp_node4->nodeType = POW;
 	  temp_node4->child1 = f_copy;
 	  temp_node4->child2 = temp_node3;
-	  temp_node = (node*) safeMalloc(sizeof(node));
+	  temp_node = allocateNode();
 	  temp_node->nodeType = MUL;
 	  temp_node->child1 = temp_node4;
 	  temp_node->child2 = temp_node2;
@@ -5041,10 +5040,10 @@ node* differentiateUnsimplifiedInner(node *tree) {
       case LIBRARYFUNCTION:
 	g_copy = copyTree(tree->child1);
 	g_diff = differentiateUnsimplified(tree->child1);
-	temp_node = (node*) safeMalloc(sizeof(node));
+	temp_node = allocateNode();
 	temp_node->nodeType = MUL;
 	temp_node->child2 = g_diff;
-	temp_node2 = (node*) safeMalloc(sizeof(node));
+	temp_node2 = allocateNode();
 	temp_node2->nodeType = LIBRARYFUNCTION;
 	temp_node2->libFun = tree->libFun;
 	temp_node2->libFunDeriv = tree->libFunDeriv + 1;
@@ -5055,10 +5054,10 @@ node* differentiateUnsimplifiedInner(node *tree) {
       case PROCEDUREFUNCTION:
 	g_copy = copyTree(tree->child1);
 	g_diff = differentiateUnsimplified(tree->child1);
-	temp_node = (node*) safeMalloc(sizeof(node));
+	temp_node = allocateNode();
 	temp_node->nodeType = MUL;
 	temp_node->child2 = g_diff;
-	temp_node2 = (node*) safeMalloc(sizeof(node));
+	temp_node2 = allocateNode();
 	temp_node2->nodeType = PROCEDUREFUNCTION;
         temp_node2->child2 = copyThing(tree->child2);
 	temp_node2->libFunDeriv = tree->libFunDeriv + 1;
@@ -5071,7 +5070,7 @@ node* differentiateUnsimplifiedInner(node *tree) {
 	mpfr_temp = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*mpfr_temp,tools_precision);
 	mpfr_set_d(*mpfr_temp,0.0,GMP_RNDN);
-	temp_node = (node*) safeMalloc(sizeof(node));
+	temp_node = allocateNode();
 	temp_node->nodeType = CONSTANT;
 	temp_node->value = mpfr_temp;
 	derivative = temp_node;
@@ -5094,16 +5093,16 @@ node* differentiate(node *tree) {
   node *res;
 
   if ((tree->nodeType == MEMREF) &&
-      (tree->derivCache != NULL)) {
-    return copyTree(tree->derivCache);
+      (tree->cache->derivCache != NULL)) {
+    return copyTree(tree->cache->derivCache);
   }
 
   res = addMemRef(differentiateInner(tree));
 
   if ((tree->nodeType == MEMREF) &&
-      (tree->derivCache == NULL) && 
+      (tree->cache->derivCache == NULL) && 
       (res->nodeType == MEMREF)) {
-    tree->derivCache = copyTree(res);
+    tree->cache->derivCache = copyTree(res);
   }
 
   return res;
@@ -5117,10 +5116,10 @@ node* differentiateInner(node *tree) {
   printMessage(11,SOLLYA_MSG_FORMALLY_DIFFERENTIATING_A_PARTICULAR_EXPR,"Information: differentiating the expression '%b'\n",tree);
 
   if ((tree->nodeType == MEMREF) && 
-      (tree->polynomialRepresentation != NULL)) {
+      (tree->cache->polynomialRepresentation != NULL)) {
     temp = addMemRefEvenOnNull(NULL);
     if (temp != NULL) {
-      temp->polynomialRepresentation = polynomialDeriv(tree->polynomialRepresentation);
+      temp->cache->polynomialRepresentation = polynomialDeriv(tree->cache->polynomialRepresentation);
       return temp;
     }
   }
@@ -5150,10 +5149,10 @@ node *gcd(node *a, node *b) {
   
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
-      (a->polynomialRepresentation != NULL) &&
-      (b->polynomialRepresentation != NULL)) {
-    r = polynomialGcd(a->polynomialRepresentation,
-		      b->polynomialRepresentation);
+      (a->cache->polynomialRepresentation != NULL) &&
+      (b->cache->polynomialRepresentation != NULL)) {
+    r = polynomialGcd(a->cache->polynomialRepresentation,
+		      b->cache->polynomialRepresentation);
     res = polynomialGetExpression(r);
     polynomialFree(r);
     return res;
@@ -5191,11 +5190,11 @@ node *polydiv(node *a, node *b) {
   
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
-      (a->polynomialRepresentation != NULL) &&
-      (b->polynomialRepresentation != NULL)) {
+      (a->cache->polynomialRepresentation != NULL) &&
+      (b->cache->polynomialRepresentation != NULL)) {
     polynomialDivExtended(&rq, &rr,
-			  a->polynomialRepresentation,
-			  b->polynomialRepresentation);
+			  a->cache->polynomialRepresentation,
+			  b->cache->polynomialRepresentation);
     res = polynomialGetExpression(rq);
     polynomialFree(rq);
     polynomialFree(rr);
@@ -5235,11 +5234,11 @@ node *polymod(node *a, node *b) {
   
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
-      (a->polynomialRepresentation != NULL) &&
-      (b->polynomialRepresentation != NULL)) {
+      (a->cache->polynomialRepresentation != NULL) &&
+      (b->cache->polynomialRepresentation != NULL)) {
     polynomialDivExtended(&rq, &rr,
-			  a->polynomialRepresentation,
-			  b->polynomialRepresentation);
+			  a->cache->polynomialRepresentation,
+			  b->cache->polynomialRepresentation);
     res = polynomialGetExpression(rr);
     polynomialFree(rq);
     polynomialFree(rr);
@@ -5279,11 +5278,11 @@ node *eucldiv(node *a, node *b) {
   
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
-      (a->polynomialRepresentation != NULL) &&
-      (b->polynomialRepresentation != NULL)) {
+      (a->cache->polynomialRepresentation != NULL) &&
+      (b->cache->polynomialRepresentation != NULL)) {
     polynomialDivExtended(&rq, &rr,
-			  a->polynomialRepresentation,
-			  b->polynomialRepresentation);
+			  a->cache->polynomialRepresentation,
+			  b->cache->polynomialRepresentation);
     res = polynomialGetExpression(rq);
     polynomialFree(rq);
     polynomialFree(rr);
@@ -5323,11 +5322,11 @@ node *euclmod(node *a, node *b) {
   
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
-      (a->polynomialRepresentation != NULL) &&
-      (b->polynomialRepresentation != NULL)) {
+      (a->cache->polynomialRepresentation != NULL) &&
+      (b->cache->polynomialRepresentation != NULL)) {
     polynomialDivExtended(&rq, &rr,
-			  a->polynomialRepresentation,
-			  b->polynomialRepresentation);
+			  a->cache->polynomialRepresentation,
+			  b->cache->polynomialRepresentation);
     res = polynomialGetExpression(rr);
     polynomialFree(rq);
     polynomialFree(rr);
@@ -5385,7 +5384,7 @@ node* simplifyTreeInner(node *tree) {
 
   if ((tree != NULL) && (res != NULL) &&
       (tree->nodeType == MEMREF) && 
-      (!((res->nodeType == MEMREF) && (((tree->child1 != NULL) && (!tree->memRefChildFromPolynomial)) && (res->child1 == NULL)))) &&
+      (!((res->nodeType == MEMREF) && (((tree->child1 != NULL) && (!tree->cache->memRefChildFromPolynomial)) && (res->child1 == NULL)))) &&
       isSyntacticallyEqualCheap(tree,res)) {
     free_memory(res);
     res = copyTree(tree);
@@ -5405,7 +5404,7 @@ node* simplifyTreeInnerst(node *tree) {
 
   if ((tree->nodeType == MEMREF) &&
       (tree->child1 != NULL) &&
-      (tree->polynomialRepresentation == NULL)) {
+      (tree->cache->polynomialRepresentation == NULL)) {
     kind = getMemRefChild(tree);
     if (accessThruMemRef(kind)->nodeType == CONSTANT) {
       if (mpfr_get_prec(*(accessThruMemRef(kind)->value)) <= tools_precision) {
@@ -5414,13 +5413,13 @@ node* simplifyTreeInnerst(node *tree) {
     }
   }
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (((tree->child1 == NULL) || tree->memRefChildFromPolynomial) && polynomialCoefficientsAreDyadic(tree->polynomialRepresentation, 0)) {
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (((tree->child1 == NULL) || tree->cache->memRefChildFromPolynomial) && polynomialCoefficientsAreDyadic(tree->cache->polynomialRepresentation, 0)) {
 	return copyTree(tree);
       }
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialRoundDyadic(tree->polynomialRepresentation,
+	res->cache->polynomialRepresentation = polynomialRoundDyadic(tree->cache->polynomialRepresentation,
 							      tools_precision);
 	return res;
       }
@@ -5472,7 +5471,7 @@ node* simplifyTreeInnerst(node *tree) {
     simplified = makeVariable();
     break;
   case CONSTANT:
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(temp,tools_precision);
@@ -5485,7 +5484,7 @@ node* simplifyTreeInnerst(node *tree) {
   case ADD:
     simplChild1 = simplifyTreeInner(tree->child1);
     simplChild2 = simplifyTreeInner(tree->child2);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5497,12 +5496,12 @@ node* simplifyTreeInnerst(node *tree) {
     } else {
       if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild1)->value)))) {
 	free_memory(simplChild1);
-	safeFree(simplified);
+	freeNode(simplified);
 	simplified = simplChild2;
       } else {
 	if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild2)->value)))) {
 	  free_memory(simplChild2);
-	  safeFree(simplified);
+	  freeNode(simplified);
 	  simplified = simplChild1;
 	} else {
 	  simplified->nodeType = ADD;
@@ -5515,7 +5514,7 @@ node* simplifyTreeInnerst(node *tree) {
   case SUB:
     simplChild1 = simplifyTreeInner(tree->child1);
     simplChild2 = simplifyTreeInner(tree->child2);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5532,7 +5531,7 @@ node* simplifyTreeInnerst(node *tree) {
       } else {
 	if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild2)->value)))) {
 	  free_memory(simplChild2);
-	  safeFree(simplified);
+	  freeNode(simplified);
 	  simplified = simplChild1;
 	} else {
 	  simplified->nodeType = SUB;
@@ -5545,7 +5544,7 @@ node* simplifyTreeInnerst(node *tree) {
   case MUL:
     simplChild1 = simplifyTreeInner(tree->child1);
     simplChild2 = simplifyTreeInner(tree->child2);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5567,12 +5566,12 @@ node* simplifyTreeInnerst(node *tree) {
       } else {
 	if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (mpfr_cmp_d(*(accessThruMemRef(simplChild1)->value),1.0) == 0) && (!mpfr_nan_p(*(accessThruMemRef(simplChild1)->value)))) {
 	  free_memory(simplChild1);
-	  safeFree(simplified);
+	  freeNode(simplified);
 	  simplified = simplChild2;
 	} else {
 	  if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_cmp_d(*(accessThruMemRef(simplChild2)->value),1.0) == 0) && (!mpfr_nan_p(*(accessThruMemRef(simplChild2)->value)))) {
 	    free_memory(simplChild2);
-	    safeFree(simplified);
+	    freeNode(simplified);
 	    simplified = simplChild1;
 	  } else {
 	    simplified->nodeType = MUL;
@@ -5586,7 +5585,7 @@ node* simplifyTreeInnerst(node *tree) {
   case DIV:
     simplChild1 = simplifyTreeInner(tree->child1);
     simplChild2 = simplifyTreeInner(tree->child2);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5612,7 +5611,7 @@ node* simplifyTreeInnerst(node *tree) {
 	    simplified->child2 = simplChild2;
 	  } else {
 	    free_memory(simplChild2);
-	    safeFree(simplified);
+	    freeNode(simplified);
 	    simplified = simplChild1;
 	  }
 	} else {
@@ -5625,7 +5624,7 @@ node* simplifyTreeInnerst(node *tree) {
     break;
   case NEG:
     simplChild1 = simplifyTreeInner(tree->child1);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if (accessThruMemRef(simplChild1)->nodeType == CONSTANT) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5640,7 +5639,7 @@ node* simplifyTreeInnerst(node *tree) {
     break;
   case UNARY_BASE_FUNC: /* TODO: notice that in the case of double, single, etc., the precision of value used to be changed to be at least 64, 32, etc. */
     simplChild1 = simplifyTreeInner(tree->child1);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if (accessThruMemRef(simplChild1)->nodeType == CONSTANT) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5657,7 +5656,7 @@ node* simplifyTreeInnerst(node *tree) {
   case POW:
     simplChild1 = simplifyTreeInner(tree->child1);
     simplChild2 = simplifyTreeInner(tree->child2);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5668,7 +5667,7 @@ node* simplifyTreeInnerst(node *tree) {
       free_memory(simplChild2);
     } else {
       if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_cmp_d(*(accessThruMemRef(simplChild2)->value),1.0) == 0) && (!mpfr_nan_p(*(accessThruMemRef(simplChild2)->value)))) {
-	safeFree(simplified);
+	freeNode(simplified);
 	free_memory(simplChild2);
 	simplified = simplChild1;
       } else {
@@ -5680,7 +5679,7 @@ node* simplifyTreeInnerst(node *tree) {
     break;
   case LIBRARYFUNCTION:
     simplChild1 = simplifyTreeInner(tree->child1);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if (accessThruMemRef(simplChild1)->nodeType == CONSTANT) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5701,7 +5700,7 @@ node* simplifyTreeInnerst(node *tree) {
     break;
   case PROCEDUREFUNCTION:
     simplChild1 = simplifyTreeInner(tree->child1);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if (accessThruMemRef(simplChild1)->nodeType == CONSTANT) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5717,7 +5716,7 @@ node* simplifyTreeInnerst(node *tree) {
     }
     break;
   case PI_CONST:
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,tools_precision);
@@ -5725,7 +5724,7 @@ node* simplifyTreeInnerst(node *tree) {
     simplified->value = value;
     break;
   case LIBRARYCONSTANT:
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,tools_precision);
@@ -5768,12 +5767,12 @@ node* simplifyAllButDivisionInnerst(node *tree) {
   node *res;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (((tree->child1 == NULL) || tree->memRefChildFromPolynomial) && polynomialCoefficientsAreRational(tree->polynomialRepresentation, 0))
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (((tree->child1 == NULL) || tree->cache->memRefChildFromPolynomial) && polynomialCoefficientsAreRational(tree->cache->polynomialRepresentation, 0))
 	return copyTree(tree);
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialRoundRational(tree->polynomialRepresentation,
+	res->cache->polynomialRepresentation = polynomialRoundRational(tree->cache->polynomialRepresentation,
 								tools_precision);
 	return res;
       }
@@ -5786,7 +5785,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
     simplified = makeVariable();
     break;
   case CONSTANT:
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(temp,((tools_precision > mpfr_get_prec(*(tree->value))) ? (tools_precision) : (mpfr_get_prec(*(tree->value)))));
@@ -5799,7 +5798,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
   case ADD:
     simplChild1 = simplifyAllButDivisionInner(tree->child1);
     simplChild2 = simplifyAllButDivisionInner(tree->child2);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5811,12 +5810,12 @@ node* simplifyAllButDivisionInnerst(node *tree) {
     } else {
       if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild1)->value)))) {
 	free_memory(simplChild1);
-	safeFree(simplified);
+	freeNode(simplified);
 	simplified = simplChild2;
       } else {
 	if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild2)->value)))) {
 	  free_memory(simplChild2);
-	  safeFree(simplified);
+	  freeNode(simplified);
 	  simplified = simplChild1;
 	} else {
 	  simplified->nodeType = ADD;
@@ -5829,7 +5828,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
   case SUB:
     simplChild1 = simplifyAllButDivisionInner(tree->child1);
     simplChild2 = simplifyAllButDivisionInner(tree->child2);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5846,7 +5845,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       } else {
 	if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild2)->value)))) {
 	  free_memory(simplChild2);
-	  safeFree(simplified);
+	  freeNode(simplified);
 	  simplified = simplChild1;
 	} else {
 	  simplified->nodeType = SUB;
@@ -5859,7 +5858,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
   case MUL:
     simplChild1 = simplifyAllButDivisionInner(tree->child1);
     simplChild2 = simplifyAllButDivisionInner(tree->child2);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5881,12 +5880,12 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       } else {
 	if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (mpfr_cmp_d(*(accessThruMemRef(simplChild1)->value),1.0) == 0) && (!mpfr_nan_p(*(accessThruMemRef(simplChild1)->value)))) {
 	  free_memory(simplChild1);
-	  safeFree(simplified);
+	  freeNode(simplified);
 	  simplified = simplChild2;
 	} else {
 	  if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_cmp_d(*(accessThruMemRef(simplChild2)->value),1.0) == 0) && (!mpfr_nan_p(*(accessThruMemRef(simplChild2)->value)))) {
 	    free_memory(simplChild2);
-	    safeFree(simplified);
+	    freeNode(simplified);
 	    simplified = simplChild1;
 	  } else {
 	    simplified->nodeType = MUL;
@@ -5900,14 +5899,14 @@ node* simplifyAllButDivisionInnerst(node *tree) {
   case DIV:
     simplChild1 = simplifyAllButDivisionInner(tree->child1);
     simplChild2 = simplifyAllButDivisionInner(tree->child2);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = DIV;
     simplified->child1 = simplChild1;
     simplified->child2 = simplChild2;
     break;
   case NEG:
     simplChild1 = simplifyAllButDivisionInner(tree->child1);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if (accessThruMemRef(simplChild1)->nodeType == CONSTANT) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5922,7 +5921,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
     break;
   case UNARY_BASE_FUNC: /* TODO: notice that in the case of double, single, etc., the precision of value used to be changed to be at least 64, 32, etc. */
     simplChild1 = simplifyAllButDivisionInner(tree->child1);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if (accessThruMemRef(simplChild1)->nodeType == CONSTANT) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5939,7 +5938,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
   case POW:
     simplChild1 = simplifyAllButDivisionInner(tree->child1);
     simplChild2 = simplifyAllButDivisionInner(tree->child2);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (accessThruMemRef(simplChild2)->nodeType == CONSTANT)) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5950,7 +5949,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       free_memory(simplChild2);
     } else {
       if ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_cmp_d(*(accessThruMemRef(simplChild2)->value),1.0) == 0) && (!mpfr_nan_p(*(accessThruMemRef(simplChild2)->value)))) {
-	safeFree(simplified);
+	freeNode(simplified);
 	free_memory(simplChild2);
 	simplified = simplChild1;
       } else {
@@ -5962,7 +5961,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
     break;
   case LIBRARYFUNCTION:
     simplChild1 = simplifyAllButDivisionInner(tree->child1);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if (accessThruMemRef(simplChild1)->nodeType == CONSTANT) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5983,7 +5982,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
     break;
   case PROCEDUREFUNCTION:
     simplChild1 = simplifyAllButDivisionInner(tree->child1);
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     if (accessThruMemRef(simplChild1)->nodeType == CONSTANT) {
       simplified->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -5999,7 +5998,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
     }
     break;
   case PI_CONST:
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,tools_precision);
@@ -6007,7 +6006,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
     simplified->value = value;
     break;
   case LIBRARYCONSTANT:
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,tools_precision);
@@ -6054,15 +6053,15 @@ void evaluate(mpfr_t result, node *tree, mpfr_t x, mp_prec_t prec) {
   sollya_mpfi_t stackI, X, Y;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      polynomialEvalMpfr(result, tree->polynomialRepresentation, x);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      polynomialEvalMpfr(result, tree->cache->polynomialRepresentation, x);
       return;
     }
-    if (tree->evaluationHook != NULL) {
+    if (tree->cache->evaluationHook != NULL) {
       sollya_mpfi_init2(X,mpfr_get_prec(x));
       sollya_mpfi_set_fr(X, x);
       sollya_mpfi_init2(Y,mpfr_get_prec(result));
-      if (evaluateWithEvaluationHook(Y, X, prec, 1, tree->evaluationHook)) {
+      if (evaluateWithEvaluationHook(Y, X, prec, 1, tree->cache->evaluationHook)) {
 	if (sollya_mpfi_has_zero(Y)) {
 	  mpfr_set_si(result, 0, GMP_RNDN);
 	} else {
@@ -6192,9 +6191,9 @@ int isSyntacticallyEqualCheap(node *tree1, node *tree2) {
 
   if ((tree1->nodeType == MEMREF) &&
       (tree2->nodeType == MEMREF) &&
-      (tree1->polynomialRepresentation != NULL) &&
-      (tree2->polynomialRepresentation != NULL) &&
-      (tree1->polynomialRepresentation == tree2->polynomialRepresentation)) return 1;
+      (tree1->cache->polynomialRepresentation != NULL) &&
+      (tree2->cache->polynomialRepresentation != NULL) &&
+      (tree1->cache->polynomialRepresentation == tree2->cache->polynomialRepresentation)) return 1;
 
   if (tree1->nodeType == MEMREF) return isSyntacticallyEqualCheap(getMemRefChild(tree1), tree2);
   if (tree2->nodeType == MEMREF) return isSyntacticallyEqualCheap(tree1, getMemRefChild(tree2));
@@ -6232,10 +6231,10 @@ int isSyntacticallyEqualCheap(node *tree1, node *tree2) {
 int isSyntacticallyEqual(node *tree1, node *tree2) {
   if ((tree1->nodeType == MEMREF) &&
       (tree2->nodeType == MEMREF) &&
-      (tree1->polynomialRepresentation != NULL) &&
-      (tree2->polynomialRepresentation != NULL)) {
-    return polynomialEqual(tree1->polynomialRepresentation, 
-			   tree2->polynomialRepresentation, 0);
+      (tree1->cache->polynomialRepresentation != NULL) &&
+      (tree2->cache->polynomialRepresentation != NULL)) {
+    return polynomialEqual(tree1->cache->polynomialRepresentation, 
+			   tree2->cache->polynomialRepresentation, 0);
   }
   
   return isSyntacticallyEqualCheap(tree1, tree2);
@@ -6248,7 +6247,7 @@ int isPolynomial(node *tree) {
   node *temp;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) return 1;
+    if (tree->cache->polynomialRepresentation != NULL) return 1;
     return isPolynomial(getMemRefChild(tree));
   }
 
@@ -6453,8 +6452,8 @@ int getDegreeUnsafe(node *tree, int silent) {
   if (isConstant(tree)) return 0;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      return polynomialGetDegreeAsInt(tree->polynomialRepresentation);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      return polynomialGetDegreeAsInt(tree->cache->polynomialRepresentation);
     }
     return getDegreeUnsafe(getMemRefChild(tree), silent);
   }
@@ -6555,8 +6554,8 @@ int getDegreeUnsafeMpz(mpz_t res, node *tree) {
   }
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      polynomialGetDegree(res, tree->polynomialRepresentation);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      polynomialGetDegree(res, tree->cache->polynomialRepresentation);
       return 1;
     }    
     return getDegreeUnsafeMpz(res, getMemRefChild(tree));
@@ -6705,11 +6704,11 @@ int getDegreeMpzVerified(mpz_t res, node *tree) {
   node *tempNode;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation == NULL) {
+    if (tree->cache->polynomialRepresentation == NULL) {
       tryRepresentAsPolynomial(tree);
     }
-    if (tree->polynomialRepresentation != NULL) {
-      polynomialGetDegree(res, tree->polynomialRepresentation);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      polynomialGetDegree(res, tree->cache->polynomialRepresentation);
       if (mpz_cmp_si(res, -1) == 0) {
 	printMessage(1,SOLLYA_MSG_DEGREE_OF_POLYNOMIAL_LARGER_THAN_MULTIPRECISION_INT,
 		     "Warning: the degree of the given polynomial is larger than the largest multiprecision integer that can be held in memory. The polynomial's degree will be returned as -1.\n");
@@ -6842,7 +6841,7 @@ node* makeBinomial(node *a, node *b, int n, int s) {
   mpz_t coeffGMP;
   mp_prec_t prec;
 
-  tree = (node*) safeMalloc(sizeof(node));
+  tree = allocateNode();
   tree->nodeType = CONSTANT;
   mpfr_temp = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
   mpfr_init2(*mpfr_temp,tools_precision);
@@ -6864,13 +6863,13 @@ node* makeBinomial(node *a, node *b, int n, int s) {
     if ((s < 0) && (((((unsigned int) n) - i) & 1) != 0)) { /* This is a modulo 2 to determine eveness */
       mpfr_neg(*coeffVal,*coeffVal,GMP_RNDN);
     }
-    coeff = (node*) safeMalloc(sizeof(node));
+    coeff = allocateNode();
     coeff->nodeType = CONSTANT;
     coeff->value = coeffVal;
-    aPow = (node*) safeMalloc(sizeof(node));
+    aPow = allocateNode();
     aPow->nodeType = POW;
     aPow->child1 = copyTree(a);
-    tempNode = (node*) safeMalloc(sizeof(node));
+    tempNode = allocateNode();
     tempNode->nodeType = CONSTANT;
     mpfr_temp = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*mpfr_temp,tools_precision);
@@ -6882,10 +6881,10 @@ node* makeBinomial(node *a, node *b, int n, int s) {
     }
     tempNode->value = mpfr_temp;
     aPow->child2 = tempNode;
-    bPow = (node*) safeMalloc(sizeof(node));
+    bPow = allocateNode();
     bPow->nodeType = POW;
     bPow->child1 = copyTree(b);
-    tempNode = (node*) safeMalloc(sizeof(node));
+    tempNode = allocateNode();
     tempNode->nodeType = CONSTANT;
     mpfr_temp = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*mpfr_temp,tools_precision);
@@ -6895,15 +6894,15 @@ node* makeBinomial(node *a, node *b, int n, int s) {
     }
     tempNode->value = mpfr_temp;
     bPow->child2 = tempNode;
-    tempNode = (node*) safeMalloc(sizeof(node));
+    tempNode = allocateNode();
     tempNode->nodeType = MUL;
     tempNode->child1 = coeff;
     tempNode->child2 = aPow;
-    tempNode2 = (node*) safeMalloc(sizeof(node));
+    tempNode2 = allocateNode();
     tempNode2->nodeType = MUL;
     tempNode2->child1 = tempNode;
     tempNode2->child2 = bPow;
-    tempNode = (node*) safeMalloc(sizeof(node));
+    tempNode = allocateNode();
     tempNode->nodeType = ADD;
     tempNode->child1 = tree;
     tempNode->child2 = tempNode2;
@@ -6934,28 +6933,28 @@ node* expandPowerInPolynomialUnsafe(node *tree) {
     return copyTree(tree);
     break;
   case ADD:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = ADD;
     copy->child1 = expandPowerInPolynomialUnsafe(tree->child1);
     copy->child2 = expandPowerInPolynomialUnsafe(tree->child2);
     return copy;
     break;
   case SUB:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = SUB;
     copy->child1 = expandPowerInPolynomialUnsafe(tree->child1);
     copy->child2 = expandPowerInPolynomialUnsafe(tree->child2);
     return copy;
     break;
   case MUL:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = MUL;
     copy->child1 = expandPowerInPolynomialUnsafe(tree->child1);
     copy->child2 = expandPowerInPolynomialUnsafe(tree->child2);
     return copy;
     break;
   case DIV:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = DIV;
     copy->child1 = expandPowerInPolynomialUnsafe(tree->child1);
     copy->child2 = expandPowerInPolynomialUnsafe(tree->child2);
@@ -6994,7 +6993,7 @@ node* expandPowerInPolynomialUnsafe(node *tree) {
 	case PI_CONST:
 	  tempTree = copyTree(left);
 	  for (i=1;i<r;i++) {
-	    tempTree2 = (node *) safeMalloc(sizeof(node));
+	    tempTree2 = allocateNode();
 	    tempTree2->nodeType = MUL;
 	    tempTree2->child1 = tempTree;
 	    tempTree2->child2 = copyTree(left);
@@ -7008,12 +7007,12 @@ node* expandPowerInPolynomialUnsafe(node *tree) {
 	  tempTree = makeBinomial(accessThruMemRef(left)->child1,accessThruMemRef(left)->child2,r,-1);
 	  break;
 	case MUL:
-	  tempTree = (node *) safeMalloc(sizeof(node));
+	  tempTree = allocateNode();
 	  tempTree->nodeType = MUL;
-	  tempTree2 = (node *) safeMalloc(sizeof(node));
+	  tempTree2 = allocateNode();
 	  tempTree2->nodeType = POW;
 	  tempTree2->child1 = copyTree(accessThruMemRef(left)->child1);
-	  tempTree3 = (node*) safeMalloc(sizeof(node));
+	  tempTree3 = allocateNode();
 	  tempTree3->nodeType = CONSTANT;
 	  value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	  mpfr_init2(*value,tools_precision);
@@ -7021,10 +7020,10 @@ node* expandPowerInPolynomialUnsafe(node *tree) {
 	  tempTree3->value = value;
 	  tempTree2->child2 = tempTree3;
 	  tempTree->child1 = tempTree2;
-	  tempTree2 = (node *) safeMalloc(sizeof(node));
+	  tempTree2 = allocateNode();
 	  tempTree2->nodeType = POW;
 	  tempTree2->child1 = copyTree(accessThruMemRef(left)->child2);
-	  tempTree3 = (node*) safeMalloc(sizeof(node));
+	  tempTree3 = allocateNode();
 	  tempTree3->nodeType = CONSTANT;
 	  value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	  mpfr_init2(*value,tools_precision);
@@ -7034,12 +7033,12 @@ node* expandPowerInPolynomialUnsafe(node *tree) {
 	  tempTree->child2 = tempTree2;
 	  break;
 	case DIV:
-	  tempTree = (node *) safeMalloc(sizeof(node));
+	  tempTree = allocateNode();
 	  tempTree->nodeType = DIV;
-	  tempTree2 = (node *) safeMalloc(sizeof(node));
+	  tempTree2 = allocateNode();
 	  tempTree2->nodeType = POW;
 	  tempTree2->child1 = copyTree(accessThruMemRef(left)->child1);
-	  tempTree3 = (node*) safeMalloc(sizeof(node));
+	  tempTree3 = allocateNode();
 	  tempTree3->nodeType = CONSTANT;
 	  value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	  mpfr_init2(*value,tools_precision);
@@ -7047,10 +7046,10 @@ node* expandPowerInPolynomialUnsafe(node *tree) {
 	  tempTree3->value = value;
 	  tempTree2->child2 = tempTree3;
 	  tempTree->child1 = tempTree2;
-	  tempTree2 = (node *) safeMalloc(sizeof(node));
+	  tempTree2 = allocateNode();
 	  tempTree2->nodeType = POW;
 	  tempTree2->child1 = copyTree(accessThruMemRef(left)->child2);
-	  tempTree3 = (node*) safeMalloc(sizeof(node));
+	  tempTree3 = allocateNode();
 	  tempTree3->nodeType = CONSTANT;
 	  value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	  mpfr_init2(*value,tools_precision);
@@ -7062,12 +7061,12 @@ node* expandPowerInPolynomialUnsafe(node *tree) {
 	case NEG:
 	  if (r & 1) { /* This is a modulo 2 to determine eveness, not a logical test */
 	    /* r is odd */
-	    tempTree = (node *) safeMalloc(sizeof(node));
+	    tempTree = allocateNode();
 	    tempTree->nodeType = NEG;
-	    tempTree2 = (node *) safeMalloc(sizeof(node));
+	    tempTree2 = allocateNode();
 	    tempTree2->nodeType = POW;
 	    tempTree2->child1 = copyTree(accessThruMemRef(left)->child1);
-	    tempTree3 = (node*) safeMalloc(sizeof(node));
+	    tempTree3 = allocateNode();
 	    tempTree3->nodeType = CONSTANT;
 	    value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	    mpfr_init2(*value,tools_precision);
@@ -7076,10 +7075,10 @@ node* expandPowerInPolynomialUnsafe(node *tree) {
 	    tempTree2->child2 = tempTree3;
 	    tempTree->child1 = tempTree2;
 	  } else {
-	    tempTree = (node *) safeMalloc(sizeof(node));
+	    tempTree = allocateNode();
 	    tempTree->nodeType = POW;
 	    tempTree->child1 = copyTree(accessThruMemRef(left)->child1);
-	    tempTree3 = (node*) safeMalloc(sizeof(node));
+	    tempTree3 = allocateNode();
 	    tempTree3->nodeType = CONSTANT;
 	    value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	    mpfr_init2(*value,tools_precision);
@@ -7100,7 +7099,7 @@ node* expandPowerInPolynomialUnsafe(node *tree) {
 	if (r == 1) {
 	  copy = copyTree(left);
 	} else {
-	  copy = (node*) safeMalloc(sizeof(node));
+	  copy = allocateNode();
 	  copy->nodeType = CONSTANT;
 	  value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	  mpfr_init2(*value,tools_precision);
@@ -7113,7 +7112,7 @@ node* expandPowerInPolynomialUnsafe(node *tree) {
     }
     break;
   case NEG:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = NEG;
     copy->child1 = expandPowerInPolynomialUnsafe(tree->child1);
     return copy;
@@ -7148,7 +7147,7 @@ node* expandDivision(node *tree) {
     copy = makeVariable();
     break;
   case CONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(temp,tools_precision);
@@ -7159,19 +7158,19 @@ node* expandDivision(node *tree) {
     copy->value = value;
     break;
   case ADD:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = ADD;
     copy->child1 = expandDivision(tree->child1);
     copy->child2 = expandDivision(tree->child2);
     break;
   case SUB:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = SUB;
     copy->child1 = expandDivision(tree->child1);
     copy->child2 = expandDivision(tree->child2);
     break;
   case MUL:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = MUL;
     copy->child1 = expandDivision(tree->child1);
     copy->child2 = expandDivision(tree->child2);
@@ -7180,59 +7179,59 @@ node* expandDivision(node *tree) {
     left = expandDivision(tree->child1);
     right = expandDivision(tree->child2);
     if (accessThruMemRef(right)->nodeType == DIV) {
-      tempNode = (node *) safeMalloc(sizeof(node));
+      tempNode = allocateNode();
       tempNode->nodeType = DIV;
       tempNode->child1 = copyTree(accessThruMemRef(right)->child2);
       tempNode->child2 = copyTree(accessThruMemRef(right)->child1);
       free_memory(right);
-      copy = (node*) safeMalloc(sizeof(node));
+      copy = allocateNode();
       copy->nodeType = MUL;
       copy->child1 = left;
       copy->child2 = tempNode;
     } else {
-      copy = (node*) safeMalloc(sizeof(node));
+      copy = allocateNode();
       copy->nodeType = DIV;
       copy->child1 = left;
       copy->child2 = right;
     }
     break;
   case NEG:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = NEG;
     copy->child1 = expandDivision(tree->child1);
     break;
   case UNARY_BASE_FUNC:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = UNARY_BASE_FUNC;
     copy->baseFun = tree->baseFun;
     copy->child1 = expandDivision(tree->child1);
     break;
   case POW:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = POW;
     copy->child1 = expandDivision(tree->child1);
     copy->child2 = expandDivision(tree->child2);
     break;
   case LIBRARYFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYFUNCTION;
     copy->libFun = tree->libFun;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = expandDivision(tree->child1);
     break;
   case PROCEDUREFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PROCEDUREFUNCTION;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = expandDivision(tree->child1);
     copy->child2 = copyThing(tree->child2);
     break;
   case PI_CONST:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PI_CONST;
     break;
   case LIBRARYCONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYCONSTANT;
     copy->libFun = tree->libFun;
     break;
@@ -7265,7 +7264,7 @@ node* expandPolynomialUnsafe(node *tree) {
   case ADD:
     left = expandPolynomialUnsafe(tree->child1);
     right = expandPolynomialUnsafe(tree->child2);
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = ADD;
     copy->child1 = left;
     copy->child2 = right;
@@ -7274,7 +7273,7 @@ node* expandPolynomialUnsafe(node *tree) {
   case SUB:
     left = expandPolynomialUnsafe(tree->child1);
     right = expandPolynomialUnsafe(tree->child2);
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = SUB;
     copy->child1 = left;
     copy->child2 = right;
@@ -7288,7 +7287,7 @@ node* expandPolynomialUnsafe(node *tree) {
     case CONSTANT:
     case PI_CONST:
       if (isConstant(right)) {
-	copy = (node*) safeMalloc(sizeof(node));
+	copy = allocateNode();
 	copy->nodeType = MUL;
 	copy->child1 = left;
 	copy->child2 = right;
@@ -7297,13 +7296,13 @@ node* expandPolynomialUnsafe(node *tree) {
 	case VARIABLE:
 	case CONSTANT:
 	case PI_CONST:
-	  copy = (node*) safeMalloc(sizeof(node));
+	  copy = allocateNode();
 	  copy->nodeType = MUL;
 	  copy->child1 = left;
 	  copy->child2 = right;
 	  break;
 	default:
-	  tempNode = (node*) safeMalloc(sizeof(node));
+	  tempNode = allocateNode();
 	  tempNode->nodeType = MUL;
 	  tempNode->child1 = right;
 	  tempNode->child2 = left;
@@ -7318,7 +7317,7 @@ node* expandPolynomialUnsafe(node *tree) {
       case SUB:
       case NEG:
       case DIV:
-	tempNode = (node*) safeMalloc(sizeof(node));
+	tempNode = allocateNode();
 	tempNode->nodeType = MUL;
 	tempNode->child1 = right;
 	tempNode->child2 = left;
@@ -7326,7 +7325,7 @@ node* expandPolynomialUnsafe(node *tree) {
 	free_memory(tempNode);
 	break;
       default:
-	copy = (node*) safeMalloc(sizeof(node));
+	copy = allocateNode();
 	copy->nodeType = MUL;
 	copy->child1 = left;
 	copy->child2 = right;
@@ -7334,11 +7333,11 @@ node* expandPolynomialUnsafe(node *tree) {
       }
       break;
     case ADD:
-      tempNode = (node*) safeMalloc(sizeof(node));
+      tempNode = allocateNode();
       tempNode->nodeType = ADD;
-      tempNode2 = (node*) safeMalloc(sizeof(node));
+      tempNode2 = allocateNode();
       tempNode2->nodeType = MUL;
-      tempNode3 = (node*) safeMalloc(sizeof(node));
+      tempNode3 = allocateNode();
       tempNode3->nodeType = MUL;
       tempNode2->child1 = copyTree(accessThruMemRef(left)->child1);
       tempNode2->child2 = copyTree(right);
@@ -7351,11 +7350,11 @@ node* expandPolynomialUnsafe(node *tree) {
       free_memory(tempNode);
       break;
     case SUB:
-      tempNode = (node*) safeMalloc(sizeof(node));
+      tempNode = allocateNode();
       tempNode->nodeType = SUB;
-      tempNode2 = (node*) safeMalloc(sizeof(node));
+      tempNode2 = allocateNode();
       tempNode2->nodeType = MUL;
-      tempNode3 = (node*) safeMalloc(sizeof(node));
+      tempNode3 = allocateNode();
       tempNode3->nodeType = MUL;
       tempNode2->child1 = copyTree(accessThruMemRef(left)->child1);
       tempNode2->child2 = copyTree(right);
@@ -7368,9 +7367,9 @@ node* expandPolynomialUnsafe(node *tree) {
       free_memory(tempNode);
       break;
     case NEG:
-      tempNode = (node*) safeMalloc(sizeof(node));
+      tempNode = allocateNode();
       tempNode->nodeType = NEG;
-      tempNode2 = (node*) safeMalloc(sizeof(node));
+      tempNode2 = allocateNode();
       tempNode2->nodeType = MUL;
       tempNode2->child1 = copyTree(accessThruMemRef(left)->child1);
       tempNode2->child2 = right;
@@ -7382,7 +7381,7 @@ node* expandPolynomialUnsafe(node *tree) {
     case DIV:
       if (isConstant(left)) {
 	if (isConstant(right)) {
-	  copy = (node*) safeMalloc(sizeof(node));
+	  copy = allocateNode();
 	  copy->nodeType = MUL;
 	  copy->child1 = left;
 	  copy->child2 = right;
@@ -7392,7 +7391,7 @@ node* expandPolynomialUnsafe(node *tree) {
 	  case SUB:
 	  case NEG:
 	  case DIV:
-	    tempNode = (node*) safeMalloc(sizeof(node));
+	    tempNode = allocateNode();
 	    tempNode->nodeType = MUL;
 	    tempNode->child1 = right;
 	    tempNode->child2 = left;
@@ -7400,7 +7399,7 @@ node* expandPolynomialUnsafe(node *tree) {
 	    free_memory(tempNode);
 	    break;
 	  default:
-	    copy = (node*) safeMalloc(sizeof(node));
+	    copy = allocateNode();
 	    copy->nodeType = MUL;
 	    copy->child1 = left;
 	    copy->child2 = right;
@@ -7408,13 +7407,13 @@ node* expandPolynomialUnsafe(node *tree) {
 	  }
 	}
       } else {
-	tempNode = (node*) safeMalloc(sizeof(node));
+	tempNode = allocateNode();
 	tempNode->nodeType = MUL;
-	tempNode2 = (node*) safeMalloc(sizeof(node));
+	tempNode2 = allocateNode();
 	tempNode2->nodeType = MUL;
-	tempNode3 = (node*) safeMalloc(sizeof(node));
+	tempNode3 = allocateNode();
 	tempNode3->nodeType = DIV;
-	tempNode4 = (node*) safeMalloc(sizeof(node));
+	tempNode4 = allocateNode();
 	tempNode4->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*value,tools_precision);
@@ -7436,7 +7435,7 @@ node* expandPolynomialUnsafe(node *tree) {
 	if (isConstant(right)) {
 	  return copyTree(tree);
 	} else {
-	  tempNode = (node*) safeMalloc(sizeof(node));
+	  tempNode = allocateNode();
 	  tempNode->nodeType = MUL;
 	  tempNode->child1 = right;
 	  tempNode->child2 = left;
@@ -7457,18 +7456,18 @@ node* expandPolynomialUnsafe(node *tree) {
     switch (accessThruMemRef(left)->nodeType) {
     case CONSTANT:
     case PI_CONST:
-      copy = (node*) safeMalloc(sizeof(node));
+      copy = allocateNode();
       copy->nodeType = DIV;
       copy->child1 = left;
       copy->child2 = right;
       break;
     case VARIABLE:
-      copy = (node*) safeMalloc(sizeof(node));
+      copy = allocateNode();
       copy->nodeType = MUL;
-      tempNode = (node*) safeMalloc(sizeof(node));
+      tempNode = allocateNode();
       tempNode->nodeType = DIV;
       tempNode->child2 = right;
-      tempNode2 = (node*) safeMalloc(sizeof(node));
+      tempNode2 = allocateNode();
       tempNode2->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,tools_precision);
@@ -7479,11 +7478,11 @@ node* expandPolynomialUnsafe(node *tree) {
       copy->child1 = tempNode;
       break;
     case ADD:
-      tempNode = (node*) safeMalloc(sizeof(node));
+      tempNode = allocateNode();
       tempNode->nodeType = ADD;
-      tempNode2 = (node*) safeMalloc(sizeof(node));
+      tempNode2 = allocateNode();
       tempNode2->nodeType = DIV;
-      tempNode3 = (node*) safeMalloc(sizeof(node));
+      tempNode3 = allocateNode();
       tempNode3->nodeType = DIV;
       tempNode2->child1 = copyTree(accessThruMemRef(left)->child1);
       tempNode2->child2 = copyTree(right);
@@ -7496,11 +7495,11 @@ node* expandPolynomialUnsafe(node *tree) {
       free_memory(tempNode);
       break;
     case SUB:
-      tempNode = (node*) safeMalloc(sizeof(node));
+      tempNode = allocateNode();
       tempNode->nodeType = SUB;
-      tempNode2 = (node*) safeMalloc(sizeof(node));
+      tempNode2 = allocateNode();
       tempNode2->nodeType = DIV;
-      tempNode3 = (node*) safeMalloc(sizeof(node));
+      tempNode3 = allocateNode();
       tempNode3->nodeType = DIV;
       tempNode2->child1 = copyTree(accessThruMemRef(left)->child1);
       tempNode2->child2 = copyTree(right);
@@ -7513,17 +7512,17 @@ node* expandPolynomialUnsafe(node *tree) {
       free_memory(tempNode);
       break;
     case MUL:
-      tempNode = (node*) safeMalloc(sizeof(node));
+      tempNode = allocateNode();
       tempNode->nodeType = MUL;
-      tempNode2 = (node*) safeMalloc(sizeof(node));
+      tempNode2 = allocateNode();
       tempNode2->nodeType = DIV;
-      tempNode3 = (node*) safeMalloc(sizeof(node));
+      tempNode3 = allocateNode();
       tempNode3->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,tools_precision);
       mpfr_set_d(*value,1.0,GMP_RNDN);
       tempNode3->value = value;
-      tempNode4 = (node*) safeMalloc(sizeof(node));
+      tempNode4 = allocateNode();
       tempNode4->nodeType = MUL;
       tempNode2->child1 = tempNode3;
       tempNode2->child2 = right;
@@ -7536,10 +7535,10 @@ node* expandPolynomialUnsafe(node *tree) {
       free_memory(tempNode);
       break;
     case DIV:
-      tempNode = (node*) safeMalloc(sizeof(node));
+      tempNode = allocateNode();
       tempNode->nodeType = DIV;
       tempNode->child1 = copyTree(accessThruMemRef(left)->child1);
-      tempNode2 = (node*) safeMalloc(sizeof(node));
+      tempNode2 = allocateNode();
       tempNode2->nodeType = MUL;
       tempNode2->child1 = copyTree(accessThruMemRef(left)->child2);
       tempNode2->child2 = right;
@@ -7549,9 +7548,9 @@ node* expandPolynomialUnsafe(node *tree) {
       free_memory(tempNode);
       break;
     case NEG:
-      tempNode = (node*) safeMalloc(sizeof(node));
+      tempNode = allocateNode();
       tempNode->nodeType = NEG;
-      tempNode2 = (node*) safeMalloc(sizeof(node));
+      tempNode2 = allocateNode();
       tempNode2->nodeType = DIV;
       tempNode2->child1 = copyTree(accessThruMemRef(left)->child1);
       tempNode2->child2 = right;
@@ -7572,7 +7571,7 @@ node* expandPolynomialUnsafe(node *tree) {
     break;
   case NEG:
     left = expandPolynomialUnsafe(tree->child1);
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = NEG;
     copy->child1 = left;
     return copy;
@@ -7614,7 +7613,7 @@ node* expandUnsimplified(node *tree) {
     copy = makeVariable();
     break;
   case CONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(temp,tools_precision);
@@ -7625,66 +7624,66 @@ node* expandUnsimplified(node *tree) {
     copy->value = value;
     break;
   case ADD:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = ADD;
     copy->child1 = expand(tree->child1);
     copy->child2 = expand(tree->child2);
     break;
   case SUB:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = SUB;
     copy->child1 = expand(tree->child1);
     copy->child2 = expand(tree->child2);
     break;
   case MUL:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = MUL;
     copy->child1 = expand(tree->child1);
     copy->child2 = expand(tree->child2);
     break;
   case DIV:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = DIV;
     copy->child1 = expand(tree->child1);
     copy->child2 = expand(tree->child2);
     break;
   case NEG:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = NEG;
     copy->child1 = expand(tree->child1);
     break;
   case UNARY_BASE_FUNC:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = UNARY_BASE_FUNC;
     copy->baseFun = tree->baseFun;
     copy->child1 = expand(tree->child1);
     break;
   case POW:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = POW;
     copy->child1 = expand(tree->child1);
     copy->child2 = expand(tree->child2);
     break;
   case LIBRARYFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYFUNCTION;
     copy->libFun = tree->libFun;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = expand(tree->child1);
     break;
   case PROCEDUREFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PROCEDUREFUNCTION;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = expand(tree->child1);
     copy->child2 = copyThing(tree->child2);
     break;
   case PI_CONST:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PI_CONST;
     break;
   case LIBRARYCONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYCONSTANT;
     copy->libFun = tree->libFun;
     break;
@@ -7712,8 +7711,8 @@ int isConstant(node *tree) {
 
   switch (tree->nodeType) {
   case MEMREF:
-    if (tree->isConstantIsCached) {
-      return tree->isConstantCacheResult;
+    if (tree->cache->isConstantIsCached) {
+      return tree->cache->isConstantCacheResult;
     } 
     r = 0;
     if (tree->arguments != NULL) {
@@ -7722,8 +7721,8 @@ int isConstant(node *tree) {
       if (tree->value != NULL) {
 	r = 0;
       } else {
-	if (tree->polynomialRepresentation != NULL) {
-	  res = (polynomialGetDegreeAsInt(tree->polynomialRepresentation) == 0);
+	if (tree->cache->polynomialRepresentation != NULL) {
+	  res = (polynomialGetDegreeAsInt(tree->cache->polynomialRepresentation) == 0);
 	} else {
 	  res = isConstant(getMemRefChild(tree));
 	}
@@ -7733,9 +7732,9 @@ int isConstant(node *tree) {
 	r = res;
       }
     }
-    if (!tree->isConstantIsCached) {
-      tree->isConstantCacheResult = r;
-      tree->isConstantIsCached = 1;
+    if (!tree->cache->isConstantIsCached) {
+      tree->cache->isConstantCacheResult = r;
+      tree->cache->isConstantIsCached = 1;
     }
     return r;
     break;
@@ -7810,7 +7809,7 @@ node* getCoefficientsInMonomialUnsafe(node *polynom) {
     if ((leftSub == NULL) && (rightSub == NULL)) return NULL;
     if (leftSub == NULL) return rightSub;
     if (rightSub == NULL) return leftSub;
-    coeffs = (node*) safeMalloc(sizeof(node));
+    coeffs = allocateNode();
     coeffs->nodeType = MUL;
     coeffs->child1 = leftSub;
     coeffs->child2 = rightSub;
@@ -7820,16 +7819,16 @@ node* getCoefficientsInMonomialUnsafe(node *polynom) {
   if (polynom->nodeType == DIV) {
     leftSub = getCoefficientsInMonomialUnsafe(polynom->child1);
     if (leftSub == NULL) {
-      coeffs = (node*) safeMalloc(sizeof(node));
+      coeffs = allocateNode();
       coeffs->nodeType = DIV;
-      coeffs->child1 = (node *) safeMalloc(sizeof(node));
+      coeffs->child1 = allocateNode();
       coeffs->child1->nodeType = CONSTANT;
       coeffs->child1->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*(coeffs->child1->value),10);
       mpfr_set_d(*(coeffs->child1->value),1.0,GMP_RNDN);
       coeffs->child2 = copyTree(polynom->child2);
     } else {
-      coeffs = (node*) safeMalloc(sizeof(node));
+      coeffs = allocateNode();
       coeffs->nodeType = DIV;
       coeffs->child1 = leftSub;
       coeffs->child2 = copyTree(polynom->child2);
@@ -7840,14 +7839,14 @@ node* getCoefficientsInMonomialUnsafe(node *polynom) {
 
   if (polynom->nodeType == NEG) {
     leftSub = getCoefficientsInMonomialUnsafe(polynom->child1);
-    rightSub = (node *) safeMalloc(sizeof(node));
+    rightSub = allocateNode();
     rightSub->nodeType = CONSTANT;
     value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,tools_precision);
     mpfr_set_d(*value,-1.0,GMP_RNDN);
     rightSub->value = value;
     if (leftSub == NULL) return rightSub;
-    coeffs = (node*) safeMalloc(sizeof(node));
+    coeffs = allocateNode();
     coeffs->nodeType = MUL;
     coeffs->child1 = leftSub;
     coeffs->child2 = rightSub;
@@ -7875,7 +7874,7 @@ void getCoefficientsUnsafe(node **monomials, node *polynom, int sign) {
     degree = getDegree(polynom);
     coeff = getCoefficientsInMonomialUnsafe(polynom);
     if (coeff == NULL) {
-      coeff = (node *) safeMalloc(sizeof(node));
+      coeff = allocateNode();
       coeff->nodeType = CONSTANT;
       value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,tools_precision);
@@ -7885,14 +7884,14 @@ void getCoefficientsUnsafe(node **monomials, node *polynom, int sign) {
     temp = monomials[degree];
     if (temp == NULL) {
       if (sign < 0) {
-	temp2 = (node *) safeMalloc(sizeof(node));
+	temp2 = allocateNode();
 	temp2->nodeType = NEG;
 	temp2->child1 = coeff;
 	coeff = temp2;
       }
       temp = coeff;
     } else {
-      temp2 = (node*) safeMalloc(sizeof(node));
+      temp2 = allocateNode();
       if (sign > 0) temp2->nodeType = ADD; else temp2->nodeType = SUB;
       temp2->child1 = temp;
       temp2->child2 = coeff;
@@ -7960,7 +7959,7 @@ void getCoefficientsHornerUnsafe(node **coefficients, node *poly, int offset, in
 	  isConstant(accessThruMemRef(accessThruMemRef(poly->child2)->child1)->child2) &&
 	  isConstant(accessThruMemRef(poly->child2)->child2)) {
 	deg = getDegree(accessThruMemRef(accessThruMemRef(poly->child2)->child1)->child1);
-	temp = (node *) safeMalloc(sizeof(node));
+	temp = allocateNode();
 	temp->nodeType = MUL;
 	temp->child1 = copyTree(accessThruMemRef(accessThruMemRef(poly->child2)->child1)->child2);
 	temp->child2 = copyTree(accessThruMemRef(poly->child2)->child2);
@@ -7969,7 +7968,7 @@ void getCoefficientsHornerUnsafe(node **coefficients, node *poly, int offset, in
       } else {
 	if (isPowerOfVariable(poly->child2)) {
 	  deg = getDegree(poly->child2);
-	  temp = (node *) safeMalloc(sizeof(node));
+	  temp = allocateNode();
 	  temp->nodeType = CONSTANT;
 	  temp->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
 	  mpfr_init2(*(temp->value),17);
@@ -7986,7 +7985,7 @@ void getCoefficientsHornerUnsafe(node **coefficients, node *poly, int offset, in
 
   if (coefficients[offset] == NULL) {
     if (sign == -1) {
-      temp = (node *) safeMalloc(sizeof(node));
+      temp = allocateNode();
       temp->nodeType = NEG;
       temp->child1 = newCoeff;
       coefficients[offset] = temp;
@@ -7994,7 +7993,7 @@ void getCoefficientsHornerUnsafe(node **coefficients, node *poly, int offset, in
       coefficients[offset] = newCoeff;
     }
   } else {
-    temp = (node *) safeMalloc(sizeof(node));
+    temp = allocateNode();
     if (sign == 1) temp->nodeType = ADD; else temp->nodeType = SUB;
     temp->child1 = coefficients[offset];
     temp->child2 = newCoeff;
@@ -8042,7 +8041,7 @@ void getCoefficientsCanonicalUnsafe(node **coefficients, node *poly) {
       deg = getDegree(poly);
       sign = 1;
       if (isPowerOfVariable(poly)) {
-        newCoeff = (node *) safeMalloc(sizeof(node));
+        newCoeff = allocateNode();
         newCoeff->nodeType = CONSTANT;
         newCoeff->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         mpfr_init2(*(newCoeff->value),17);
@@ -8059,7 +8058,7 @@ void getCoefficientsCanonicalUnsafe(node **coefficients, node *poly) {
       } else {
 	deg = getDegree(poly->child2);
 	if (isPowerOfVariable(poly->child2)) {
-	  newCoeff = (node *) safeMalloc(sizeof(node));
+	  newCoeff = allocateNode();
 	  newCoeff->nodeType = CONSTANT;
 	  newCoeff->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
 	  mpfr_init2(*(newCoeff->value),17);
@@ -8073,7 +8072,7 @@ void getCoefficientsCanonicalUnsafe(node **coefficients, node *poly) {
 
   if (coefficients[deg] == NULL) {
     if (sign == -1) {
-      temp = (node *) safeMalloc(sizeof(node));
+      temp = allocateNode();
       temp->nodeType = NEG;
       temp->child1 = newCoeff;
       coefficients[deg] = temp;
@@ -8081,7 +8080,7 @@ void getCoefficientsCanonicalUnsafe(node **coefficients, node *poly) {
       coefficients[deg] = newCoeff;
     }
   } else {
-    temp = (node *) safeMalloc(sizeof(node));
+    temp = allocateNode();
     if (sign == 1) temp->nodeType = ADD; else temp->nodeType = SUB;
     temp->child1 = coefficients[deg];
     temp->child2 = newCoeff;
@@ -8287,7 +8286,7 @@ void getCoefficientsInner(int *degree, node ***coefficients, node *poly) {
       if (coefficients2[i] != NULL) {
 	if ((*coefficients)[i] == NULL) {
 	  if (poly->nodeType == SUB) {
-	    temp = (node *) safeMalloc(sizeof(node));
+	    temp = allocateNode();
 	    temp->nodeType = NEG;
 	    temp->child1 = coefficients2[i];
 	    (*coefficients)[i] = temp;
@@ -8296,7 +8295,7 @@ void getCoefficientsInner(int *degree, node ***coefficients, node *poly) {
 	  }
 
 	} else {
-	  temp = (node *) safeMalloc(sizeof(node));
+	  temp = allocateNode();
 	  temp->nodeType = poly->nodeType;
 	  temp->child1 = (*coefficients)[i];
 	  temp->child2 = coefficients2[i];
@@ -8315,14 +8314,14 @@ void getCoefficientsInner(int *degree, node ***coefficients, node *poly) {
       for (k=0;k<=degree2;k++) {
 	if ((coefficients1[i] != NULL) && (coefficients2[k] != NULL)) {
 	  j = i + k;
-	  temp = (node *) safeMalloc(sizeof(node));
+	  temp = allocateNode();
 	  temp->nodeType = MUL;
 	  temp->child1 = copyTree(coefficients1[i]);
 	  temp->child2 = copyTree(coefficients2[k]);
 	  if ((*coefficients)[j] == NULL) {
 	    (*coefficients)[j] = temp;
 	  } else {
-	    temp2 = (node *) safeMalloc(sizeof(node));
+	    temp2 = allocateNode();
 	    temp2->nodeType = ADD;
 	    temp2->child1 = (*coefficients)[j];
 	    temp2->child2 = temp;
@@ -8348,7 +8347,7 @@ void getCoefficientsInner(int *degree, node ***coefficients, node *poly) {
 	(k > 0)) {
       if ((mpd = getMaxPowerDivider(poly->child1)) > 0) {
         temp = dividePolynomialByPowerOfVariableUnsafe(poly->child1, mpd);
-        temp2 = (node *) safeMalloc(sizeof(node));
+        temp2 = allocateNode();
         temp2->nodeType = POW;
         temp2->child1 = temp;
         temp2->child2 = copyTree(poly->child2);
@@ -8368,14 +8367,14 @@ void getCoefficientsInner(int *degree, node ***coefficients, node *poly) {
           for (k=0;k<=degree2;k++) {
             if ((coefficients1[i] != NULL) && (coefficients2[k] != NULL)) {
               j = i + k;
-              temp = (node *) safeMalloc(sizeof(node));
+              temp = allocateNode();
               temp->nodeType = MUL;
               temp->child1 = copyTree(coefficients1[i]);
               temp->child2 = copyTree(coefficients2[k]);
               if ((*coefficients)[j] == NULL) {
                 (*coefficients)[j] = temp;
               } else {
-                temp2 = (node *) safeMalloc(sizeof(node));
+                temp2 = allocateNode();
                 temp2->nodeType = ADD;
                 temp2->child1 = (*coefficients)[j];
                 temp2->child2 = temp;
@@ -8446,11 +8445,11 @@ void getCoefficients(int *degree, node ***coefficients, node *poly) {
   node **myCoeffs;
 
   if (poly->nodeType == MEMREF) {
-    if (poly->polynomialRepresentation == NULL) {
+    if (poly->cache->polynomialRepresentation == NULL) {
       tryRepresentAsPolynomial(poly);
     }
-    if (poly->polynomialRepresentation != NULL) {
-      if (polynomialGetCoefficients(&myCoeffs, &myDegree, poly->polynomialRepresentation)) {
+    if (poly->cache->polynomialRepresentation != NULL) {
+      if (polynomialGetCoefficients(&myCoeffs, &myDegree, poly->cache->polynomialRepresentation)) {
 	deg = myDegree;
 	t = deg;
 	if ((deg >= 0) && (t == myDegree)) {
@@ -8522,7 +8521,7 @@ node* hornerPolynomialUnsafe(node *tree) {
   for (i=degree-1;i>=0;i--) {
     if (monomials[i] == NULL) {
       if (i == 0) {
-	temp = (node *) safeMalloc(sizeof(node));
+	temp = allocateNode();
 	temp->nodeType = MUL;
 	temp2 = makeVariable();
 	temp->child1 = temp2;
@@ -8531,10 +8530,10 @@ node* hornerPolynomialUnsafe(node *tree) {
       } else {
 	for (k=i-1;((monomials[k]==NULL) && (k > 0));k--);
 	e = (i - k) + 1;
-	temp = (node *) safeMalloc(sizeof(node));
+	temp = allocateNode();
 	temp->nodeType = MUL;
 	temp2 = makeVariable();
-	temp3 = (node *) safeMalloc(sizeof(node));
+	temp3 = allocateNode();
 	temp3->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*value,tools_precision);
@@ -8546,7 +8545,7 @@ node* hornerPolynomialUnsafe(node *tree) {
 	  }
 	}
 	temp3->value = value;
-	temp4 = (node *) safeMalloc(sizeof(node));
+	temp4 = allocateNode();
 	temp4->nodeType = POW;
 	temp4->child1 = temp2;
 	temp4->child2 = temp3;
@@ -8554,7 +8553,7 @@ node* hornerPolynomialUnsafe(node *tree) {
 	temp->child2 = copy;
 	copy = temp;
 	if (monomials[k] != NULL) {
-	  temp = (node *) safeMalloc(sizeof(node));
+	  temp = allocateNode();
 	  temp->nodeType = ADD;
 	  temp->child1 = copyTree(monomials[k]);
 	  temp->child2 = copy;
@@ -8563,13 +8562,13 @@ node* hornerPolynomialUnsafe(node *tree) {
 	i = k;
       }
     } else {
-      temp = (node *) safeMalloc(sizeof(node));
+      temp = allocateNode();
       temp->nodeType = MUL;
       temp2 = makeVariable();
       temp->child1 = temp2;
       temp->child2 = copy;
       copy = temp;
-      temp = (node *) safeMalloc(sizeof(node));
+      temp = allocateNode();
       temp->nodeType = ADD;
       temp->child1 = copyTree(monomials[i]);
       temp->child2 = copy;
@@ -8621,7 +8620,7 @@ node* dividePolynomialByPowerOfVariableUnsafe(node *tree, int alpha) {
   for (i=degree-1;i>=0;i--) {
     if (monomials[i] == NULL) {
       if (i == 0) {
-	temp = (node *) safeMalloc(sizeof(node));
+	temp = allocateNode();
 	temp->nodeType = MUL;
 	temp2 = makeVariable();
 	temp->child1 = temp2;
@@ -8630,10 +8629,10 @@ node* dividePolynomialByPowerOfVariableUnsafe(node *tree, int alpha) {
       } else {
 	for (k=i-1;((monomials[k]==NULL) && (k > 0));k--);
 	e = (i - k) + 1;
-	temp = (node *) safeMalloc(sizeof(node));
+	temp = allocateNode();
 	temp->nodeType = MUL;
 	temp2 = makeVariable();
-	temp3 = (node *) safeMalloc(sizeof(node));
+	temp3 = allocateNode();
 	temp3->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*value,tools_precision);
@@ -8645,7 +8644,7 @@ node* dividePolynomialByPowerOfVariableUnsafe(node *tree, int alpha) {
 	  }
 	}
 	temp3->value = value;
-	temp4 = (node *) safeMalloc(sizeof(node));
+	temp4 = allocateNode();
 	temp4->nodeType = POW;
 	temp4->child1 = temp2;
 	temp4->child2 = temp3;
@@ -8653,7 +8652,7 @@ node* dividePolynomialByPowerOfVariableUnsafe(node *tree, int alpha) {
 	temp->child2 = copy;
 	copy = temp;
 	if (monomials[k] != NULL) {
-	  temp = (node *) safeMalloc(sizeof(node));
+	  temp = allocateNode();
 	  temp->nodeType = ADD;
 	  temp->child1 = copyTree(monomials[k]);
 	  temp->child2 = copy;
@@ -8662,13 +8661,13 @@ node* dividePolynomialByPowerOfVariableUnsafe(node *tree, int alpha) {
 	i = k;
       }
     } else {
-      temp = (node *) safeMalloc(sizeof(node));
+      temp = allocateNode();
       temp->nodeType = MUL;
       temp2 = makeVariable();
       temp->child1 = temp2;
       temp->child2 = copy;
       copy = temp;
-      temp = (node *) safeMalloc(sizeof(node));
+      temp = allocateNode();
       temp->nodeType = ADD;
       temp->child1 = copyTree(monomials[i]);
       temp->child2 = copy;
@@ -8711,17 +8710,17 @@ node* hornerUnsimplified(node *tree) {
   polynomial_t p;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (polynomialIsHornerized(tree->polynomialRepresentation)) return copyTree(tree);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (polynomialIsHornerized(tree->cache->polynomialRepresentation)) return copyTree(tree);
       if (tree->child1 == NULL) {
-	p = polynomialHornerize(tree->polynomialRepresentation);
-	polynomialFree(tree->polynomialRepresentation);
-	tree->polynomialRepresentation = p;
+	p = polynomialHornerize(tree->cache->polynomialRepresentation);
+	polynomialFree(tree->cache->polynomialRepresentation);
+	tree->cache->polynomialRepresentation = p;
 	return copyTree(tree);
       }
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialHornerize(tree->polynomialRepresentation);
+	res->cache->polynomialRepresentation = polynomialHornerize(tree->cache->polynomialRepresentation);
 	copyTreeAnnotationsNoSimplifications(res, tree);
 	return res;
       }
@@ -8738,7 +8737,7 @@ node* hornerUnsimplified(node *tree) {
     copy = makeVariable();
     break;
   case CONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(temp,tools_precision);
@@ -8749,66 +8748,66 @@ node* hornerUnsimplified(node *tree) {
     copy->value = value;
     break;
   case ADD:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = ADD;
     copy->child1 = horner(tree->child1);
     copy->child2 = horner(tree->child2);
     break;
   case SUB:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = SUB;
     copy->child1 = horner(tree->child1);
     copy->child2 = horner(tree->child2);
     break;
   case MUL:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = MUL;
     copy->child1 = horner(tree->child1);
     copy->child2 = horner(tree->child2);
     break;
   case DIV:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = DIV;
     copy->child1 = horner(tree->child1);
     copy->child2 = horner(tree->child2);
     break;
   case NEG:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = NEG;
     copy->child1 = horner(tree->child1);
     break;
   case UNARY_BASE_FUNC:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = UNARY_BASE_FUNC;
     copy->baseFun = tree->baseFun;
     copy->child1 = horner(tree->child1);
     break;
   case POW:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = POW;
     copy->child1 = horner(tree->child1);
     copy->child2 = horner(tree->child2);
     break;
   case LIBRARYFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYFUNCTION;
     copy->libFun = tree->libFun;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = horner(tree->child1);
     break;
   case PROCEDUREFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PROCEDUREFUNCTION;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = horner(tree->child1);
     copy->child2 = copyThing(tree->child2);
     break;
   case PI_CONST:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PI_CONST;
     break;
   case LIBRARYCONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYCONSTANT;
     copy->libFun = tree->libFun;
     break;
@@ -8858,8 +8857,8 @@ int isHornerUnsafe(node *tree) {
 
 int isHorner(node *tree) {
   if (tree->nodeType == MEMREF) {
-    if (((tree->child1 == NULL) || (tree->memRefChildFromPolynomial)) && (tree->polynomialRepresentation != NULL)) {
-      return polynomialIsHornerized(tree->polynomialRepresentation);
+    if (((tree->child1 == NULL) || (tree->cache->memRefChildFromPolynomial)) && (tree->cache->polynomialRepresentation != NULL)) {
+      return polynomialIsHornerized(tree->cache->polynomialRepresentation);
     }
     return isHorner(getMemRefChild(tree));
   }
@@ -8878,17 +8877,17 @@ node* hornerWork(node *tree) {
   polynomial_t p;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (polynomialIsHornerized(tree->polynomialRepresentation)) return copyTree(tree);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (polynomialIsHornerized(tree->cache->polynomialRepresentation)) return copyTree(tree);
       if (tree->child1 == NULL) {
-	p = polynomialHornerize(tree->polynomialRepresentation);
-	polynomialFree(tree->polynomialRepresentation);
-	tree->polynomialRepresentation = p;
+	p = polynomialHornerize(tree->cache->polynomialRepresentation);
+	polynomialFree(tree->cache->polynomialRepresentation);
+	tree->cache->polynomialRepresentation = p;
 	return copyTree(tree);
       }
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialHornerize(tree->polynomialRepresentation);
+	res->cache->polynomialRepresentation = polynomialHornerize(tree->cache->polynomialRepresentation);
 	copyTreeAnnotationsNoSimplifications(res, tree);
 	return res;
       }
@@ -8905,13 +8904,13 @@ node* hornerWork(node *tree) {
   }
   
   if (((tree->nodeType == MEMREF) && 
-       (tree->evaluationHook != NULL)) &&
+       (tree->cache->evaluationHook != NULL)) &&
       ((res->nodeType == MEMREF) && 
-       (res->evaluationHook == NULL))) {
-    res->isCorrectlyTyped = tree->isCorrectlyTyped;
-    addEvaluationHookFromCopy(&(res->evaluationHook), tree->evaluationHook);
-    if ((res->derivCache == NULL) && (tree->derivCache != NULL)) {
-      res->derivCache = copyTree(tree->derivCache); 
+       (res->cache->evaluationHook == NULL))) {
+    res->cache->isCorrectlyTyped = tree->cache->isCorrectlyTyped;
+    addEvaluationHookFromCopy(&(res->cache->evaluationHook), tree->cache->evaluationHook);
+    if ((res->cache->derivCache == NULL) && (tree->cache->derivCache != NULL)) {
+      res->cache->derivCache = copyTree(tree->cache->derivCache); 
     }
   }
 
@@ -8922,13 +8921,13 @@ node* horner(node *tree) {
   node *res;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->hornerCache != NULL) {
-      res = copyTree(tree->hornerCache);
+    if (tree->cache->hornerCache != NULL) {
+      res = copyTree(tree->cache->hornerCache);
     } else {
       res = hornerWork(tree);
-      if ((tree->hornerCache != NULL) &&
+      if ((tree->cache->hornerCache != NULL) &&
 	  (res->nodeType == MEMREF)) {
-	tree->hornerCache = copyTree(res);
+	tree->cache->hornerCache = copyTree(res);
       }
     }
   } else {
@@ -8936,13 +8935,13 @@ node* horner(node *tree) {
   }
 
   if (((tree->nodeType == MEMREF) && 
-       (tree->evaluationHook != NULL)) &&
+       (tree->cache->evaluationHook != NULL)) &&
       ((res->nodeType == MEMREF) && 
-       (res->evaluationHook == NULL))) {
-    res->isCorrectlyTyped = tree->isCorrectlyTyped;
-    addEvaluationHookFromCopy(&(res->evaluationHook), tree->evaluationHook);
-    if ((res->derivCache == NULL) && (tree->derivCache != NULL)) {
-      res->derivCache = copyTree(tree->derivCache); 
+       (res->cache->evaluationHook == NULL))) {
+    res->cache->isCorrectlyTyped = tree->cache->isCorrectlyTyped;
+    addEvaluationHookFromCopy(&(res->cache->evaluationHook), tree->cache->evaluationHook);
+    if ((res->cache->derivCache == NULL) && (tree->cache->derivCache != NULL)) {
+      res->cache->derivCache = copyTree(tree->cache->derivCache); 
     }
   }
 
@@ -9003,14 +9002,14 @@ node *differentiatePolynomialHornerUnsafe(node *tree) {
 	if (mpfr_mul_si(*value,*(accessThruMemRef(monomials[i])->value),i,GMP_RNDN) != 0)
 	  printMessage(1,SOLLYA_MSG_ROUNDING_UPON_DIFFERENTIATION_OF_HORNER_POLY,"Warning: rounding occurred while differentiating a polynomial in Horner form.\n");
 	free_memory(monomials[i]);
-	monomials[i] = (node *) safeMalloc(sizeof(node));
+	monomials[i] = allocateNode();
 	monomials[i]->nodeType = CONSTANT;
 	monomials[i]->value = value;
 	temp = monomials[i];
       } else {
-	temp = (node *) safeMalloc(sizeof(node));
+	temp = allocateNode();
 	temp->nodeType = MUL;
-	temp->child1 = (node *) safeMalloc(sizeof(node));
+	temp->child1 = allocateNode();
 	temp->child1->nodeType = CONSTANT;
 	temp->child1->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
 	prec = 8 * sizeof(int) + 10; if (tools_precision > prec) prec = tools_precision;
@@ -9035,7 +9034,7 @@ node *differentiatePolynomialHornerUnsafe(node *tree) {
   for (i=degree-1;i>=0;i--) {
     if (monomials[i] == NULL) {
       if (i == 0) {
-	temp = (node *) safeMalloc(sizeof(node));
+	temp = allocateNode();
 	temp->nodeType = MUL;
 	temp2 = makeVariable();
 	temp->child1 = temp2;
@@ -9044,10 +9043,10 @@ node *differentiatePolynomialHornerUnsafe(node *tree) {
       } else {
 	for (k=i-1;((monomials[k]==NULL) && (k > 0));k--);
 	e = (i - k) + 1;
-	temp = (node *) safeMalloc(sizeof(node));
+	temp = allocateNode();
 	temp->nodeType = MUL;
 	temp2 = makeVariable();
-	temp3 = (node *) safeMalloc(sizeof(node));
+	temp3 = allocateNode();
 	temp3->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*value,tools_precision);
@@ -9059,7 +9058,7 @@ node *differentiatePolynomialHornerUnsafe(node *tree) {
 	  }
 	}
 	temp3->value = value;
-	temp4 = (node *) safeMalloc(sizeof(node));
+	temp4 = allocateNode();
 	temp4->nodeType = POW;
 	temp4->child1 = temp2;
 	temp4->child2 = temp3;
@@ -9067,7 +9066,7 @@ node *differentiatePolynomialHornerUnsafe(node *tree) {
 	temp->child2 = copy;
 	copy = temp;
 	if (monomials[k] != NULL) {
-	  temp = (node *) safeMalloc(sizeof(node));
+	  temp = allocateNode();
 	  temp->nodeType = ADD;
 	  temp->child1 = copyTree(monomials[k]);
 	  temp->child2 = copy;
@@ -9076,13 +9075,13 @@ node *differentiatePolynomialHornerUnsafe(node *tree) {
 	i = k;
       }
     } else {
-      temp = (node *) safeMalloc(sizeof(node));
+      temp = allocateNode();
       temp->nodeType = MUL;
       temp2 = makeVariable();
       temp->child1 = temp2;
       temp->child2 = copy;
       copy = temp;
-      temp = (node *) safeMalloc(sizeof(node));
+      temp = allocateNode();
       temp->nodeType = ADD;
       temp->child1 = copyTree(monomials[i]);
       temp->child2 = copy;
@@ -9119,7 +9118,7 @@ node *differentiatePolynomialUnsafe(node *tree) {
   degree = getDegree(tree);
 
   if (degree == 0) {
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value,tools_precision);
@@ -9129,7 +9128,7 @@ node *differentiatePolynomialUnsafe(node *tree) {
     getCoefficients(&degree,&monomials,tree);
 
     if (monomials[degree] == NULL) {
-      copy = (node*) safeMalloc(sizeof(node));
+      copy = allocateNode();
       copy->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*value,tools_precision);
@@ -9141,7 +9140,7 @@ node *differentiatePolynomialUnsafe(node *tree) {
     if (degree >= 2) {
       if (degree > 2) {
 	temp = copyTree(monomials[degree]);
-	temp2 = (node*) safeMalloc(sizeof(node));
+	temp2 = allocateNode();
 	temp2->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*value,tools_precision);
@@ -9153,11 +9152,11 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	  }
 	}
 	temp2->value = value;
-	temp3 = (node*) safeMalloc(sizeof(node));
+	temp3 = allocateNode();
 	temp3->nodeType = MUL;
 	temp3->child1 = temp2;
 	temp3->child2 = temp;
-	temp2 = (node*) safeMalloc(sizeof(node));
+	temp2 = allocateNode();
 	temp2->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*value,tools_precision);
@@ -9169,18 +9168,18 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	}
 	temp2->value = value;
 	temp = makeVariable();
-	temp4 = (node*) safeMalloc(sizeof(node));
+	temp4 = allocateNode();
 	temp4->nodeType = POW;
 	temp4->child1 = temp;
 	temp4->child2 = temp2;
-	temp5 = (node*) safeMalloc(sizeof(node));
+	temp5 = allocateNode();
 	temp5->nodeType = MUL;
 	temp5->child1 = temp3;
 	temp5->child2 = temp4;
 	copy = temp5;
       } else {
 	temp = copyTree(monomials[degree]);
-	temp2 = (node*) safeMalloc(sizeof(node));
+	temp2 = allocateNode();
 	temp2->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*value,tools_precision);
@@ -9190,12 +9189,12 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	  printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the precision.\n");
 	}
 	temp2->value = value;
-	temp3 = (node*) safeMalloc(sizeof(node));
+	temp3 = allocateNode();
 	temp3->nodeType = MUL;
 	temp3->child1 = temp2;
 	temp3->child2 = temp;
 	temp = makeVariable();
-	temp4 = (node*) safeMalloc(sizeof(node));
+	temp4 = allocateNode();
 	temp4->nodeType = MUL;
 	temp4->child1 = temp3;
 	temp4->child2 = temp;
@@ -9205,7 +9204,7 @@ node *differentiatePolynomialUnsafe(node *tree) {
       for (i=degree-1;i>1;i--) {
 	if (monomials[i] != NULL) {
 	  temp = copyTree(monomials[i]);
-	  temp2 = (node*) safeMalloc(sizeof(node));
+	  temp2 = allocateNode();
 	  temp2->nodeType = CONSTANT;
 	  value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	  mpfr_init2(*value,tools_precision);
@@ -9215,11 +9214,11 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	    printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the precision.\n");
 	  }
 	  temp2->value = value;
-	  temp3 = (node*) safeMalloc(sizeof(node));
+	  temp3 = allocateNode();
 	  temp3->nodeType = MUL;
 	  temp3->child1 = temp2;
 	  temp3->child2 = temp;
-	  temp2 = (node*) safeMalloc(sizeof(node));
+	  temp2 = allocateNode();
 	  temp2->nodeType = CONSTANT;
 	  value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	  mpfr_init2(*value,tools_precision);
@@ -9231,16 +9230,16 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	  }
 	  temp2->value = value;
 	  temp = makeVariable();
-	  temp4 = (node*) safeMalloc(sizeof(node));
+	  temp4 = allocateNode();
 	  temp4->nodeType = POW;
 	  temp4->child1 = temp;
 	  temp4->child2 = temp2;
-	  temp5 = (node*) safeMalloc(sizeof(node));
+	  temp5 = allocateNode();
 	  temp5->nodeType = MUL;
 	  temp5->child1 = temp3;
 	  temp5->child2 = temp4;
 	  temp = copy;
-	  temp2 = (node*) safeMalloc(sizeof(node));
+	  temp2 = allocateNode();
 	  temp2->nodeType = ADD;
 	  temp2->child1 = temp5;
 	  temp2->child2 = temp;
@@ -9250,7 +9249,7 @@ node *differentiatePolynomialUnsafe(node *tree) {
 
       if (monomials[1] != NULL) {
 	temp = copyTree(monomials[1]);
-	temp2 = (node*) safeMalloc(sizeof(node));
+	temp2 = allocateNode();
 	temp2->nodeType = ADD;
 	temp2->child1 = temp;
 	temp2->child2 = copy;
@@ -9280,8 +9279,8 @@ node *differentiatePolynomialUnsafe(node *tree) {
 
 int getNumeratorDenominator(node **numerator, node **denominator, node *tree) {
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (polynomialGetDegreeAsInt(tree->polynomialRepresentation) != 0) {
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (polynomialGetDegreeAsInt(tree->cache->polynomialRepresentation) != 0) {
 	*numerator = copyTree(tree);
 	*denominator = NULL;
 	return 0;
@@ -9320,7 +9319,7 @@ node *makeBinomialCoefficient(unsigned int n, unsigned int k) {
     }
   }
   mpz_clear(coeffGMP);
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CONSTANT;
   res->value = coeffVal;
   return res;
@@ -9332,12 +9331,12 @@ node *makePowerOfConstant(node *constTree, int k) {
   if (k == 1) {
     return copyTree(constTree);
   }
-  temp = (node *) safeMalloc(sizeof(node));
+  temp = allocateNode();
   temp->nodeType = CONSTANT;
   temp->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
   mpfr_init2(*(temp->value),8 * sizeof(k) + 10);
   mpfr_set_si(*(temp->value),k,GMP_RNDN);
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = POW;
   res->child1 = copyTree(constTree);
   res->child2 = temp;
@@ -9491,19 +9490,19 @@ static inline node *substituteEnhancedInner(node* tree, node *t, int doNotEvalua
   if (maySimplify) {
     if ((tree->nodeType == MEMREF) &&
 	(t->nodeType == MEMREF)) {
-      if (tree->polynomialRepresentation == NULL) {
+      if (tree->cache->polynomialRepresentation == NULL) {
 	tryRepresentAsPolynomial(tree);
       }
-      if ((tree->polynomialRepresentation != NULL) &&
-	  (t->polynomialRepresentation == NULL)) {
+      if ((tree->cache->polynomialRepresentation != NULL) &&
+	  (t->cache->polynomialRepresentation == NULL)) {
 	tryRepresentAsPolynomial(t);
       }
-      if ((tree->polynomialRepresentation != NULL) &&
-	  (t->polynomialRepresentation != NULL)) {
+      if ((tree->cache->polynomialRepresentation != NULL) &&
+	  (t->cache->polynomialRepresentation != NULL)) {
 	res = addMemRefEvenOnNull(NULL);
 	if (res != NULL) {
-	  res->polynomialRepresentation = polynomialCompose(tree->polynomialRepresentation,
-							    t->polynomialRepresentation);
+	  res->cache->polynomialRepresentation = polynomialCompose(tree->cache->polynomialRepresentation,
+							    t->cache->polynomialRepresentation);
 	  return res;
 	}
       }
@@ -9553,26 +9552,26 @@ static inline int treeContainsHooksInner(node *tree, unsigned int call) {
 
   if (tree == NULL) return 0;
   if (tree->nodeType == MEMREF) {
-    if (tree->containsHooksIsCached &&
-	(tree->containsHooksCall == call)) {
-      return tree->containsHooksCacheResult;
+    if (tree->cache->containsHooksIsCached &&
+	(tree->cache->containsHooksCall == call)) {
+      return tree->cache->containsHooksCacheResult;
     }
     res = 0;
-    if (tree->evaluationHook != NULL) {
+    if (tree->cache->evaluationHook != NULL) {
       res = 1;
     } else {
       if ((tree->child1 == NULL) && 
-	  (tree->polynomialRepresentation != NULL)) {
+	  (tree->cache->polynomialRepresentation != NULL)) {
 	res = 0;
       } else {
 	res = treeContainsHooksInner(getMemRefChild(tree),call);
       }
     }
-    if (!(tree->containsHooksIsCached &&
-	  (tree->containsHooksCall == call))) {
-      tree->containsHooksCacheResult = res;
-      tree->containsHooksCall = call;
-      tree->containsHooksIsCached = 1;
+    if (!(tree->cache->containsHooksIsCached &&
+	  (tree->cache->containsHooksCall == call))) {
+      tree->cache->containsHooksCacheResult = res;
+      tree->cache->containsHooksCall = call;
+      tree->cache->containsHooksIsCached = 1;
     }
     return res;
   }
@@ -9709,11 +9708,11 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
   }
   
   if (tree->nodeType == MEMREF) {
-    if ((tree->substituteCacheY != NULL) &&
-	(tree->substituteCacheX != NULL) &&
-	(tree->substituteCacheX == t) &&
-	((!!tree->substituteCacheMaySimplify) == (!!maySimplify))) {
-      copy = addMemRef(copyTree(tree->substituteCacheY));
+    if ((tree->cache->substituteCacheY != NULL) &&
+	(tree->cache->substituteCacheX != NULL) &&
+	(tree->cache->substituteCacheX == t) &&
+	((!!tree->cache->substituteCacheMaySimplify) == (!!maySimplify))) {
+      copy = addMemRef(copyTree(tree->cache->substituteCacheY));
     } else {
       copy = addMemRef(substituteInner(getMemRefChild(tree), t, 1, maySimplify));
 
@@ -9724,31 +9723,31 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
 	  (tree != t)) {
 	if ((copy->nodeType == MEMREF) &&
 	    (t->nodeType == MEMREF)) {
-	  if (tree->substituteCacheY != NULL) {
-	    freeThing(tree->substituteCacheY);
-	    tree->substituteCacheY = NULL;
+	  if (tree->cache->substituteCacheY != NULL) {
+	    freeThing(tree->cache->substituteCacheY);
+	    tree->cache->substituteCacheY = NULL;
 	  }
-	  if (tree->substituteCacheX != NULL) {
-	    freeThing(tree->substituteCacheX);
-	    tree->substituteCacheX = NULL;
+	  if (tree->cache->substituteCacheX != NULL) {
+	    freeThing(tree->cache->substituteCacheX);
+	    tree->cache->substituteCacheX = NULL;
 	  }
-	  tree->substituteCacheX = addMemRef(copyTree(t));
-	  tree->substituteCacheY = addMemRef(copyTree(copy));
-	  tree->substituteCacheMaySimplify = !!maySimplify;
+	  tree->cache->substituteCacheX = addMemRef(copyTree(t));
+	  tree->cache->substituteCacheY = addMemRef(copyTree(copy));
+	  tree->cache->substituteCacheMaySimplify = !!maySimplify;
 	}
       }
       
-      if ((copy->nodeType == MEMREF) && (tree->evaluationHook != NULL)) {
-	addEvaluationHookFromComposition(&(copy->evaluationHook), tree->evaluationHook, t);
+      if ((copy->nodeType == MEMREF) && (tree->cache->evaluationHook != NULL)) {
+	addEvaluationHookFromComposition(&(copy->cache->evaluationHook), tree->cache->evaluationHook, t);
 	
-	if (((copy->derivCache == NULL) && 
-	     ((tree->derivCache != NULL) &&
-	      ((tree->derivCache->nodeType == MEMREF) &&
-	       (treeContainsHooks(tree->derivCache))))) && 
+	if (((copy->cache->derivCache == NULL) && 
+	     ((tree->cache->derivCache != NULL) &&
+	      ((tree->cache->derivCache->nodeType == MEMREF) &&
+	       (treeContainsHooks(tree->cache->derivCache))))) && 
 	    (!isConstant(copy))) {
-	  tempDerivCache = addMemRef(makeMul(addMemRef(substituteInner(tree->derivCache, t, 1, maySimplify)),
+	  tempDerivCache = addMemRef(makeMul(addMemRef(substituteInner(tree->cache->derivCache, t, 1, maySimplify)),
 					     addMemRef(differentiate(t))));
-	  copy->derivCache = simplifyTreeErrorfree(tempDerivCache);
+	  copy->cache->derivCache = simplifyTreeErrorfree(tempDerivCache);
 	  free_memory(tempDerivCache);
 	}
       }
@@ -9775,7 +9774,7 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
     copy = copyTree(t);
     break;
   case CONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(temp,mpfr_get_prec(*(tree->value)));
@@ -9786,67 +9785,67 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
     copy->value = value;
     break;
   case ADD:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = ADD;
     copy->child1 = substituteEnhanced(tree->child1,t,doNotEvaluate,maySimplify);
     copy->child2 = substituteEnhanced(tree->child2,t,doNotEvaluate,maySimplify);
     break;
   case SUB:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = SUB;
     copy->child1 = substituteEnhanced(tree->child1,t,doNotEvaluate,maySimplify);
     copy->child2 = substituteEnhanced(tree->child2,t,doNotEvaluate,maySimplify);
     break;
   case MUL:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = MUL;
     copy->child1 = substituteEnhanced(tree->child1,t,doNotEvaluate,maySimplify);
     copy->child2 = substituteEnhanced(tree->child2,t,doNotEvaluate,maySimplify);
     break;
   case DIV:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = DIV;
     copy->child1 = substituteEnhanced(tree->child1,t,doNotEvaluate,maySimplify);
     copy->child2 = substituteEnhanced(tree->child2,t,doNotEvaluate,maySimplify);
     break;
   case UNARY_BASE_FUNC:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = UNARY_BASE_FUNC;
     copy->baseFun = tree->baseFun;
     copy->child1 = substituteEnhanced(tree->child1,t,doNotEvaluate,maySimplify);
 
     break;
   case NEG:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = NEG;
     copy->child1 = substituteEnhanced(tree->child1,t,doNotEvaluate,maySimplify);
     break;
   case POW:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = POW;
     copy->child1 = substituteEnhanced(tree->child1,t,doNotEvaluate,maySimplify);
     copy->child2 = substituteEnhanced(tree->child2,t,doNotEvaluate,maySimplify);
     break;
   case LIBRARYFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYFUNCTION;
     copy->libFun = tree->libFun;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = substituteEnhanced(tree->child1,t,doNotEvaluate,maySimplify);
     break;
   case PROCEDUREFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PROCEDUREFUNCTION;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = substituteEnhanced(tree->child1,t,doNotEvaluate,maySimplify);
     copy->child2 = copyThing(tree->child2);
     break;
   case PI_CONST:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PI_CONST;
     break;
   case LIBRARYCONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYCONSTANT;
     copy->libFun = tree->libFun;
     break;
@@ -10209,10 +10208,10 @@ node *makePolynomialConstantExpressions(node **coeffs, int deg) {
   if (res != NULL) {
     degU = deg;
     if (polynomialFromConstantExpressionCoefficients(&p, coeffs, degU)) {
-      res->polynomialRepresentation = p;
+      res->cache->polynomialRepresentation = p;
       return res;
     } else {
-      res->polynomialRepresentation = polynomialFromIntConstant(1);
+      res->cache->polynomialRepresentation = polynomialFromIntConstant(1);
       free_memory(res);
     }
   }
@@ -10234,7 +10233,7 @@ node *makePolynomialConstantExpressions(node **coeffs, int deg) {
         ((accessThruMemRef(coeffs[i])->nodeType == CONSTANT) &&
          (mpfr_zero_p(*(accessThruMemRef(coeffs[i])->value))))) {
       if (i == 0) {
-	temp = (node *) safeMalloc(sizeof(node));
+	temp = allocateNode();
 	temp->nodeType = MUL;
 	temp2 = makeVariable();
 	temp->child1 = temp2;
@@ -10245,10 +10244,10 @@ node *makePolynomialConstantExpressions(node **coeffs, int deg) {
                      ((accessThruMemRef(coeffs[k])->nodeType == CONSTANT) &&
                       (mpfr_zero_p(*(accessThruMemRef(coeffs[k])->value))))) && (k > 0));k--);
 	e = (i - k) + 1;
-	temp = (node *) safeMalloc(sizeof(node));
+	temp = allocateNode();
 	temp->nodeType = MUL;
 	temp2 = makeVariable();
-	temp3 = (node *) safeMalloc(sizeof(node));
+	temp3 = allocateNode();
 	temp3->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*value,(mp_prec_t) ((mp_prec_t) tools_precision > (mp_prec_t) (8 * sizeof(e) + 10) ? (mp_prec_t) tools_precision : (mp_prec_t) (8 * sizeof(e) + 10)));
@@ -10260,7 +10259,7 @@ node *makePolynomialConstantExpressions(node **coeffs, int deg) {
 	  }
 	}
 	temp3->value = value;
-	temp4 = (node *) safeMalloc(sizeof(node));
+	temp4 = allocateNode();
 	temp4->nodeType = POW;
 	temp4->child1 = temp2;
 	temp4->child2 = temp3;
@@ -10270,7 +10269,7 @@ node *makePolynomialConstantExpressions(node **coeffs, int deg) {
 	if (!((coeffs[k] == NULL) ||
               ((accessThruMemRef(coeffs[k])->nodeType == CONSTANT) &&
                (mpfr_zero_p(*(accessThruMemRef(coeffs[k])->value)))))) {
-	  temp = (node *) safeMalloc(sizeof(node));
+	  temp = allocateNode();
 	  temp->nodeType = ADD;
 	  temp->child1 = copyTree(coeffs[k]);
 	  temp->child2 = copy;
@@ -10279,13 +10278,13 @@ node *makePolynomialConstantExpressions(node **coeffs, int deg) {
 	i = k;
       }
     } else {
-      temp = (node *) safeMalloc(sizeof(node));
+      temp = allocateNode();
       temp->nodeType = MUL;
       temp2 = makeVariable();
       temp->child1 = temp2;
       temp->child2 = copy;
       copy = temp;
-      temp = (node *) safeMalloc(sizeof(node));
+      temp = allocateNode();
       temp->nodeType = ADD;
       temp->child1 = copyTree(coeffs[i]);
       temp->child2 = copy;
@@ -10341,14 +10340,14 @@ int treeSize(node *tree) {
   if (tree == NULL) return 0;
   switch (tree->nodeType) {
   case MEMREF:
-    if (tree->treeSizeCacheFilled) {
-      return tree->treeSizeCache;
+    if (tree->cache->treeSizeCacheFilled) {
+      return tree->cache->treeSizeCache;
     }
     
     size = treeSize(getMemRefChild(tree));
 
-    tree->treeSizeCache = size;
-    tree->treeSizeCacheFilled = 1;
+    tree->cache->treeSizeCache = size;
+    tree->cache->treeSizeCacheFilled = 1;
     
     return size;
     break;
@@ -10725,16 +10724,16 @@ node *getIthCoefficient(node *poly, int i) {
   int degree, k;
 
   if (poly->nodeType == MEMREF) {
-    if (poly->polynomialRepresentation == NULL) {
+    if (poly->cache->polynomialRepresentation == NULL) {
       tryRepresentAsPolynomial(poly);
     }
-    if (poly->polynomialRepresentation != NULL) {
-      return polynomialGetIthCoefficientIntIndex(poly->polynomialRepresentation, i);
+    if (poly->cache->polynomialRepresentation != NULL) {
+      return polynomialGetIthCoefficientIntIndex(poly->cache->polynomialRepresentation, i);
     }
   }
 
   if ((!isPolynomial(poly)) || (i < 0)) {
-    tempNode = (node *) safeMalloc(sizeof(node));
+    tempNode = allocateNode();
     tempNode->nodeType = CONSTANT;
     tempNode->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*(tempNode->value),10);
@@ -10750,7 +10749,7 @@ node *getIthCoefficient(node *poly, int i) {
   getCoefficients(&degree, &coefficients, poly);
 
   if ((i > degree) || (coefficients[i] == NULL)) {
-    tempNode = (node *) safeMalloc(sizeof(node));
+    tempNode = allocateNode();
     tempNode->nodeType = CONSTANT;
     tempNode->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*(tempNode->value),10);
@@ -10775,7 +10774,7 @@ node *getSubpolynomial(node *poly, chain *monomials, int fillDegrees, mp_prec_t 
   int degree, k, currDeg, maxDegree;
   chain *curr;
 
-  tempNode = (node *) safeMalloc(sizeof(node));
+  tempNode = allocateNode();
   tempNode->nodeType = CONSTANT;
   tempNode->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
   mpfr_init2(*(tempNode->value),prec);
@@ -10795,9 +10794,9 @@ node *getSubpolynomial(node *poly, chain *monomials, int fillDegrees, mp_prec_t 
     currDeg = *((int *) (curr->value));
     if (currDeg > maxDegree) maxDegree = currDeg;
     if ((currDeg >= 0) && (currDeg <= degree) && (coefficients[currDeg] != NULL)) {
-      tempNode2 = (node *) safeMalloc(sizeof(node));
+      tempNode2 = allocateNode();
       tempNode2->nodeType = POW;
-      tempNode3 = (node *) safeMalloc(sizeof(node));
+      tempNode3 = allocateNode();
       tempNode3->nodeType = CONSTANT;
       tempNode3->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*(tempNode3->value),prec);
@@ -10807,11 +10806,11 @@ node *getSubpolynomial(node *poly, chain *monomials, int fillDegrees, mp_prec_t 
       tempNode2->child2 = tempNode3;
       tempNode3 = makeVariable();
       tempNode2->child1 = tempNode3;
-      tempNode3 = (node *) safeMalloc(sizeof(node));
+      tempNode3 = allocateNode();
       tempNode3->nodeType = MUL;
       tempNode3->child2 = tempNode2;
       tempNode3->child1 = copyTree(coefficients[currDeg]);
-      tempNode2 = (node *) safeMalloc(sizeof(node));
+      tempNode2 = allocateNode();
       tempNode2->nodeType = ADD;
       tempNode2->child2 = tempNode3;
       tempNode2->child1 = tempNode;
@@ -10823,9 +10822,9 @@ node *getSubpolynomial(node *poly, chain *monomials, int fillDegrees, mp_prec_t 
   if (fillDegrees) {
     for (k=maxDegree+1;k<=degree;k++) {
       if (coefficients[k] != NULL) {
-	tempNode2 = (node *) safeMalloc(sizeof(node));
+	tempNode2 = allocateNode();
 	tempNode2->nodeType = POW;
-	tempNode3 = (node *) safeMalloc(sizeof(node));
+	tempNode3 = allocateNode();
 	tempNode3->nodeType = CONSTANT;
 	tempNode3->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
 	mpfr_init2(*(tempNode3->value),prec);
@@ -10835,11 +10834,11 @@ node *getSubpolynomial(node *poly, chain *monomials, int fillDegrees, mp_prec_t 
 	tempNode2->child2 = tempNode3;
 	tempNode3 = makeVariable();
 	tempNode2->child1 = tempNode3;
-	tempNode3 = (node *) safeMalloc(sizeof(node));
+	tempNode3 = allocateNode();
 	tempNode3->nodeType = MUL;
 	tempNode3->child2 = tempNode2;
 	tempNode3->child1 = copyTree(coefficients[k]);
-	tempNode2 = (node *) safeMalloc(sizeof(node));
+	tempNode2 = allocateNode();
 	tempNode2->nodeType = ADD;
 	tempNode2->child2 = tempNode3;
 	tempNode2->child1 = tempNode;
@@ -10869,7 +10868,7 @@ node *makeCanonicalPolyUnsafe(node *poly, mp_prec_t prec) {
 
   getCoefficients(&degree, &coefficients, poly);
 
-  tempNode = (node *) safeMalloc(sizeof(node));
+  tempNode = allocateNode();
   tempNode->nodeType = CONSTANT;
   tempNode->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
   mpfr_init2(*(tempNode->value),prec);
@@ -10877,7 +10876,7 @@ node *makeCanonicalPolyUnsafe(node *poly, mp_prec_t prec) {
   for (k=0;k<=degree;k++) {
     if (coefficients[k] != NULL) {
       if (k == 0) {
-	tempNode2 = (node *) safeMalloc(sizeof(node));
+	tempNode2 = allocateNode();
         tempNode2->nodeType = ADD;
         tempNode2->child2 = coefficients[k];
         tempNode2->child1 = tempNode;
@@ -10885,19 +10884,19 @@ node *makeCanonicalPolyUnsafe(node *poly, mp_prec_t prec) {
       } else {
 	if (k == 1) {
 	  tempNode3 = makeVariable();
-	  tempNode2 = (node *) safeMalloc(sizeof(node));
+	  tempNode2 = allocateNode();
 	  tempNode2->nodeType = MUL;
 	  tempNode2->child2 = tempNode3;
 	  tempNode2->child1 = coefficients[k];
-	  tempNode3 = (node *) safeMalloc(sizeof(node));
+	  tempNode3 = allocateNode();
 	  tempNode3->nodeType = ADD;
 	  tempNode3->child2 = tempNode2;
 	  tempNode3->child1 = tempNode;
 	  tempNode = tempNode3;
 	} else {
-	  tempNode2 = (node *) safeMalloc(sizeof(node));
+	  tempNode2 = allocateNode();
 	  tempNode2->nodeType = POW;
-	  tempNode3 = (node *) safeMalloc(sizeof(node));
+	  tempNode3 = allocateNode();
 	  tempNode3->nodeType = CONSTANT;
 	  tempNode3->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
 	  mpfr_init2(*(tempNode3->value),prec);
@@ -10907,11 +10906,11 @@ node *makeCanonicalPolyUnsafe(node *poly, mp_prec_t prec) {
 	  tempNode2->child2 = tempNode3;
 	  tempNode3 = makeVariable();
 	  tempNode2->child1 = tempNode3;
-	  tempNode3 = (node *) safeMalloc(sizeof(node));
+	  tempNode3 = allocateNode();
 	  tempNode3->nodeType = MUL;
 	  tempNode3->child2 = tempNode2;
 	  tempNode3->child1 = coefficients[k];
-	  tempNode2 = (node *) safeMalloc(sizeof(node));
+	  tempNode2 = allocateNode();
 	  tempNode2->nodeType = ADD;
 	  tempNode2->child2 = tempNode3;
 	  tempNode2->child1 = tempNode;
@@ -10951,8 +10950,8 @@ int isCanonicalUnsafe(node *tree) {
   int deg1, deg2;
 
   if (tree->nodeType == MEMREF) {
-    if (((tree->child1 == NULL) || (tree->memRefChildFromPolynomial)) && (tree->polynomialRepresentation != NULL)) {
-      return polynomialIsCanonicalized(tree->polynomialRepresentation);
+    if (((tree->child1 == NULL) || (tree->cache->memRefChildFromPolynomial)) && (tree->cache->polynomialRepresentation != NULL)) {
+      return polynomialIsCanonicalized(tree->cache->polynomialRepresentation);
     }
     return isCanonicalUnsafe(getMemRefChild(tree));
   }
@@ -10985,17 +10984,17 @@ node *makeCanonical(node *tree, mp_prec_t prec) {
   polynomial_t p;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->polynomialRepresentation != NULL) {
-      if (polynomialIsCanonicalized(tree->polynomialRepresentation)) return copyTree(tree);
+    if (tree->cache->polynomialRepresentation != NULL) {
+      if (polynomialIsCanonicalized(tree->cache->polynomialRepresentation)) return copyTree(tree);
       if (tree->child1 == NULL) {
-	p = polynomialCanonicalize(tree->polynomialRepresentation);
-	polynomialFree(tree->polynomialRepresentation);
-	tree->polynomialRepresentation = p;
+	p = polynomialCanonicalize(tree->cache->polynomialRepresentation);
+	polynomialFree(tree->cache->polynomialRepresentation);
+	tree->cache->polynomialRepresentation = p;
 	return copyTree(tree);
       }
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
-	res->polynomialRepresentation = polynomialCanonicalize(tree->polynomialRepresentation);
+	res->cache->polynomialRepresentation = polynomialCanonicalize(tree->cache->polynomialRepresentation);
 	copyTreeAnnotationsNoSimplifications(res, tree);
 	return res;
       }
@@ -11017,7 +11016,7 @@ node *makeCanonical(node *tree, mp_prec_t prec) {
     copy = makeVariable();
     break;
   case CONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(temp,tools_precision);
@@ -11028,66 +11027,66 @@ node *makeCanonical(node *tree, mp_prec_t prec) {
     copy->value = value;
     break;
   case ADD:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = ADD;
     copy->child1 = makeCanonical(tree->child1,prec);
     copy->child2 = makeCanonical(tree->child2,prec);
     break;
   case SUB:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = SUB;
     copy->child1 = makeCanonical(tree->child1,prec);
     copy->child2 = makeCanonical(tree->child2,prec);
     break;
   case MUL:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = MUL;
     copy->child1 = makeCanonical(tree->child1,prec);
     copy->child2 = makeCanonical(tree->child2,prec);
     break;
   case DIV:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = DIV;
     copy->child1 = makeCanonical(tree->child1,prec);
     copy->child2 = makeCanonical(tree->child2,prec);
     break;
   case NEG:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = NEG;
     copy->child1 = makeCanonical(tree->child1,prec);
     break;
   case UNARY_BASE_FUNC:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = UNARY_BASE_FUNC;
     copy->baseFun = tree->baseFun;
     copy->child1 = makeCanonical(tree->child1,prec);
     break;
   case POW:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = POW;
     copy->child1 = makeCanonical(tree->child1,prec);
     copy->child2 = makeCanonical(tree->child2,prec);
     break;
   case LIBRARYFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYFUNCTION;
     copy->libFun = tree->libFun;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = makeCanonical(tree->child1,prec);
     break;
   case PROCEDUREFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PROCEDUREFUNCTION;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = makeCanonical(tree->child1,prec);
     copy->child2 = copyThing(tree->child2);
     break;
   case PI_CONST:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PI_CONST;
     break;
   case LIBRARYCONSTANT:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYCONSTANT;
     copy->libFun = tree->libFun;
     break;
@@ -11103,7 +11102,7 @@ node *makeCanonical(node *tree, mp_prec_t prec) {
 static inline node *__makeVariable() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = VARIABLE;
 
   return addMemRef(res);
@@ -11138,7 +11137,7 @@ node *makeVariable() {
 node *makeConstantDouble(double d) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CONSTANT;
   res->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
   mpfr_init2(*(res->value),53);
@@ -11150,7 +11149,7 @@ node *makeConstantDouble(double d) {
 node *makeConstantInt(int a) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CONSTANT;
   res->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
   mpfr_init2(*(res->value),sizeof(int)*8);
@@ -11162,7 +11161,7 @@ node *makeConstantInt(int a) {
 node *makeConstantUnsignedInt(unsigned int a) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CONSTANT;
   res->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
   mpfr_init2(*(res->value),sizeof(unsigned int)*8);
@@ -11175,7 +11174,7 @@ node *makeConstantMpz(mpz_t x) {
   node *res;
   mp_prec_t prec;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CONSTANT;
   if (mpz_sgn(x) == 0) {
     prec = 12;
@@ -11193,7 +11192,7 @@ node *makeConstantMpz(mpz_t x) {
 node *makeConstant(mpfr_t x) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = CONSTANT;
   res->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
   mpfr_init2(*(res->value),mpfr_get_prec(x));
@@ -11205,7 +11204,7 @@ node *makeConstant(mpfr_t x) {
 node *makeBinary(node *op1, node *op2, int opType) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = opType;
   res->child1 = op1;
   res->child2 = op2;
@@ -11216,7 +11215,7 @@ node *makeBinary(node *op1, node *op2, int opType) {
 node *makeUnary(node *op1, baseFunction *f) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = UNARY_BASE_FUNC;
   res->baseFun = f;
   res->child1 = op1;
@@ -11257,7 +11256,7 @@ node *makePow(node *op1, node *op2) {
 node *makePi() {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = PI_CONST;
 
   return res;

@@ -1522,10 +1522,10 @@ node *rationalApprox(mpfr_t x, int n) {
   mpfr_init2(*denominator,mp_bits_per_limb*mpz_size(u));
   mpfr_set_z(*denominator,u,GMP_RNDN);
 
-  tree = safeMalloc(sizeof(node));
+  tree = allocateNode();
   tree->nodeType = DIV;
-  num = safeMalloc(sizeof(node));
-  denom = safeMalloc(sizeof(node));
+  num = allocateNode();
+  denom = allocateNode();
   num->nodeType = CONSTANT;
   denom->nodeType = CONSTANT;
   num->value = numerator;

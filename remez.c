@@ -120,8 +120,8 @@ void system_solve(mpfr_t *res, mpfr_t *M, mpfr_t *b, int n, mp_prec_t prec) {
   int i0, j0, i, j, k;
   int *var;
   mpfr_t max,lambda;
-  int *order_i = safeMalloc(n*sizeof(int));
-  int *order_j = safeMalloc(n*sizeof(int));
+  int *order_i = safeCalloc(n,sizeof(int));
+  int *order_j = safeCalloc(n,sizeof(int));
 
   mpfr_init2(max, 53);
   mpfr_init2(lambda, prec);
@@ -597,12 +597,12 @@ void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, 
     if(x0!=NULL) mpfr_set(x,*x0,GMP_RNDN);
     else { mpfr_add(x, u, v, GMP_RNDU); mpfr_div_2ui(x, x, 1, GMP_RNDN); }
 
-    iterator = safeMalloc(sizeof(node));
+    iterator = allocateNode();
     iterator->nodeType = SUB;
     temp = makeVariable();
     iterator->child1 = addMemRef(temp);
 
-    temp = safeMalloc(sizeof(node));
+    temp = allocateNode();
     temp->nodeType = DIV;
     temp->child1 = copyTree(f);
     temp->child2 = copyTree(f_diff);
@@ -869,7 +869,7 @@ void single_step_remez(mpfr_t newx, mpfr_t err_newx, mpfr_t *x,
 	}
       }
       if((test==0) || (r==0) || (!mpfr_number_p(var2))) {
-	temp_tree = safeMalloc(sizeof(node));
+	temp_tree = allocateNode();
 	temp_tree->nodeType = MUL;
 	temp_tree->child1 = copyTree(monomials_tree[j-1]);
 	temp_tree->child2 = copyTree(w);
@@ -902,7 +902,7 @@ void single_step_remez(mpfr_t newx, mpfr_t err_newx, mpfr_t *x,
       }
     }
     if((test==0) || (r==0) || (!mpfr_number_p(var2))) {
-      temp_tree = safeMalloc(sizeof(node));
+      temp_tree = allocateNode();
       temp_tree->nodeType = MUL;
       temp_tree->child1 = copyTree(monomials_tree[j-1]);
       temp_tree->child2 = copyTree(w);
@@ -1237,9 +1237,9 @@ int qualityOfError(mpfr_t computedQuality, mpfr_t infinityNorm, mpfr_t *x,
 
   /* Construction of the trees corresponding to (poly*w-f)' and (poly*w-f)'' */
   printMessage(8,SOLLYA_MSG_REMEZ_CONSTRUCTING_THE_ERROR_TREE,"Constructing the error tree...\n");
-  error = safeMalloc(sizeof(node));
+  error = allocateNode();
   error->nodeType = SUB;
-  temp1 = safeMalloc(sizeof(node));
+  temp1 = allocateNode();
   temp1->nodeType = MUL;
   temp1->child1 = copyTree(poly);
   temp1->child2 = copyTree(w);
@@ -1775,7 +1775,7 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
 	  }
 	  if((test==0) || (r==0) || (!mpfr_number_p(var2))) {
 	    printMessage(2,SOLLYA_MSG_REMEZ_COMPUTAT_OF_MATRIX_ENTRY_USES_SLOWER_ALGO,"Information: the construction of M[%d,%d] uses a slower algorithm\n",i,j);
-	    temp_tree = safeMalloc(sizeof(node));
+	    temp_tree = allocateNode();
 	    temp_tree->nodeType = MUL;
 	    temp_tree->child1 = copyTree(monomials_tree[j-1]);
 	    temp_tree->child2 = copyTree(w);
@@ -2204,7 +2204,7 @@ mpfr_t *remezMatrix(node *w, mpfr_t *x, node **monomials_tree, int n, mp_prec_t 
       }
       if((test==0) || (r==0) || (!mpfr_number_p(var2))) {
 	printMessage(2,SOLLYA_MSG_REMEZ_COMPUTAT_OF_MATRIX_ENTRY_USES_SLOWER_ALGO,"Information: the construction of M[%d,%d] uses a slower algorithm\n",i,j);
-	temp_tree = safeMalloc(sizeof(node));
+	temp_tree = allocateNode();
 	temp_tree->nodeType = MUL;
 	temp_tree->child1 = copyTree(monomials_tree[j-1]);
 	temp_tree->child2 = copyTree(w);

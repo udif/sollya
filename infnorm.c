@@ -407,27 +407,27 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
       if (!(sollya_mpfi_has_nan(result) || sollya_mpfi_has_infinity(result))) return NULL;
     }
 
-    if ((tree->evalCacheX != NULL) &&
-	(tree->evalCacheY != NULL) &&
-	(tree->evalCachePrec >= prec) &&
-	(sollya_mpfi_get_prec(*(tree->evalCacheY)) >= sollya_mpfi_get_prec(result)) && 
-	(sollya_mpfi_equal_p(*(tree->evalCacheX), x))) {
-      sollya_mpfi_set(result, *(tree->evalCacheY));
+    if ((tree->cache->evalCacheX != NULL) &&
+	(tree->cache->evalCacheY != NULL) &&
+	(tree->cache->evalCachePrec >= prec) &&
+	(sollya_mpfi_get_prec(*(tree->cache->evalCacheY)) >= sollya_mpfi_get_prec(result)) && 
+	(sollya_mpfi_equal_p(*(tree->cache->evalCacheX), x))) {
+      sollya_mpfi_set(result, *(tree->cache->evalCacheY));
       if (!(sollya_mpfi_has_nan(result) || sollya_mpfi_has_infinity(result))) return NULL;
     }
 
-    if (evaluateWithEvaluationHook(result, x, prec, 1, tree->evaluationHook)) {
+    if (evaluateWithEvaluationHook(result, x, prec, 1, tree->cache->evaluationHook)) {
       excludes = NULL;
     } else {
-      if ((!noLazyHooks) && (evaluateWithEvaluationHook(result, x, prec, 0, tree->evaluationHook))) {
+      if ((!noLazyHooks) && (evaluateWithEvaluationHook(result, x, prec, 0, tree->cache->evaluationHook))) {
 	excludes = NULL;
 	if (lazyHookUsed != NULL) {
 	  *lazyHookUsed |= 1;
 	  *lazyHookUsed = !!*lazyHookUsed;
 	}
       } else {
-	if (tree->polynomialRepresentation != NULL) {
-	  polynomialEvalMpfi(result, tree->polynomialRepresentation, x);
+	if (tree->cache->polynomialRepresentation != NULL) {
+	  polynomialEvalMpfi(result, tree->cache->polynomialRepresentation, x);
 	  excludes = NULL;
 	} else {
 	  excludes = evaluateIRec(result, getMemRefChild(tree), x, prec, simplifiesA, simplifiesB, hopitalPoint, theo, noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
@@ -436,20 +436,20 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
     }
 
     if ((excludes == NULL) && (!(sollya_mpfi_has_nan(result) || sollya_mpfi_has_infinity(result)))) {
-      if (tree->evalCacheX == NULL) {
-	tree->evalCacheX = (sollya_mpfi_t *) safeMalloc(sizeof(sollya_mpfi_t));
-	tree->evalCacheY = (sollya_mpfi_t *) safeMalloc(sizeof(sollya_mpfi_t));
-	sollya_mpfi_init2(*(tree->evalCacheX),sollya_mpfi_get_prec(x));
-	sollya_mpfi_init2(*(tree->evalCacheY),sollya_mpfi_get_prec(result));
-	sollya_mpfi_set(*(tree->evalCacheX), x);
-	sollya_mpfi_set(*(tree->evalCacheY), result);
-	tree->evalCachePrec = prec;
+      if (tree->cache->evalCacheX == NULL) {
+	tree->cache->evalCacheX = (sollya_mpfi_t *) safeMalloc(sizeof(sollya_mpfi_t));
+	tree->cache->evalCacheY = (sollya_mpfi_t *) safeMalloc(sizeof(sollya_mpfi_t));
+	sollya_mpfi_init2(*(tree->cache->evalCacheX),sollya_mpfi_get_prec(x));
+	sollya_mpfi_init2(*(tree->cache->evalCacheY),sollya_mpfi_get_prec(result));
+	sollya_mpfi_set(*(tree->cache->evalCacheX), x);
+	sollya_mpfi_set(*(tree->cache->evalCacheY), result);
+	tree->cache->evalCachePrec = prec;
       } else {
-	sollya_mpfi_set_prec(*(tree->evalCacheX),sollya_mpfi_get_prec(x));
-	sollya_mpfi_set_prec(*(tree->evalCacheY),sollya_mpfi_get_prec(result));
-	sollya_mpfi_set(*(tree->evalCacheX), x);
-	sollya_mpfi_set(*(tree->evalCacheY), result);
-	tree->evalCachePrec = prec;
+	sollya_mpfi_set_prec(*(tree->cache->evalCacheX),sollya_mpfi_get_prec(x));
+	sollya_mpfi_set_prec(*(tree->cache->evalCacheY),sollya_mpfi_get_prec(result));
+	sollya_mpfi_set(*(tree->cache->evalCacheX), x);
+	sollya_mpfi_set(*(tree->cache->evalCacheY), result);
+	tree->cache->evalCachePrec = prec;
       }
 
       if (tree->arguments != NULL) {
@@ -532,31 +532,31 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
     case DIV:
       if ((tree->child1->nodeType == MEMREF) &&
 	  (tree->child2->nodeType == MEMREF)) {
-	if ((tree->child1->evalCacheX != NULL) &&
-	    (tree->child1->evalCacheY != NULL) &&
-	    (tree->child2->evalCacheX != NULL) &&
-	    (tree->child2->evalCacheY != NULL)) {
-	  if (sollya_mpfi_equal_p(*(tree->child1->evalCacheX), x) && 
-	      sollya_mpfi_equal_p(*(tree->child2->evalCacheX), x)) {
+	if ((tree->child1->cache->evalCacheX != NULL) &&
+	    (tree->child1->cache->evalCacheY != NULL) &&
+	    (tree->child2->cache->evalCacheX != NULL) &&
+	    (tree->child2->cache->evalCacheY != NULL)) {
+	  if (sollya_mpfi_equal_p(*(tree->child1->cache->evalCacheX), x) && 
+	      sollya_mpfi_equal_p(*(tree->child2->cache->evalCacheX), x)) {
 	    switch (tree->nodeType) {
 	    case MUL:
-	      if ((sollya_mpfi_is_zero(*(tree->child1->evalCacheY)) ||
-		   sollya_mpfi_is_zero(*(tree->child2->evalCacheY))) && 
-		  (!(sollya_mpfi_has_infinity(*(tree->child1->evalCacheY)) ||
-		     sollya_mpfi_has_infinity(*(tree->child2->evalCacheY)) ||
-		     sollya_mpfi_has_nan(*(tree->child1->evalCacheY)) ||
-		     sollya_mpfi_has_nan(*(tree->child2->evalCacheY))))) {
+	      if ((sollya_mpfi_is_zero(*(tree->child1->cache->evalCacheY)) ||
+		   sollya_mpfi_is_zero(*(tree->child2->cache->evalCacheY))) && 
+		  (!(sollya_mpfi_has_infinity(*(tree->child1->cache->evalCacheY)) ||
+		     sollya_mpfi_has_infinity(*(tree->child2->cache->evalCacheY)) ||
+		     sollya_mpfi_has_nan(*(tree->child1->cache->evalCacheY)) ||
+		     sollya_mpfi_has_nan(*(tree->child2->cache->evalCacheY))))) {
 		sollya_mpfi_set_si(result, 0);
 		return NULL;	
 	      }
 	      break;
 	    case DIV:
-	      if ((sollya_mpfi_is_zero(*(tree->child1->evalCacheY)) &&
-		   (!sollya_mpfi_has_zero(*(tree->child2->evalCacheY)))) && 
-		  (!(sollya_mpfi_has_infinity(*(tree->child1->evalCacheY)) ||
-		     sollya_mpfi_has_infinity(*(tree->child2->evalCacheY)) ||
-		     sollya_mpfi_has_nan(*(tree->child1->evalCacheY)) ||
-		     sollya_mpfi_has_nan(*(tree->child2->evalCacheY))))) {
+	      if ((sollya_mpfi_is_zero(*(tree->child1->cache->evalCacheY)) &&
+		   (!sollya_mpfi_has_zero(*(tree->child2->cache->evalCacheY)))) && 
+		  (!(sollya_mpfi_has_infinity(*(tree->child1->cache->evalCacheY)) ||
+		     sollya_mpfi_has_infinity(*(tree->child2->cache->evalCacheY)) ||
+		     sollya_mpfi_has_nan(*(tree->child1->cache->evalCacheY)) ||
+		     sollya_mpfi_has_nan(*(tree->child2->cache->evalCacheY))))) {
 		sollya_mpfi_set_si(result, 0);
 		return NULL;	
 	      }
@@ -1237,7 +1237,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 	      printMessage(12,SOLLYA_MSG_DIFFERENTIATING_FOR_HOPITALS_RULE,"Information: Differentiating while evaluating for Hopital's rule.\n");
 	      derivNumerator = differentiate(tree->child1);
 
-	      tempNode = (node *) safeMalloc(sizeof(node));
+	      tempNode = allocateNode();
 	      tempNode->nodeType = DIV;
 	      tempNode->child1 = derivNumerator;
 	      tempNode->child2 = copyTree(derivDenominator);
@@ -1325,7 +1325,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 
 		if (mpfr_zero_p(al) && mpfr_zero_p(ar) && mpfr_zero_p(bl) && mpfr_zero_p(br)) {
 
-		  tempNode = (node *) safeMalloc(sizeof(node));
+		  tempNode = allocateNode();
 		  tempNode->nodeType = DIV;
 		  tempNode->child1 = derivNumerator;
 		  tempNode->child2 = copyTree(derivDenominator);
@@ -1719,14 +1719,14 @@ static inline chain* evaluateITaylorWrapped(sollya_mpfi_t result, node *func, no
   }
   
   if ((func->nodeType == MEMREF) &&
-      (func->evaluationHook != NULL) &&
-      evaluateWithEvaluationHook(result, x, prec, 1, func->evaluationHook)) {
+      (func->cache->evaluationHook != NULL) &&
+      evaluateWithEvaluationHook(result, x, prec, 1, func->cache->evaluationHook)) {
     excludes = NULL;
   } else {
     if ((func->nodeType == MEMREF) &&
-	(func->evaluationHook != NULL) &&
+	(func->cache->evaluationHook != NULL) &&
 	(!noLazyHooks) &&
-	evaluateWithEvaluationHook(result, x, prec, 0, func->evaluationHook)) {
+	evaluateWithEvaluationHook(result, x, prec, 0, func->cache->evaluationHook)) {
       excludes = NULL;
       if (lazyHookUsed != NULL) {
 	*lazyHookUsed |= 1;
@@ -5374,7 +5374,7 @@ static inline int __tryFaithEvaluationOptimizedFuncSupported(node *f) {
   if (f == NULL) return 0;
   switch (f->nodeType) {
   case MEMREF:
-    if (f->polynomialRepresentation != NULL) return 1;
+    if (f->cache->polynomialRepresentation != NULL) return 1;
     return __tryFaithEvaluationOptimizedFuncSupported(getMemRefChild(f));
     break;
   case VARIABLE:
@@ -5822,48 +5822,48 @@ static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, 
 
   switch (f->nodeType) {
   case MEMREF:
-    if ((f->pointEvalCacheX != NULL) &&
-	(f->pointEvalCacheY != NULL) &&
-	(f->pointEvalCacheResultType != POINT_EVAL_FAILURE) &&
-	(f->pointEvalCacheCutoff <= cutoff) &&
-	(mpfr_get_prec(*(f->pointEvalCacheY)) >= mpfr_get_prec(y)) &&
+    if ((f->cache->pointEvalCacheX != NULL) &&
+	(f->cache->pointEvalCacheY != NULL) &&
+	(f->cache->pointEvalCacheResultType != POINT_EVAL_FAILURE) &&
+	(f->cache->pointEvalCacheCutoff <= cutoff) &&
+	(mpfr_get_prec(*(f->cache->pointEvalCacheY)) >= mpfr_get_prec(y)) &&
 	mpfr_number_p(x) &&
-	mpfr_number_p(*(f->pointEvalCacheX)) &&
-	mpfr_number_p(*(f->pointEvalCacheY)) &&
-	mpfr_equal_p(*(f->pointEvalCacheX), x)) {
-      if (mpfr_get_prec(*(f->pointEvalCacheY)) == mpfr_get_prec(y)) {
-	mpfr_set(y, *(f->pointEvalCacheY), GMP_RNDN); /* exact */
-	return f->pointEvalCacheResultType;
+	mpfr_number_p(*(f->cache->pointEvalCacheX)) &&
+	mpfr_number_p(*(f->cache->pointEvalCacheY)) &&
+	mpfr_equal_p(*(f->cache->pointEvalCacheX), x)) {
+      if (mpfr_get_prec(*(f->cache->pointEvalCacheY)) == mpfr_get_prec(y)) {
+	mpfr_set(y, *(f->cache->pointEvalCacheY), GMP_RNDN); /* exact */
+	return f->cache->pointEvalCacheResultType;
       } else {
-	res = __tryFaithEvaluationOptimizedDeducedLowerPrecResult(y, *(f->pointEvalCacheY), f->pointEvalCacheResultType, f->pointEvalCacheCutoff, cutoff);
+	res = __tryFaithEvaluationOptimizedDeducedLowerPrecResult(y, *(f->cache->pointEvalCacheY), f->cache->pointEvalCacheResultType, f->cache->pointEvalCacheCutoff, cutoff);
 	if (res != POINT_EVAL_FAILURE) return res;
       }
     }
-    if ((f->polynomialRepresentation != NULL) && (f->child1 == NULL)) {
-      res = __tryFaithEvaluationOptimizedPolynomialRepresentation(y, f->polynomialRepresentation, x, cutoff, minPrec, maxPrecUsed);
+    if ((f->cache->polynomialRepresentation != NULL) && (f->child1 == NULL)) {
+      res = __tryFaithEvaluationOptimizedPolynomialRepresentation(y, f->cache->polynomialRepresentation, x, cutoff, minPrec, maxPrecUsed);
     } else {
       hookGivesSomeAccuracy = 0;
-      res = __tryFaithEvaluationOptimizedHooks(y, f->evaluationHook, x, cutoff, minPrec, maxPrecUsed, &hookGivesSomeAccuracy);
+      res = __tryFaithEvaluationOptimizedHooks(y, f->cache->evaluationHook, x, cutoff, minPrec, maxPrecUsed, &hookGivesSomeAccuracy);
       if (hookGivesSomeAccuracy) return res;
       if (res == POINT_EVAL_FAILURE) {
 	res = __tryFaithEvaluationOptimizedDoIt(y, getMemRefChild(f), x, cutoff, minPrec, maxPrecUsed, f);
       }
     } 
     if ((res != POINT_EVAL_FAILURE) && (f->libFunDeriv >= 2) && mpfr_number_p(y)) {
-      if (f->pointEvalCacheX == NULL) {
-	f->pointEvalCacheX = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(f->pointEvalCacheX), mpfr_get_prec(x));
+      if (f->cache->pointEvalCacheX == NULL) {
+	f->cache->pointEvalCacheX = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
+        mpfr_init2(*(f->cache->pointEvalCacheX), mpfr_get_prec(x));
       }
-      if (f->pointEvalCacheY == NULL) {
-	f->pointEvalCacheY = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*(f->pointEvalCacheY), mpfr_get_prec(y));
+      if (f->cache->pointEvalCacheY == NULL) {
+	f->cache->pointEvalCacheY = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
+        mpfr_init2(*(f->cache->pointEvalCacheY), mpfr_get_prec(y));
       }
-      mpfr_set_prec(*(f->pointEvalCacheX), mpfr_get_prec(x));
-      mpfr_set_prec(*(f->pointEvalCacheY), mpfr_get_prec(y));
-      mpfr_set(*(f->pointEvalCacheX), x, GMP_RNDN); /* exact */
-      mpfr_set(*(f->pointEvalCacheY), y, GMP_RNDN); /* exact */
-      f->pointEvalCacheCutoff = cutoff;
-      f->pointEvalCacheResultType = res;
+      mpfr_set_prec(*(f->cache->pointEvalCacheX), mpfr_get_prec(x));
+      mpfr_set_prec(*(f->cache->pointEvalCacheY), mpfr_get_prec(y));
+      mpfr_set(*(f->cache->pointEvalCacheX), x, GMP_RNDN); /* exact */
+      mpfr_set(*(f->cache->pointEvalCacheY), y, GMP_RNDN); /* exact */
+      f->cache->pointEvalCacheCutoff = cutoff;
+      f->cache->pointEvalCacheResultType = res;
     }
     return res;
     break;
@@ -6467,15 +6467,15 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
       if (accessThruMemRef(func)->nodeType == DIV) {
 	if ((accessThruMemRef(func)->child1->nodeType == MEMREF) && 
 	    (accessThruMemRef(func)->child2->nodeType == MEMREF)) {
-	  if ((accessThruMemRef(func)->child1->evalCacheX != NULL) && 
-	      (accessThruMemRef(func)->child1->evalCacheY != NULL) &&
-	      (accessThruMemRef(func)->child2->evalCacheX != NULL) && 
-	      (accessThruMemRef(func)->child2->evalCacheY != NULL)) {
+	  if ((accessThruMemRef(func)->child1->cache->evalCacheX != NULL) && 
+	      (accessThruMemRef(func)->child1->cache->evalCacheY != NULL) &&
+	      (accessThruMemRef(func)->child2->cache->evalCacheX != NULL) && 
+	      (accessThruMemRef(func)->child2->cache->evalCacheY != NULL)) {
 	    if (sollya_mpfi_is_point_and_real(xI) && 
-		sollya_mpfi_equal_p(*(accessThruMemRef(func)->child1->evalCacheX), xI) && 
-		sollya_mpfi_equal_p(*(accessThruMemRef(func)->child2->evalCacheX), xI)) {
-	      if (sollya_mpfi_is_zero(*(accessThruMemRef(func)->child1->evalCacheY)) && 
-		  sollya_mpfi_is_zero(*(accessThruMemRef(func)->child2->evalCacheY))) {
+		sollya_mpfi_equal_p(*(accessThruMemRef(func)->child1->cache->evalCacheX), xI) && 
+		sollya_mpfi_equal_p(*(accessThruMemRef(func)->child2->cache->evalCacheX), xI)) {
+	      if (sollya_mpfi_is_zero(*(accessThruMemRef(func)->child1->cache->evalCacheY)) && 
+		  sollya_mpfi_is_zero(*(accessThruMemRef(func)->child2->cache->evalCacheY))) {
 		break;
 	      }
 	    }
@@ -6704,7 +6704,7 @@ int evaluateFaithfulWithCutOff(mpfr_t result, node *func, mpfr_t x, mpfr_t cutof
 node *makeDoubleConstant(double d) {
   node *tempNode;
 
-  tempNode = (node *) safeMalloc(sizeof(node));
+  tempNode = allocateNode();
   tempNode->nodeType = CONSTANT;
   tempNode->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
   mpfr_init2(*(tempNode->value),64);
@@ -6731,7 +6731,7 @@ node *convertConstantToFunctionInPiInner(node *tree) {
     res = copyTree(tree);
     break;
   case 1:
-    res = (node *) safeMalloc(sizeof(node));
+    res = allocateNode();
     res->nodeType = tree->nodeType;
     if (tree->nodeType == UNARY_BASE_FUNC) {
       res->baseFun = tree->baseFun;
@@ -6747,7 +6747,7 @@ node *convertConstantToFunctionInPiInner(node *tree) {
     res->child1 = convertConstantToFunctionInPiInner(tree->child1);
     break;
   case 2:
-    res = (node *) safeMalloc(sizeof(node));
+    res = allocateNode();
     res->nodeType = tree->nodeType;
     res->child1 = convertConstantToFunctionInPiInner(tree->child1);
     res->child2 = convertConstantToFunctionInPiInner(tree->child2);

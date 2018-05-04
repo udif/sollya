@@ -268,14 +268,14 @@ int determinePrecisionsHelper(mpfr_t *coefficients, int degree,
   }
 
   tempNode = makeVariable();
-  tempNode2 = (node *) safeMalloc(sizeof(node));
+  tempNode2 = allocateNode();
   tempNode2->nodeType = MUL;
   tempNode2->child1 = tempNode;
   tempNode2->child2 = q;
-  tempNode = (node *) safeMalloc(sizeof(node));
+  tempNode = allocateNode();
   tempNode->nodeType = DIV;
   tempNode->child1 = tempNode2;
-  tempNode2 = (node *) safeMalloc(sizeof(node));
+  tempNode2 = allocateNode();
   tempNode2->nodeType = CONSTANT;
   tempNode2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
   mpfr_init2(*(tempNode2->value),mpfr_get_prec(coefficients[0]));

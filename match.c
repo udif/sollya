@@ -169,7 +169,7 @@ node *headFunction(node *tree) {
     copy = NULL;
     break;
   case NEG:
-    copy = (node *) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = tree->nodeType;
     copy->child1 = makeVariable();
     break;
@@ -180,14 +180,14 @@ node *headFunction(node *tree) {
     copy->child1 = makeVariable();
     break;
   case LIBRARYFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = LIBRARYFUNCTION;
     copy->libFun = tree->libFun;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = makeVariable();
     break;
   case PROCEDUREFUNCTION:
-    copy = (node*) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = PROCEDUREFUNCTION;
     copy->libFunDeriv = tree->libFunDeriv;
     copy->child1 = makeVariable();
