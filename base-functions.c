@@ -1416,7 +1416,7 @@ node *simplify_generic(baseFunction *f, node *g) {
   node *simplified;
   mpfr_t *value;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
 
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -1488,7 +1488,7 @@ node *simplify_integer_rounding_functions(baseFunction *f, node *g) {
   }
 
   if (ok) {
-    simplified = (node*) safeMalloc(sizeof(node));
+    simplified = allocateNode();
     simplified->nodeType = CONSTANT;
     simplified->value = value;
     free_memory(g);
@@ -1503,7 +1503,7 @@ node *simplify_integer_rounding_functions(baseFunction *f, node *g) {
   if (isIntegerConstant(g)) return g;
 
   /* Default case: we do nothing but constructing f(g) */
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   simplified->nodeType = UNARY_BASE_FUNC;
   simplified->baseFun = f;
   simplified->child1 = g;
@@ -1532,7 +1532,7 @@ node *simplify_sqrt(node *g) {
   mpfr_t *value;
   mp_prec_t prec, p;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -1576,7 +1576,7 @@ node *simplify_log(node *g) {
   node *simplified;
   mpfr_t *value;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -1613,7 +1613,7 @@ node *simplify_log(node *g) {
       } else {
         if ( (accessThruMemRef(g)->nodeType == UNARY_BASE_FUNC) &&
              (accessThruMemRef(g)->baseFun->baseFunctionCode == EXP) ) {
-          safeFree(simplified);
+          freeNode(simplified);
           simplified = copyTree(accessThruMemRef(g)->child1);
           free_memory(g);
         } else {
@@ -1635,31 +1635,31 @@ node *simplify_asin(node *g) {
   mpfr_t *value;
   mpfr_t temp;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     mpfr_init2(temp,53);
     mpfr_set_ui(temp,1,GMP_RNDN);
     if ((mpfr_cmp(temp, *(accessThruMemRef(g)->value)) == 0) && (!mpfr_nan_p(*(accessThruMemRef(g)->value)))) {
       free_memory(g);
-      simplified->child2 = (node *) safeMalloc(sizeof(node));
+      simplified->child2 = allocateNode();
       simplified->child2->nodeType = CONSTANT;
       simplified->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*(simplified->child2->value),53);
       mpfr_set_si(*(simplified->child2->value),2,GMP_RNDN);
       simplified->nodeType = DIV;
-      simplified->child1 = (node *) safeMalloc(sizeof(node));
+      simplified->child1 = allocateNode();
       simplified->child1->nodeType = PI_CONST;
     } else {
       mpfr_set_si(temp,-1,GMP_RNDN);
       if ((mpfr_cmp(temp, *(accessThruMemRef(g)->value)) == 0) && (!mpfr_nan_p(*(accessThruMemRef(g)->value)))) {
         free_memory(g);
-        simplified->child2 = (node *) safeMalloc(sizeof(node));
+        simplified->child2 = allocateNode();;
         simplified->child2->nodeType = CONSTANT;
         simplified->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         mpfr_init2(*(simplified->child2->value),53);
         mpfr_set_si(*(simplified->child2->value),-2,GMP_RNDN);
         simplified->nodeType = DIV;
-        simplified->child1 = (node *) safeMalloc(sizeof(node));
+        simplified->child1 = allocateNode();
         simplified->child1->nodeType = PI_CONST;
       } else {
         simplified->nodeType = CONSTANT;
@@ -1693,7 +1693,7 @@ node *simplify_acos(node *g) {
   mpfr_t *value;
   mpfr_t temp;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     mpfr_init2(temp,53);
     mpfr_set_si(temp,-1,GMP_RNDN);
@@ -1731,31 +1731,31 @@ node *simplify_atan(node *g) {
   mpfr_t *value;
   mpfr_t temp;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     mpfr_init2(temp,53);
     mpfr_set_ui(temp,1,GMP_RNDN);
     if ((mpfr_cmp(temp, *(accessThruMemRef(g)->value)) == 0) && (!mpfr_nan_p(*(accessThruMemRef(g)->value)))) {
       free_memory(g);
-      simplified->child2 = (node *) safeMalloc(sizeof(node));
+      simplified->child2 = allocateNode();
       simplified->child2->nodeType = CONSTANT;
       simplified->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
       mpfr_init2(*(simplified->child2->value),53);
       mpfr_set_si(*(simplified->child2->value),4,GMP_RNDN);
       simplified->nodeType = DIV;
-      simplified->child1 = (node *) safeMalloc(sizeof(node));
+      simplified->child1 = allocateNode();
       simplified->child1->nodeType = PI_CONST;
     } else {
       mpfr_set_si(temp,-1,GMP_RNDN);
       if ((mpfr_cmp(temp, *(accessThruMemRef(g)->value)) == 0) && (!mpfr_nan_p(*(accessThruMemRef(g)->value)))) {
         free_memory(g);
-        simplified->child2 = (node *) safeMalloc(sizeof(node));
+        simplified->child2 = allocateNode();
         simplified->child2->nodeType = CONSTANT;
         simplified->child2->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
         mpfr_init2(*(simplified->child2->value),53);
         mpfr_set_si(*(simplified->child2->value),-4,GMP_RNDN);
         simplified->nodeType = DIV;
-        simplified->child1 = (node *) safeMalloc(sizeof(node));
+        simplified->child1 = allocateNode();
         simplified->child1->nodeType = PI_CONST;
       } else {
         simplified->nodeType = CONSTANT;
@@ -1789,7 +1789,7 @@ node *simplify_abs(node *g) {
   node *simplified;
   mpfr_t *value;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
 
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -1830,7 +1830,7 @@ node *simplify_double(node *g) {
   mpfr_t *value;
   rangetype xrange, yrange;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -1898,7 +1898,7 @@ node *simplify_single(node *g) {
   mpfr_t *value;
   rangetype xrange, yrange;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -1966,7 +1966,7 @@ node *simplify_quad(node *g) {
   mpfr_t *value;
   rangetype xrange, yrange;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -2034,7 +2034,7 @@ node *simplify_halfprecision(node *g) {
   mpfr_t *value;
   rangetype xrange, yrange;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -2102,7 +2102,7 @@ node *simplify_doubledouble(node *g) {
   mpfr_t *value;
   rangetype xrange, yrange;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -2170,7 +2170,7 @@ node *simplify_tripledouble(node *g) {
   mpfr_t *value;
   rangetype xrange, yrange;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
@@ -2238,7 +2238,7 @@ node *simplify_doubleextended(node *g) {
   mpfr_t *value;
   rangetype xrange, yrange;
 
-  simplified = (node*) safeMalloc(sizeof(node));
+  simplified = allocateNode();
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     simplified->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));

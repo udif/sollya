@@ -4640,7 +4640,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       }
     } else {
       if (accessThruMemRef(simplChild1)->nodeType == NEG) {
-	safeFree(simplified);
+	freeNode(simplified);
 	simplified = copyTree(accessThruMemRef(simplChild1)->child1);
 	free_memory(simplChild1);
       } else {
@@ -11242,7 +11242,7 @@ node *makeDiv(node *op1, node *op2) {
 node *makeNeg(node *op1) {
   node *res;
 
-  res = (node *) safeMalloc(sizeof(node));
+  res = allocateNode();
   res->nodeType = NEG;
   res->child1 = op1;
 

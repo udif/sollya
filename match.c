@@ -174,7 +174,7 @@ node *headFunction(node *tree) {
     copy->child1 = makeVariable();
     break;
   case UNARY_BASE_FUNC:
-    copy = (node *) safeMalloc(sizeof(node));
+    copy = allocateNode();
     copy->nodeType = UNARY_BASE_FUNC;
     copy->baseFun = tree->baseFun;
     copy->child1 = makeVariable();
