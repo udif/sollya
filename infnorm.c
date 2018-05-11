@@ -5085,6 +5085,37 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPow(mpfr_t y, node *g, n
   return res;
 }
 
+/* Try to determine a cutoff for the recursive evaluation of a
+   univariate function.
+
+   For an evaluation of a function f(g(t)), x := g(t), we 
+   have to find (and return) a cutoff k such that 
+
+   |g(t)| = |x| <= 2^k
+
+   implies either that 
+
+   *   |f(x)| <= 2^cutoff       where cutoff is the resp. argument
+
+   or that for X = g(t) + delta = x + delta satisfying also |X| <= 2^k,
+
+   *   f(x + delta) =  f(x) + delta * f'(xi) 
+                    =  f(x) * (1 + delta * f'(xi)/f(x))   with xi between x and x + delta
+                    =: f(x) * (1 + eps)
+
+       we got eps = delta * f'(xi)/f(x) smaller than 2^-prec, i.e.
+
+       |delta| * |f'(xi)/f(x)| <= 2^-prec    where prec is the resp. argument.
+
+       In this second case, typically we have |delta| <= 2^(k + 1).
+
+   This (C) function is based on heuristics that do not endanger
+   safeness, though. This means that if we return a (dummy) value that
+   does not satisfy the above conditions, no mathematically wrong
+   result will be computed, only evaluation performance will be
+   affected.
+
+*/
 static inline mp_exp_t __tryFaithEvaluationOptimizedUnivariateGetRecurseCutoff(node *f, mp_exp_t cutoff, mp_prec_t prec) {
   mp_exp_t res;
 
@@ -5114,6 +5145,62 @@ static inline mp_exp_t __tryFaithEvaluationOptimizedUnivariateGetRecurseCutoff(n
   return mpfr_get_emin_min();
 }
 
+
+/* Try to determine a precision for the recursive evaluation of a
+   univariate function.
+
+   For an evaluation of a function f(g(t)), where g gets 
+   evaluated with a precision such that 
+
+   X = g(t) * (1 + eps) = x * (1 + eps)
+
+   we have
+
+   f(x * (1 + eps)) = f(x + x * eps) 
+                    = f(x) + x * eps * f'(xi)   with xi between x and x + x * eps
+                    = f(x) * (1 + eps * (x * f'(xi))/f(x))
+
+   We have to find and return a precision k such that for
+
+   |eps| <= 2^-k
+
+   we got
+
+   |eps * (x * f'(xi))/f(x)| = |eps| * 2^(log2(|x * f'(xi)/f(x)|)) <= 2^-prec,
+
+   where prec is an argument to the (C) function.
+
+   We are going to solve the problem approximatively, which does not endanger
+   safeness, as a check on the appropriate accuracy will be performed anyway.
+
+   This means that we are going to consider the term above at first
+   order only and take xi = x.
+
+   Additionnally, for certain functions
+
+   |x * f'(x)/f(x)| 
+
+   does not stay bounded for some x (as x is not bounded whatsoever,
+   or just be the possible domain of MPFR numbers), we only consider
+   cases when x is bounded in a reasonable, heuristically determined
+   domain. An example of such a function is exponential, for 
+   which we have |x * f'(x)/f(x)| = |x| and where we bound x with
+   |x| <= 2^12.
+
+   In cases when f has a zero at x, |x * f'(x)/f(x)| may not stay 
+   bounded. In this case, this (C) function may return, in lieu 
+   of a precision k satisfying the above defined conditions, a precision
+   k such that for |eps| <= 2^-k
+
+   f(x * (1 + eps)) = f(x) + x * eps * f'(xi)
+
+   is smaller than 2^cutoff, i.e.
+
+   |f(x * (1 + eps))| = |f(x) + x * eps * f'(xi)|
+                      = |x * eps * f'(xi)|             (as f(x) = 0 in this case)
+                      = |eps| * 2^(log2(|x * f'(xi)|)) <= 2^cutoff.
+
+*/
 static inline mp_prec_t __tryFaithEvaluationOptimizedUnivariateGetRecursePrec(node *f, mp_prec_t prec, mp_exp_t cutoff) {
   int considerCutoff;
   mp_prec_t cutoffPrec;
@@ -5370,12 +5457,23 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariate(mpfr_t y, nod
 }
 
 static inline int __tryFaithEvaluationOptimizedFuncSupported(node *f) {
+  int res;
 
   if (f == NULL) return 0;
   switch (f->nodeType) {
   case MEMREF:
-    if (f->cache->polynomialRepresentation != NULL) return 1;
-    return __tryFaithEvaluationOptimizedFuncSupported(getMemRefChild(f));
+    if (f->cache->faithEvalOptFunSupportCached) {
+      return f->cache->faithEvalOptFunSupportCacheResult;
+    } else {
+      if (f->cache->polynomialRepresentation != NULL) {
+	res = 1;
+      } else {
+	res = __tryFaithEvaluationOptimizedFuncSupported(getMemRefChild(f));
+      }
+      f->cache->faithEvalOptFunSupportCacheResult = res;
+      f->cache->faithEvalOptFunSupportCached = 1;
+      return f->cache->faithEvalOptFunSupportCacheResult;
+    }
     break;
   case VARIABLE:
   case CONSTANT:

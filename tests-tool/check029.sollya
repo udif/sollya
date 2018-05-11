@@ -1132,3 +1132,42 @@ print("=============== Test number 18 ================");
 roundingwarnings=on!;
 verbosity=1!;
 f = atan(x); I = [1,2]; p = remez(f,[|log(x),x|],I); /* Should not raise a warning */
+
+restart;
+print("=============== Test number 19 ================");
+/* Test DAGification */
+suppressmessage(130);
+
+p = taylor(asin(x),7,0.5);
+degree(p);
+c = coeff(p,7);
+evaluate(c, 0);
+
+restart;
+print("=============== Test number 20 ================");
+/* Test DAGification (cont'd) */
+suppressmessage(130);
+
+procedure construct_monster(f, n) {
+	  var res, t;
+
+	  if (n == 0) then {
+	     res = f;
+	  } else {
+	     t = construct_monster(f, n - 1);
+	     if (mod(n, 2) == 0) then {
+	     	res = t + t * x;
+             } else {
+	     	res = t + x * t;
+	     };
+	  };
+
+	  return res;
+};
+
+m = construct_monster(exp(x), 22);
+
+m(1b-5);
+
+
+
