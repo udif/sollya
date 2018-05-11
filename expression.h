@@ -170,6 +170,8 @@ struct memRefCacheStruct {
   int isPureTreeCacheResult;
   int isConstantIsCached;
   int isConstantCacheResult;
+  int faithEvalOptFunSupportCached;
+  int faithEvalOptFunSupportCacheResult;
 };
 
 struct nodeStruct
@@ -279,6 +281,8 @@ static inline node* addMemRefEvenOnNull(node *tree) {
   res->cache->isPureTreeCacheResult = 0;
   res->cache->isConstantIsCached = 0;
   res->cache->isConstantCacheResult = 0;
+  res->cache->faithEvalOptFunSupportCached = 0;
+  res->cache->faithEvalOptFunSupportCacheResult = 0;
 
   return res;
 }

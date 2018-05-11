@@ -7059,12 +7059,23 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariate(mpfr_t y, int
 }
 
 static inline int __tryFaithEvaluationOptimizedFuncSupported(node *f) {
+  int res;
 
   if (f == NULL) return 0;
   switch (f->nodeType) {
   case MEMREF:
-    if (f->cache->polynomialRepresentation != NULL) return 1;
-    return __tryFaithEvaluationOptimizedFuncSupported(getMemRefChild(f));
+    if (f->cache->faithEvalOptFunSupportCached) {
+      return f->cache->faithEvalOptFunSupportCacheResult;
+    } else {
+      if (f->cache->polynomialRepresentation != NULL) {
+	res = 1;
+      } else {
+	res = __tryFaithEvaluationOptimizedFuncSupported(getMemRefChild(f));
+      }
+      f->cache->faithEvalOptFunSupportCacheResult = res;
+      f->cache->faithEvalOptFunSupportCached = 1;
+      return f->cache->faithEvalOptFunSupportCacheResult;
+    }
     break;
   case VARIABLE:
   case CONSTANT:
