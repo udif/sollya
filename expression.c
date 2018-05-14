@@ -4700,6 +4700,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 	      (!mpfr_nan_p(*(accessThruMemRef(simplChild2)->value))) &&
 	      (accessThruMemRef(simplChild1)->nodeType == UNARY_BASE_FUNC) &&
               (accessThruMemRef(simplChild1)->baseFun->baseFunctionCode == SQRT)) {
+            freeNode(simplified);
 	    simplified = copyTree(accessThruMemRef(simplChild1)->child1);
 	    free_memory(simplChild1);
 	    free_memory(simplChild2);
