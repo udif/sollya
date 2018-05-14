@@ -6563,6 +6563,7 @@ static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res
     return 0;
   }
 
+  
   /* Now compute z = g - h */
   z = sparsePolynomialSub(g, h);
 
@@ -6575,6 +6576,8 @@ static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res
   fpfqp = sparsePolynomialFromMpzConstant(fp);
   mpz_clear(fp);
   mpz_clear(fq);
+  mpz_clear(r);
+  mpz_clear(s);
   rr = sparsePolynomialMul(fpfqp, z);
   sparsePolynomialFree(z);
 
