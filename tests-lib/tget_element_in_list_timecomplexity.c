@@ -67,8 +67,6 @@ int main(void) {
 
   /* Measures time on list 2 */
   listobj = sollya_lib_list(tab, LIST_SIZE);
-
-  listobj = sollya_lib_list(tab, 8000);
   gettimeofday(&t1, NULL);
   for(k=0;k<nb_iter;k++) {
     sollya_lib_get_element_in_list(&a, listobj, LIST_SIZE-1);

@@ -127,7 +127,7 @@ int main(void) {
   sollya_obj_t f[17];
   mpfr_t x,y;
   int i;
-  void *ptr;
+  void *ptr = malloc(1);
   char str[256];
   char str2[256];
 
@@ -201,7 +201,6 @@ int main(void) {
   sollya_lib_printf("%b (expecting a)\n", f[10]);
 
   /* Pointer to non-valid functions, together with NULL/illicit as second argument */
-  ptr = malloc(1);
   f[11] = sollya_lib_libraryfunction(f[0], NULL, (int (*)(mpfi_t, mpfi_t, int))(ptr));
   sollya_lib_sprintf(str, "%b", f[11]);
   sollya_lib_sprintf(str2, "func_%p", (int (*)(mpfi_t, mpfi_t, int))(ptr));
@@ -214,7 +213,6 @@ int main(void) {
   if (strcmp(str, str2)==0) sollya_lib_printf("Testing NULL/invalid ptr combination: OK\n");
   else sollya_lib_printf("Testing NULL/invalid ptr combination: *NOT* OK: %b versus %s\n", f[12], str2);
 
-  ptr = malloc(1);
   f[13] = sollya_lib_libraryfunction(f[0], "*]%", (int (*)(mpfi_t, mpfi_t, int))(ptr));
   sollya_lib_sprintf(str, "%b", f[13]);
   sollya_lib_sprintf(str2, "func_%p", ptr);
