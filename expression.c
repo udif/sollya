@@ -3181,7 +3181,11 @@ static inline int __tryMpqPow(mpq_t res, mpq_t a, mpq_t b) {
   mpz_set(mpq_numref(res),r);
   mpz_set(mpq_denref(res),s);
   mpq_canonicalize(res);
-  
+  mpz_clear(p);
+  mpz_clear(q);
+  mpz_clear(r);
+  mpz_clear(s);
+
   return 1;
 }
 
@@ -9635,7 +9639,6 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
   sollya_mpfi_t *intervalPtr;
   node *tempDerivCache;
 
-  // sollyaPrintf("tree = %b;\ntree->nodeType = %d;\nt = %b;\nt->nodeType = %d;\n", tree, tree->nodeType, t, t->nodeType);
 
   haveAPrioriBoundForConstantExpr = 0;
 
@@ -9703,6 +9706,7 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
     if (copy != NULL) {
       if (haveAPrioriBoundForConstantExpr) {
 	sollya_mpfi_clear(aPrioriBoundForConstantExpr);
+	haveAPrioriBoundForConstantExpr = 0;
       }
       return copy;
     }
@@ -9765,7 +9769,12 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
 	  } 
 	}
 	sollya_mpfi_clear(aPrioriBoundForConstantExpr);
+	haveAPrioriBoundForConstantExpr = 0;
       }
+    }
+    if (haveAPrioriBoundForConstantExpr) {
+      sollya_mpfi_clear(aPrioriBoundForConstantExpr);
+      haveAPrioriBoundForConstantExpr = 0;
     }
     return copy;
   }
@@ -9869,6 +9878,7 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
       } 
     }
     sollya_mpfi_clear(aPrioriBoundForConstantExpr);
+    haveAPrioriBoundForConstantExpr = 0;
   }
 
   return copy;

@@ -3092,6 +3092,7 @@ static inline int tryConstantToMpq(mpq_t rop, constant_t a) {
   } else {
     mpq_div_2exp(rop, q, ((mp_bitcnt_t) (-E)));
   }
+  mpq_clear(q);
   
   return 1;
 }
