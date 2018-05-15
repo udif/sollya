@@ -9122,7 +9122,7 @@ node *differentiatePolynomialUnsafe(node *tree) {
     copy = allocateNode();
     copy->nodeType = CONSTANT;
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*value,tools_precision);
+    mpfr_init2(*value,((tools_precision >= 128) ? (tools_precision) : (128)));
     mpfr_set_d(*value,0.0,GMP_RNDN);
     copy->value = value;
   } else {
@@ -9132,7 +9132,7 @@ node *differentiatePolynomialUnsafe(node *tree) {
       copy = allocateNode();
       copy->nodeType = CONSTANT;
       value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*value,tools_precision);
+      mpfr_init2(*value,((tools_precision >= 128) ? (tools_precision) : (128)));
       mpfr_set_d(*value,0.0,GMP_RNDN);
       copy->value = value;
       monomials[degree] = copy;
@@ -9144,11 +9144,11 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	temp2 = allocateNode();
 	temp2->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-	mpfr_init2(*value,tools_precision);
+	mpfr_init2(*value,((tools_precision >= 128) ? (tools_precision) : (128)));
 	if (mpfr_set_si(*value,degree,GMP_RNDN) != 0) {
 	  if (!noRoundingWarnings) {
 	    printMessage(1,SOLLYA_MSG_ROUNDING_UPON_DIFFERENTIATION_OF_POLYNOMIAL,"Warning: rounding occurred on differentiating a polynomial. A constant could not be written on %d bits.\n",
-			 (int) tools_precision);
+			 (int) ((tools_precision >= 128) ? (tools_precision) : (128)));
 	    printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the precision.\n");
 	  }
 	}
@@ -9160,11 +9160,11 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	temp2 = allocateNode();
 	temp2->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-	mpfr_init2(*value,tools_precision);
+	mpfr_init2(*value,((tools_precision >= 128) ? (tools_precision) : (128)));
 	if (mpfr_set_si(*value,degree-1,GMP_RNDN) != 0) {
 	  printMessage(1,SOLLYA_MSG_ROUNDING_UPON_DIFFERENTIATION_OF_POLYNOMIAL,
                        "Warning: rounding occurred on differentiating a polynomial. An exponent constant could not be written on %d bits.\n",
-                       (int) tools_precision);
+                       (int) ((tools_precision >= 128) ? (tools_precision) : (128)));
 	  printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the precision.\n");
 	}
 	temp2->value = value;
@@ -9183,10 +9183,10 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	temp2 = allocateNode();
 	temp2->nodeType = CONSTANT;
 	value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-	mpfr_init2(*value,tools_precision);
+	mpfr_init2(*value,((tools_precision >= 128) ? (tools_precision) : (128)));
 	if (mpfr_set_si(*value,degree,GMP_RNDN) != 0) {
 	  printMessage(1,SOLLYA_MSG_ROUNDING_UPON_DIFFERENTIATION_OF_POLYNOMIAL,"Warning: rounding occurred on differentiating a polynomial. A constant could not be written on %d bits.\n",
-                       (int) tools_precision);
+                       (int) ((tools_precision >= 128) ? (tools_precision) : (128)));
 	  printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the precision.\n");
 	}
 	temp2->value = value;
@@ -9208,10 +9208,10 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	  temp2 = allocateNode();
 	  temp2->nodeType = CONSTANT;
 	  value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-	  mpfr_init2(*value,tools_precision);
+	  mpfr_init2(*value,((tools_precision >= 128) ? (tools_precision) : (128)));
 	  if (mpfr_set_si(*value,i,GMP_RNDN) != 0) {
 	    printMessage(1,SOLLYA_MSG_ROUNDING_UPON_DIFFERENTIATION_OF_POLYNOMIAL,"Warning: rounding occurred on differentiating a polynomial. A constant could not be written on %d bits.\n",
-                         (int) tools_precision);
+                         (int) ((tools_precision >= 128) ? (tools_precision) : (128)));
 	    printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the precision.\n");
 	  }
 	  temp2->value = value;
@@ -9222,11 +9222,11 @@ node *differentiatePolynomialUnsafe(node *tree) {
 	  temp2 = allocateNode();
 	  temp2->nodeType = CONSTANT;
 	  value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
-	  mpfr_init2(*value,tools_precision);
+	  mpfr_init2(*value,((tools_precision >= 128) ? (tools_precision) : (128)));
 	  if (mpfr_set_si(*value,i-1,GMP_RNDN) != 0) {
 	    printMessage(1,SOLLYA_MSG_ROUNDING_UPON_DIFFERENTIATION_OF_POLYNOMIAL,
                          "Warning: rounding occurred on differentiating a polynomial. An exponent constant could not be written on %d bits.\n",
-                         (int) tools_precision);
+                         (int) ((tools_precision >= 128) ? (tools_precision) : (128)));
 	    printMessage(1,SOLLYA_MSG_CONTINUATION,"Try to increase the precision.\n");
 	  }
 	  temp2->value = value;
