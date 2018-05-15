@@ -11117,6 +11117,11 @@ void freeVariableCache() {
     free_memory(__makeVariableCache);
     __makeVariableCache = NULL;
   }
+  __makingAVariable = 0;
+}
+
+void resetVariableCacheHandling() {
+  __makingAVariable = 0;
 }
 
 node *makeVariable() {
@@ -11135,7 +11140,8 @@ node *makeVariable() {
   if ((__makeVariableCache == NULL) &&
       ((res != NULL) &&
        (res->nodeType == MEMREF))) {
-    __makeVariableCache = addMemRef(copyThing(res));
+    __makeVariableCache = res;
+    res = addMemRef(copyThing(__makeVariableCache));
   }
 
   __makingAVariable = 0;

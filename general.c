@@ -2724,6 +2724,7 @@ static int general(int argc, char *argv[]) {
     lastWasSyntaxError = 0;
     finishedBeforeParsing = parserCheckEof();
     (void) finishedBeforeParsing;
+    resetVariableCacheHandling();
     parseAbort = yyparse(scanner);
     lastWasError = 0;
     if (parsedThing != NULL) {

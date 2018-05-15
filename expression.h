@@ -387,5 +387,6 @@ node* addMemRef(node *);
 node* accessThruMemRef(node *);
 
 void freeVariableCache();
+void resetVariableCacheHandling();
 
 #endif /* ifdef EXPRESSION_H*/
