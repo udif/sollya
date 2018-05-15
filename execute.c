@@ -5448,6 +5448,7 @@ int dirtyIsZero(node *tree) {
 
   proj = addMemRef(makeDiv(addMemRef(makeSub(addMemRef(makeMul(addMemRef(makeConstantInt(2)),addMemRef(makeVariable()))),addMemRef(makeConstantInt(1)))),
 			   addMemRef(makeMul(addMemRef(makeVariable()),addMemRef(makeSub(addMemRef(makeVariable()),addMemRef(makeConstantInt(1))))))));
+  tryRepresentAsPolynomial(proj);
   tmp = addMemRef(substitute(tree,proj));
   tmp2 = addMemRef(simplifyTreeErrorfree(tmp));
   t = addMemRef(simplifyRationalErrorfree(tmp2));

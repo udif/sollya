@@ -11110,6 +11110,7 @@ static inline node *__makeVariable() {
 }
 
 node *__makeVariableCache = NULL;
+int __makingAVariable = 0;
 
 void freeVariableCache() {
   if (__makeVariableCache != NULL) {
@@ -11120,18 +11121,25 @@ void freeVariableCache() {
 
 node *makeVariable() {
   node *res;
+
+  if (__makingAVariable) {
+    return __makeVariable();
+  }
+  __makingAVariable = 1;
   
   if (__makeVariableCache != NULL) {
-    return addMemRef(copyTree(__makeVariableCache));
+    return addMemRef(copyThing(__makeVariableCache));
   }
   
   res = __makeVariable();
   if ((__makeVariableCache == NULL) &&
       ((res != NULL) &&
        (res->nodeType == MEMREF))) {
-    __makeVariableCache = addMemRef(copyTree(res));
+    __makeVariableCache = addMemRef(copyThing(res));
   }
 
+  __makingAVariable = 0;
+  
   return res;
 }
 
