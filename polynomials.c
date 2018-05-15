@@ -6580,6 +6580,7 @@ static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res
   mpz_clear(s);
   rr = sparsePolynomialMul(fpfqp, z);
   sparsePolynomialFree(z);
+  sparsePolynomialFree(fpfqp);
 
   /* Set the result and indicate success */
   *res = rr;
@@ -10405,6 +10406,7 @@ polynomial_t polynomialCanonicalize(polynomial_t p) {
 
 void polynomialGetDegree(mpz_t deg, polynomial_t p) {
   mpz_t gd, hd;
+  polynomial_t zero;
 
   /* Handle stupid input */
   if (p == NULL) {
@@ -10456,6 +10458,30 @@ void polynomialGetDegree(mpz_t deg, polynomial_t p) {
       mpz_set_si(deg,-1);
       return;
     }
+    if ((mpz_cmp_si(gd, 0) == 0) &&
+	(mpz_sgn(hd) > 0)) {
+      zero = polynomialFromIntConstant(0);
+      if (!polynomialEqual(p->value.pair.g, zero, 1)) {
+	mpz_set(deg, hd);
+	mpz_clear(gd);
+	mpz_clear(hd);
+	polynomialFree(zero);
+	return;
+      }
+      polynomialFree(zero);
+    }
+    if ((mpz_cmp_si(hd, 0) == 0) &&
+	(mpz_sgn(gd) > 0)) {
+      zero = polynomialFromIntConstant(0);
+      if (!polynomialEqual(p->value.pair.h, zero, 1)) {
+	mpz_set(deg, gd);
+	mpz_clear(gd);
+	mpz_clear(hd);
+	polynomialFree(zero);
+	return;
+      }
+      polynomialFree(zero);
+    }    
     if ((mpz_sgn(gd) > 0) &&
 	(mpz_sgn(hd) > 0)) {
       mpz_add(deg, gd, hd);
