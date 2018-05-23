@@ -149,11 +149,13 @@ static inline int descartesRuleBasic(int *hasZero, node *f, mpfr_t c) {
   if (sollya_mpfi_has_nan(y) ||
       sollya_mpfi_has_infinity(y)) {
     sollya_mpfi_clear(x);
+    sollya_mpfi_clear(y);
     mpfr_clear(t);
     return 0;
   }
   if (!sollya_mpfi_has_zero(y)) {
     sollya_mpfi_clear(x);
+    sollya_mpfi_clear(y);
     mpfr_clear(t);
     *hasZero = 0;
     return 1;
@@ -163,11 +165,13 @@ static inline int descartesRuleBasic(int *hasZero, node *f, mpfr_t c) {
   if (sollya_mpfi_has_nan(y) ||
       sollya_mpfi_has_infinity(y)) {
     sollya_mpfi_clear(x);
+    sollya_mpfi_clear(y);
     mpfr_clear(t);
     return 0;
   }
   if (sollya_mpfi_is_zero(y)) {
     sollya_mpfi_clear(x);
+    sollya_mpfi_clear(y);
     mpfr_clear(t);
     *hasZero = 1;
     return 1;
@@ -176,6 +180,7 @@ static inline int descartesRuleBasic(int *hasZero, node *f, mpfr_t c) {
     if (evaluateSignAtPoint(&s, f, t)) {
       if (s == 0) {
 	sollya_mpfi_clear(x);
+        sollya_mpfi_clear(y);
 	mpfr_clear(t);
 	*hasZero = 1;
 	return 1;
@@ -187,11 +192,13 @@ static inline int descartesRuleBasic(int *hasZero, node *f, mpfr_t c) {
   if (sollya_mpfi_has_nan(y) ||
       sollya_mpfi_has_infinity(y)) {
     sollya_mpfi_clear(x);
+    sollya_mpfi_clear(y);
     mpfr_clear(t);
     return 0;
   }
   if (sollya_mpfi_is_zero(y)) {
     sollya_mpfi_clear(x);
+    sollya_mpfi_clear(y);
     mpfr_clear(t);
     *hasZero = 1;
     return 1;
@@ -200,12 +207,14 @@ static inline int descartesRuleBasic(int *hasZero, node *f, mpfr_t c) {
     if (evaluateSignAtPoint(&s, f, c)) {
       if (s == 0) {
 	sollya_mpfi_clear(x);
-	mpfr_clear(t);
+	sollya_mpfi_clear(y);
+        mpfr_clear(t);
 	*hasZero = 1;
 	return 1;
       }
     }
   }
+  sollya_mpfi_clear(y);
   sollya_mpfi_clear(x);
   mpfr_clear(t);
 
@@ -244,8 +253,8 @@ static inline int descartesRuleBasic(int *hasZero, node *f, mpfr_t c) {
     mpfr_init2(t, 12);
     mpfr_set_si(t, 0, GMP_RNDN);
     if (evaluateSignAtPoint(&s, g, t)) {
+      mpfr_clear(t);
       if (s == 0) {
-	mpfr_clear(t);
 	free_memory(g);
 	*hasZero = 1;
 	return 1;
@@ -257,7 +266,7 @@ static inline int descartesRuleBasic(int *hasZero, node *f, mpfr_t c) {
 	}
 	safeFree(coefficients);
 	getCoefficients(&deg, &coefficients, g);
- 	
+        free_memory(g);
 	if (deg < 0) {
 	  return 0;
 	}
@@ -270,8 +279,6 @@ static inline int descartesRuleBasic(int *hasZero, node *f, mpfr_t c) {
        
       }
     }
-    mpfr_clear(t);
-    free_memory(g);
   }
   
   for (i=0;i<deg;i++) {
