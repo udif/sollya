@@ -50,7 +50,7 @@ Remark that <?php linkTo("command","taylor","taylor");?> evaluates to 0 if the d
 <div class="divExample"> 
 <h2 class="category">Example 3: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; print(taylor(erf(x),6,0));<br> 
-&nbsp;&nbsp;&nbsp;x * (1 / sqrt((pi) / 4) + x^2 * ((sqrt((pi) / 4) * 4 / (pi) * (-2)) / 6 + x^2 * (sqrt((pi) / 4) * 4 / (pi) * 12) / 120))<br> 
+&nbsp;&nbsp;&nbsp;x * (2 / sqrt(pi) + x^2 * ((2 / sqrt(pi) * (-2)) / 6 + x^2 * (2 / sqrt(pi) * 12) / 120))<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

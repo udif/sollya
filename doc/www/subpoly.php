@@ -39,7 +39,7 @@ equal to j are taken.
 &nbsp;&nbsp;&nbsp;&gt; p = taylor(exp(x),5,0);<br> 
 &nbsp;&nbsp;&nbsp;&gt; s = subpoly(p,[|1,3,5|]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; print(p);<br> 
-&nbsp;&nbsp;&nbsp;1 + x * (1 + x * (0.5 + x * (1 / 6 + x * (1 / 24 + x / 120))))<br> 
+&nbsp;&nbsp;&nbsp;1 + x * (1 + x * (0.5 + x * (1 / 6 + x * (1 / 24 + x * 1 / 120))))<br> 
 &nbsp;&nbsp;&nbsp;&gt; print(s);<br> 
 &nbsp;&nbsp;&nbsp;x * (1 + x^2 * (1 / 6 + x^2 / 120))<br> 
 </div> 
