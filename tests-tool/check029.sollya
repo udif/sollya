@@ -1170,4 +1170,9 @@ m = construct_monster(exp(x), 22);
 m(1b-5);
 
 
-
+restart;
+print("=============== Test number 21 ================");
+/* Non-regression test for a segfault bug in fpminimax, fixed on June 11th 2018 */
+f = exp(x); L = [|0, 1|];
+p = fpminimax(f, 1, [|53,53|], L, absolute, fixed);
+degree(p);
