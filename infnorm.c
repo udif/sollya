@@ -4715,12 +4715,18 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDivInner(int *retry, 
   if ((resG == POINT_EVAL_EXACT) && 
       (resH == POINT_EVAL_EXACT)) {
     if (divide) {
+      if (mpfr_zero_p(*hy)) {
+	clearChosenMpfrPtr(hy, &v_hy);
+	clearChosenMpfrPtr(gy, &v_gy);    
+	*retry = 0;
+	return POINT_EVAL_FAILURE;
+      }
       ternary = mpfr_div(y, *gy, *hy, GMP_RNDN);
     } else {
       ternary = mpfr_mul(y, *gy, *hy, GMP_RNDN);
     }
     clearChosenMpfrPtr(hy, &v_hy);
-    clearChosenMpfrPtr(gy, &v_gy);    
+    clearChosenMpfrPtr(gy, &v_gy);
     if (ternary == 0) return POINT_EVAL_EXACT;
     return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
   }
@@ -4825,8 +4831,10 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDiv(mpfr_t y, int div
     } else {
       ternary = mpfr_mul(y, *(accessThruMemRef(g)->value), *(accessThruMemRef(h)->value), GMP_RNDN);
     }
-    if (ternary == 0) return POINT_EVAL_EXACT;
-    return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
+    if (mpfr_number_p(y)) {
+      if (ternary == 0) return POINT_EVAL_EXACT;
+      return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
+    }
   } 
   if ((accessThruMemRef(g)->nodeType == CONSTANT) &&
       (accessThruMemRef(h)->nodeType == VARIABLE)) {
@@ -4835,8 +4843,10 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDiv(mpfr_t y, int div
     } else {
       ternary = mpfr_mul(y, *(accessThruMemRef(g)->value), x, GMP_RNDN);
     }
-    if (ternary == 0) return POINT_EVAL_EXACT;
-    return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
+    if (mpfr_number_p(y)) {
+      if (ternary == 0) return POINT_EVAL_EXACT;
+      return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
+    }
   } 
   if ((accessThruMemRef(g)->nodeType == VARIABLE) &&
       (accessThruMemRef(h)->nodeType == CONSTANT)) {
@@ -4845,8 +4855,10 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDiv(mpfr_t y, int div
     } else {
       ternary = mpfr_mul(y, x, *(accessThruMemRef(h)->value), GMP_RNDN);
     }
-    if (ternary == 0) return POINT_EVAL_EXACT;
-    return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
+    if (mpfr_number_p(y)) {
+      if (ternary == 0) return POINT_EVAL_EXACT;
+      return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
+    }
   } 
   if ((accessThruMemRef(g)->nodeType == VARIABLE) &&
       (accessThruMemRef(h)->nodeType == VARIABLE)) {
@@ -4855,8 +4867,10 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDiv(mpfr_t y, int div
     } else {
       ternary = mpfr_mul(y, x, x, GMP_RNDN);
     }
-    if (ternary == 0) return POINT_EVAL_EXACT;
-    return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
+    if (mpfr_number_p(y)) {
+      if (ternary == 0) return POINT_EVAL_EXACT;
+      return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
+    }
   } 
   
   retry = 0;
