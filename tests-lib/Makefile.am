@@ -143,6 +143,7 @@ tget_constant_as_int64.c \
 tget_constant_as_mpq.c \
 tget_constant_as_mpz.c \
 tget_constant_as_uint64.c \
+tget_constant_as_uint64_array.c \
 tget_diam.c \
 tget_dieonerrormode.c \
 tget_display.c \
