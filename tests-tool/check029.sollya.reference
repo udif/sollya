@@ -952,3 +952,12 @@ The tool has been restarted.
 The tool has been restarted.
 =============== Test number 21 ================
 1
+The tool has been restarted.
+=============== Test number 22 ================
+[-infty;infty]
+[-1;1]
+[-1.5707963267948966192313216916397514420985846996876;1.5707963267948966192313216916397514420985846996876]
+0
+0
+[-infty;infty]
+[-1;1]

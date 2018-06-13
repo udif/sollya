@@ -1176,3 +1176,15 @@ print("=============== Test number 21 ================");
 f = exp(x); L = [|0, 1|];
 p = fpminimax(f, 1, [|53,53|], L, absolute, fixed);
 degree(p);
+
+restart;
+print("=============== Test number 22 ================");
+/* Non-regression test for bug [#21680] */
+evaluate(1/x, [0]);
+evaluate(erf(1/x), [0]);
+evaluate(atan(1/x), [0]);
+f=erf(1/x); f(0);
+f=atan(1/x); f(0);
+evaluate(1/sin(x),[0]);
+evaluate(erf(1/sin(x)),[0]);
+
