@@ -6005,7 +6005,6 @@ node *implementpoly(node *func, rangetype range, mpfr_t *accur, int variablePrec
   gappaProof *proof;
   chain *assignments, *tempChain;
   chain **assignmentsPtr;
-  char resultnamebuf[800];
   int resultType;
 
   proof = NULL;
@@ -6055,9 +6054,8 @@ node *implementpoly(node *func, rangetype range, mpfr_t *accur, int variablePrec
     proof = (gappaProof *) safeCalloc(1,sizeof(gappaProof));
     proof->variableName = (char *) safeCalloc(strlen(((variablename == NULL) ? "_x_" : variablename))+1,sizeof(char));
     strcpy(proof->variableName,((variablename == NULL) ? "_x_" : variablename));
-    snprintf(resultnamebuf,750,"%s_res",name);
-    proof->resultName = (char *) safeCalloc(strlen(resultnamebuf)+1,sizeof(char));
-    strcpy(proof->resultName,resultnamebuf);
+    proof->resultName = (char *) safeCalloc(strlen(name)+4+1,sizeof(char)); /* Room to append "_res\0" */
+    sprintf(proof->resultName,"%s_res",name);
     proof->variableType = variablePrecision;
     proof->polynomToImplement = copyTree(simplifiedFunc);
     mpfr_init2(proof->a,mpfr_get_prec(*(range.a)));
