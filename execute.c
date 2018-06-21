@@ -470,7 +470,7 @@ uint64_t hashEntryWithThingNoPolynomialHandling(entry *e) {
 uint64_t hashThingInnerst(node *tree) {
   uint64_t hash;
   chain *curr;
-  
+
   if (tree == NULL) return hashPointer(NULL);
 
   hash = hashInt((int) (tree->nodeType));
@@ -760,7 +760,7 @@ uint64_t hashThingInnerst(node *tree) {
   case FORIN:
   case BIND:
     hash = hashCombine(hash, hashThing(tree->child1));
-    hash = hashCombine(hash, hashThing(tree->child2));    
+    hash = hashCombine(hash, hashThing(tree->child2));
     hash = hashCombine(hash, hashString(tree->string));
     break;
     /* Argument list contains strings */
@@ -778,7 +778,7 @@ uint64_t hashThingInnerst(node *tree) {
     break;
     /* Argument list contains strings + 1 child */
   case ASSIGNMENTINSTRUCTURE:
-  case FLOATASSIGNMENTINSTRUCTURE:  
+  case FLOATASSIGNMENTINSTRUCTURE:
     hash = hashCombine(hash, hashThing(tree->child1));
     for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
       hash = hashCombine(hash, hashString((char *) (curr->value)));
@@ -792,7 +792,7 @@ uint64_t hashThingInnerst(node *tree) {
     for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
       hash = hashCombine(hash, hashString((char *) (curr->value)));
     }
-    break;    
+    break;
     /* Special cases */
   case LIBRARYFUNCTION:
     hash = hashCombine(hash, hashThing(tree->child1));
@@ -845,7 +845,7 @@ uint64_t hashThingInnerst(node *tree) {
 uint64_t hashThingInner(node *tree) {
   uint64_t hash;
   polynomial_t polynomial;
-  
+
   if (tree == NULL) return hashPointer(NULL);
 
   if (tree->nodeType == MEMREF) {
@@ -866,7 +866,7 @@ uint64_t hashThingInner(node *tree) {
 	if (isPureTree(tree)) {
 	  if (polynomialFromExpressionOnlyRealCoeffs(&polynomial, tree)) {
 	    hash = polynomialHash(polynomial);
-	    polynomialFree(polynomial); 
+	    polynomialFree(polynomial);
 	  } else {
 	    hash = hashThingInnerst(getMemRefChild(tree));
 	  }
@@ -888,26 +888,26 @@ uint64_t hashThing(node *tree) {
   uint64_t hash;
 
   if (tree == NULL) return hashPointer(NULL);
-  
+
   if (tree->nodeType == MEMREF) {
     return hashThingInner(tree);
   }
 
   if (isPureTree(tree)) {
-      if (polynomialFromExpressionOnlyRealCoeffs(&polynomial, tree)) {
-	hash = polynomialHash(polynomial);
-	polynomialFree(polynomial);
-	return hash;
-      }
+    if (polynomialFromExpressionOnlyRealCoeffs(&polynomial, tree)) {
+      hash = polynomialHash(polynomial);
+      polynomialFree(polynomial);
+      return hash;
+    }
   }
-  
+
   return hashThingInner(tree);
 }
 
 uint64_t hashThingNoPolynomialHandling(node *tree) {
   uint64_t hash;
   chain *curr;
-  
+
   if (tree == NULL) return hashPointer(NULL);
 
   hash = hashInt((int) (tree->nodeType));
@@ -1193,7 +1193,7 @@ uint64_t hashThingNoPolynomialHandling(node *tree) {
   case FORIN:
   case BIND:
     hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
-    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child2));    
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child2));
     hash = hashCombine(hash, hashString(tree->string));
     break;
     /* Argument list contains strings */
@@ -1211,7 +1211,7 @@ uint64_t hashThingNoPolynomialHandling(node *tree) {
     break;
     /* Argument list contains strings + 1 child */
   case ASSIGNMENTINSTRUCTURE:
-  case FLOATASSIGNMENTINSTRUCTURE:  
+  case FLOATASSIGNMENTINSTRUCTURE:
     hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
     for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
       hash = hashCombine(hash, hashString((char *) (curr->value)));
@@ -1225,7 +1225,7 @@ uint64_t hashThingNoPolynomialHandling(node *tree) {
     for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
       hash = hashCombine(hash, hashString((char *) (curr->value)));
     }
-    break;    
+    break;
     /* Special cases */
   case LIBRARYFUNCTION:
     hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
@@ -1288,7 +1288,7 @@ node *copyThingInner(node *tree) {
   if (tree->nodeType == VARIABLE) {
     return makeVariable();
   }
-  
+
   copy = allocateNode();
   copy->nodeType = tree->nodeType;
 
@@ -1933,7 +1933,7 @@ node *copyThingInner(node *tree) {
   case EUCLMOD:
     copy->child1 = copyThingInner(tree->child1);
     copy->child2 = copyThingInner(tree->child2);
-    break;    
+    break;
   case NUMBERROOTS:
     copy->child1 = copyThingInner(tree->child1);
     copy->child2 = copyThingInner(tree->child2);
@@ -2952,8 +2952,8 @@ struct __copyThingWithMemRefReuseInnerStruct {
 node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse);
 
 void *copyThingWithMemRefReuseInnerOnVoid(void *ptr1, void *ptr2) {
-  return (void *) copyThingWithMemRefReuseInner((node *) ptr1, 
-						((struct __copyThingWithMemRefReuseInnerStruct *) ptr2)->reuse, 
+  return (void *) copyThingWithMemRefReuseInner((node *) ptr1,
+						((struct __copyThingWithMemRefReuseInnerStruct *) ptr2)->reuse,
 						((struct __copyThingWithMemRefReuseInnerStruct *) ptr2)->didReuse);
 }
 
@@ -2969,10 +2969,10 @@ void *copyEntryWithMemRefReuseInnerOnVoid(void *ptr, void *ptr2) {
 node *tryFindMemRefOccurrence(node *subtree, node *tree) {
   node *rec;
   chain *curr;
-  
+
   if (subtree == NULL) return NULL;
   if (tree == NULL) return NULL;
-  if ((tree->nodeType == MEMREF) && 
+  if ((tree->nodeType == MEMREF) &&
       (isEqualThing(subtree, tree))) {
     return tree;
   }
@@ -3193,8 +3193,10 @@ node *tryFindMemRefOccurrence(node *subtree, node *tree) {
     break;
   case MATCHELEMENT:
     rec = tryFindMemRefOccurrence(subtree, tree->child2);
-    if (rec != NULL) return rec;    
+    if (rec != NULL) return rec;
     /* CAUTION: this fall-through *is* intended */
+    /* fallthrough */
+    SOLLYA_FALLTHRU
   case NEWFILEPRINT:
   case APPENDFILEPRINT:
   case NEWFILEWRITE:
@@ -3202,8 +3204,10 @@ node *tryFindMemRefOccurrence(node *subtree, node *tree) {
   case APPLY:
   case MATCH:
     rec = tryFindMemRefOccurrence(subtree, tree->child1);
-    if (rec != NULL) return rec;    
+    if (rec != NULL) return rec;
     /* CAUTION: this fall-through *is* intended */
+    /* fallthrough */
+    SOLLYA_FALLTHRU
   case COMMANDLIST:
   case IFELSE:
   case FOR:
@@ -3254,7 +3258,7 @@ node *tryFindMemRefOccurrence(node *subtree, node *tree) {
   default:
     break;
   }
-  
+
   return NULL;
 }
 
@@ -3271,7 +3275,7 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
     return copyThing(tree);
   }
   if (tree->nodeType == MEMREF) {
-    if ((tree->cache->evaluationHook != NULL) || 
+    if ((tree->cache->evaluationHook != NULL) ||
 	(tree->cache->derivCache != NULL) ||
 	(tree->cache->simplifyCache != NULL)) {
       return copyThing(tree);
@@ -3286,12 +3290,12 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
       freeThing(copy);
       return copyThing(tree);
     }
-    if ((copy->cache->evaluationHook != NULL) || 
+    if ((copy->cache->evaluationHook != NULL) ||
 	(copy->cache->derivCache != NULL) ||
 	(copy->cache->simplifyCache != NULL)) {
       *didReuse = *didReuse || myDidReuse;
       return copy;
-    }    
+    }
     if (!myDidReuse) {
       freeThing(copy);
       return copyThing(tree);
@@ -3313,7 +3317,7 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
   if (tree->nodeType == VARIABLE) {
     return addMemRef(makeVariable());
   }
-  
+
   copy = allocateNode();
   copy->nodeType = tree->nodeType;
 
@@ -4121,7 +4125,7 @@ node *copyThingWithMemRefReuse(node *tree, node *reuse) {
 }
 
 /* Eats up its first argument, does not change (nor eat up) its second
-   argument 
+   argument
 */
 node *rewriteThingWithMemRefReuse(node *tree, node *reuse) {
   node *copy;
@@ -4902,7 +4906,7 @@ char *getTimingStringForThing(node *tree) {
 
 int isPureTree(node *tree) {
   int res;
-  
+
   switch (tree->nodeType) {
   case MEMREF:
     if (tree->cache->isPureTreeIsCached) {
@@ -5409,7 +5413,7 @@ int evaluateThingToPureTree(node **result, node *tree) {
 int dirtyIsZeroOverZeroOne(node *tree) {
   mpfr_t y, psz, x, step;
   int res;
-  
+
   if (isConstant(tree)) {
     mpfr_init2(y, 2 * tools_precision);
     mpfr_init2(psz, 12);
@@ -5446,7 +5450,7 @@ int dirtyIsZeroOverZeroOne(node *tree) {
   mpfr_clear(step);
   mpfr_clear(y);
   mpfr_clear(x);
-  
+
   return res;
 }
 
@@ -5484,7 +5488,7 @@ int dirtyIsConstant(node *tree) {
   res = dirtyIsZero(deriv);
 
   freeThing(deriv);
-  
+
   return res;
 }
 
@@ -5540,7 +5544,7 @@ static inline int __evaluateThingToConstantInner(mpfr_t result, node *tree, mpfr
 	}
       }
     }
-    
+
     if (treeSize(evaluatedResult) <= MAXHORNERTREESIZE) {
       simplified2 = horner(evaluatedResult);
       freeThing(evaluatedResult);
@@ -5694,7 +5698,7 @@ static inline int __evaluateThingToIntegerInner(int *result, node *tree, int *de
   int res, tempResult;
 
   *warn = 0;
-  
+
   if (defaultVal != NULL) {
     defaultValMpfr = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*defaultValMpfr,sizeof(int)*8);
@@ -5708,7 +5712,7 @@ static inline int __evaluateThingToIntegerInner(int *result, node *tree, int *de
 
   res = evaluateThingToConstantRational(resultMpfr, tree, defaultValMpfr, 0, 0);
   if (!mpfr_number_p(resultMpfr)) res = 0;
-  
+
   if (res) {
     tempResult = mpfr_get_si(resultMpfr, GMP_RNDN);
 
@@ -5757,8 +5761,8 @@ int evaluateThingToInteger(int *result, node *tree, int *defaultVal) {
 
   if (okay && warn) {
     if (!noRoundingWarnings) {
-	printMessage(1,SOLLYA_MSG_CONSTANT_IS_NOT_MACHINE_INTEGER_WILL_ROUND,"Warning: the given expression does not evaluate to a machine integer.\n");
-	printMessage(1,SOLLYA_MSG_CONTINUATION,"Will round it to the nearest machine integer.\n");
+      printMessage(1,SOLLYA_MSG_CONSTANT_IS_NOT_MACHINE_INTEGER_WILL_ROUND,"Warning: the given expression does not evaluate to a machine integer.\n");
+      printMessage(1,SOLLYA_MSG_CONTINUATION,"Will round it to the nearest machine integer.\n");
     }
   }
 
@@ -5810,7 +5814,7 @@ int evaluateThingToMpzInteger(mpz_t result, node *tree, mpz_t *defaultVal) {
   mpz_t ppp, vr;
   mpfr_t *defValMpfrPtr;
   int tern, ok;
-  
+
   lazy = 1;
   defValIntPtr = NULL;
   if (defaultVal != NULL) {
@@ -5819,7 +5823,7 @@ int evaluateThingToMpzInteger(mpz_t result, node *tree, mpz_t *defaultVal) {
     } else {
       lazy = 0;
     }
-  } 
+  }
 
   if (lazy) {
     if (__evaluateThingToIntegerSafe(&resInt, tree, defValIntPtr)) {
@@ -5881,7 +5885,7 @@ int evaluateThingToMpzInteger(mpz_t result, node *tree, mpz_t *defaultVal) {
   }
 
   ok = 1;
-  
+
   mpfr_init2(val, prec);
   if (evaluateThingToConstantRational(val, tree, defValMpfrPtr, 0, 0)) {
     if (mpfr_number_p(val)) {
@@ -5914,8 +5918,8 @@ int evaluateThingToMpzInteger(mpz_t result, node *tree, mpz_t *defaultVal) {
   if (defaultVal != NULL) {
     mpfr_clear(defValMpfr);
   }
-  
-  return ok; 
+
+  return ok;
 }
 
 int evaluateThingToConstantExpectInteger(mpfr_t result, node *tree, mpfr_t *defaultVal, int silent, int superSilent) {
@@ -8970,7 +8974,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
   shown = 0; shown2 = 0;
   if (isPureTree(thing)) {
     if (((thing->nodeType == MEMREF) && (thing->cache->polynomialRepresentation != NULL)) ||
-	(treeSize(thing) < CHEAPSIMPLIFYSIZE) || 
+	(treeSize(thing) < CHEAPSIMPLIFYSIZE) ||
 	rationalMode) {
       tempNode2 = simplifyTreeErrorfree(thing);
       freeThingAfterwards = 1;
@@ -9144,7 +9148,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 	  shown = 1;
 	}
       }
-      if (((!((tempNode3->nodeType == MEMREF) && (tempNode3->cache->polynomialRepresentation != NULL))) && (treeSize(tempNode3) > MAXHORNERTREESIZE)) || 
+      if (((!((tempNode3->nodeType == MEMREF) && (tempNode3->cache->polynomialRepresentation != NULL))) && (treeSize(tempNode3) > MAXHORNERTREESIZE)) ||
 	  (isPolynomialExtraSafe(tempNode3) && (((deg = getDegreeSilent(tempNode3)) > MAXHORNERDEGREE) || (deg < 0)))) {
 	if (canonical)
 	  printMessage(1,SOLLYA_MSG_EXPRESSION_TOO_BIG_FOR_CANONICAL_FORM,"Warning: the expression is too big for being written in canonical form.\n");
@@ -15790,7 +15794,7 @@ void freeThing(node *tree) {
     freeThing(tree->child1);
     freeThing(tree->child2);
     freeNode(tree);
-    break;    
+    break;
   case NUMBERROOTS:
     freeThing(tree->child1);
     freeThing(tree->child2);
@@ -16018,7 +16022,7 @@ static inline int isEqualThingLibraryInnerOnVoid(void *tree, void *tree2) {
 
 static inline int finalEllipticListEndIsSuperfluousGeneral(node *last, chain *ch, int (*cmpFunc)(node *, node *)) {
   chain *curr;
-  
+
   if (last == NULL) return 0;
   if (ch == NULL) return 1;
   for (curr=ch;curr!=NULL;curr=curr->next) {
@@ -16032,7 +16036,7 @@ static inline int finalEllipticListEndIsSuperfluousInteger(mpz_t last, chain *ch
   mpfr_t t;
   mpz_t l, z;
   node *cn;
-  
+
   if (ch == NULL) return 1;
   mpz_init(l);
   mpz_add_ui(l, last, 1u);
@@ -16082,7 +16086,7 @@ static inline int finalEllipticListEndIsSuperfluous(node *last, chain *ch, int (
   mpfr_t temp;
   mpz_t z;
   int res;
-  
+
   if (last == NULL) return 0;
   if (ch == NULL) return 1;
   if (isPureTree(last)) {
@@ -16149,13 +16153,13 @@ static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
     if (tree->cache->hash != tree2->cache->hash) return 0;
   }
 
-  if ((tree->nodeType == MEMREF) && 
+  if ((tree->nodeType == MEMREF) &&
       (tree2->nodeType == MEMREF) &&
       (tree->cache->polynomialRepresentation != NULL) &&
       (tree2->cache->polynomialRepresentation != NULL) &&
       (tree->child1 == NULL) &&
       (tree2->child2 == NULL)) {
-    return polynomialStructurallyEqual(tree->cache->polynomialRepresentation, 
+    return polynomialStructurallyEqual(tree->cache->polynomialRepresentation,
 				       tree2->cache->polynomialRepresentation, 0);
   }
 
@@ -16606,7 +16610,7 @@ static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
 	if ((!strcmp(((entry *) (curri->value))->name,
 		     ((entry *) (currj->value))->name)) &&
 	    (isEqualThingLibraryInner(((node *) ((entry *) (curri->value))->value),
-			  ((node *) ((entry *) (currj->value))->value)))) {
+				      ((node *) ((entry *) (currj->value))->value)))) {
 	  found = 1;
 	}
 	currj = currj->next;
@@ -16969,12 +16973,12 @@ int isEqualThing(node *tree, node *tree2) {
        (tree2->cache->hashComputed))) {
     if (tree->cache->hash != tree2->cache->hash) return 0;
   }
-  
-  if ((tree->nodeType == MEMREF) && 
+
+  if ((tree->nodeType == MEMREF) &&
       (tree2->nodeType == MEMREF) &&
       (tree->cache->polynomialRepresentation != NULL) &&
       (tree2->cache->polynomialRepresentation != NULL)) {
-    return polynomialEqual(tree->cache->polynomialRepresentation, 
+    return polynomialEqual(tree->cache->polynomialRepresentation,
 			   tree2->cache->polynomialRepresentation, 0);
   }
 
@@ -17771,11 +17775,11 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
 
   if (tree == tree2) return 1;
 
-  if ((tree->nodeType == MEMREF) && 
+  if ((tree->nodeType == MEMREF) &&
       (tree2->nodeType == MEMREF) &&
       (tree->cache->polynomialRepresentation != NULL) &&
       (tree2->cache->polynomialRepresentation != NULL)) {
-    if (tree->cache->polynomialRepresentation == tree2->cache->polynomialRepresentation) 
+    if (tree->cache->polynomialRepresentation == tree2->cache->polynomialRepresentation)
       return 1;
   }
 
@@ -18227,7 +18231,7 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
 	if ((!strcmp(((entry *) (curri->value))->name,
 		     ((entry *) (currj->value))->name)) &&
 	    (isEqualThingNoPoly(((node *) ((entry *) (curri->value))->value),
-			  ((node *) ((entry *) (currj->value))->value)))) {
+				((node *) ((entry *) (currj->value))->value)))) {
 	  found = 1;
 	}
 	currj = currj->next;
@@ -18558,7 +18562,7 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
 
 int isEqualThingEnhanced(node *tree, node *tree2, int simplify) {
   int equal;
-  
+
   if (tree == NULL) return 0;
   if (tree2 == NULL) return 0;
   if (tree == tree2) {
@@ -18581,7 +18585,7 @@ int isEqualThingEnhanced(node *tree, node *tree2, int simplify) {
       if (mpfr_nan_p(*(tree->value))) return 0;
       break;
     case RANGE:
-      if ((accessThruMemRef(tree->child1)->nodeType == CONSTANT) && 
+      if ((accessThruMemRef(tree->child1)->nodeType == CONSTANT) &&
 	  (accessThruMemRef(tree->child2)->nodeType == CONSTANT)) {
 	if (mpfr_nan_p(*(accessThruMemRef(tree->child1)->value))) return 0;
 	if (mpfr_nan_p(*(accessThruMemRef(tree->child2)->value))) return 0;
@@ -18784,7 +18788,7 @@ node *evaluateThing(node *tree) {
   }
 
   if (autosimplify && isPureTree(evaluated)) {
-    if (((evaluated->nodeType == MEMREF) && (evaluated->cache->polynomialRepresentation != NULL)) || 
+    if (((evaluated->nodeType == MEMREF) && (evaluated->cache->polynomialRepresentation != NULL)) ||
 	(treeSize(evaluated) < MAXAUTOSIMPLSIZE)) {
       tempNode = simplifyTreeErrorfree(evaluated);
       freeThing(evaluated);
@@ -18924,7 +18928,7 @@ int evaluateArgumentForExternalProc(void **res, node *argument, int type) {
     } else {
       retVal = evaluateThingToConstantList((chain **) res, argument);
       for (curr=*((chain **) res); curr != NULL; curr = curr->next) {
-	sollya_mpfr_zero_sign_normalize(*((mpfr_t *) curr->value)); 
+	sollya_mpfr_zero_sign_normalize(*((mpfr_t *) curr->value));
       }
     }
     break;
@@ -19200,7 +19204,7 @@ void backtracePushFrame(node *procedure, chain *args, int elliptic) {
     frame->argsAreEndElliptic = !!elliptic;
   } else {
     frame->argsAreEndElliptic = 0;
-    if ((args != NULL) && 
+    if ((args != NULL) &&
 	(args->next == NULL) &&
 	(isUnit((node *) (args->value)))) {
       frame->arguments = NULL;
@@ -19215,7 +19219,7 @@ void backtracePushFrame(node *procedure, chain *args, int elliptic) {
 void backtracePopFrame() {
   chain *temp;
 
-  if (backtraceStack == NULL) 
+  if (backtraceStack == NULL)
     return;
 
   temp = backtraceStack;
@@ -19231,7 +19235,7 @@ node *getBacktrace() {
   char *tempString;
   entry *structEntry;
   chain *assoclist;
-  
+
   if (backtraceStack == NULL) {
     return makeEmptyList();
   }
@@ -19249,10 +19253,10 @@ node *getBacktrace() {
       argumentsNode = addMemRef(makeEmptyList());
     } else {
       if (((backtrace_frame_t) (curr->value))->argsAreEndElliptic) {
-	argumentsNode = addMemRef(makeFinalEllipticList(copyChainWithoutReversal(((backtrace_frame_t) (curr->value))->arguments, 
+	argumentsNode = addMemRef(makeFinalEllipticList(copyChainWithoutReversal(((backtrace_frame_t) (curr->value))->arguments,
 										 copyThingOnVoid)));
       } else {
-	argumentsNode = addMemRef(makeList(copyChainWithoutReversal(((backtrace_frame_t) (curr->value))->arguments, 
+	argumentsNode = addMemRef(makeList(copyChainWithoutReversal(((backtrace_frame_t) (curr->value))->arguments,
 								    copyThingOnVoid)));
       }
     }
@@ -19264,7 +19268,7 @@ node *getBacktrace() {
     frameStruct = addMemRef(makeStructure(assoclist));
     frames = addElement(frames, frameStruct);
   }
-  
+
   res = makeList(copyChain(frames, copyThingOnVoid));
   freeChain(frames, freeThingOnVoid);
   return res;
@@ -19673,7 +19677,7 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
       safeFree(resultSpace);
       break;
     case STRING_TYPE:
-      resultSpace = safeMalloc(sizeof(char *));      
+      resultSpace = safeMalloc(sizeof(char *));
       if (proc->hasData) {
 	enterExternalCode();
 	externalResult = ((int (*)(char **, void **, void *))(proc->code))((char **) resultSpace,arguments, proc->data);
@@ -20735,7 +20739,7 @@ node *preevaluateMatcher(node *tree) {
 	  (mpz_cmp(resAz, resBz) >= 0)) {
 	mpfr_init2(a,20 + mpz_sizeinbase(resAz,2));
 	resC = 1;
-	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) { 
+	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) {
 	  mpfr_set_z(a,iz,GMP_RNDN);
 	  newChain = addElement(newChain,makeConstant(a));
 	}
@@ -20779,7 +20783,7 @@ node *preevaluateMatcher(node *tree) {
 	  (mpz_cmp(resAz, resBz) >= 0)) {
 	mpfr_init2(a,20 + mpz_sizeinbase(resAz,2));
 	resC = 1;
-	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) { 
+	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) {
 	  mpfr_set_z(a,iz,GMP_RNDN);
 	  newChain = addElement(newChain,makeConstant(a));
 	}
@@ -21633,9 +21637,9 @@ char *getObjectNameInner(node *thing) {
 
   /* Look for a symbol that corresponds to the given object */
   res = getEntryName(symbolTable, declaredSymbolTable, (void *) thing, isEqualThingOnVoid);
-  
+
   /* We didn't find any symbol to check for */
-  if (res == NULL) 
+  if (res == NULL)
     return NULL;
 
   /* We found a possible symbol. Check if it doesn't get shadowed by
@@ -21648,7 +21652,7 @@ char *getObjectNameInner(node *thing) {
     safeFree(res);
     return NULL;
   }
-  
+
   /* Check if we just found the same thing */
   sameThing = isEqualThing(thing, otherThing);
 
@@ -21656,7 +21660,7 @@ char *getObjectNameInner(node *thing) {
   if (didCopy) {
     freeThing(otherThing);
   }
-  
+
   /* If we didn't find the same thing, the thing is bound but shadowed. */
   if (!sameThing) {
     safeFree(res);
@@ -22189,7 +22193,7 @@ node *evaluateThingInnerst(node *tree) {
   if (tree->nodeType == VARIABLE) {
     return makeVariable();
   }
-  
+
   copy = allocateNode();
   copy->nodeType = tree->nodeType;
 
@@ -22231,8 +22235,8 @@ node *evaluateThingInnerst(node *tree) {
     } else {
       if (isRangeNonEmpty(copy->child1) &&
 	  isPureTree(copy->child2) &&
-	  isConstant(copy->child2)) { 
-	if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value)) && 
+	  isConstant(copy->child2)) {
+	if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value)) &&
 	    mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child2)->value))) {
 	  tempNode = makeAdd(makeVariable(),copyTree(copy->child2));
 	  xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -22282,8 +22286,8 @@ node *evaluateThingInnerst(node *tree) {
       } else {
 	if (isRangeNonEmpty(copy->child2) &&
 	    isPureTree(copy->child1) &&
-	    isConstant(copy->child1)) { 
-	  if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child1)->value)) && 
+	    isConstant(copy->child1)) {
+	  if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child1)->value)) &&
 	      mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child2)->value))) {
 	    tempNode = makeAdd(copyTree(copy->child1),makeVariable());
 	    xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -22364,8 +22368,8 @@ node *evaluateThingInnerst(node *tree) {
     } else {
       if (isRangeNonEmpty(copy->child1) &&
 	  isPureTree(copy->child2) &&
-	  isConstant(copy->child2)) { 
-	if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value)) && 
+	  isConstant(copy->child2)) {
+	if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value)) &&
 	    mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child2)->value))) {
 	  tempNode = makeSub(makeVariable(),copyTree(copy->child2));
 	  xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -22415,8 +22419,8 @@ node *evaluateThingInnerst(node *tree) {
       } else {
 	if (isRangeNonEmpty(copy->child2) &&
 	    isPureTree(copy->child1) &&
-	    isConstant(copy->child1)) { 
-	  if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child1)->value)) && 
+	    isConstant(copy->child1)) {
+	  if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child1)->value)) &&
 	      mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child2)->value))) {
 	    tempNode = makeSub(copyTree(copy->child1),makeVariable());
 	    xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -22497,8 +22501,8 @@ node *evaluateThingInnerst(node *tree) {
     } else {
       if (isRangeNonEmpty(copy->child1) &&
 	  isPureTree(copy->child2) &&
-	  isConstant(copy->child2)) { 
-	if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value)) && 
+	  isConstant(copy->child2)) {
+	if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value)) &&
 	    mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child2)->value))) {
 	  tempNode = makeMul(makeVariable(),copyTree(copy->child2));
 	  xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -22548,8 +22552,8 @@ node *evaluateThingInnerst(node *tree) {
       } else {
 	if (isRangeNonEmpty(copy->child2) &&
 	    isPureTree(copy->child1) &&
-	    isConstant(copy->child1)) { 
-	  if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child1)->value)) && 
+	    isConstant(copy->child1)) {
+	  if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child1)->value)) &&
 	      mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child2)->value))) {
 	    tempNode = makeMul(copyTree(copy->child1),makeVariable());
 	    xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -22630,8 +22634,8 @@ node *evaluateThingInnerst(node *tree) {
     } else {
       if (isRangeNonEmpty(copy->child1) &&
 	  isPureTree(copy->child2) &&
-	  isConstant(copy->child2)) { 
-	if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value)) && 
+	  isConstant(copy->child2)) {
+	if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value)) &&
 	    mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child2)->value))) {
 	  tempNode = makeDiv(makeVariable(),copyTree(copy->child2));
 	  xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -22681,8 +22685,8 @@ node *evaluateThingInnerst(node *tree) {
       } else {
 	if (isRangeNonEmpty(copy->child2) &&
 	    isPureTree(copy->child1) &&
-	    isConstant(copy->child1)) { 
-	  if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child1)->value)) && 
+	    isConstant(copy->child1)) {
+	  if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child1)->value)) &&
 	      mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child2)->value))) {
 	    tempNode = makeDiv(copyTree(copy->child1),makeVariable());
 	    xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -22819,8 +22823,8 @@ node *evaluateThingInnerst(node *tree) {
     } else {
       if (isRangeNonEmpty(copy->child1) &&
 	  isPureTree(copy->child2) &&
-	  isConstant(copy->child2)) { 
-	if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value)) && 
+	  isConstant(copy->child2)) {
+	if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child1)->value)) &&
 	    mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child1)->child2)->value))) {
 	  tempNode = makePow(makeVariable(),copyTree(copy->child2));
 	  xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -22870,8 +22874,8 @@ node *evaluateThingInnerst(node *tree) {
       } else {
 	if (isRangeNonEmpty(copy->child2) &&
 	    isPureTree(copy->child1) &&
-	    isConstant(copy->child1)) { 
-	  if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child1)->value)) && 
+	    isConstant(copy->child1)) {
+	  if (mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child1)->value)) &&
 	      mpfr_number_p(*(accessThruMemRef(accessThruMemRef(copy->child2)->child2)->value))) {
 	    tempNode = makePow(copyTree(copy->child1),makeVariable());
 	    xrange.a = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -24379,7 +24383,7 @@ node *evaluateThingInnerst(node *tree) {
 				if (tempNode2 != NULL) {
 				  freeThing(copy);
 				  copy = tempNode2;
-				} 
+				}
 			      } else {
 				printMessage(1,SOLLYA_MSG_EXTERNAL_PROCEDURE_SIGNALED_FAILURE,"Warning: external procedure has signalized failure.\n");
 				considerDyingOnError();
@@ -24394,7 +24398,7 @@ node *evaluateThingInnerst(node *tree) {
 				  if (tempNode2 != NULL) {
 				    freeThing(copy);
 				    copy = tempNode2;
-				  } 
+				  }
 				  freeChain(tempChain, freeThingOnVoid);
 				} else {
 				  printMessage(1,SOLLYA_MSG_EXTERNAL_PROCEDURE_SIGNALED_FAILURE,"Warning: external procedure has signalized failure.\n");
@@ -25200,7 +25204,7 @@ node *evaluateThingInnerst(node *tree) {
 	  (mpz_cmp(resAz, resBz) >= 0)) {
 	mpfr_init2(a,20 + mpz_sizeinbase(resAz,2));
 	resC = 1;
-	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) { 
+	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) {
 	  mpfr_set_z(a,iz,GMP_RNDN);
 	  newChain = addElement(newChain,makeConstant(a));
 	}
@@ -25257,7 +25261,7 @@ node *evaluateThingInnerst(node *tree) {
 	  (mpz_cmp(resAz, resBz) >= 0)) {
 	mpfr_init2(a,20 + mpz_sizeinbase(resAz,2));
 	resC = 1;
-	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) { 
+	for (mpz_set(iz, resAz);mpz_cmp(iz,resBz)>=0;mpz_sub_ui(iz,iz,1u)) {
 	  mpfr_set_z(a,iz,GMP_RNDN);
 	  newChain = addElement(newChain,makeConstant(a));
 	}
@@ -25288,18 +25292,18 @@ node *evaluateThingInnerst(node *tree) {
     break;
   case RANGE:
     alreadyDisplayed = 0;
-    if ((accessThruMemRef(tree->child1)->nodeType == DECIMALCONSTANT) || 
-	((accessThruMemRef(tree->child1)->nodeType == NEG) && 
+    if ((accessThruMemRef(tree->child1)->nodeType == DECIMALCONSTANT) ||
+	((accessThruMemRef(tree->child1)->nodeType == NEG) &&
 	 (accessThruMemRef(accessThruMemRef(tree->child1)->child1)->nodeType == DECIMALCONSTANT))) {
-      if ((accessThruMemRef(tree->child1)->nodeType == NEG) && 
+      if ((accessThruMemRef(tree->child1)->nodeType == NEG) &&
 	  (accessThruMemRef(accessThruMemRef(tree->child1)->child1)->nodeType == DECIMALCONSTANT)) {
 	negate = 1;
 	decString = accessThruMemRef(accessThruMemRef(tree->child1)->child1)->string;
-	if ((accessThruMemRef(tree->child2)->nodeType == NEG) &&  
+	if ((accessThruMemRef(tree->child2)->nodeType == NEG) &&
 	    (accessThruMemRef(accessThruMemRef(tree->child2)->child1)->nodeType == DECIMALCONSTANT)) {
 	  if (!strcmp(decString,accessThruMemRef(accessThruMemRef(tree->child2)->child1)->string))
 	    alreadyDisplayed = 1;
-	}	
+	}
       } else {
 	negate = 0;
 	decString = accessThruMemRef(tree->child1)->string;
@@ -25371,7 +25375,7 @@ node *evaluateThingInnerst(node *tree) {
         }
         mpfr_init2(c,pTemp);
         if (!resA) {
-	  simplifyMpfrPrec(c, a); 
+	  simplifyMpfrPrec(c, a);
 	  if (negate) mpfr_neg(c, c, GMP_RNDN);
 	} else {
 	  if (negate) {
@@ -25391,10 +25395,10 @@ node *evaluateThingInnerst(node *tree) {
     } else {
       copy->child1 = evaluateThingInner(tree->child1);
     }
-    if ((accessThruMemRef(tree->child2)->nodeType == DECIMALCONSTANT) || 
-	((accessThruMemRef(tree->child2)->nodeType == NEG) && 
+    if ((accessThruMemRef(tree->child2)->nodeType == DECIMALCONSTANT) ||
+	((accessThruMemRef(tree->child2)->nodeType == NEG) &&
 	 (accessThruMemRef(accessThruMemRef(tree->child2)->child1)->nodeType == DECIMALCONSTANT))) {
-      if ((accessThruMemRef(tree->child2)->nodeType == NEG) && 
+      if ((accessThruMemRef(tree->child2)->nodeType == NEG) &&
 	  (accessThruMemRef(accessThruMemRef(tree->child2)->child1)->nodeType == DECIMALCONSTANT)) {
 	negate = 1;
 	decString = accessThruMemRef(accessThruMemRef(tree->child2)->child1)->string;
@@ -25465,7 +25469,7 @@ node *evaluateThingInnerst(node *tree) {
         }
         mpfr_init2(c,pTemp);
         if (!resA) {
-	  simplifyMpfrPrec(c, a); 
+	  simplifyMpfrPrec(c, a);
 	  if (negate) mpfr_neg(c, c, GMP_RNDN);
 	} else {
 	  if (negate) {
@@ -25566,8 +25570,8 @@ node *evaluateThingInnerst(node *tree) {
 		  if (resB != 2) {
 		    if (mpfr_get_prec(b) < pTemp) {
 		      pTemp = mpfr_get_prec(b);
-		    } 
-		  } 
+		    }
+		  }
 		} else {
 		  pTemp = mpfr_get_prec(b);
 		}
@@ -25605,8 +25609,8 @@ node *evaluateThingInnerst(node *tree) {
 		  if (resB != 2) {
 		    if (mpfr_get_prec(b) < pTemp) {
 		      pTemp = mpfr_get_prec(b);
-		    } 
-		  } 
+		    }
+		  }
 		} else {
 		  pTemp = mpfr_get_prec(b);
 		}
@@ -25803,21 +25807,21 @@ node *evaluateThingInnerst(node *tree) {
     copy->arguments = copyChainWithoutReversal(tree->arguments, evaluateThingOnVoid);
     curr = copy->arguments;
     if (isPureTree((node *) (curr->value))) {
-      tempNode = (node *) (curr->value);      
+      tempNode = (node *) (curr->value);
       curr = curr->next;
-      if (isPureTree((node *) (curr->value))) { 
+      if (isPureTree((node *) (curr->value))) {
 	tempNode2 = (node *) (curr->value);
 	curr = curr->next;
 	mpfr_init2(bb,tools_precision);
 	mpfr_init2(cc,tools_precision);
-	if (isRange((node *) (curr->value)) && 
-	    evaluateThingToRange(bb,cc,(node *) (curr->value))) { 
+	if (isRange((node *) (curr->value)) &&
+	    evaluateThingToRange(bb,cc,(node *) (curr->value))) {
 	  curr = curr->next;
 	  mpfr_init2(b,tools_precision);
 	  mpfr_init2(c,tools_precision);
-	  if (isRange((node *) (curr->value)) && 
-	      evaluateThingToRange(b,c,(node *) (curr->value))) { 
-	    curr = curr->next;	  
+	  if (isRange((node *) (curr->value)) &&
+	      evaluateThingToRange(b,c,(node *) (curr->value))) {
+	    curr = curr->next;
 	    resA = 0;
 	    if (curr != NULL) {
 	      if (isDefault((node *) (curr->value))) {
@@ -25864,8 +25868,8 @@ node *evaluateThingInnerst(node *tree) {
 	}
 	mpfr_clear(cc);
 	mpfr_clear(bb);
-      } 
-    } 
+      }
+    }
     break;
   case BIND:
     copy->child1 = evaluateThingInner(tree->child1);
@@ -25918,7 +25922,7 @@ node *evaluateThingInnerst(node *tree) {
 	    tempNode = rewriteThingWithMemRefReuse(tempNode, copy->child1);
 	    freeThing(copy);
 	    copy = tempNode;
-	  } 
+	  }
 	}
 	for (resC=0;resC<resB;resC++) {
 	  freeThing(thingArray1[resC]);
@@ -26617,7 +26621,7 @@ node *evaluateThingInnerst(node *tree) {
     }
     break;
   case EVALUATE:
-    copy->child1 = addMemRef(evaluateThingInner(tree->child1)); 
+    copy->child1 = addMemRef(evaluateThingInner(tree->child1));
     copy->child2 = addMemRef(evaluateThingInner(tree->child2));
     if (isPureTree(copy->child1)) {
       if (isPureTree(copy->child2)) {
@@ -26645,7 +26649,7 @@ node *evaluateThingInnerst(node *tree) {
 	      if ((mpfr_inf_p(*(yrange.a)) &&
 		   mpfr_inf_p(*(yrange.b)) &&
 		   (mpfr_sgn(*(yrange.a)) == mpfr_sgn(*(yrange.b)))) ||
-		  (mpfr_number_p(*(yrange.a)) && 
+		  (mpfr_number_p(*(yrange.a)) &&
 		   mpfr_number_p(*(yrange.b)) &&
 		   (mpfr_cmp(*(yrange.a),*(yrange.b)) == 0))) {
 		copy = makeConstant(*(yrange.a));

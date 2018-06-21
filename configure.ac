@@ -777,6 +777,31 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[#define _GNU_SOURCE 1
               ],
               AC_MSG_RESULT(no))
 
+FALLTHRU_CFLAGS="$CFLAGS"
+CFLAGS="$CFLAGS -Werror"
+AC_MSG_CHECKING([if the "__attribute__((fallthrough));" syntax is supported])
+AC_RUN_IFELSE([AC_LANG_PROGRAM([[]],
+                               [[ volatile int a, b;
+			          a = 1;
+				  b = 0;
+				  switch (a) {
+				  case 1:
+				       b = 1;
+				       __attribute__((fallthrough));
+				  case 2:
+				       b = 2;
+				  }
+				  if (b != 2) return 1;
+				  return 0;]]
+                              )],
+              [
+                 AC_MSG_RESULT(yes)
+                 AC_DEFINE([HAVE_FALLTHRU_ATTRIBUTE],[1],[Enabling the fallthrough attribute])
+              ],
+              AC_MSG_RESULT(no))
+CFLAGS="$FALLTHRU_CFLAGS"
+
+
 
 AC_CHECK_TYPES([mp_bitcnt_t], [], [], [[#include <gmp.h>]])
 

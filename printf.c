@@ -1478,6 +1478,8 @@ static inline int sollyaInternalBaseSnFprintf(FILE *fd, int useFd, char *str, si
 	case 'C':
 	  lModifiers++;
 	  /* Fall-through... */
+	  /* fallthrough */
+	  SOLLYA_FALLTHRU
 	case 'c':
 	  if (lModifiers == 0) {
 	    tempUnsignedChar = (unsigned char) va_arg(varlist,int);
@@ -1509,6 +1511,8 @@ static inline int sollyaInternalBaseSnFprintf(FILE *fd, int useFd, char *str, si
 	case 'S':
 	  lModifiers++;
 	  /* Fall-through... */
+	  /* fallthrough */
+	  SOLLYA_FALLTHRU
 	case 's':
 	  if (starModifiers == 0) {
 	    /* No star modifier given

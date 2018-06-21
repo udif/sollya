@@ -88,6 +88,21 @@
 #include "hooks.h"
 #include "polynomials.h"
 
+/* A macro to handle compiler warnings for intended fall-thrus in switch statements */
+
+#ifdef HAVE_FALLTHRU_ATTRIBUTE
+#      if HAVE_FALLTHRU_ATTRIBUTE
+#         define SOLLYA_FALLTHRU    __attribute__((fallthrough));
+#      else
+#         define SOLLYA_FALLTHRU
+#      endif
+#else
+#      define SOLLYA_FALLTHRU
+#endif
+
+/* End of the fall-thru macro */
+
+
 enum __point_eval_enum_t {
   POINT_EVAL_FAILURE = 0,
   POINT_EVAL_EXACT,
@@ -229,7 +244,7 @@ static inline node* addMemRefEvenOnNull(node *tree) {
   ptr = safeMalloc(sizeof(node) + sizeof(struct memRefCacheStruct));
   ptrCache = ptr + sizeof(node);
   res = (node *) ptr;
-  
+
   res->nodeType = MEMREF;
   res->child1 = tree;
   res->libFunDeriv = 1;
@@ -237,7 +252,7 @@ static inline node* addMemRefEvenOnNull(node *tree) {
   res->arguments = NULL;
   res->value = NULL;
   res->cache = (memRefCache) ptrCache;
-  
+
   res->cache->evalCacheX = NULL;
   res->cache->evalCacheY = NULL;
   res->cache->evalCachePrec = 0;

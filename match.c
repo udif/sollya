@@ -61,7 +61,7 @@
 #include <stdlib.h>
 
 /* A small wrapper around evaluateThing to be sure that the returned
-   object has no memory references 
+   object has no memory references
 */
 node *evaluateThingDeepCopy(node *thing) {
   node *tempNode, *res;
@@ -240,14 +240,14 @@ int tryMatchExtendedPureTree(chain **associations, node *thingToMatch, node *pos
     /* Check if recursion is possible on the thing to match */
     switch (accessThruMemRef(thingToMatch)->nodeType) {
     case VARIABLE:
-    case CONSTANT:
-    case PI_CONST:
-    case LIBRARYCONSTANT:
-    case ADD:
-    case SUB:
-    case MUL:
-    case DIV:
-    case POW:
+      case CONSTANT:
+      case PI_CONST:
+      case LIBRARYCONSTANT:
+      case ADD:
+      case SUB:
+      case MUL:
+      case DIV:
+      case POW:
       return 0;
       break;
     default:
@@ -322,14 +322,14 @@ int tryMatchExtendedPureTree(chain **associations, node *thingToMatch, node *pos
     /* Check if recursion is possible on the thing to match */
     switch (accessThruMemRef(thingToMatch)->nodeType) {
     case VARIABLE:
-    case CONSTANT:
-    case PI_CONST:
-    case LIBRARYCONSTANT:
-    case ADD:
-    case SUB:
-    case MUL:
-    case DIV:
-    case POW:
+      case CONSTANT:
+      case PI_CONST:
+      case LIBRARYCONSTANT:
+      case ADD:
+      case SUB:
+      case MUL:
+      case DIV:
+      case POW:
       return 0;
       break;
     default:
@@ -1349,7 +1349,7 @@ int tryCutPrefixList(chain **associations, node **restList, node *mainList, node
   case LIST:
     switch (accessThruMemRef(mainList)->nodeType) {
     case LIST:
-    case FINALELLIPTICLIST:
+      case FINALELLIPTICLIST:
       lenPrefix = lengthChain(accessThruMemRef(prefix)->arguments);
       possibleMatchingPrefix = makeEmptyList();
       myRestList = copyThing(mainList);

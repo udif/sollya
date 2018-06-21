@@ -127,13 +127,13 @@ void evaluateNewtonMPFRWithStartPoint(mpfr_t result, node *tree, mpfr_t x, mp_pr
   mp_prec_t p;
   mpfr_t myX;
 
-  if ((mpfr_number_p(x) && 
+  if ((mpfr_number_p(x) &&
        mpfr_number_p(a) &&
-       mpfr_number_p(b)) && 
-      ((mpfr_cmp(a, x) <= 0) && 
+       mpfr_number_p(b)) &&
+      ((mpfr_cmp(a, x) <= 0) &&
        (mpfr_cmp(x, b) <= 0))) {
     evaluate(result, tree, x, prec);
-  } 
+  }
 
   p = mpfr_get_prec(a);
   if (mpfr_get_prec(b) > p) p = mpfr_get_prec(b);
@@ -403,7 +403,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 
   leftRecursionDone = 0;
   rightRecursionDone = 0;
-  
+
   workForThin = workForThinArg;
 
   if (tree->nodeType == MEMREF) {
@@ -418,7 +418,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
     if ((tree->cache->evalCacheX != NULL) &&
 	(tree->cache->evalCacheY != NULL) &&
 	(tree->cache->evalCachePrec >= prec) &&
-	(sollya_mpfi_get_prec(*(tree->cache->evalCacheY)) >= sollya_mpfi_get_prec(result)) && 
+	(sollya_mpfi_get_prec(*(tree->cache->evalCacheY)) >= sollya_mpfi_get_prec(result)) &&
 	(sollya_mpfi_equal_p(*(tree->cache->evalCacheX), x))) {
       sollya_mpfi_set(result, *(tree->cache->evalCacheY));
       if (!(sollya_mpfi_has_nan(result) || sollya_mpfi_has_infinity(result))) return NULL;
@@ -544,29 +544,29 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 	    (tree->child1->cache->evalCacheY != NULL) &&
 	    (tree->child2->cache->evalCacheX != NULL) &&
 	    (tree->child2->cache->evalCacheY != NULL)) {
-	  if (sollya_mpfi_equal_p(*(tree->child1->cache->evalCacheX), x) && 
+	  if (sollya_mpfi_equal_p(*(tree->child1->cache->evalCacheX), x) &&
 	      sollya_mpfi_equal_p(*(tree->child2->cache->evalCacheX), x)) {
 	    switch (tree->nodeType) {
 	    case MUL:
 	      if ((sollya_mpfi_is_zero(*(tree->child1->cache->evalCacheY)) ||
-		   sollya_mpfi_is_zero(*(tree->child2->cache->evalCacheY))) && 
+		   sollya_mpfi_is_zero(*(tree->child2->cache->evalCacheY))) &&
 		  (!(sollya_mpfi_has_infinity(*(tree->child1->cache->evalCacheY)) ||
 		     sollya_mpfi_has_infinity(*(tree->child2->cache->evalCacheY)) ||
 		     sollya_mpfi_has_nan(*(tree->child1->cache->evalCacheY)) ||
 		     sollya_mpfi_has_nan(*(tree->child2->cache->evalCacheY))))) {
 		sollya_mpfi_set_si(result, 0);
-		return NULL;	
+		return NULL;
 	      }
 	      break;
 	    case DIV:
 	      if ((sollya_mpfi_is_zero(*(tree->child1->cache->evalCacheY)) &&
-		   (!sollya_mpfi_has_zero(*(tree->child2->cache->evalCacheY)))) && 
+		   (!sollya_mpfi_has_zero(*(tree->child2->cache->evalCacheY)))) &&
 		  (!(sollya_mpfi_has_infinity(*(tree->child1->cache->evalCacheY)) ||
 		     sollya_mpfi_has_infinity(*(tree->child2->cache->evalCacheY)) ||
 		     sollya_mpfi_has_nan(*(tree->child1->cache->evalCacheY)) ||
 		     sollya_mpfi_has_nan(*(tree->child2->cache->evalCacheY))))) {
 		sollya_mpfi_set_si(result, 0);
-		return NULL;	
+		return NULL;
 	      }
 	      break;
 	    }
@@ -576,7 +576,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
     }
   }
 
-  if ((theo == NULL) && 
+  if ((theo == NULL) &&
       noExcludes &&
       (sollya_mpfi_get_prec(result) >= prec)) {
     switch (tree->nodeType) {
@@ -593,7 +593,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
       return NULL;
       break;
     case NEG:
-      evaluateIRec(result, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL, 1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);      
+      evaluateIRec(result, tree->child1, x, prec, simplifiesA, simplifiesB, NULL, NULL, 1, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
       sollya_mpfi_neg(result, result);
       return NULL;
       break;
@@ -654,10 +654,11 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
       return NULL;
       break;
     case ADD:
-      /* Fall-through */
     case SUB:
       if (!fastAddSub) break;
       /* The fall-through is intended */
+      /* fallthrough */
+      SOLLYA_FALLTHRU
     case MUL:
     case POW:
       reusedVars = getReusedGlobalMPFIVars(2, prec);
@@ -673,7 +674,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 	  sollya_mpfi_set(leftRecursionResult, reusedVars[0]);
 	  rightRecursionDone = 1;
 	  sollya_mpfi_init2(rightRecursionResult, sollya_mpfi_get_prec(reusedVars[1]));
-	  sollya_mpfi_set(rightRecursionResult, reusedVars[1]);	  
+	  sollya_mpfi_set(rightRecursionResult, reusedVars[1]);
 	  returnReusedGlobalMPIVars(2);
 	} else {
 	  switch (tree->nodeType) {
@@ -707,7 +708,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 	  sollya_mpfi_set(leftRecursionResult, stack1);
 	  rightRecursionDone = 1;
 	  sollya_mpfi_init2(rightRecursionResult, sollya_mpfi_get_prec(stack2));
-	  sollya_mpfi_set(rightRecursionResult, stack2);	  
+	  sollya_mpfi_set(rightRecursionResult, stack2);
 	  sollya_mpfi_clear(stack2);
 	  sollya_mpfi_clear(stack1);
 	} else {
@@ -1070,7 +1071,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
       rightExcludes = evaluateIRec(stack2, tree->child2, x, prec, simplifiesA, simplifiesB, NULL, rightTheo,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
     }
     if (xIsPoint &&
-	(theo == NULL) && 
+	(theo == NULL) &&
 	((sollya_mpfi_has_infinity(stack1) && sollya_mpfi_is_zero(stack2)) ||
 	 (sollya_mpfi_has_infinity(stack2) && sollya_mpfi_is_zero(stack1)))) {
       /* We have [0] times something that contains infinity */
@@ -1619,7 +1620,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
   if (rightRecursionDone) {
     sollya_mpfi_clear(rightRecursionResult);
   }
-    
+
   return excludes;
 }
 
@@ -1627,7 +1628,7 @@ static inline chain* evaluateI(sollya_mpfi_t result, node *tree, sollya_mpfi_t x
   chain *res;
 
   res = evaluateIRec(result, tree, x, prec, simplifiesA, simplifiesB, hopitalPoint, theo, noExcludes, fastAddSub, workForThinArg, noLazyHooks, cutoff, lazyHookUsed);
-  
+
   return res;
 }
 
@@ -1725,7 +1726,7 @@ static inline chain* evaluateITaylorWrapped(sollya_mpfi_t result, node *func, no
     sollya_mpfi_set(result, *((sollya_mpfi_t *) func->arguments->next->value));
     if (!(sollya_mpfi_has_nan(result) || sollya_mpfi_has_infinity(result))) return NULL;
   }
-  
+
   if ((func->nodeType == MEMREF) &&
       (func->cache->evaluationHook != NULL) &&
       evaluateWithEvaluationHook(result, x, prec, 1, func->cache->evaluationHook)) {
@@ -3266,10 +3267,10 @@ void evaluateRangeFunction(rangetype yrange, node *func, rangetype xrange, mp_pr
     evaluateRangeFunctionFast(yrange,func,NULL,xrange,prec);
     return;
   }
-  
+
   deriv = differentiate(func);
   temp2 = copyTree(func);
-  
+
   f = NULL;
 
   if (getNumeratorDenominator(&numerator,&denominator,temp2)) {
@@ -4191,9 +4192,9 @@ int sollya_mpfi_have_common_real_point(sollya_mpfi_t a, sollya_mpfi_t b) {
   sollya_mpfi_get_left(bl, b);
   sollya_mpfi_get_right(br, b);
 
-  if (mpfr_number_p(al) && 
-      mpfr_number_p(al) && 
-      mpfr_number_p(al) && 
+  if (mpfr_number_p(al) &&
+      mpfr_number_p(al) &&
+      mpfr_number_p(al) &&
       mpfr_number_p(al)) {
     res = (mpfr_cmp(al, br) <= 0) && (mpfr_cmp(bl, ar) <= 0);
   } else {
@@ -4204,7 +4205,7 @@ int sollya_mpfi_have_common_real_point(sollya_mpfi_t a, sollya_mpfi_t b) {
   mpfr_clear(ar);
   mpfr_clear(bl);
   mpfr_clear(br);
-  
+
   return res;
 }
 
@@ -4234,8 +4235,8 @@ static inline void __tryFaithEvaluationOptimizedUpdateMaxPrec(mp_prec_t *maxPrec
   if (prec > *maxPrec) *maxPrec = prec;
 }
 
-static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, int *newPrecSet, mp_prec_t *newPrec, 
-								    mpfr_t y, int subtract, node *g, node *h, mpfr_t x, mp_exp_t cutoff, 
+static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, int *newPrecSet, mp_prec_t *newPrec,
+								    mpfr_t y, int subtract, node *g, node *h, mpfr_t x, mp_exp_t cutoff,
 								    mp_prec_t prec, mp_prec_t minPrec,
 								    mp_prec_t *maxPrecUsed) {
   mpfr_t v_gy, v_hy, v_t;
@@ -4247,7 +4248,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
   sollya_mpfi_t v_X, v_Y, v_Z;
   sollya_mpfi_t *X, *Y, *Z;
   int zeroG, zeroH;
-  mp_exp_t expBeforeCancel, expAfterCancel; 
+  mp_exp_t expBeforeCancel, expAfterCancel;
   mp_prec_t lostPrec, newPrecCutoff, precG, precH;
 
   /* Make compiler happy */
@@ -4304,7 +4305,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
       if (mpfr_number_p(*hy) && (!mpfr_zero_p(*hy))) {
 	recCutoffGP = mpfr_get_exp(*hy) - mpfr_get_prec(y) - 5;
 	if (recCutoffGP >= 0) recCutoffGP = -1;
-	if (recCutoffGP > recCutoffG) { 
+	if (recCutoffGP > recCutoffG) {
 	  recCutoffG = recCutoffGP;
 	  recMaxPrecUsedH = 0;
 	  resG = __tryFaithEvaluationOptimizedDoIt(*gy, g, x, recCutoffG, minPrec, &recMaxPrecUsedG, g);
@@ -4315,11 +4316,11 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
       break;
     }
   }
-  
+
   __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, recMaxPrecUsedG);
   __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, recMaxPrecUsedH);
-  
-  if ((resG == POINT_EVAL_FAILURE) || 
+
+  if ((resG == POINT_EVAL_FAILURE) ||
       (resH == POINT_EVAL_FAILURE)) {
     clearChosenMpfrPtr(hy, &v_hy);
     clearChosenMpfrPtr(gy, &v_gy);
@@ -4337,13 +4338,13 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
     clearChosenMpfrPtr(hy, &v_hy);
     clearChosenMpfrPtr(gy, &v_gy);
     if (ternary == 0) return POINT_EVAL_EXACT;
-    return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;    
+    return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
   }
-  
+
   if ((!mpfr_number_p(*gy)) ||
       (!mpfr_number_p(*hy))) {
     clearChosenMpfrPtr(hy, &v_hy);
-    clearChosenMpfrPtr(gy, &v_gy);    
+    clearChosenMpfrPtr(gy, &v_gy);
     *retry = 0;
     return POINT_EVAL_FAILURE;
   }
@@ -4375,10 +4376,10 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
     sollya_mpfi_interv_si_2exp(*X, -1, recCutoffG, 1, recCutoffG);
     break;
   }
-  
+
   switch (resH) {
   case POINT_EVAL_FAILURE:
-    clearChosenMpfiPtr(X, &v_X);    
+    clearChosenMpfiPtr(X, &v_X);
     clearChosenMpfrPtr(hy, &v_hy);
     clearChosenMpfrPtr(gy, &v_gy);
     return POINT_EVAL_FAILURE;
@@ -4464,7 +4465,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
   }
 
   /* If we couldn't compute an answer, try find a precision at which
-     we might be able to compute an answer 
+     we might be able to compute an answer
   */
   if ((res == POINT_EVAL_FAILURE) &&
       (resG != POINT_EVAL_FAILURE) &&
@@ -4476,7 +4477,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
     zeroH = mpfr_zero_p(*hy);
     if (zeroG && zeroH) {
       /* f(x) = g(x) + h(x), g(x) and h(x) both cancel, cutoff not yet
-	 met. 
+	 met.
       */
       *retry = 1;
       *newPrecSet = 0;
@@ -4485,14 +4486,14 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
 	/* Got exponent of both terms g(x) and h(x) */
 	if (sollya_mpfi_is_zero(*Z)) {
 	  /* Cancels out completely, need at least all cancelled bits
-	     plus the bits of y to get the bits of y 
+	     plus the bits of y to get the bits of y
 	  */
 	  *newPrec = mpfr_get_prec(y) + sollya_mpfi_get_prec(*Z) + 5;
 	  *newPrecSet = 1;
 	  *retry = 1;
 	} else {
 	  /* Does not cancel out completely; estimate the number of
-	     bits that cancelled. 
+	     bits that cancelled.
 	  */
 	  if (zeroG) {
 	    expBeforeCancel = mpfr_get_exp(*hy);
@@ -4522,17 +4523,17 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubInner(int *retry, 
 	  *newPrecSet = 1;
 	  *retry = 1;
 	}
-      } 
+      }
     }
   }
 
 
-  clearChosenMpfrPtr(t, &v_t);    
-  clearChosenMpfiPtr(Z, &v_Z);    
-  clearChosenMpfiPtr(Y, &v_Y);    
-  clearChosenMpfiPtr(X, &v_X);    
+  clearChosenMpfrPtr(t, &v_t);
+  clearChosenMpfiPtr(Z, &v_Z);
+  clearChosenMpfiPtr(Y, &v_Y);
+  clearChosenMpfiPtr(X, &v_X);
   clearChosenMpfrPtr(hy, &v_hy);
-  clearChosenMpfrPtr(gy, &v_gy);    
+  clearChosenMpfrPtr(gy, &v_gy);
   return res;
 }
 
@@ -4561,9 +4562,9 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSubMain(mpfr_t y, int
   }
   if (!newPrecSet) {
     newPrec = prec * 2;
-  } 
+  }
   prec = newPrec;
-  if (prec < minPrec) prec = minPrec;  
+  if (prec < minPrec) prec = minPrec;
 
   /* 2nd try */
   retry = 0;
@@ -4611,7 +4612,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSub(mpfr_t y, int sub
     }
     if (ternary == 0) return POINT_EVAL_EXACT;
     return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
-  } 
+  }
   if ((accessThruMemRef(g)->nodeType == CONSTANT) &&
       (accessThruMemRef(h)->nodeType == VARIABLE)) {
     if (subtract) {
@@ -4621,7 +4622,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSub(mpfr_t y, int sub
     }
     if (ternary == 0) return POINT_EVAL_EXACT;
     return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
-  } 
+  }
   if ((accessThruMemRef(g)->nodeType == VARIABLE) &&
       (accessThruMemRef(h)->nodeType == CONSTANT)) {
     if (subtract) {
@@ -4631,7 +4632,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSub(mpfr_t y, int sub
     }
     if (ternary == 0) return POINT_EVAL_EXACT;
     return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
-  } 
+  }
   if ((accessThruMemRef(g)->nodeType == VARIABLE) &&
       (accessThruMemRef(h)->nodeType == VARIABLE)) {
     if (subtract) {
@@ -4641,8 +4642,8 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSub(mpfr_t y, int sub
     }
     if (ternary == 0) return POINT_EVAL_EXACT;
     return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
-  } 
-  
+  }
+
   myG = g; myH = h;
   swapped = 0;
   switch (accessThruMemRef(h)->nodeType) {
@@ -4654,9 +4655,9 @@ static inline point_eval_t __tryFaithEvaluationOptimizedAddSub(mpfr_t y, int sub
   default:
     break;
   }
-  
+
   res = __tryFaithEvaluationOptimizedAddSubMain(y, subtract, myG, myH, x, cutoff, minPrec, maxPrecUsed);
-  
+
   if (swapped && subtract && (res != POINT_EVAL_FAILURE)) {
     mpfr_neg(y, y, GMP_RNDN); /* exact */
   }
@@ -4702,30 +4703,30 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDivInner(int *retry, 
   gy = chooseAndInitMpfrPtr(&v_gy, precG);
   hy = chooseAndInitMpfrPtr(&v_hy, precH);
   recMaxPrecUsed = 0;
-  resG = __tryFaithEvaluationOptimizedDoIt(*gy, g, x, recCutoff, minPrec, &recMaxPrecUsed, g); 
+  resG = __tryFaithEvaluationOptimizedDoIt(*gy, g, x, recCutoff, minPrec, &recMaxPrecUsed, g);
   __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, recMaxPrecUsed);
   if (resG == POINT_EVAL_FAILURE) {
     clearChosenMpfrPtr(hy, &v_hy);
-    clearChosenMpfrPtr(gy, &v_gy);    
+    clearChosenMpfrPtr(gy, &v_gy);
     *retry = 0;
     __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, recMaxPrecUsed);
     return POINT_EVAL_FAILURE;
   }
   recMaxPrecUsed = 0;
-  resH = __tryFaithEvaluationOptimizedDoIt(*hy, h, x, (divide ? mpfr_get_emin_min() : recCutoff), minPrec, &recMaxPrecUsed, h); 
+  resH = __tryFaithEvaluationOptimizedDoIt(*hy, h, x, (divide ? mpfr_get_emin_min() : recCutoff), minPrec, &recMaxPrecUsed, h);
   __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, recMaxPrecUsed);
   if (resH == POINT_EVAL_FAILURE) {
     clearChosenMpfrPtr(hy, &v_hy);
-    clearChosenMpfrPtr(gy, &v_gy);    
+    clearChosenMpfrPtr(gy, &v_gy);
     *retry = 0;
     return POINT_EVAL_FAILURE;
   }
-  if ((resG == POINT_EVAL_EXACT) && 
+  if ((resG == POINT_EVAL_EXACT) &&
       (resH == POINT_EVAL_EXACT)) {
     if (divide) {
       if (mpfr_zero_p(*hy)) {
 	clearChosenMpfrPtr(hy, &v_hy);
-	clearChosenMpfrPtr(gy, &v_gy);    
+	clearChosenMpfrPtr(gy, &v_gy);
 	*retry = 0;
 	return POINT_EVAL_FAILURE;
       }
@@ -4742,7 +4743,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDivInner(int *retry, 
       mpfr_zero_p(*gy)) {
     mpfr_set_si(y, 0, GMP_RNDN);
     clearChosenMpfrPtr(hy, &v_hy);
-    clearChosenMpfrPtr(gy, &v_gy);    
+    clearChosenMpfrPtr(gy, &v_gy);
     return POINT_EVAL_EXACT;
   }
   if ((resH == POINT_EVAL_EXACT) &&
@@ -4750,7 +4751,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDivInner(int *retry, 
       (!divide)) {
     mpfr_set_si(y, 0, GMP_RNDN);
     clearChosenMpfrPtr(hy, &v_hy);
-    clearChosenMpfrPtr(gy, &v_gy);    
+    clearChosenMpfrPtr(gy, &v_gy);
     return POINT_EVAL_EXACT;
   }
   if ((resG == POINT_EVAL_BELOW_CUTOFF) ||
@@ -4758,39 +4759,39 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDivInner(int *retry, 
     if ((resH == POINT_EVAL_BELOW_CUTOFF) && divide) {
       /* This case should never happen */
       clearChosenMpfrPtr(hy, &v_hy);
-      clearChosenMpfrPtr(gy, &v_gy);    
+      clearChosenMpfrPtr(gy, &v_gy);
       *retry = 0;
-      return POINT_EVAL_FAILURE;      
+      return POINT_EVAL_FAILURE;
     }
     if ((resG == POINT_EVAL_BELOW_CUTOFF) &&
 	(resH == POINT_EVAL_BELOW_CUTOFF)) {
       clearChosenMpfrPtr(hy, &v_hy);
-      clearChosenMpfrPtr(gy, &v_gy);    
+      clearChosenMpfrPtr(gy, &v_gy);
       mpfr_set_si(y, 0, GMP_RNDN); /* exact */
       return POINT_EVAL_BELOW_CUTOFF;
     }
     if (cutoff <= mpfr_get_emin_min() + 32) {
       clearChosenMpfrPtr(hy, &v_hy);
-      clearChosenMpfrPtr(gy, &v_gy);    
+      clearChosenMpfrPtr(gy, &v_gy);
       *retry = 1;
       return POINT_EVAL_FAILURE;
     }
     if (resG == POINT_EVAL_BELOW_CUTOFF) {
       if (divide) {
 	if (mpfr_number_p(*hy) &&
-	    (!mpfr_zero_p(*hy)) && 
+	    (!mpfr_zero_p(*hy)) &&
 	    (((mp_exp_t) 2) - mpfr_get_exp(*hy) < cutoff - recCutoff)) {
 	  clearChosenMpfrPtr(hy, &v_hy);
-	  clearChosenMpfrPtr(gy, &v_gy);    
+	  clearChosenMpfrPtr(gy, &v_gy);
 	  mpfr_set_si(y, 0, GMP_RNDN); /* exact */
 	  return POINT_EVAL_BELOW_CUTOFF;
 	}
       } else {
-	if (mpfr_number_p(*hy) && 
-	    (mpfr_zero_p(*hy) || 
+	if (mpfr_number_p(*hy) &&
+	    (mpfr_zero_p(*hy) ||
 	     (mpfr_get_exp(*hy) + ((mp_exp_t) 2) < cutoff - recCutoff))) {
 	  clearChosenMpfrPtr(hy, &v_hy);
-	  clearChosenMpfrPtr(gy, &v_gy);    
+	  clearChosenMpfrPtr(gy, &v_gy);
 	  mpfr_set_si(y, 0, GMP_RNDN); /* exact */
 	  return POINT_EVAL_BELOW_CUTOFF;
 	}
@@ -4798,18 +4799,18 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDivInner(int *retry, 
     }
     if (resH == POINT_EVAL_BELOW_CUTOFF) {
       if (!divide) {
-	if (mpfr_number_p(*gy) && 
-	    (mpfr_zero_p(*gy) || 
+	if (mpfr_number_p(*gy) &&
+	    (mpfr_zero_p(*gy) ||
 	     (mpfr_get_exp(*gy) + ((mp_exp_t) 2) < cutoff - recCutoff))) {
 	  clearChosenMpfrPtr(hy, &v_hy);
-	  clearChosenMpfrPtr(gy, &v_gy);    
+	  clearChosenMpfrPtr(gy, &v_gy);
 	  mpfr_set_si(y, 0, GMP_RNDN); /* exact */
 	  return POINT_EVAL_BELOW_CUTOFF;
 	}
-      } 
-    }    
+      }
+    }
     clearChosenMpfrPtr(hy, &v_hy);
-    clearChosenMpfrPtr(gy, &v_gy);    
+    clearChosenMpfrPtr(gy, &v_gy);
     *retry = 1;
     return POINT_EVAL_FAILURE;
   }
@@ -4820,7 +4821,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDivInner(int *retry, 
     ternary = mpfr_mul(y, *gy, *hy, GMP_RNDN);
   }
   clearChosenMpfrPtr(hy, &v_hy);
-  clearChosenMpfrPtr(gy, &v_gy);    
+  clearChosenMpfrPtr(gy, &v_gy);
   /* TODO: work for exactness predicates */
   if (ternary == 0) return POINT_EVAL_CORRECTLY_ROUNDED;
   return POINT_EVAL_FAITHFULLY_ROUNDED;
@@ -4843,7 +4844,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDiv(mpfr_t y, int div
       if (ternary == 0) return POINT_EVAL_EXACT;
       return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
     }
-  } 
+  }
   if ((accessThruMemRef(g)->nodeType == CONSTANT) &&
       (accessThruMemRef(h)->nodeType == VARIABLE)) {
     if (divide) {
@@ -4855,7 +4856,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDiv(mpfr_t y, int div
       if (ternary == 0) return POINT_EVAL_EXACT;
       return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
     }
-  } 
+  }
   if ((accessThruMemRef(g)->nodeType == VARIABLE) &&
       (accessThruMemRef(h)->nodeType == CONSTANT)) {
     if (divide) {
@@ -4867,7 +4868,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDiv(mpfr_t y, int div
       if (ternary == 0) return POINT_EVAL_EXACT;
       return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
     }
-  } 
+  }
   if ((accessThruMemRef(g)->nodeType == VARIABLE) &&
       (accessThruMemRef(h)->nodeType == VARIABLE)) {
     if (divide) {
@@ -4879,8 +4880,8 @@ static inline point_eval_t __tryFaithEvaluationOptimizedMulDiv(mpfr_t y, int div
       if (ternary == 0) return POINT_EVAL_EXACT;
       return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
     }
-  } 
-  
+  }
+
   retry = 0;
   recMaxPrecUsed = 0;
   res = __tryFaithEvaluationOptimizedMulDivInner(&retry, y, divide, g, h, x, cutoff, minPrec, &recMaxPrecUsed);
@@ -4922,25 +4923,25 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPow(mpfr_t y, node *g, n
     ternary = mpfr_pow(y, *(accessThruMemRef(g)->value), *(accessThruMemRef(h)->value), GMP_RNDN);
     if (ternary == 0) return POINT_EVAL_EXACT;
     return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
-  } 
+  }
   if ((accessThruMemRef(g)->nodeType == CONSTANT) &&
       (accessThruMemRef(h)->nodeType == VARIABLE)) {
     ternary = mpfr_pow(y, *(accessThruMemRef(g)->value), x, GMP_RNDN);
     if (ternary == 0) return POINT_EVAL_EXACT;
     return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
-  } 
+  }
   if ((accessThruMemRef(g)->nodeType == VARIABLE) &&
       (accessThruMemRef(h)->nodeType == CONSTANT)) {
     ternary = mpfr_pow(y, x, *(accessThruMemRef(h)->value), GMP_RNDN);
     if (ternary == 0) return POINT_EVAL_EXACT;
     return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
-  } 
+  }
   if ((accessThruMemRef(g)->nodeType == VARIABLE) &&
       (accessThruMemRef(h)->nodeType == VARIABLE)) {
     ternary = mpfr_pow(y, x, x, GMP_RNDN);
     if (ternary == 0) return POINT_EVAL_EXACT;
     return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
-  } 
+  }
 
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
     precG = mpfr_get_prec(*(accessThruMemRef(g)->value));
@@ -4983,7 +4984,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPow(mpfr_t y, node *g, n
     clearChosenMpfrPtr(gy, &v_gy);
     return POINT_EVAL_FAILURE;
   }
-  if ((resG == POINT_EVAL_EXACT) && 
+  if ((resG == POINT_EVAL_EXACT) &&
       (resH == POINT_EVAL_EXACT)) {
     ternary = mpfr_pow(y, *gy, *hy, GMP_RNDN);
     clearChosenMpfrPtr(hy, &v_hy);
@@ -5017,7 +5018,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPow(mpfr_t y, node *g, n
   }
   switch (resH) {
   case POINT_EVAL_FAILURE:
-    clearChosenMpfiPtr(X, &v_X);    
+    clearChosenMpfiPtr(X, &v_X);
     clearChosenMpfrPtr(hy, &v_hy);
     clearChosenMpfrPtr(gy, &v_gy);
     return POINT_EVAL_FAILURE;
@@ -5097,39 +5098,39 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPow(mpfr_t y, node *g, n
       res = POINT_EVAL_FAILURE;
     }
   }
-  
-  clearChosenMpfiPtr(Z, &v_Z);    
-  clearChosenMpfiPtr(Y, &v_Y);    
-  clearChosenMpfiPtr(X, &v_X);    
+
+  clearChosenMpfiPtr(Z, &v_Z);
+  clearChosenMpfiPtr(Y, &v_Y);
+  clearChosenMpfiPtr(X, &v_X);
   clearChosenMpfrPtr(hy, &v_hy);
   clearChosenMpfrPtr(gy, &v_gy);
-  
+
   return res;
 }
 
 /* Try to determine a cutoff for the recursive evaluation of a
    univariate function.
 
-   For an evaluation of a function f(g(t)), x := g(t), we 
-   have to find (and return) a cutoff k such that 
+   For an evaluation of a function f(g(t)), x := g(t), we
+   have to find (and return) a cutoff k such that
 
    |g(t)| = |x| <= 2^k
 
-   implies either that 
+   implies either that
 
    *   |f(x)| <= 2^cutoff       where cutoff is the resp. argument
 
    or that for X = g(t) + delta = x + delta satisfying also |X| <= 2^k,
 
-   *   f(x + delta) =  f(x) + delta * f'(xi) 
-                    =  f(x) * (1 + delta * f'(xi)/f(x))   with xi between x and x + delta
-                    =: f(x) * (1 + eps)
+   *   f(x + delta) =  f(x) + delta * f'(xi)
+   =  f(x) * (1 + delta * f'(xi)/f(x))   with xi between x and x + delta
+   =: f(x) * (1 + eps)
 
-       we got eps = delta * f'(xi)/f(x) smaller than 2^-prec, i.e.
+   we got eps = delta * f'(xi)/f(x) smaller than 2^-prec, i.e.
 
-       |delta| * |f'(xi)/f(x)| <= 2^-prec    where prec is the resp. argument.
+   |delta| * |f'(xi)/f(x)| <= 2^-prec    where prec is the resp. argument.
 
-       In this second case, typically we have |delta| <= 2^(k + 1).
+   In this second case, typically we have |delta| <= 2^(k + 1).
 
    This (C) function is based on heuristics that do not endanger
    safeness, though. This means that if we return a (dummy) value that
@@ -5171,16 +5172,16 @@ static inline mp_exp_t __tryFaithEvaluationOptimizedUnivariateGetRecurseCutoff(n
 /* Try to determine a precision for the recursive evaluation of a
    univariate function.
 
-   For an evaluation of a function f(g(t)), where g gets 
-   evaluated with a precision such that 
+   For an evaluation of a function f(g(t)), where g gets
+   evaluated with a precision such that
 
    X = g(t) * (1 + eps) = x * (1 + eps)
 
    we have
 
-   f(x * (1 + eps)) = f(x + x * eps) 
-                    = f(x) + x * eps * f'(xi)   with xi between x and x + x * eps
-                    = f(x) * (1 + eps * (x * f'(xi))/f(x))
+   f(x * (1 + eps)) = f(x + x * eps)
+   = f(x) + x * eps * f'(xi)   with xi between x and x + x * eps
+   = f(x) * (1 + eps * (x * f'(xi))/f(x))
 
    We have to find and return a precision k such that for
 
@@ -5200,17 +5201,17 @@ static inline mp_exp_t __tryFaithEvaluationOptimizedUnivariateGetRecurseCutoff(n
 
    Additionnally, for certain functions
 
-   |x * f'(x)/f(x)| 
+   |x * f'(x)/f(x)|
 
    does not stay bounded for some x (as x is not bounded whatsoever,
    or just be the possible domain of MPFR numbers), we only consider
    cases when x is bounded in a reasonable, heuristically determined
-   domain. An example of such a function is exponential, for 
+   domain. An example of such a function is exponential, for
    which we have |x * f'(x)/f(x)| = |x| and where we bound x with
    |x| <= 2^12.
 
-   In cases when f has a zero at x, |x * f'(x)/f(x)| may not stay 
-   bounded. In this case, this (C) function may return, in lieu 
+   In cases when f has a zero at x, |x * f'(x)/f(x)| may not stay
+   bounded. In this case, this (C) function may return, in lieu
    of a precision k satisfying the above defined conditions, a precision
    k such that for |eps| <= 2^-k
 
@@ -5219,8 +5220,8 @@ static inline mp_exp_t __tryFaithEvaluationOptimizedUnivariateGetRecurseCutoff(n
    is smaller than 2^cutoff, i.e.
 
    |f(x * (1 + eps))| = |f(x) + x * eps * f'(xi)|
-                      = |x * eps * f'(xi)|             (as f(x) = 0 in this case)
-                      = |eps| * 2^(log2(|x * f'(xi)|)) <= 2^cutoff.
+   = |x * eps * f'(xi)|             (as f(x) = 0 in this case)
+   = |eps| * 2^(log2(|x * f'(xi)|)) <= 2^cutoff.
 
 */
 static inline mp_prec_t __tryFaithEvaluationOptimizedUnivariateGetRecursePrec(node *f, mp_prec_t prec, mp_exp_t cutoff) {
@@ -5231,7 +5232,7 @@ static inline mp_prec_t __tryFaithEvaluationOptimizedUnivariateGetRecursePrec(no
   cutoffPrec = 12;
   /* End of compiler happiness */
 
-  /* Consider log2(abs(x * diff(f)/f)) over some reasonable range 
+  /* Consider log2(abs(x * diff(f)/f)) over some reasonable range
 
      Consider cutoff if it implies precision in some reasonable range.
 
@@ -5256,7 +5257,7 @@ static inline mp_prec_t __tryFaithEvaluationOptimizedUnivariateGetRecursePrec(no
     break;
   }
   /* Some default answer */
-  return prec + 10; 
+  return prec + 10;
 }
 
 static inline point_eval_t __tryFaithEvaluationOptimizedUnivariateImpreciseArg(mpfr_t y, node *f, mpfr_t x, point_eval_t err, mp_exp_t cutoffY, mp_exp_t cutoffX, node *mr) {
@@ -5326,7 +5327,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedUnivariateImpreciseArg(m
 
   /* This destroys x */
   mpfr_set_prec(x, mpfr_get_prec(y));
-  
+
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
   */
@@ -5525,7 +5526,7 @@ static inline int __tryFaithEvaluationOptimizedFuncSupported(node *f) {
   return 0;
 }
 
-static inline point_eval_t __tryFaithEvaluationOptimizedPolynomialRepresentation(mpfr_t y, polynomial_t p, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed) { 
+static inline point_eval_t __tryFaithEvaluationOptimizedPolynomialRepresentation(mpfr_t y, polynomial_t p, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed) {
   sollya_mpfi_t v_Y, v_X;
   sollya_mpfi_t *Y, *X;
   mp_prec_t prec;
@@ -5538,13 +5539,13 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPolynomialRepresentation
   prec = prec + (prec >> 1);
   if (prec < minPrec) prec = minPrec;
   __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, prec);
-  
+
   Y = chooseAndInitMpfiPtr(&v_Y, prec);
   X = chooseAndInitMpfiPtr(&v_X, mpfr_get_prec(x));
-  
+
   sollya_mpfi_set_fr(*X, x);
   polynomialEvalMpfi(*Y, p, *X);
-  
+
   t = chooseAndInitMpfrPtr(&v_t, mpfr_get_prec(y));
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
@@ -5602,7 +5603,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPolynomialRepresentation
   return res;
 }
 
-static inline point_eval_t __tryFaithEvaluationOptimizedHooksInner(mpfr_t y, eval_hook_t *hook, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed, int tight, mp_prec_t extraPrec, int *hookWorked, mp_prec_t *estimatePrec, int *knowEstimatePrec) { 
+static inline point_eval_t __tryFaithEvaluationOptimizedHooksInner(mpfr_t y, eval_hook_t *hook, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed, int tight, mp_prec_t extraPrec, int *hookWorked, mp_prec_t *estimatePrec, int *knowEstimatePrec) {
   sollya_mpfi_t v_Y, v_X;
   sollya_mpfi_t *Y, *X;
   mp_prec_t prec;
@@ -5622,10 +5623,10 @@ static inline point_eval_t __tryFaithEvaluationOptimizedHooksInner(mpfr_t y, eva
   if (prec < minPrec) prec = minPrec;
   prec += extraPrec;
   __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, prec);
-  
+
   Y = chooseAndInitMpfiPtr(&v_Y, (tight ? (mpfr_get_prec(y) + 10 + extraPrec) : ((prec > (mpfr_get_prec(y) + 10 + extraPrec)) ? prec : (mpfr_get_prec(y) + 10 + extraPrec))));
   X = chooseAndInitMpfiPtr(&v_X, mpfr_get_prec(x));
-  
+
   sollya_mpfi_set_fr(*X, x);
   hookRes = evaluateWithEvaluationHook(*Y, *X, prec, tight, hook);
   if (!hookRes) {
@@ -5656,7 +5657,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedHooksInner(mpfr_t y, eva
 	if (mE >= tE) {
 	  *estimatePrec = (mp_prec_t) (mE - tE);
 	  *knowEstimatePrec = 1;
-	} 
+	}
       }
     }
   }
@@ -5715,7 +5716,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedHooksInner(mpfr_t y, eva
   return res;
 }
 
-static inline point_eval_t __tryFaithEvaluationOptimizedHooks(mpfr_t y, eval_hook_t *hook, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed, int *hookGivesSomeAccuracy) { 
+static inline point_eval_t __tryFaithEvaluationOptimizedHooks(mpfr_t y, eval_hook_t *hook, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed, int *hookGivesSomeAccuracy) {
   int hookWorked;
   point_eval_t res;
   mp_prec_t extraPrec, estimatePrec, firstPrec;
@@ -5743,7 +5744,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedHooks(mpfr_t y, eval_hoo
     firstPrec = estimatePrec;
   }
 
-    
+
   extraPrec = 10;
   hookWorked = 0;
   knowEstimatePrec = 0;
@@ -5828,10 +5829,10 @@ static inline point_eval_t __tryFaithEvaluationOptimizedHooks(mpfr_t y, eval_hoo
 	knowFirstPrec = 1;
 	firstPrec = estimatePrec;
       }
-    }    
+    }
     extraPrec += ((extraPrec >> 2) > 10 ? (extraPrec >> 2) : 10);
   }
-  
+
   return res;
 }
 
@@ -5880,7 +5881,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedDeducedLowerPrecResult(m
     sollya_mpfi_interv_si_2exp(*X, -1, approxCutoff, 1, approxCutoff);
     break;
   }
-  
+
   t = chooseAndInitMpfrPtr(&v_t, mpfr_get_prec(y));
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
@@ -5930,13 +5931,13 @@ static inline point_eval_t __tryFaithEvaluationOptimizedDeducedLowerPrecResult(m
       res = POINT_EVAL_FAILURE;
     }
   }
-  
+
   clearChosenMpfrPtr(t, &v_t);
   clearChosenMpfiPtr(X, &v_X);
   return res;
 }
 
-static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed, node *mr) { 
+static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed, node *mr) {
   point_eval_t res;
   int hookGivesSomeAccuracy;
 
@@ -5968,7 +5969,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, 
       if (res == POINT_EVAL_FAILURE) {
 	res = __tryFaithEvaluationOptimizedDoIt(y, getMemRefChild(f), x, cutoff, minPrec, maxPrecUsed, f);
       }
-    } 
+    }
     if ((res != POINT_EVAL_FAILURE) && (f->libFunDeriv >= 2) && mpfr_number_p(y)) {
       if (f->cache->pointEvalCacheX == NULL) {
 	f->cache->pointEvalCacheX = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
@@ -6000,7 +6001,7 @@ static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, 
   case PI_CONST:
     __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, mpfr_get_prec(y));
     if (mpfr_const_pi(y, GMP_RNDN) == 0) return POINT_EVAL_EXACT;
-    return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;    
+    return POINT_EVAL_CORRECTLY_ROUNDED_PROVEN_INEXACT;
     break;
   case ADD:
   case SUB:
@@ -6040,13 +6041,13 @@ static inline int __tryFaithEvaluationOptimized(int *retVal, mpfr_t y, node *fun
 
   /* Refuse work if x and y are the same MPFR variable */
   if (((void *) x) == ((void *) y)) return 0;
-  
+
   /* Refuse work for func = NULL */
   if (func == NULL) return 0;
-  
+
   /* Refuse work if x is not a real */
   if (!mpfr_number_p(x)) return 0;
-  
+
   /* Call inner function and translate the success information */
   res = __tryFaithEvaluationOptimizedDoIt(y, func, x, cutoff, minPrec, maxPrecUsed, func);
   switch (res) {
@@ -6081,7 +6082,7 @@ static inline int __tryFaithEvaluationOptimized(int *retVal, mpfr_t y, node *fun
   case POINT_EVAL_BELOW_CUTOFF:
     if (!mpfr_number_p(y)) return 0;
     *retVal = 2;
-    return 1;    
+    return 1;
   default:
     return 0;
     break;
@@ -6102,7 +6103,7 @@ static inline int __tryFaithEvaluationOptimized(int *retVal, mpfr_t y, node *fun
    This function is supposed not to allocate memory when allocation
    can be avoided or amortized.
 
- */
+*/
 static inline int firstTryEvaluateFaithfulWithCutOffFastInternalImplementation(int *retVal, mpfr_t y, node *func, mpfr_t x, mp_prec_t startprec, mp_exp_t *cutoff) {
   mp_prec_t pX, pY;
   int tern1, tern2;
@@ -6121,22 +6122,22 @@ static inline int firstTryEvaluateFaithfulWithCutOffFastInternalImplementation(i
     }
     maxPrecUsed = 0;
     if (__tryFaithEvaluationOptimized(retVal, y, func, x, myCutoff, startprec, &maxPrecUsed)) {
-      
+
       return 1;
     }
-  }    
+  }
 
   /* Get the precisions of the x and y arguments */
   pX = mpfr_get_prec(x);
   pY = mpfr_get_prec(y);
 
   /* Check if we have any chance to get a faithful rounding in y with
-     evaluations at startprec bits 
+     evaluations at startprec bits
   */
   if (pY > startprec) return 0;
 
   /* Initialize interval variables for x and for the evaluation of f
-     over this interval x 
+     over this interval x
 
      If we are in a recursive call, simply fail and let the usual
      evaluation function do the work. Recursive calls are only
@@ -6183,8 +6184,8 @@ static inline int firstTryEvaluateFaithfulWithCutOffFastInternalImplementation(i
      might require reevaluation (see the strategy in the function
      evaluateFaithfulWithCutOffFastInternalImplementation below).
 
-     The test whether or not correct rounding is possible 
-     requires a temporary MPFR variable with *exactly* the 
+     The test whether or not correct rounding is possible
+     requires a temporary MPFR variable with *exactly* the
      same precision as the MPFR y variable.
 
   */
@@ -6194,8 +6195,8 @@ static inline int firstTryEvaluateFaithfulWithCutOffFastInternalImplementation(i
     mpfr_init2(__firstTryEvaluateFaithfulWithCutOffFastInternalImplementation_temp, pY);
     __firstTryEvaluateFaithfulWithCutOffFastInternalImplementation_temp_initialized = 1;
   }
-  
-  /* Round both endpoints of the interval y to the nearest. If both roundings 
+
+  /* Round both endpoints of the interval y to the nearest. If both roundings
      yield the same value and are real numbers, correct rounding is possible.
   */
   /* HACK ALERT: For performance reasons, we will access the internals
@@ -6208,25 +6209,25 @@ static inline int firstTryEvaluateFaithfulWithCutOffFastInternalImplementation(i
   if (mpfr_number_p(y) &&
       mpfr_number_p(__firstTryEvaluateFaithfulWithCutOffFastInternalImplementation_temp) &&
       mpfr_equal_p(y, __firstTryEvaluateFaithfulWithCutOffFastInternalImplementation_temp)) {
-    /* Here, we could determine a correct rounding. 
+    /* Here, we could determine a correct rounding.
        The numerical result variable y has already been set.
        Set the "return value" to "correctly rounded proven inexact" (7),
        "correctly rounded might be exact" (6) or "exact" (4).
        Return "success".
 
        * The result is (proven) exact if none of the roundings was
-         inexact.
+       inexact.
        * The result is proven inexact if none of the roundings was
-         exact and both roundings went in the same direction.
+       exact and both roundings went in the same direction.
        * Otherwise, we don't know.
-    */
+       */
     if ((tern1 == 0) && (tern2 == 0)) {
       /* the result was "exact" */
-      *retVal = 4; 
+      *retVal = 4;
     } else {
-      if (tern1 * tern2 > 0) { 
+      if (tern1 * tern2 > 0) {
 	/* the result was proven "inexact" */
-	*retVal = 7; 
+	*retVal = 7;
       } else {
 	/* We do not know if the result is exact or not. */
 	*retVal = 6;
@@ -6295,7 +6296,7 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
 
     /* If the cutoff is zero or NaN, we actually need at least as much
        working precision as the precision of the result we are to
-       produce. 
+       produce.
     */
     if (startprec < pRes + 10) startprec = pRes + 10;
   } else {
@@ -6303,7 +6304,7 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
     expoCutoff = mpfr_get_exp(cutoff);
     if (expoCutoff >= -1) {
       expoCutoff = -2;
-    } 
+    }
     expoCutoff--;
     if ((expoCutoff >= 0) || (expoCutoff < mpfr_get_emin_min())) expoCutoff = mpfr_get_emin_min();
   }
@@ -6393,7 +6394,7 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
     correctlyRounded = 0;
     lazyHookUsed = 0;
     noLazyHooks = (forceNoLazyHooks || (retry < 4));
-    
+
     sollya_mpfi_set_prec(yI,p);
 
     /* If we evaluate at a constant expression instead of a point,
@@ -6585,16 +6586,16 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
       }
     } else {
       if (accessThruMemRef(func)->nodeType == DIV) {
-	if ((accessThruMemRef(func)->child1->nodeType == MEMREF) && 
+	if ((accessThruMemRef(func)->child1->nodeType == MEMREF) &&
 	    (accessThruMemRef(func)->child2->nodeType == MEMREF)) {
-	  if ((accessThruMemRef(func)->child1->cache->evalCacheX != NULL) && 
+	  if ((accessThruMemRef(func)->child1->cache->evalCacheX != NULL) &&
 	      (accessThruMemRef(func)->child1->cache->evalCacheY != NULL) &&
-	      (accessThruMemRef(func)->child2->cache->evalCacheX != NULL) && 
+	      (accessThruMemRef(func)->child2->cache->evalCacheX != NULL) &&
 	      (accessThruMemRef(func)->child2->cache->evalCacheY != NULL)) {
-	    if (sollya_mpfi_is_point_and_real(xI) && 
-		sollya_mpfi_equal_p(*(accessThruMemRef(func)->child1->cache->evalCacheX), xI) && 
+	    if (sollya_mpfi_is_point_and_real(xI) &&
+		sollya_mpfi_equal_p(*(accessThruMemRef(func)->child1->cache->evalCacheX), xI) &&
 		sollya_mpfi_equal_p(*(accessThruMemRef(func)->child2->cache->evalCacheX), xI)) {
-	      if (sollya_mpfi_is_zero(*(accessThruMemRef(func)->child1->cache->evalCacheY)) && 
+	      if (sollya_mpfi_is_zero(*(accessThruMemRef(func)->child1->cache->evalCacheY)) &&
 		  sollya_mpfi_is_zero(*(accessThruMemRef(func)->child2->cache->evalCacheY))) {
 		break;
 	      }
@@ -6606,14 +6607,14 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
     if (okay > 0) break;
 
     /* Now sensibly increase the working precision for the next
-       round 
+       round
     */
     retry++;
     precisionIncreased = 0;
     if (lazyHookUsed) {
       /* In the case when the result we got was computed with a lazy
 	 hook evaluation, it makes sense to increase the precision
-	 only in very small steps but not eternally 
+	 only in very small steps but not eternally
       */
       p = p + (7 + numberLazyHookUsed + ((numberLazyHookUsed * numberLazyHookUsed) >> 4)) + (p >> 6);
       precisionIncreased = 1;
@@ -6652,7 +6653,7 @@ static inline int evaluateFaithfulWithCutOffFastInternalImplementation(mpfr_t re
 	    if ((p << 1) > (pRes + p + 10)) {
 	      p = (p + 10 > pRes + p + 10? p + 10 : pRes + p + 10);
 	      precisionIncreased = 1;
-	    } 
+	    }
 	  }
 	} else {
 	  p = (p + 10 > pRes + p + 10? p + 10 : pRes + p + 10);
@@ -7047,9 +7048,9 @@ int evaluateSignFast(int *s, node *constFunc) {
   sollya_mpfi_t y;
   if (!isConstant(constFunc)) return 0;
   if (accessThruMemRef(constFunc)->nodeType == CONSTANT) {
-      if (!mpfr_number_p(*(accessThruMemRef(constFunc)->value))) return 0;
-      *s = mpfr_sgn(*(accessThruMemRef(constFunc)->value));
-      return 1;
+    if (!mpfr_number_p(*(accessThruMemRef(constFunc)->value))) return 0;
+    *s = mpfr_sgn(*(accessThruMemRef(constFunc)->value));
+    return 1;
   }
 
   okay = 0;
@@ -7152,7 +7153,7 @@ int evaluateSign(int *s, node *rawFunc) {
 		sign = 0;
 	      }
 	    } else {
-	      if ((signA > 0) && 
+	      if ((signA > 0) &&
 		  (signB >= 0)) {
 		okay = 1;
 		sign = 1;

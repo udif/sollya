@@ -115,13 +115,13 @@ static inline void copyTreeAnnotations(node *new, node *old) {
   new->cache->isCorrectlyTyped = old->cache->isCorrectlyTyped;
   if ((old->cache->derivCache != NULL) && (new->cache->derivCache == NULL)) {
     new->cache->derivCache = copyThing(old->cache->derivCache);
-  } 
+  }
   if ((old->cache->derivUnsimplCache != NULL) && (new->cache->derivUnsimplCache == NULL)) {
     new->cache->derivUnsimplCache = copyThing(old->cache->derivUnsimplCache);
-  } 
+  }
   if ((old->cache->simplifyCache != NULL) && (new->cache->simplifyCache == NULL)) {
     new->cache->simplifyCache = copyThing(old->cache->simplifyCache);
-  } 
+  }
   if ((old->cache->simplifyCacheRationalMode >= 0) && (new->cache->simplifyCacheRationalMode < 0)) {
     new->cache->simplifyCacheRationalMode = old->cache->simplifyCacheRationalMode;
   }
@@ -140,10 +140,10 @@ static inline void copyTreeAnnotationsNoSimplifications(node *new, node *old) {
   new->cache->isCorrectlyTyped = old->cache->isCorrectlyTyped;
   if ((old->cache->derivCache != NULL) && (new->cache->derivCache == NULL)) {
     new->cache->derivCache = copyThing(old->cache->derivCache);
-  } 
+  }
   if ((old->cache->derivUnsimplCache != NULL) && (new->cache->derivUnsimplCache == NULL)) {
     new->cache->derivUnsimplCache = copyThing(old->cache->derivUnsimplCache);
-  } 
+  }
   addEvaluationHookFromCopy(&(new->cache->evaluationHook), old->cache->evaluationHook);
 }
 
@@ -155,7 +155,7 @@ int isSyntacticallyEqualCheap(node *tree1, node *tree2);
 
 void simplifyMpfrPrec(mpfr_t rop, mpfr_t op) {
   mp_prec_t prec;
-  
+
   prec = mpfr_min_prec(op);
   if (prec < 12) prec = 12;
   mpfr_set_prec(rop, prec);
@@ -174,7 +174,7 @@ void sollya_mpfr_from_mpfi(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sollya_m
   enterExternalCode();
   mpfifun(ropItemp,opI,n);
   leaveExternalCode();
-  
+
   sollya_init_and_convert_interval(ropI, ropItemp);
 
   sollya_mpfi_mid(rop,ropI);
@@ -194,7 +194,7 @@ void sollya_mpfr_from_mpfi_data(mpfr_t rop, mpfr_t op, int n, int (*mpfifun)(sol
   enterExternalCode();
   mpfifun(ropItemp,opI,n,data);
   leaveExternalCode();
-  
+
   sollya_init_and_convert_interval(ropI, ropItemp);
 
   sollya_mpfi_mid(rop,ropI);
@@ -622,7 +622,7 @@ char *sPrintHexadecimal(mpfr_t x) {
     strcpy(res, "NaN");
     return res;
   }
-  
+
   /* Display +/- Infinity */
   if (mpfr_inf_p(x)) {
     if (mpfr_sgn(x) < 0) {
@@ -637,8 +637,8 @@ char *sPrintHexadecimal(mpfr_t x) {
     return res;
   }
 
-  /* Here, the input is neither zero, nor NaN, nor an infinity 
-     
+  /* Here, the input is neither zero, nor NaN, nor an infinity
+
      We can therefore split it into a sign, an exponent and an odd
      integer mantissa.
 
@@ -653,13 +653,13 @@ char *sPrintHexadecimal(mpfr_t x) {
   zerosRight = mpz_scan1(m, 0);
   mpz_fdiv_q_2exp(m, m, zerosRight);
   E += zerosRight;
-  
-  /* Here, we have x = (-1)^s * 2^E * m 
 
-     where m = 2 * k + 1, k in N 
+  /* Here, we have x = (-1)^s * 2^E * m
+
+     where m = 2 * k + 1, k in N
 
      We now compute q = floor(log2(m)) and
-     then 
+     then
 
      n = m - 2^q.
 
@@ -674,16 +674,16 @@ char *sPrintHexadecimal(mpfr_t x) {
   }
   mpz_sub(n, m, n);
 
-  /* Now, we have to display 
-     
+  /* Now, we have to display
+
      x = (-1)^s * 2^(E + q) * (1 + n * 2^(-q))
-     
+
      We start by checking if n is zero. In this
      case m = 2^q + n is an integer power of 2.
 
   */
   if (mpz_sgn(n) == 0) {
-    /* Here, we have n = 0, so we have to display 
+    /* Here, we have n = 0, so we have to display
 
        x = (-1)^s * 2^(E + q) * 1
 
@@ -720,39 +720,39 @@ char *sPrintHexadecimal(mpfr_t x) {
 	  }
 	}
       }
-    }    
+    }
   } else {
-    /* Here, we have n = 0, so we have to display 
+    /* Here, we have n = 0, so we have to display
 
        x = (-1)^s * 2^(E + q) * (1 + z * 2^(-w))
 
-       where 
+       where
 
        w = 4 * ceil(q/4)
 
        which is an integer divisible by 4
 
        and
-       
-       z = n * 2^(w-q)
-       
-       Hence 
 
-       w - q = 4 * ceil(q / 4) - q 
-             = 4 * (q / 4 + delta) - q 
-	     = 4 * delta 
+       z = n * 2^(w-q)
+
+       Hence
+
+       w - q = 4 * ceil(q / 4) - q
+       = 4 * (q / 4 + delta) - q
+       = 4 * delta
 
        where delta is bounded by 0 <= delta < 1
 
-       Since w - q is integer, we have 
+       Since w - q is integer, we have
 
        0 <= w - q <= 3.
 
-       Further we have 
+       Further we have
 
        1 <= n <= 2^q - 1
 
-       and hence 
+       and hence
 
        1 <= z <= 2^w - 1.
 
@@ -810,11 +810,11 @@ char *sPrintHexadecimal(mpfr_t x) {
     }
     mpz_clear(z);
   }
-  
+
   /* Clear temporaries */
   mpz_clear(n);
   mpz_clear(m);
-  
+
   /* Return the result */
   return res;
 }
@@ -852,9 +852,9 @@ static inline void __sprintfValue_init_value(mpfr_t x, mpfr_t *valPtr) {
     /* The number holds on tools_precision bits */
     return;
   }
-  
+
   /* The number does not hold on tools_precision bits, so use its own
-     precision 
+     precision
   */
   mpfr_set_prec(x, mpfr_get_prec(*valPtr));
   mpfr_set(x, *valPtr, GMP_RNDN); /* exact */
@@ -876,7 +876,7 @@ static inline char *__sprintfValue_print_special(mpfr_t x) {
     strcpy(res, "NaN");
     return res;
   }
-  
+
   /* Display +/- Infinity */
   if (mpfr_inf_p(x)) {
     if (mpfr_sgn(x) < 0) {
@@ -890,7 +890,7 @@ static inline char *__sprintfValue_print_special(mpfr_t x) {
     }
     return res;
   }
-  
+
   /* Returning NULL on purpose for unhandled cases */
   return NULL;
 }
@@ -909,11 +909,11 @@ static inline char *__sprintfValue_print_integer(mpfr_t x) {
   /* Return NULL on purpose for unhandled cases */
   if (!mpfr_number_p(x)) return NULL;
   if (!mpfr_integer_p(x)) return NULL;
-  
+
   /* x is an integer, convert it to MPZ */
   mpz_init(z);
   mpfr_get_z(z, x, GMP_RNDN); /* exact */
-  
+
   /* Allocate output memory */
   res = safeCalloc(mpz_sizeinbase(z, 10) + 2 + 1, sizeof(char));
   mpz_get_str(res, 10, z);
@@ -934,7 +934,7 @@ static inline char *__sprintfValue_print_dyadic(mpfr_t x) {
   char *curr;
   long long int tmp;
   mpfr_exp_t Et;
-  
+
   /* Return NULL on purpose for unhandled cases */
   if (!mpfr_number_p(x)) return NULL;
 
@@ -942,10 +942,10 @@ static inline char *__sprintfValue_print_dyadic(mpfr_t x) {
   if (mpfr_zero_p(x)) {
     res = safeCalloc(strlen("0") + 1, sizeof(char));
     strcpy(res, "0");
-    return res;    
+    return res;
   }
 
-  /* Here the input is a non-zero real number 
+  /* Here the input is a non-zero real number
 
      Decompose x into (-1)^s * 2^E * m
 
@@ -960,10 +960,10 @@ static inline char *__sprintfValue_print_dyadic(mpfr_t x) {
   zerosRight = mpz_scan1(m, 0);
   mpz_fdiv_q_2exp(m, m, zerosRight);
   E += zerosRight;
-  
-  /* Here, we have x = (-1)^s * 2^E * m 
 
-     where m = 2 * k + 1, k in Z 
+  /* Here, we have x = (-1)^s * 2^E * m
+
+     where m = 2 * k + 1, k in Z
 
   */
   if (E == ((mpfr_exp_t) 0)) {
@@ -1027,7 +1027,7 @@ static inline char *__sprintfValue_print_powers(mpfr_t x) {
   char *curr;
   long long int tmp;
   mpfr_exp_t Et;
-  
+
   /* Return NULL on purpose for unhandled cases */
   if (!mpfr_number_p(x)) return NULL;
 
@@ -1035,10 +1035,10 @@ static inline char *__sprintfValue_print_powers(mpfr_t x) {
   if (mpfr_zero_p(x)) {
     res = safeCalloc(strlen("0") + 1, sizeof(char));
     strcpy(res, "0");
-    return res;    
+    return res;
   }
 
-  /* Here the input is a non-zero real number 
+  /* Here the input is a non-zero real number
 
      Decompose x into (-1)^s * 2^E * m
 
@@ -1053,10 +1053,10 @@ static inline char *__sprintfValue_print_powers(mpfr_t x) {
   zerosRight = mpz_scan1(m, 0);
   mpz_fdiv_q_2exp(m, m, zerosRight);
   E += zerosRight;
-  
-  /* Here, we have x = (-1)^s * 2^E * m 
 
-     where m = 2 * k + 1, k in Z 
+  /* Here, we have x = (-1)^s * 2^E * m
+
+     where m = 2 * k + 1, k in Z
 
   */
   if (E == ((mpfr_exp_t) 0)) {
@@ -1139,18 +1139,18 @@ static inline mpfr_exp_t __sprintfValue_print_decimal_dec_exponent(mpfr_t x) {
   if (((mp_prec_t) (2 * 8 * sizeof(intmax_t) + 12)) > prec) prec = 2 * 8 * sizeof(intmax_t) + 12;
   if (mpfr_get_prec(x) > prec) prec = mpfr_get_prec(x);
   mpfr_init2(tmp, prec);
-  
+
   /* Compute absolute value of x */
   mpfr_abs(tmp, x, GMP_RNDN); /* exact as prec >= prec(x) */
 
   /* Compute log10(abs(x)) with rounding downwards, precision is
-     enough to avoid double rounding 
+     enough to avoid double rounding
   */
   mpfr_log10(tmp, tmp, GMP_RNDD);
-  
+
   /* Compute floor(log(abs(x))) with rounding downwards */
   mpfr_rint_floor(tmp, tmp, GMP_RNDD); /* no double rounding possible */
-  
+
   /* Get machine integer (intmax_t) representation of that integer */
   Fintmax = mpfr_get_sj(tmp, GMP_RNDD); /* exact if not overflowing */
 
@@ -1187,13 +1187,13 @@ static void __sprintfValue_print_decimal_pow5_fallback_pow(mpz_t z, mpz_t b, mp_
   if (E == EE) {
     mpz_pow_ui(z,b,tmp);
     return;
-  } 
+  }
 
   /* This case should actually never happen */
   H = E >> 14;
   L = E - (H << 14);
 
-  /* Here we have 
+  /* Here we have
 
      E = 2^14 * H + L
 
@@ -1234,7 +1234,7 @@ static inline void __sprintfValue_print_decimal_pow5(mpz_t z, mp_bitcnt_t E) {
   if (E == EE) {
     mpz_ui_pow_ui(z,5,tmp);
     return;
-  } 
+  }
 
   /* Fall-back case that should never happen */
   __sprintfValue_print_decimal_pow5_fallback(z, E);
@@ -1282,28 +1282,28 @@ void sollya_mpq_nearestint(mpq_t rop, mpq_t op) {
      nearestint(op) = q + nearestint(1/2 * r/b)
 
      We know that abs(1/2 * r/b) < 1 and
-     that r and b have the same sign. 
+     that r and b have the same sign.
 
      Therefore 0 <= 1/2 * r/b < 1
 
-     and 
+     and
 
-                              / 1   if r > b
+     / 1   if r > b
      nearestint(1/2 * r/b) = |
-                              \ 0   otherwise.
+     \ 0   otherwise.
 
-			      
-     So, finally, 
- 
-                           / 1    if r > b
+
+     So, finally,
+
+     / 1    if r > b
      nearestint(op) = q + |
-                           \ 0    otherwise.
+     \ 0    otherwise.
 
   */
   if (mpz_cmp(r,mpq_denref(op)) > 0) {
     mpz_add_ui(q, q, (unsigned long int) 1);
   }
-  
+
   /* Here q = nearestint(op).
 
      Assign q to rop.
@@ -1330,7 +1330,7 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   char *curr;
   long long int tmpLongLongInt;
   size_t mantLen, d;
-  
+
   /* Return NULL on purpose for unhandled cases */
   if (!mpfr_number_p(x)) return NULL;
 
@@ -1338,10 +1338,10 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   if (mpfr_zero_p(x)) {
     res = safeCalloc(strlen("0") + 1, sizeof(char));
     strcpy(res, "0");
-    return res;    
+    return res;
   }
 
-  /* Here the input is a non-zero real number 
+  /* Here the input is a non-zero real number
 
      Decompose x into (-1)^s * 2^E * m
 
@@ -1354,23 +1354,23 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
     s = 1;
   }
 
-  /* Compute the decimal exponent 
+  /* Compute the decimal exponent
 
      F = floor(log10(2^E * m)) = floor(log10(abs(x)))
 
-     We have 
+     We have
 
      1 <= 10^-F * 2^E * m < 10.
 
   */
   F = __sprintfValue_print_decimal_dec_exponent(x);
-  
-  /* Initialize a mpq_t variable to hold 
 
-      q = 2^E / 10^F = 2^G / 5^F 
+  /* Initialize a mpq_t variable to hold
 
-      with G = E - F.
-      
+     q = 2^E / 10^F = 2^G / 5^F
+
+     with G = E - F.
+
   */
   G = E - F;
   mpq_init(q);
@@ -1378,8 +1378,8 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   mpq_canonicalize(q);
   __sprintfValue_print_decimal_mul2(q, G);
   __sprintfValue_print_decimal_mul5(q, -F);
-  
-  /* We know that 
+
+  /* We know that
 
      10^(F - k + 1) * nearestint(2^E/10^F * m * 10^(k - 1))
 
@@ -1388,11 +1388,11 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
 
      Now let alpha be defined as
 
-              / -0.25    if m is an integer power of 2
+     / -0.25    if m is an integer power of 2
      alpha = |
-              \ -0.5     otherwise
+     \ -0.5     otherwise
 
-     and let 
+     and let
 
      beta = 0.5
 
@@ -1403,21 +1403,21 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
 
      2^E * (m + alpha) <(=) 10^(F - k + 1) * nearestint(2^E/10^F * m * 10^(k - 1)) <(=) 2^E * (m + beta)
 
-     This is equivalent to 
+     This is equivalent to
 
-     a_k <(=) delta_k <(=) b_k          (1) 
+     a_k <(=) delta_k <(=) b_k          (1)
 
      with
 
      a_k = alpha * 10^(k - 1) * 2^E/10^F,
-     
-     b_k = beta * 10^(k - 1) * 2^E/10^F 
+
+     b_k = beta * 10^(k - 1) * 2^E/10^F
 
      and
 
      delta_k = nearestint(2^E/10^F * m * 10^(k - 1)) - 2^E/10^F * m * 10^(k - 1).
 
-     It is clear that 
+     It is clear that
 
      a_(k+1) = 10 * a_k
 
@@ -1435,11 +1435,11 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
 
      We shall start with k = 4 and setup a_k, b_k and delta_k.
 
-     For k = 1, we have 
+     For k = 1, we have
 
-            / -25/100 * 2^E/10^F    if m is an integer power of 2
+     / -25/100 * 2^E/10^F    if m is an integer power of 2
      a_k = |
-            \ -50/100 * 2^E/10^F    otherwise
+     \ -50/100 * 2^E/10^F    otherwise
 
      and
 
@@ -1452,8 +1452,8 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   mpq_init(deltak);
   mpq_init(tmp);
   mpq_init(ten);
-  
-  /* Test if m > 0 is an integer power of 2 
+
+  /* Test if m > 0 is an integer power of 2
 
      A positive integer is an integer power of 2 iff its binary
      representation has only one bit set to one.
@@ -1471,7 +1471,7 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   mpq_set_si(tmp, 50, (unsigned long int) 100);
   mpq_canonicalize(tmp);
   mpq_mul(bk, q, tmp);
-  
+
   mpq_set_si(tmp, 100, (unsigned long int) 100);
   mpq_canonicalize(tmp);
   mpq_mul(deltak, q, tmp);
@@ -1496,22 +1496,22 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   /* Initialize helper variable to 10 */
   mpq_set_si(ten, 10, (unsigned long int) 1);
   mpq_canonicalize(ten);
-  
+
   /* Loop to determine smallest decimal precision k */
   while (!(mIsEven ? ((
-		        mpq_cmp(ak, deltak) <= 0
-		      ) && 
+		       mpq_cmp(ak, deltak) <= 0
+		       ) &&
 		      (
-		        mpq_cmp(deltak, bk) <= 0
-		      )
-                     ) : 
-                     ((
-		        mpq_cmp(ak, deltak) < 0
-		      ) && 
-		      (
-		        mpq_cmp(deltak, bk) < 0
-		      )
-                     ))) {
+		       mpq_cmp(deltak, bk) <= 0
+		       )
+		      ) :
+	   ((
+	     mpq_cmp(ak, deltak) < 0
+	     ) &&
+	    (
+	     mpq_cmp(deltak, bk) < 0
+	     )
+	    ))) {
     mpq_mul(ak, ak, ten);
     mpq_mul(bk, bk, ten);
     mpq_mul(deltak, deltak, ten);
@@ -1519,20 +1519,20 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
     mpq_sub(deltak, deltak, tmp);
     k++;
   }
-  
+
   /* Here we know the smallest decimal precision k for which the
      decimal rounding to nearest will round back to binary (with
-     round-to-nearest and the original binary precision), resulting 
+     round-to-nearest and the original binary precision), resulting
      in the original value of x.
 
      Now actually compute the decimal rounding:
 
-     10^(F - k + 1) * n 
+     10^(F - k + 1) * n
 
-     with 
+     with
 
      n = nearestint(2^E/10^F * m * 10^(k - 1))
-     
+
   */
   mpq_init(nr);
   mpz_init(n);
@@ -1542,16 +1542,16 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   __sprintfValue_print_decimal_mul5(nr, k - 1);
   sollya_mpq_nearestint(nr, nr);
   mpz_tdiv_q(n, mpq_numref(nr), mpq_denref(nr));
-  
+
   /* Now construct the string representation */
   if (mpz_sgn(n) == 0) {
     /* In very rare cases 0 might be the shortest rounding. Produce
-       0.0 as output in this case. 
+       0.0 as output in this case.
     */
     res = safeCalloc(strlen("0.0") + 1, sizeof(char));
     strcpy(res, "0.0");
   } else {
-    /* Regular case 
+    /* Regular case
 
        We start by adjusting the exponent F: in some cases, the
        mantissa n exceeds 10^k - 1 because of rounding. In this case,
@@ -1562,12 +1562,12 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
       mpz_divexact_ui(n, n, (unsigned long int) 10);
       F++;
     }
-    
+
     /* Now check if there is only one mantissa digit or if there are
-       more than that 
+       more than that
     */
     if (mpz_cmpabs_ui(n, (unsigned long int) 10) < 0) {
-      /* There is only one mantissa digit. 
+      /* There is only one mantissa digit.
 
 	 Now distinguish the case when the corresponding exponent F -
 	 k + 1 is zero or not.
@@ -1591,7 +1591,7 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
 	strcpy(curr, ".0");
       } else {
 	if ((F - k + 1) == ((mpfr_exp_t) -1)) {
-	  /* There is only one mantissa digit to be displayed and the exponent is -1. 
+	  /* There is only one mantissa digit to be displayed and the exponent is -1.
 	     Instead of displaying Xe-1, we display 0.X
 	  */
 	  res = safeCalloc(1 + mpz_sizeinbase(n, 10) + 2 + 1 + 2 + 1, sizeof(char));
@@ -1606,7 +1606,7 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
 	  mpz_get_str(curr, 10, n);
 	} else {
 	  /* There is only one mantissa digit but an exponent to be
-	     displayed 
+	     displayed
 	  */
 	  res = safeCalloc(1 + mpz_sizeinbase(n, 10) + 2 + 1 + 1 + sizeof(mpfr_exp_t) * 8 + 1 + 1, sizeof(char));
 	  if (s) {
@@ -1654,7 +1654,7 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
 
       /* Place the decimal point *into* the string of digits unless
 	 this makes the exponent field become -1, in which case we
-	 place "0." ahead of the string. 
+	 place "0." ahead of the string.
       */
       H = F - k + 1;
       D = (mpfr_exp_t) (mantLen - ((size_t) 1));
@@ -1719,7 +1719,7 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
       }
     }
   }
-  
+
   /* Free temporary variables */
   mpz_clear(m);
   mpq_clear(q);
@@ -1748,7 +1748,7 @@ char *sprintValue(mpfr_t *valPtr) {
 
   /* Initialize our representation x of the value to be displayed */
   __sprintfValue_init_value(x, valPtr);
- 
+
   /* Display NaNs, infinities and zero */
   if ((!mpfr_number_p(x)) || (mpfr_zero_p(x))) {
     /* Use an auxiliary function */
@@ -1758,14 +1758,14 @@ char *sprintValue(mpfr_t *valPtr) {
     mpfr_clear(x);
 
     /* Return the result */
-    return res;    
+    return res;
   }
 
-  /* Here the input is a non-zero real number 
+  /* Here the input is a non-zero real number
 
      Now, if the display mode is 'binary numbers' or 'hexadecimal
      numbers' do not use a special code for small integers.
-     
+
   */
   if (dyadic == __SPRINTVALUE_DYADIC_BINARY) {
     /* Use an auxiliary function */
@@ -1775,7 +1775,7 @@ char *sprintValue(mpfr_t *valPtr) {
     mpfr_clear(x);
 
     /* Return the result */
-    return res;    
+    return res;
   }
   if (dyadic == __SPRINTVALUE_DYADIC_HEXADECIMAL) {
     /* Use an auxiliary function */
@@ -1785,10 +1785,10 @@ char *sprintValue(mpfr_t *valPtr) {
     mpfr_clear(x);
 
     /* Return the result */
-    return res;    
+    return res;
   }
 
-  /* Here the input is a non-zero real number 
+  /* Here the input is a non-zero real number
 
      Continue by checking if the number is an integer that holds on
      128 bits.
@@ -1802,11 +1802,11 @@ char *sprintValue(mpfr_t *valPtr) {
     mpfr_clear(x);
 
     /* Return the result */
-    return res;    
+    return res;
   }
 
   /* Here the input is a non-zero real number and the display mode
-     should be taken into account 
+     should be taken into account
   */
   switch (dyadic) {
   case __SPRINTVALUE_DYADIC_HEXADECIMAL:
@@ -2982,14 +2982,14 @@ int mpqHoldsOnMpfr(mpfr_t res, mpq_t a) {
   mpfr_clear(tmp);
   mpfr_clear(den);
   mpfr_clear(num);
-  
+
   return 1;
 }
 
 static inline int __tryMpzPow(mpz_t res, mpz_t a, mpz_t b) {
   unsigned long int bui;
   uint64_t alog2;
-  
+
   if (mpz_sgn(a) == 0) {
     if (mpz_sgn(b) == 0) {
       mpz_set_si(res, 1);
@@ -3034,9 +3034,9 @@ static inline int __tryMpzPow(mpz_t res, mpz_t a, mpz_t b) {
   if ((((uint64_t) bui) * alog2) >= (((uint64_t) 1) << 32)) {
     return 0;
   }
-  
+
   mpz_pow_ui(res, a, bui);
-  
+
   return 1;
 }
 
@@ -3045,7 +3045,7 @@ static inline int __tryMpzInvPow(mpz_t res, mpz_t a, mpz_t b) {
   mpz_t neg_a, tmp1, tmp2, tmp;
   int rr;
   unsigned long int bui;
-  
+
   if (mpz_sgn(a) < 0) {
     mpz_init(neg_a);
     mpz_neg(neg_a, a);
@@ -3072,14 +3072,14 @@ static inline int __tryMpzInvPow(mpz_t res, mpz_t a, mpz_t b) {
     }
     mpz_set(res, tmp2);
     mpz_clear(tmp1);
-    mpz_clear(tmp2);    
+    mpz_clear(tmp2);
     return 1;
   }
-  
+
   if (mpz_sgn(b) == 0) {
     return 0;
   }
-  
+
   if (mpz_cmp_si(a, 1) == 0) {
     mpz_set_si(res, 1);
     return 1;
@@ -3102,7 +3102,7 @@ static inline int __tryMpzInvPow(mpz_t res, mpz_t a, mpz_t b) {
   if (!mpz_fits_ulong_p(b)) {
     return 0;
   }
-  
+
   bui = mpz_get_ui(b);
 
   mpz_init(tmp);
@@ -3112,9 +3112,9 @@ static inline int __tryMpzInvPow(mpz_t res, mpz_t a, mpz_t b) {
     mpz_clear(tmp);
     return 0;
   }
-  
+
   mpz_set(res, tmp);
-  
+
   return 1;
 }
 
@@ -3141,8 +3141,8 @@ static inline int __tryMpqPow(mpq_t res, mpq_t a, mpq_t b) {
 
   /* a != 0, a^0 */
   if (mpq_sgn(b) == 0) {
-      mpq_set_si(res, 1, 1u);
-      return 1;
+    mpq_set_si(res, 1, 1u);
+    return 1;
   }
 
   /* b < 0, a^b = (1/a)^-b */
@@ -3274,7 +3274,7 @@ static inline int __tryEvaluateConstantTermToMpqInner(mpq_t res, node *tree, nod
   mpfr_t t;
   sollya_mpfi_t tI;
   node *b;
-  
+
   if (tree == NULL) return 0;
 
   switch (tree->nodeType) {
@@ -3285,7 +3285,7 @@ static inline int __tryEvaluateConstantTermToMpqInner(mpq_t res, node *tree, nod
     if (mpfr_number_p(*(tree->value))) {
       sollya_mpfr_to_mpq(res,*(tree->value));
       return 1;
-    } 
+    }
     break;
   case ADD:
   case SUB:
@@ -3403,7 +3403,7 @@ int containsNotANumbers(node * tree) {
       tree->cache->containsNotANumbersIsCached = 1;
     }
 
-    return res; 
+    return res;
   }
 
   if (tree->nodeType == CONSTANT) {
@@ -3475,7 +3475,7 @@ int containsOnlyRealNumbers(node * tree) {
 
   return 1;
 }
- 
+
 node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational);
 
 node* simplifyTreeErrorfreeInnerNoHookHandling(node *tree, int rec, int doRational) {
@@ -3496,21 +3496,21 @@ node* simplifyTreeErrorfreeInnerNoHookHandling(node *tree, int rec, int doRation
   res = addMemRef(simplifyTreeErrorfreeInnerst(tree, rec, doRational));
 
   if ((tree != NULL) && (res != NULL) &&
-      (tree->nodeType == MEMREF)) { 
+      (tree->nodeType == MEMREF)) {
     if (isSyntacticallyEqualCheap(tree,res)) {
       free_memory(res);
       res = copyTree(tree);
       tree->cache->simplifyCacheDoesNotSimplify = 1;
       tree->cache->simplifyCacheRationalMode = doRational;
     } else {
-      if (((tree->nodeType == MEMREF) && 
+      if (((tree->nodeType == MEMREF) &&
 	   (tree->cache->evaluationHook != NULL)) &&
-	  ((res->nodeType == MEMREF) && 
+	  ((res->nodeType == MEMREF) &&
 	   (res->cache->evaluationHook == NULL))) {
 	res->cache->isCorrectlyTyped = tree->cache->isCorrectlyTyped;
 	addEvaluationHookFromCopy(&(res->cache->evaluationHook), tree->cache->evaluationHook);
 	if ((res->cache->derivCache == NULL) && (tree->cache->derivCache != NULL)) {
-	  res->cache->derivCache = copyTree(tree->cache->derivCache); 
+	  res->cache->derivCache = copyTree(tree->cache->derivCache);
 	}
       }
       if (tree->cache->simplifyCache == NULL) {
@@ -3532,11 +3532,11 @@ node* simplifyTreeErrorfreeInnerNoHookHandling(node *tree, int rec, int doRation
 	if ((tree->cache->derivCache != NULL) &&
 	    (res->cache->derivCache == NULL)) {
 	  res->cache->derivCache = copyTree(tree->cache->derivCache);
-	} 
+	}
 	if ((tree->cache->derivUnsimplCache != NULL) &&
 	    (res->cache->derivUnsimplCache == NULL)) {
 	  res->cache->derivUnsimplCache = copyTree(tree->cache->derivUnsimplCache);
-	} 
+	}
       }
     }
   }
@@ -3560,7 +3560,7 @@ node* simplifyTreeErrorfreeInner(node *tree, int rec, int doRational) {
   if ((res != tree) &&
       (tree->nodeType == MEMREF) &&
       (res->nodeType == MEMREF)) {
-    copyTreeAnnotationsNoSimplifications(res, tree); 
+    copyTreeAnnotationsNoSimplifications(res, tree);
   }
 
   return res;
@@ -3572,7 +3572,7 @@ node* simplifyTreeErrorfreeInner(node *tree, int rec, int doRational) {
   maybe on a discrete set of points (by defined on a point x, we mean that
   f(x) can be given a value in R U {-Inf, +Inf}) and the set of points x where
   |f(x)| = +Inf is discrete.
- */
+*/
 int isNotUniformlyInfinite(node *tree) {
   sollya_mpfi_t y, x;
   int res;
@@ -3705,7 +3705,7 @@ int isNotUniformlyInfinite(node *tree) {
   If isNotUniformlyZero returns true, f is defined over all real numbers except
   maybe on a discrete set of points (in particular, f is not identically equal
   to NaN) and the set of its zeros is discrete.
- */
+*/
 int isNotUniformlyZero(node *tree) {
   sollya_mpfi_t y, x;
   int res;
@@ -3847,7 +3847,7 @@ int isNotUniformlyZero(node *tree) {
   numbers except maybe on a discrete set of points (in particular, f is not
   identically equal to NaN) and has value zero on all points where it is
   defined.
- */
+*/
 int canDoSimplificationSubtraction(node *tree) {
   return isNotUniformlyInfinite(tree);
 }
@@ -3857,7 +3857,7 @@ int canDoSimplificationSubtraction(node *tree) {
   If canDoSimplificationDivision returns true, f/f is defined over all real
   numbers except maybe on a discrete set of points (in particular, f is not
   identically equal to NaN) and has value one on all points where it is defined.
- */
+*/
 int canDoSimplificationDivision(node *tree) {
   return (isNotUniformlyInfinite(tree) && isNotUniformlyZero(tree));
 }
@@ -3903,13 +3903,13 @@ int isIntegerConstant(node *tree) {
   case ADD:
   case SUB:
   case MUL:
-    if (isIntegerConstant(tree->child1) && 
+    if (isIntegerConstant(tree->child1) &&
 	isIntegerConstant(tree->child2)) {
       return 1;
     }
     break;
   case POW:
-    if (isIntegerConstant(tree->child1) && 
+    if (isIntegerConstant(tree->child1) &&
 	isIntegerConstant(tree->child2)) {
       if (evaluateSign(&s, tree->child2)) {
 	return (s > 0);
@@ -3936,7 +3936,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
   int signOkay, sign;
   node *res;
   node *kind;
-  
+
   if (tree == NULL) return NULL;
   if ((tree->nodeType == MEMREF) &&
       (tree->child1 != NULL) &&
@@ -4259,7 +4259,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 	  freeNode(simplified);
 	  simplified = simplChild1;
 	} else {
-	  if (isSyntacticallyEqualCheap(simplChild1,simplChild2) && canDoSimplificationSubtraction(simplChild1)) { 
+	  if (isSyntacticallyEqualCheap(simplChild1,simplChild2) && canDoSimplificationSubtraction(simplChild1)) {
 	    free_memory(simplChild1);
 	    free_memory(simplChild2);
 	    simplified->nodeType = CONSTANT;
@@ -4324,8 +4324,8 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       }
     } else {
       if ((((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild1)->value)))) ||
-	   ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild2)->value))))) && 
-	  (isNotUniformlyInfinite(simplChild1) && isNotUniformlyInfinite(simplChild2))) { 
+	   ((accessThruMemRef(simplChild2)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild2)->value))))) &&
+	  (isNotUniformlyInfinite(simplChild1) && isNotUniformlyInfinite(simplChild2))) {
 	free_memory(simplChild1);
 	free_memory(simplChild2);
 	simplified->nodeType = CONSTANT;
@@ -4451,7 +4451,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 			      }
 			    } else {
 			      if ((accessThruMemRef(simplChild2)->nodeType == DIV) &&
-				  (isSyntacticallyEqualCheap(simplChild1,accessThruMemRef(simplChild2)->child2) && canDoSimplificationDivision(simplChild1))) { 
+				  (isSyntacticallyEqualCheap(simplChild1,accessThruMemRef(simplChild2)->child2) && canDoSimplificationDivision(simplChild1))) {
 				freeNode(simplified);
 				free_memory(simplChild1);
 				simplified = copyTree(accessThruMemRef(simplChild2)->child1);
@@ -4511,7 +4511,7 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 	free_memory(simplChild2);
       }
     } else {
-      if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild1)->value)))) { 
+      if ((accessThruMemRef(simplChild1)->nodeType == CONSTANT) && (mpfr_zero_p(*(accessThruMemRef(simplChild1)->value)))) {
 	if ((!isConstant(simplChild2)) && (isNotUniformlyZero(simplChild2))) {
 	  free_memory(simplChild1);
 	  free_memory(simplChild2);
@@ -4739,7 +4739,6 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
     simplified->child2 = copyThing(tree->child2);
     simplified->child1 = simplifyTreeErrorfreeInner(tree->child1,rec, doRational);
     break;
-
   case PI_CONST:
     simplified = allocateNode();
     simplified->nodeType = PI_CONST;
@@ -5113,7 +5112,7 @@ node* differentiate(node *tree) {
   res = addMemRef(differentiateInner(tree));
 
   if ((tree->nodeType == MEMREF) &&
-      (tree->cache->derivCache == NULL) && 
+      (tree->cache->derivCache == NULL) &&
       (res->nodeType == MEMREF)) {
     tree->cache->derivCache = copyTree(res);
   }
@@ -5128,7 +5127,7 @@ node* differentiateInner(node *tree) {
 
   printMessage(11,SOLLYA_MSG_FORMALLY_DIFFERENTIATING_A_PARTICULAR_EXPR,"Information: differentiating the expression '%b'\n",tree);
 
-  if ((tree->nodeType == MEMREF) && 
+  if ((tree->nodeType == MEMREF) &&
       (tree->cache->polynomialRepresentation != NULL)) {
     temp = addMemRefEvenOnNull(NULL);
     if (temp != NULL) {
@@ -5159,7 +5158,7 @@ node* differentiateInner(node *tree) {
 node *gcd(node *a, node *b) {
   node *aSimpl, *bSimpl, *res;
   polynomial_t p, q, r;
-  
+
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
       (a->cache->polynomialRepresentation != NULL) &&
@@ -5200,7 +5199,7 @@ node *gcd(node *a, node *b) {
 node *polydiv(node *a, node *b) {
   node *aSimpl, *bSimpl, *res;
   polynomial_t p, q, rq, rr;
-  
+
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
       (a->cache->polynomialRepresentation != NULL) &&
@@ -5244,7 +5243,7 @@ node *polydiv(node *a, node *b) {
 node *polymod(node *a, node *b) {
   node *aSimpl, *bSimpl, *res;
   polynomial_t p, q, rq, rr;
-  
+
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
       (a->cache->polynomialRepresentation != NULL) &&
@@ -5288,7 +5287,7 @@ node *polymod(node *a, node *b) {
 node *eucldiv(node *a, node *b) {
   node *aSimpl, *bSimpl, *res;
   polynomial_t p, q, rq, rr;
-  
+
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
       (a->cache->polynomialRepresentation != NULL) &&
@@ -5332,7 +5331,7 @@ node *eucldiv(node *a, node *b) {
 node *euclmod(node *a, node *b) {
   node *aSimpl, *bSimpl, *res;
   polynomial_t p, q, rq, rr;
-  
+
   if ((a->nodeType == MEMREF) &&
       (b->nodeType == MEMREF) &&
       (a->cache->polynomialRepresentation != NULL) &&
@@ -5396,13 +5395,13 @@ node* simplifyTreeInner(node *tree) {
   res = addMemRef(simplifyTreeInnerst(tree));
 
   if ((tree != NULL) && (res != NULL) &&
-      (tree->nodeType == MEMREF) && 
+      (tree->nodeType == MEMREF) &&
       (!((res->nodeType == MEMREF) && (((tree->child1 != NULL) && (!tree->cache->memRefChildFromPolynomial)) && (res->child1 == NULL)))) &&
       isSyntacticallyEqualCheap(tree,res)) {
     free_memory(res);
     res = copyTree(tree);
   }
-  
+
   return res;
 }
 
@@ -5433,7 +5432,7 @@ node* simplifyTreeInnerst(node *tree) {
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
 	res->cache->polynomialRepresentation = polynomialRoundDyadic(tree->cache->polynomialRepresentation,
-							      tools_precision);
+								     tools_precision);
 	return res;
       }
     }
@@ -5474,7 +5473,7 @@ node* simplifyTreeInnerst(node *tree) {
       mpfr_clear(y);
       mpfr_clear(x);
       return simplified;
-    } 
+    }
     mpfr_clear(y);
     mpfr_clear(x);
   }
@@ -5763,12 +5762,12 @@ node* simplifyAllButDivisionInner(node *tree) {
   res = addMemRef(simplifyAllButDivisionInnerst(tree));
 
   if ((tree != NULL) && (res != NULL) &&
-      (tree->nodeType == MEMREF) && 
+      (tree->nodeType == MEMREF) &&
       isSyntacticallyEqualCheap(tree,res)) {
     free_memory(res);
     res = copyTree(tree);
   }
-  
+
   return res;
 }
 
@@ -5786,7 +5785,7 @@ node* simplifyAllButDivisionInnerst(node *tree) {
       res = addMemRefEvenOnNull(NULL);
       if (res != NULL) {
 	res->cache->polynomialRepresentation = polynomialRoundRational(tree->cache->polynomialRepresentation,
-								tools_precision);
+								       tools_precision);
 	return res;
       }
     }
@@ -6246,10 +6245,10 @@ int isSyntacticallyEqual(node *tree1, node *tree2) {
       (tree2->nodeType == MEMREF) &&
       (tree1->cache->polynomialRepresentation != NULL) &&
       (tree2->cache->polynomialRepresentation != NULL)) {
-    return polynomialEqual(tree1->cache->polynomialRepresentation, 
+    return polynomialEqual(tree1->cache->polynomialRepresentation,
 			   tree2->cache->polynomialRepresentation, 0);
   }
-  
+
   return isSyntacticallyEqualCheap(tree1, tree2);
 }
 
@@ -6333,7 +6332,7 @@ int isRationalFunction(node *tree) {
   int res;
 
   /* Handle all polynomials and constant expressions (constants, pi,
-     library constants etc.) 
+     library constants etc.)
   */
   if (isPolynomial(tree)) return 1;
 
@@ -6359,7 +6358,7 @@ int isRationalFunction(node *tree) {
     break;
   case POW:
     /* f^k is a rational function if f is a rational function and k is
-       a constant integer 
+       a constant integer
     */
     if (!isRationalFunction(tree->child1)) return 0;
     res = 0;
@@ -6380,7 +6379,7 @@ int isRationalFunction(node *tree) {
   default:
     break;
   }
-  
+
   /* All other functions are deemed not to be rational functions */
   return 0;
 }
@@ -6570,7 +6569,7 @@ int getDegreeUnsafeMpz(mpz_t res, node *tree) {
     if (tree->cache->polynomialRepresentation != NULL) {
       polynomialGetDegree(res, tree->cache->polynomialRepresentation);
       return 1;
-    }    
+    }
     return getDegreeUnsafeMpz(res, getMemRefChild(tree));
   }
 
@@ -6732,7 +6731,7 @@ int getDegreeMpzVerified(mpz_t res, node *tree) {
 
 
   okay = getDegreeMpz(res, tree);
-  
+
   if (okay) {
     k = mpz_get_si(res);
     if ((mpz_cmp_si(res, k) == 0) && (k > 0)) {
@@ -6842,7 +6841,7 @@ int getMaxPowerDividerUnsafe(node *tree) {
   }
 }
 
-int getMaxPowerDivider(node *tree) { 
+int getMaxPowerDivider(node *tree) {
   if (!isPolynomial(tree)) return -1;
   return getMaxPowerDividerUnsafe(tree);
 }
@@ -7726,7 +7725,7 @@ int isConstant(node *tree) {
   case MEMREF:
     if (tree->cache->isConstantIsCached) {
       return tree->cache->isConstantCacheResult;
-    } 
+    }
     r = 0;
     if (tree->arguments != NULL) {
       r = 1;
@@ -8222,7 +8221,7 @@ int getCoefficientsInnerAlternate(int *degree, node ***coefficients, node *poly)
   if (!polynomialFromExpressionOnlyRealCoeffs(&polynomial, poly)) {
     return 0;
   }
-  
+
   if (polynomialGetCoefficients(&myCoeffs, &myDegree, polynomial)) {
     deg = myDegree;
     t = deg;
@@ -8915,15 +8914,15 @@ node* hornerWork(node *tree) {
     free_memory(res);
     res = copyTree(tree);
   }
-  
-  if (((tree->nodeType == MEMREF) && 
+
+  if (((tree->nodeType == MEMREF) &&
        (tree->cache->evaluationHook != NULL)) &&
-      ((res->nodeType == MEMREF) && 
+      ((res->nodeType == MEMREF) &&
        (res->cache->evaluationHook == NULL))) {
     res->cache->isCorrectlyTyped = tree->cache->isCorrectlyTyped;
     addEvaluationHookFromCopy(&(res->cache->evaluationHook), tree->cache->evaluationHook);
     if ((res->cache->derivCache == NULL) && (tree->cache->derivCache != NULL)) {
-      res->cache->derivCache = copyTree(tree->cache->derivCache); 
+      res->cache->derivCache = copyTree(tree->cache->derivCache);
     }
   }
 
@@ -8947,14 +8946,14 @@ node* horner(node *tree) {
     res = hornerWork(tree);
   }
 
-  if (((tree->nodeType == MEMREF) && 
+  if (((tree->nodeType == MEMREF) &&
        (tree->cache->evaluationHook != NULL)) &&
-      ((res->nodeType == MEMREF) && 
+      ((res->nodeType == MEMREF) &&
        (res->cache->evaluationHook == NULL))) {
     res->cache->isCorrectlyTyped = tree->cache->isCorrectlyTyped;
     addEvaluationHookFromCopy(&(res->cache->evaluationHook), tree->cache->evaluationHook);
     if ((res->cache->derivCache == NULL) && (tree->cache->derivCache != NULL)) {
-      res->cache->derivCache = copyTree(tree->cache->derivCache); 
+      res->cache->derivCache = copyTree(tree->cache->derivCache);
     }
   }
 
@@ -9515,7 +9514,7 @@ static inline node *substituteEnhancedInner(node* tree, node *t, int doNotEvalua
 	res = addMemRefEvenOnNull(NULL);
 	if (res != NULL) {
 	  res->cache->polynomialRepresentation = polynomialCompose(tree->cache->polynomialRepresentation,
-							    t->cache->polynomialRepresentation);
+								   t->cache->polynomialRepresentation);
 	  return res;
 	}
       }
@@ -9527,7 +9526,7 @@ static inline node *substituteEnhancedInner(node* tree, node *t, int doNotEvalua
 
 node *substituteEnhanced(node* tree, node *t, int doNotEvaluate, int maySimplify) {
   node *res;
-  
+
   res = addMemRef(substituteEnhancedInner(tree, t, doNotEvaluate, maySimplify));
 
   return res;
@@ -9536,7 +9535,7 @@ node *substituteEnhanced(node* tree, node *t, int doNotEvaluate, int maySimplify
 node *substitute(node* tree, node *t) {
   node *tt, *res;
   int freeTT;
-  
+
   freeTT = 0;
   if ((t != NULL) && (t->nodeType == MEMREF)) {
     tt = t;
@@ -9550,13 +9549,13 @@ node *substitute(node* tree, node *t) {
       freeTT = 1;
     }
   }
-  
+
   res = substituteEnhanced(tree, tt, 0, 1);
 
   if (freeTT) {
     free_memory(tt);
   }
-  
+
   return res;
 }
 
@@ -9573,7 +9572,7 @@ static inline int treeContainsHooksInner(node *tree, unsigned int call) {
     if (tree->cache->evaluationHook != NULL) {
       res = 1;
     } else {
-      if ((tree->child1 == NULL) && 
+      if ((tree->child1 == NULL) &&
 	  (tree->cache->polynomialRepresentation != NULL)) {
 	res = 0;
       } else {
@@ -9615,7 +9614,7 @@ static inline int treeContainsHooksInner(node *tree, unsigned int call) {
     sollyaFprintf(stderr,"Error: treeContainsHooksInner: unknown identifier in the tree\n");
     exit(1);
   }
-  
+
   return 0;
 }
 
@@ -9625,9 +9624,9 @@ int treeContainsHooks(node *tree) {
   int res;
 
   treeContainsHooksGlobalCallCounter++;
-  
+
   res = treeContainsHooksInner(tree, treeContainsHooksGlobalCallCounter);
-  
+
   return res;
 }
 
@@ -9719,7 +9718,7 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
       return copy;
     }
   }
-  
+
   if (tree->nodeType == MEMREF) {
     if ((tree->cache->substituteCacheY != NULL) &&
 	(tree->cache->substituteCacheX != NULL) &&
@@ -9749,14 +9748,14 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
 	  tree->cache->substituteCacheMaySimplify = !!maySimplify;
 	}
       }
-      
+
       if ((copy->nodeType == MEMREF) && (tree->cache->evaluationHook != NULL)) {
 	addEvaluationHookFromComposition(&(copy->cache->evaluationHook), tree->cache->evaluationHook, t);
-	
-	if (((copy->cache->derivCache == NULL) && 
+
+	if (((copy->cache->derivCache == NULL) &&
 	     ((tree->cache->derivCache != NULL) &&
 	      ((tree->cache->derivCache->nodeType == MEMREF) &&
-	       (treeContainsHooks(tree->cache->derivCache))))) && 
+	       (treeContainsHooks(tree->cache->derivCache))))) &&
 	    (!isConstant(copy))) {
 	  tempDerivCache = addMemRef(makeMul(addMemRef(substituteInner(tree->cache->derivCache, t, 1, maySimplify)),
 					     addMemRef(differentiate(t))));
@@ -9764,7 +9763,7 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
 	  free_memory(tempDerivCache);
 	}
       }
-      
+
       if (haveAPrioriBoundForConstantExpr) {
 	if (copy->nodeType == MEMREF) {
 	  if (copy->arguments == NULL) {
@@ -9774,7 +9773,7 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
 	    sollya_mpfi_init2(*intervalPtr, sollya_mpfi_get_prec(aPrioriBoundForConstantExpr));
 	    sollya_mpfi_set(*intervalPtr, aPrioriBoundForConstantExpr);
 	    copy->arguments = addElement(addElement(NULL, intervalPtr), precPtr);
-	  } 
+	  }
 	}
 	sollya_mpfi_clear(aPrioriBoundForConstantExpr);
 	haveAPrioriBoundForConstantExpr = 0;
@@ -9831,7 +9830,6 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
     copy->nodeType = UNARY_BASE_FUNC;
     copy->baseFun = tree->baseFun;
     copy->child1 = substituteEnhanced(tree->child1,t,doNotEvaluate,maySimplify);
-
     break;
   case NEG:
     copy = allocateNode();
@@ -9883,7 +9881,7 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
 	sollya_mpfi_init2(*intervalPtr, sollya_mpfi_get_prec(aPrioriBoundForConstantExpr));
 	sollya_mpfi_set(*intervalPtr, aPrioriBoundForConstantExpr);
 	copy->arguments = addElement(addElement(NULL, intervalPtr), precPtr);
-      } 
+      }
     }
     sollya_mpfi_clear(aPrioriBoundForConstantExpr);
     haveAPrioriBoundForConstantExpr = 0;
@@ -10222,7 +10220,7 @@ node *makePolynomialConstantExpressions(node **coeffs, int deg) {
     sollyaFprintf(stderr,"Error: makePolynomialConstantExpressions: degree of polynomial to be built is negative\n");
     exit(1);
   }
-  
+
   res = addMemRefEvenOnNull(NULL);
   if (res != NULL) {
     degU = deg;
@@ -10355,19 +10353,19 @@ node *makePolynomial(mpfr_t *coefficients, int degree) {
 
 int treeSize(node *tree) {
   int size;
-  
+
   if (tree == NULL) return 0;
   switch (tree->nodeType) {
   case MEMREF:
     if (tree->cache->treeSizeCacheFilled) {
       return tree->cache->treeSizeCache;
     }
-    
+
     size = treeSize(getMemRefChild(tree));
 
     tree->cache->treeSizeCache = size;
     tree->cache->treeSizeCacheFilled = 1;
-    
+
     return size;
     break;
 
@@ -10496,7 +10494,7 @@ node *makeMulSimplified(node *a, node *b) {
 int tryGetIthCoefficientSparseUnsafe(node **res, node *poly, int i) {
   node *resLeft, *resRight;
   mpfr_t iAsMpfr, tAsMpfr;
-  mpz_t tMpz, kMpz; 
+  mpz_t tMpz, kMpz;
   int t, k;
 
   resLeft = NULL;
@@ -10704,7 +10702,7 @@ int tryGetIthCoefficientSparseUnsafe(node **res, node *poly, int i) {
 	    }
 	  }
 	}
-      } 
+      }
       mpfr_clear(tAsMpfr);
     }
     /* Continue with other optimized ways to get the i-th coefficient
@@ -11109,7 +11107,6 @@ node *makeCanonical(node *tree, mp_prec_t prec) {
     copy->nodeType = LIBRARYCONSTANT;
     copy->libFun = tree->libFun;
     break;
-
   default:
     sollyaFprintf(stderr,"Error: makeCanonical: unknown identifier in the tree\n");
     exit(1);
@@ -11149,11 +11146,11 @@ node *makeVariable() {
     return __makeVariable();
   }
   __makingAVariable = 1;
-  
+
   if (__makeVariableCache != NULL) {
     return addMemRef(copyThing(__makeVariableCache));
   }
-  
+
   res = __makeVariable();
   if ((__makeVariableCache == NULL) &&
       ((res != NULL) &&
@@ -11163,7 +11160,7 @@ node *makeVariable() {
   }
 
   __makingAVariable = 0;
-  
+
   return res;
 }
 
