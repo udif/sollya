@@ -7,7 +7,7 @@
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
 
-  Centre de recherche INRIA Sophia-Antipolis Mediterranee,
+  Centre de recherche INRIA Sophia Antipolis Mediterranee,
   Equipes APICS, FACTAS,
   Sophia Antipolis, France
 

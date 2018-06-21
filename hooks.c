@@ -16,7 +16,7 @@
 
   and by
 
-  Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe FACTAS,
+  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe FACTAS,
   Sophia Antipolis, France.
 
   Contributor Ch. Lauter

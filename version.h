@@ -18,7 +18,7 @@
 
   and by
 
-  Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS, Sophia Antipolis, France.
+  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS, Sophia Antipolis, France.
 
   Contributors Ch. Lauter, S. Chevillard
 
@@ -104,7 +104,7 @@
   "\n"                                                                  \
   "and by\n"                                                            \
   "\n"                                                                  \
-  "   Centre de recherche INRIA Sophia-Antipolis Mediterranee,\n"       \
+  "   Centre de recherche INRIA Sophia Antipolis Mediterranee,\n"       \
   "   Equipes APICS, FACTAS,\n"                                         \
   "   Sophia Antipolis, France.\n"                                      \
   "\n"                                                                  \

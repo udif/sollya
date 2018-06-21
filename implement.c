@@ -24,7 +24,7 @@
 
   and by
 
-  Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe FACTAS,
+  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe FACTAS,
   Sophia Antipolis, France.
 
   Contributors Ch. Lauter, S. Chevillard
@@ -127,7 +127,7 @@ void emitLegalNoticeAndDisclaimer(FILE *fd) {
   sollyaFprintf(fd, "    \n");
   sollyaFprintf(fd, "    and by\n");
   sollyaFprintf(fd, "    \n");
-  sollyaFprintf(fd, "    Centre de recherche INRIA Sophia-Antipolis Mediterranee,\n");
+  sollyaFprintf(fd, "    Centre de recherche INRIA Sophia Antipolis Mediterranee,\n");
   sollyaFprintf(fd, "    Equipes APICS, FACTAS,\n");
   sollyaFprintf(fd, "    Sophia Antipolis, France.\n");
   sollyaFprintf(fd, "    \n");

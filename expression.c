@@ -7,7 +7,7 @@
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
 
-  Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,
+  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
   Sophia Antipolis, France,
 
   Laboratoire de l'Informatique du Parallelisme,

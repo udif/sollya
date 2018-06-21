@@ -7,7 +7,7 @@ UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
 LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
 
-Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe FACTAS,
+Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe FACTAS,
 Sophia Antipolis, France,
 
 Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
