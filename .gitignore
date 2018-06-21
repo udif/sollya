@@ -302,6 +302,8 @@ tests-lib/tget_constant_as_mpz
 tests-lib/tget_constant_as_mpz.sh
 tests-lib/tget_constant_as_uint64
 tests-lib/tget_constant_as_uint64.sh
+tests-lib/tget_constant_as_uint64_array
+tests-lib/tget_constant_as_uint64_array.sh
 tests-lib/tget_diam
 tests-lib/tget_diam.sh
 tests-lib/tget_dieonerrormode
