@@ -3,9 +3,7 @@
   Copyright 2006-2018 by
 
   Laboratoire de l'Informatique du Parallelisme,
-  UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
-
-  and by
+  UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
   Sorbonne Universités
@@ -15,6 +13,13 @@
   4, place Jussieu
   F-75252 Paris Cedex 05
   France
+
+  and by
+
+  Sorbonne Université
+  CNRS, Laboratoire d'Informatique de Paris 6, LIP6
+  F - 75005 Paris
+  France.
 
   Contributors Ch. Lauter, S. Chevillard
 

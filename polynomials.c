@@ -11,6 +11,13 @@
   F-75252 Paris Cedex 05
   France
 
+  and by
+
+  Sorbonne Université
+  CNRS, Laboratoire d'Informatique de Paris 6, LIP6
+  F - 75005 Paris
+  France.
+
   Contributor Ch. Lauter
 
   christoph.lauter@lip6.fr

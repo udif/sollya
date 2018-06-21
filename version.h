@@ -72,7 +72,7 @@
 #define PACKAGE_BUGREPORT error@error.com
 #endif
 
-#define VERSION_COPYRIGHT_YEARS "2006-2016"
+#define VERSION_COPYRIGHT_YEARS "2006-2018"
 #define VERSION_COPYRIGHT_TEXT                                          \
   "Copyright " VERSION_COPYRIGHT_YEARS " by\n"                          \
   "\n"                                                                  \
@@ -80,6 +80,9 @@
   "   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,\n"                 \
   "\n"                                                                  \
   "   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),\n"                     \
+  "\n"                                                                  \
+  "   Laboratoire d'Informatique de Paris 6, equipe PEQUAN,\n"          \
+  "   UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,\n" \
   "\n"                                                                  \
   "   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN\n"          \
   "   Sorbonne Universités\n"                                           \
@@ -90,15 +93,20 @@
   "   F-75252 Paris Cedex 05\n"                                         \
   "   France,\n"                                                        \
   "\n"                                                                  \
+  "   Sorbonne Université\n"                                            \
+  "   CNRS, Laboratoire d'Informatique de Paris 6, LIP6\n"              \
+  "   F - 75005 Paris\n"                                                \
+  "   France,\n"                                                        \
+  "\n"                                                                  \
   "   CNRS, LIP6, UPMC\n"                                               \
   "   Sorbonne Universités, UPMC Univ Paris 06,\n"                      \
-  "   CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris,"                \
-  "\n"                                                                  \
+  "   CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris\n"               \
   "\n"                                                                  \
   "and by\n"                                                            \
   "\n"                                                                  \
-  "   INRIA Sophia-Antipolis Mediterranee, APICS Team,\n"               \
-  "   Sophia-Antipolis, France.\n"                                      \
+  "   Centre de recherche INRIA Sophia-Antipolis Mediterranee,\n"       \
+  "   Equipes APICS, FACTAS,\n"                                         \
+  "   Sophia Antipolis, France.\n"                                      \
   "\n"                                                                  \
   "All rights reserved.\n"                                              \
   "\n"                                                                  \

@@ -7,11 +7,11 @@
 
   and by
 
-  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
+  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2).
 
   Contributors S. Chevillard, M. Joldes
 
-  sylvain.chevillard@ens-lyon.fr
+  sylvain.chevillard@ens-lyon.org
   joldes@laas.fr
 
   This software is a computer program whose purpose is to provide an

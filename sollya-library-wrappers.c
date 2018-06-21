@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2011-2016 by
+  Copyright 2011-2017 by
 
   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
   Sorbonne Universités

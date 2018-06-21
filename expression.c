@@ -5,7 +5,7 @@
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
-  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
+  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
 
   Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,
   Sophia Antipolis, France,
@@ -17,13 +17,18 @@
   Boîte Courrier 169
   4, place Jussieu
   F-75252 Paris Cedex 05
+  France,
+
+  Sorbonne Université
+  CNRS, Laboratoire d'Informatique de Paris 6, LIP6
+  F - 75005 Paris
   France
 
   and by
 
   CNRS, LIP6, UPMC
   Sorbonne Universités, UPMC Univ Paris 06,
-  CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris
+  CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris.
 
   Contributors Ch. Lauter, S. Chevillard, M. Mezzarobba
 

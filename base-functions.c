@@ -12,7 +12,8 @@
 
   and by
 
-  Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,
+  Centre de recherche INRIA Sophia-Antipolis Mediterranee,
+  Equipes APICS, FACTAS,
   Sophia Antipolis, France.
 
   Contributors Ch. Lauter, M. Joldes, S. Chevillard

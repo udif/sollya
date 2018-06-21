@@ -1,11 +1,14 @@
 /*
 
-Copyright 2006-2016 by
+Copyright 2006-2018 by
 
 Laboratoire de l'Informatique du Parallelisme,
 UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
-LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
+LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
+
+Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe FACTAS,
+Sophia Antipolis, France
 
 and by
 
@@ -16,7 +19,7 @@ UMR 7606, LIP6
 Boîte Courrier 169
 4, place Jussieu
 F-75252 Paris Cedex 05
-France
+France.
 
 Contributors Ch. Lauter, S. Chevillard
 

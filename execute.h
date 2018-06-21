@@ -1,5 +1,5 @@
 /*
-  Copyright 2007-2016 by
+  Copyright 2007-2017 by
 
   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
   Sorbonne Universités
@@ -8,7 +8,7 @@
   Boîte Courrier 169
   4, place Jussieu
   F-75252 Paris Cedex 05
-  France
+  France,
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
 

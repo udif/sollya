@@ -12,15 +12,19 @@
   Boîte Courrier 169
   4, place Jussieu
   F-75252 Paris Cedex 05
-  France
+  France,
 
-  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
+  Sorbonne Université
+  CNRS, Laboratoire d'Informatique de Paris 6, LIP6
+  F - 75005 Paris
+  France,
+
+  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
 
   and by
 
   Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,
   Sophia Antipolis, France.
-
 
   Contributors Ch. Lauter, S. Chevillard
 

@@ -1,11 +1,11 @@
 /*
 
-  Copyright 2007-2016 by
+  Copyright 2007-2017 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
-  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
+  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
 
   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
   Sorbonne Universités
@@ -20,7 +20,7 @@
 
   CNRS, LIP6, UPMC
   Sorbonne Universités, UPMC Univ Paris 06,
-  CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris
+  CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris.
 
   Contributors Ch. Lauter, S. Chevillard, M. Joldes, M. Mezzarobba
 

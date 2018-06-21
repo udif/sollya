@@ -1,11 +1,14 @@
 /*
 
-  Copyright 2009-2012 by
+  Copyright 2009-2014 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
 
-  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
+  LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
+
+  Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,
+  Sophia Antipolis, France
 
   and by
 
@@ -14,7 +17,7 @@
 
   Contributors S. Chevillard, M. Joldes, Ch. Lauter
 
-  sylvain.chevillard@ens-lyon.fr
+  sylvain.chevillard@ens-lyon.org
   joldes@laas.fr
   christoph.lauter@ens-lyon.org
 

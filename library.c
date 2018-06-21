@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2007-2016 by
+  Copyright 2007-2017 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -16,7 +16,7 @@
   Boîte Courrier 169
   4, place Jussieu
   F-75252 Paris Cedex 05
-  France
+  France.
 
   Contributors Ch. Lauter, S. Chevillard
 

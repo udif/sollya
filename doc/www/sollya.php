@@ -3,7 +3,7 @@
 <head>
 <title>Users' manual for the Sollya tool - git devel</title>
 <meta name="author" content="Sylvain Chevillard" >
-<meta name="copyright" content="2009-2016 Laboratoire de l'Informatique du Parallélisme - UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668; LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2), Nancy, France; Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN - Sorbonne Universités - UPMC Univ Paris 06 - UMR 7606, LIP6 - Boîte Courrier 169 - 4, place Jussieu - F-75252 Paris Cedex 05 - France; CNRS, LIP6, UPMC - Sorbonne Universités, UPMC Univ Paris 06, CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris; INRIA Sophia-Antipolis Méditerranée, APICS Team, Sophia-Antipolis, France">
+<meta name="copyright" content="2009-2018 Laboratoire de l'Informatique du Parallélisme - UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668; LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2), Nancy, France; Laboratoire d'Informatique de Paris 6, equipe PEQUAN - UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France ; Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN - Sorbonne Universités - UPMC Univ Paris 06 - UMR 7606, LIP6 - Boîte Courrier 169 - 4, place Jussieu - F-75252 Paris Cedex 05 - France; Sorbonne Université - CNRS, Laboratoire d'Informatique de Paris 6, LIP6 - F-75005 Paris, France; CNRS, LIP6, UPMC - Sorbonne Universités, UPMC Univ Paris 06 - CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris; Centre de recherche INRIA Sophia-Antipolis Méditerranée - Équipes APICS, FACTAS - Sophia-Antipolis, France">
 <meta name="keywords" content="help, sollya, User's Manual">
 <meta name="description" content="This is part of Sollya User's Manual">
 <meta http-equiv="content-type" content="text/html; charset=UTF-8">
@@ -45,11 +45,13 @@ dd.omit:before { content: "\00a0\00a0\00a0\00a0"; }
 
 <h2 style="margin-top: 3em;">License</h2>
 <p style="font-size:small;">
-The <span class="sollya">Sollya</span> tool is Copyright &copy;&nbsp;2006-2016 by<br><br>
+The <span class="sollya">Sollya</span> tool is Copyright &copy;&nbsp;2006-2018 by<br><br>
 <span style="text-indent:3em; display:block;">Laboratoire de l'Informatique du Parallélisme</span>
 <span style="text-indent:3em; display:block;">UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668</span>
 <span style="text-indent:3em; display:block;">Lyon, France, </span><br>
 <span style="text-indent:3em;display:block;">LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2), Nancy, France, </span><br>
+<span style="text-indent:3em;display:block;">Laboratoire d'Informatique de Paris 6, equipe PEQUAN,</span>
+<span style="text-indent:3em;display:block;">UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,</span><br>
 <span style="text-indent:3em;display:block;">Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN</span>
 <span style="text-indent:3em; display:block;">Sorbonne Universités</span>
 <span style="text-indent:3em; display:block;">UPMC Univ Paris 06</span>
@@ -58,11 +60,16 @@ The <span class="sollya">Sollya</span> tool is Copyright &copy;&nbsp;2006-2016 b
 <span style="text-indent:3em; display:block;">4, place Jussieu</span>
 <span style="text-indent:3em; display:block;">F-75252 Paris Cedex 05</span>
 <span style="text-indent:3em; display:block;">France,</span><br>
+<span style="text-indent:3em; display:block;">Sorbonne Université</span>
+<span style="text-indent:3em; display:block;">CNRS, Laboratoire d'Informatique de Paris 6, LIP6</span>
+<span style="text-indent:3em; display:block;">F - 75005 Paris</span>
+<span style="text-indent:3em; display:block;">France,</span><br>
 <span style="text-indent:3em;display:block;">CNRS, LIP6, UPMC</span>
 <span style="text-indent:3em; display:block;">Sorbonne Universités, UPMC Univ Paris 06</span>
-<span style="text-indent:3em; display:block;">CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris,</span><br>
+<span style="text-indent:3em; display:block;">CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris</span><br>
 and by<br><br>
-<span style="text-indent:3em;display:block;">INRIA Sophia-Antipolis Méditerranée, APICS Team,</span>
+<span style="text-indent:3em;display:block;">Centre de recherche INRIA Sophia-Antipolis Méditerranée,</span>
+<span style="text-indent:3em;display:block;">Équipes APICS, FACTAS,</span>
 <span style="text-indent:3em; display:block;">Sophia-Antipolis, France.</span><br>
 All rights reserved.
 <p style="font-size:small;">

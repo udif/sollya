@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2014-2016 by
+  Copyright 2014-2017 by
 
   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
   Sorbonne Universités
@@ -9,7 +9,7 @@
   Boîte Courrier 169
   4, place Jussieu
   F-75252 Paris Cedex 05
-  France
+  France.
 
   Contributor Ch. Lauter
 

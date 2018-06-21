@@ -1,14 +1,31 @@
 /*
 
-  Copyright 2006-2015 by
+  Copyright 2006-2018 by
 
   Laboratoire de l'Informatique du Parallelisme,
-  UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
+  UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
+
+  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
+  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
+
+  Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
+  Sorbonne Universités
+  UPMC Univ Paris 06
+  UMR 7606, LIP6
+  Boîte Courrier 169
+  4, place Jussieu
+  F-75252 Paris Cedex 05
+  France,
+
+  Sorbonne Université
+  CNRS, Laboratoire d'Informatique de Paris 6, LIP6
+  F - 75005 Paris
+  France
 
   and by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France.
+  Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe FACTAS,
+  Sophia Antipolis, France.
 
   Contributors Ch. Lauter, S. Chevillard
 
@@ -80,12 +97,15 @@ void emitLegalNoticeAndDisclaimer(FILE *fd) {
   sollyaFprintf(fd, "    \n");
   sollyaFprintf(fd, "    Sollya is\n");
   sollyaFprintf(fd, "    \n");
-  sollyaFprintf(fd, "    Copyright 2006-2016 by\n");
+  sollyaFprintf(fd, "    Copyright 2006-2018 by\n");
   sollyaFprintf(fd, "    \n");
   sollyaFprintf(fd, "    Laboratoire de l'Informatique du Parallelisme, UMR CNRS - ENS Lyon -\n");
   sollyaFprintf(fd, "    UCB Lyon 1 - INRIA 5668,\n");
   sollyaFprintf(fd, "    \n");
-  sollyaFprintf(fd, "    LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)\n");
+  sollyaFprintf(fd, "    LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),\n");
+  sollyaFprintf(fd, "    \n");
+  sollyaFprintf(fd, "    Laboratoire d'Informatique de Paris 6, equipe PEQUAN,\n");
+  sollyaFprintf(fd, "    UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,\n");
   sollyaFprintf(fd, "    \n");
   sollyaFprintf(fd, "    Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN\n");
   sollyaFprintf(fd, "    Sorbonne Universités\n");
@@ -94,7 +114,12 @@ void emitLegalNoticeAndDisclaimer(FILE *fd) {
   sollyaFprintf(fd, "    Boîte Courrier 169\n");
   sollyaFprintf(fd, "    4, place Jussieu\n");
   sollyaFprintf(fd, "    F-75252 Paris Cedex 05\n");
-  sollyaFprintf(fd, "    France\n");
+  sollyaFprintf(fd, "    France,\n");
+  sollyaFprintf(fd, "    \n");
+  sollyaFprintf(fd, "    Sorbonne Université\n");
+  sollyaFprintf(fd, "    CNRS, Laboratoire d'Informatique de Paris 6, LIP6\n");
+  sollyaFprintf(fd, "    F - 75005 Paris\n");
+  sollyaFprintf(fd, "    France,\n");
   sollyaFprintf(fd, "    \n");
   sollyaFprintf(fd, "    CNRS, LIP6, UPMC\n");
   sollyaFprintf(fd, "    Sorbonne Universités, UPMC Univ Paris 06,\n");
@@ -102,10 +127,12 @@ void emitLegalNoticeAndDisclaimer(FILE *fd) {
   sollyaFprintf(fd, "    \n");
   sollyaFprintf(fd, "    and by\n");
   sollyaFprintf(fd, "    \n");
-  sollyaFprintf(fd, "    Centre de recherche INRIA Sophia-Antipolis Mediterranee, equipe APICS,\n");
+  sollyaFprintf(fd, "    Centre de recherche INRIA Sophia-Antipolis Mediterranee,\n");
+  sollyaFprintf(fd, "    Equipes APICS, FACTAS,\n");
   sollyaFprintf(fd, "    Sophia Antipolis, France.\n");
   sollyaFprintf(fd, "    \n");
-  sollyaFprintf(fd, "    Contributors Ch. Lauter, S. Chevillard, M. Joldes, M. Mezzarobba\n");
+  sollyaFprintf(fd, "    Contributors Ch. Lauter, S. Chevillard, M. Joldes, N. Jourdan,\n");
+  sollyaFprintf(fd, "                 M. Mezzarobba, J. Benoit\n");
   sollyaFprintf(fd, "    \n");
   sollyaFprintf(fd, "    christoph.lauter@ens-lyon.org\n");
   sollyaFprintf(fd, "    sylvain.chevillard@ens-lyon.org\n");
