@@ -17,7 +17,7 @@
   France
  
   and by
-
+ 
   Centre de recherche INRIA Sophia-Antipolis Mediterranee,
   Equipes APICS, FACTAS,
   Sophia Antipolis, France.
