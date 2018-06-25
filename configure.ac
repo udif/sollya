@@ -382,7 +382,7 @@ AC_MSG_CHECKING([if libmpfi is found at runtime])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <mpfi.h>]],
                                [[mpfi_t a; mpfi_init(a); mpfi_clear(a); return 0;]])],
 	      [AC_MSG_RESULT(yes)],
-              [AC_MSG_ERROR([libmpfi is found at compile time but not at run time. Checking /etc/ld.so.conf and running ldconfig could fix the problem.])])
+              [AC_MSG_WARN([libmpfi is found at compile time but not at run time. Checking /etc/ld.so.conf and running ldconfig could fix the problem.])])
 
 
 AC_MSG_CHECKING([if libxml2 is found at runtime])
