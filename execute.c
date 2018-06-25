@@ -16339,8 +16339,8 @@ static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case EXTERNALPROC:
     if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
-    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
-    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualIntPtrOnVoid)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualIntPtrOnVoid)) return 0; break;
   case LIBRARYBINDING:
     if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
@@ -17160,8 +17160,8 @@ int isEqualThing(node *tree, node *tree2) {
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case EXTERNALPROC:
     if (!isEqualThing(tree->child1,tree2->child1)) return 0;
-    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
-    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualIntPtrOnVoid)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualIntPtrOnVoid)) return 0; break;
   case LIBRARYBINDING:
     if (!isEqualThing(tree->child1,tree2->child1)) return 0;
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
@@ -17960,8 +17960,8 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case EXTERNALPROC:
     if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
-    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
-    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualIntPtrOnVoid)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualIntPtrOnVoid)) return 0; break;
   case LIBRARYBINDING:
     if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
