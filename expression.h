@@ -92,12 +92,12 @@
 
 #ifdef HAVE_FALLTHRU_ATTRIBUTE
 #      if HAVE_FALLTHRU_ATTRIBUTE
-#         define SOLLYA_FALLTHRU    __attribute__((fallthrough));
+#         define SOLLYA_INTENDED_FALLTHRU    __attribute__((fallthrough));
 #      else
-#         define SOLLYA_FALLTHRU
+#         define SOLLYA_INTENDED_FALLTHRU
 #      endif
 #else
-#      define SOLLYA_FALLTHRU
+#      define SOLLYA_INTENDED_FALLTHRU
 #endif
 
 /* End of the fall-thru macro */

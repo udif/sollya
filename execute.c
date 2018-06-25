@@ -3196,7 +3196,7 @@ node *tryFindMemRefOccurrence(node *subtree, node *tree) {
     if (rec != NULL) return rec;
     /* CAUTION: this fall-through *is* intended */
     /* fallthrough */
-    SOLLYA_FALLTHRU
+    SOLLYA_INTENDED_FALLTHRU
   case NEWFILEPRINT:
   case APPENDFILEPRINT:
   case NEWFILEWRITE:
@@ -3207,7 +3207,7 @@ node *tryFindMemRefOccurrence(node *subtree, node *tree) {
     if (rec != NULL) return rec;
     /* CAUTION: this fall-through *is* intended */
     /* fallthrough */
-    SOLLYA_FALLTHRU
+    SOLLYA_INTENDED_FALLTHRU
   case COMMANDLIST:
   case IFELSE:
   case FOR:
@@ -4643,6 +4643,7 @@ char *getTimingStringForThing(node *tree) {
     break;
   case MATCH:
     constString = "matching an expression";
+    break;
   case MATCHELEMENT:
     constString = NULL;
     break;

@@ -658,7 +658,7 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
       if (!fastAddSub) break;
       /* The fall-through is intended */
       /* fallthrough */
-      SOLLYA_FALLTHRU
+      SOLLYA_INTENDED_FALLTHRU
     case MUL:
     case POW:
       reusedVars = getReusedGlobalMPFIVars(2, prec);
