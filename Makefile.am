@@ -26,6 +26,10 @@ if HAVE_LD_VERSION_SCRIPT
   libsollya_la_LD_VERSION_SCRIPT += -Wl,--version-script=$(top_srcdir)/sollya.map
 endif
 
+libsollya_la_NO_UNDEFINED =
+if HAVE_NO_UNDEFINED
+  libsollya_la_NO_UNDEFINED += -no-undefined
+endif
 
 libsollya_la_SOURCES = \
 sollya.h \
@@ -123,6 +127,7 @@ sollya_LDADD = $(lib_LTLIBRARIES)
 libsollya_la_LDFLAGS = \
 	$(libsollya_la_LT_INFO) \
 	$(libsollya_la_LD_VERSION_SCRIPT) \
+	$(libsollya_la_NO_UNDEFINED) \
 	$(AM_LDFLAGS)
 
 check-lib: $(BUILT_SOURCES)

@@ -87,7 +87,19 @@ then
 fi
 AM_CONDITIONAL([HAVE_PDFLATEX], [test "x$PDFLATEX" != "xno"])
 
-
+# Check if -no-undefined is needed for libtool on this system
+SET_FLAG_NO_UNDEFINED=no
+AC_MSG_CHECKING([if libtool needs -no-undefined flag to build shared libraries])
+case "`uname`" in
+   CYGWIN*|MINGW*|AIX*)
+     SET_FLAG_NO_UNDEFINED=yes
+     AC_MSG_RESULT([yes])
+     ;;
+   *)
+     AC_MSG_RESULT([no])
+     ;;
+esac
+AM_CONDITIONAL([HAVE_NO_UNDEFINED], [test "x$SET_FLAG_NO_UNDEFINED" != "xno"])
 
 #Check whether flex and bison support interactive and pure parsers
 AC_ARG_ENABLE(strict-lexer-parser-check,
@@ -812,6 +824,7 @@ LDFLAGS="$USER_LDFLAGS"
 
 # The following two lines are supposed to fix bug #17197.
 AM_CPPFLAGS="-I\${abs_top_srcdir} $AM_CPPFLAGS"
+
 
 AC_SUBST(AM_CPPFLAGS)
 AC_SUBST(AM_CFLAGS)
