@@ -78,12 +78,12 @@ then
   PDFLATEX="$PDFLATEX_WITH_PACKAGES"
   cd ..
   rm -rf .tmp_sollya_ac_pdflatex
-fi
-if test "x$PDFLATEX" != "xno"
-then
-  AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
+  if test "x$PDFLATEX" != "xno"
+  then
+    AC_MSG_RESULT(yes)
+  else
+    AC_MSG_RESULT(no)
+  fi
 fi
 AM_CONDITIONAL([HAVE_PDFLATEX], [test "x$PDFLATEX" != "xno"])
 
