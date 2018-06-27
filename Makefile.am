@@ -26,10 +26,7 @@ if HAVE_LD_VERSION_SCRIPT
   libsollya_la_LD_VERSION_SCRIPT += -Wl,--version-script=$(top_srcdir)/sollya.map
 endif
 
-libsollya_la_NO_UNDEFINED =
-if HAVE_NO_UNDEFINED
-  libsollya_la_NO_UNDEFINED += -no-undefined
-endif
+libsollya_la_NO_UNDEFINED = -no-undefined
 
 libsollya_la_SOURCES = \
 sollya.h \
