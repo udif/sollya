@@ -34,6 +34,13 @@ number, <?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span 
 <?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span class="arg">q</span>) returns the polynomial of greatest degree dividing both <span class="arg">p</span> and 
 <span class="arg">q</span>, and whose leading coefficient is the greatest common divisor of the 
 leading coefficients of <span class="arg">p</span> and <span class="arg">q</span>. 
+</li><li>Similarly to the cases documented for <?php linkTo("command","eucldiv","div");?> and <?php linkTo("command","euclmod","mod");?>, <?php linkTo("command","gcd","gcd");?> 
+may fail to return the unique polynomial of largest degree dividing 
+both <span class="arg">p</span> and <span class="arg">q</span> in cases when certain coefficients of either <span class="arg">p</span> or 
+<span class="arg">q</span> are constant expressions for which the tool is unable to determine 
+whether they are zero or not. These cases typically involve 
+polynomials whose leading coefficient is zero but the tool is unable 
+to detect this fact. 
 </li><li>When at least one of <span class="arg">p</span> or <span class="arg">q</span> is a function that is no polynomial, 
 <?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span class="arg">q</span>) returns 1. 
 </ul> 

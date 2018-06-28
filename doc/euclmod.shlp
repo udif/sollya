@@ -10,18 +10,15 @@
 #PARAMETERS <b> is a constant or a polynomial.
 
 #DESCRIPTION
-$COMMAND(<a>,<b>) computes <a> $MINUS (<b> $MULT $EUCLDIV(<a>, <b>)). In other words, it
-returns the remainder of the Euclidian division of <a> by <b>.
+$COMMAND(<a>,<b>) computes <a> $MINUS (<b> $MULT $EUCLDIV(<a>,<b>)).
+In other words, it returns the remainder of the Euclidian division
+of <a> by <b>.
 
 #DESCRIPTION
-In particular notice that, following the semantics of $EUCLDIV:§§ §\begin{itemize}§§
-§§  -§\item§§ when both <a> and <b> are constants, $COMMAND(<a>,<b>) is a constant lying
-    between §§0§$0$§§ (included) and <b> (excluded);
-§§  -§\item§§ when both <a> and <b> are polynomials with at least one being
-    non-constant, $COMMAND(<a>,<b>) is a polynomial of degree strictly smaller
-    than the degree of <b>;
-§§  -§\item§§ finally, when at least one of <a> or <b> is a function that is no
-    polynomial, $COMMAND(<a>,<b>) returns <a>.§§ §\end{itemize}§§
+See $EUCLDIV for subtle cases involving polynomials whose degree can
+not easily be computed by the tool as their leading coefficient is
+given as a constant expression that is mathematically zero but for
+which the tool is unable to detect this fact.
 
 #EXAMPLE
 mod(1001, 231);

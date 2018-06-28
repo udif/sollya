@@ -31,6 +31,14 @@ Parameters:
    \emph{q}, and whose leading coefficient is the greatest common divisor of the
    leading coefficients of \emph{p} and \emph{q}.
 
+\item Similarly to the cases documented for \textbf{div} and \textbf{mod}, \textbf{gcd}
+   may fail to return the unique polynomial of largest degree dividing
+   both \emph{p} and \emph{q} in cases when certain coefficients of either \emph{p} or
+   \emph{q} are constant expressions for which the tool is unable to determine
+   whether they are zero or not. These cases typically involve
+   polynomials whose leading coefficient is zero but the tool is unable
+   to detect this fact.
+
 \item When at least one of \emph{p} or \emph{q} is a function that is no polynomial,
    \textbf{gcd}(\emph{p},\emph{q}) returns $1$.
 \end{itemize}

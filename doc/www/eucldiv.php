@@ -26,9 +26,27 @@
 <?php linkTo("command","floor","floor");?>(<span class="arg">a</span> <?php linkTo("command","divide","/");?> <span class="arg">b</span>). In other words, it returns the quotient of the Euclidian 
 division of <span class="arg">a</span> by <span class="arg">b</span>. 
 </li><li>When both <span class="arg">a</span> and <span class="arg">b</span> are polynomials with at least one being non-constant, 
-<?php linkTo("command","eucldiv","div");?>(<span class="arg">a</span>,<span class="arg">b</span>) computes the unique polynomial <span class="arg">q</span> such 
-that the polynomial <span class="arg">r</span> equal to <span class="arg">a</span> - <span class="arg">q</span> * <span class="arg">b</span> is of degree strictly 
-smaller than the degree of <span class="arg">b</span>. In order to recover <span class="arg">r</span>, use the <?php linkTo("command","euclmod","mod");?> command. 
+<?php linkTo("command","eucldiv","div");?>(<span class="arg">a</span>,<span class="arg">b</span>) computes a polynomial <span class="arg">q</span> such that the polynomial <span class="arg">r</span> equal to 
+<span class="arg">a</span> - <span class="arg">q</span> * <span class="arg">b</span> is of degree strictly smaller than the degree of <span class="arg">b</span> (see 
+exception below). In order to recover <span class="arg">r</span>, use the <?php linkTo("command","euclmod","mod");?> command. 
+</li><li><?php linkTo("command","eucldiv","div");?> works on polynomials whose coefficients are constant 
+expressions that cannot be simplified (by the tool) to rational 
+numbers. In most cases, the tool is able to perform the Euclidian 
+polynomial division for such polynomials and stop the Euclidian 
+division algorithm only when <span class="arg">r</span> is of degree strictly smaller than 
+the degree of <span class="arg">b</span>. In certain cases, when the polynomials involve 
+coefficients given as constant expressions that are mathematically 
+zero but for which the tool is unable to detect this fact, the tool 
+may be unable to correctly determine that <span class="arg">r</span> is actually of degree 
+stricly smaller than the degree of <span class="arg">b</span>. The issue arises in particular 
+for polynomials whose leading coefficient is a constant expression 
+which is zero without the tool being able to detect this. In these 
+cases, <?php linkTo("command","eucldiv","div");?>, together with <?php linkTo("command","euclmod","mod");?>, just guarantee that <span class="arg">q</span> and 
+<span class="arg">r</span>, as returned by the two commands, satisfy that <span class="arg">r</span> added to the 
+product of <span class="arg">q</span> and <span class="arg">b</span> yields <span class="arg">a</span>, and that <span class="arg">r</span> is of the smallest 
+degree the tool can admit. However, there might exist another pair of 
+a quotient and remainder polynomial for which the remainder polynomial 
+is of a degree less than the one of <span class="arg">r</span>. 
 </li><li>When at least one of <span class="arg">a</span> or <span class="arg">b</span> is a function that is no polynomial, 
 <?php linkTo("command","eucldiv","div");?>(<span class="arg">a</span>,<span class="arg">b</span>) returns 0. 
 </ul> 

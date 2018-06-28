@@ -30,6 +30,15 @@ $COMMAND(<p>,<q>) returns the polynomial of greatest degree dividing both <p> an
 leading coefficients of <p> and <q>.
 
 #DESCRIPTION
+Similarly to the cases documented for $EUCLDIV and $EUCLMOD, $COMMAND
+may fail to return the unique polynomial of largest degree dividing
+both <p> and <q> in cases when certain coefficients of either <p> or
+<q> are constant expressions for which the tool is unable to determine
+whether they are zero or not. These cases typically involve
+polynomials whose leading coefficient is zero but the tool is unable
+to detect this fact.
+
+#DESCRIPTION
 When at least one of <p> or <q> is a function that is no polynomial,
 $COMMAND(<p>,<q>) returns §§1§$1$§§.
 

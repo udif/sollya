@@ -15,17 +15,14 @@ Parameters:
 \end{itemize}
 \noindent Description: \begin{itemize}
 
-\item \textbf{mod}(\emph{a},\emph{b}) computes \emph{a} \textbf{$-$} (\emph{b} \textbf{$*$} \textbf{div}(\emph{a}, \emph{b})). In other words, it
-   returns the remainder of the Euclidian division of \emph{a} by \emph{b}.
+\item \textbf{mod}(\emph{a},\emph{b}) computes \emph{a} \textbf{$-$} (\emph{b} \textbf{$*$} \textbf{div}(\emph{a},\emph{b})).
+   In other words, it returns the remainder of the Euclidian division
+   of \emph{a} by \emph{b}.
 
-\item In particular notice that, following the semantics of \textbf{div}:\begin{itemize}
-   \item when both \emph{a} and \emph{b} are constants, \textbf{mod}(\emph{a},\emph{b}) is a constant lying
-       between $0$ (included) and \emph{b} (excluded);
-   \item when both \emph{a} and \emph{b} are polynomials with at least one being
-       non-constant, \textbf{mod}(\emph{a},\emph{b}) is a polynomial of degree strictly smaller
-       than the degree of \emph{b};
-   \item finally, when at least one of \emph{a} or \emph{b} is a function that is no
-       polynomial, \textbf{mod}(\emph{a},\emph{b}) returns \emph{a}.\end{itemize}
+\item See \textbf{div} for subtle cases involving polynomials whose degree can
+   not easily be computed by the tool as their leading coefficient is
+   given as a constant expression that is mathematically zero but for
+   which the tool is unable to detect this fact.
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]

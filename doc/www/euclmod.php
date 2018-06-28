@@ -22,16 +22,13 @@
 </div> 
 <div class="divDescription"> 
 <h2 class="category">Description: </h2><ul> 
-<li><?php linkTo("command","euclmod","mod");?>(<span class="arg">a</span>,<span class="arg">b</span>) computes <span class="arg">a</span> <?php linkTo("command","minus","-");?> (<span class="arg">b</span> <?php linkTo("command","mult","*");?> <?php linkTo("command","eucldiv","div");?>(<span class="arg">a</span>, <span class="arg">b</span>)). In other words, it 
-returns the remainder of the Euclidian division of <span class="arg">a</span> by <span class="arg">b</span>. 
-</li><li>In particular notice that, following the semantics of <?php linkTo("command","eucldiv","div");?>:<ul> 
-<li> when both <span class="arg">a</span> and <span class="arg">b</span> are constants, <?php linkTo("command","euclmod","mod");?>(<span class="arg">a</span>,<span class="arg">b</span>) is a constant lying 
-    between 0 (included) and <span class="arg">b</span> (excluded); 
-</li><li> when both <span class="arg">a</span> and <span class="arg">b</span> are polynomials with at least one being 
-    non-constant, <?php linkTo("command","euclmod","mod");?>(<span class="arg">a</span>,<span class="arg">b</span>) is a polynomial of degree strictly smaller 
-    than the degree of <span class="arg">b</span>; 
-</li><li> finally, when at least one of <span class="arg">a</span> or <span class="arg">b</span> is a function that is no 
-    polynomial, <?php linkTo("command","euclmod","mod");?>(<span class="arg">a</span>,<span class="arg">b</span>) returns <span class="arg">a</span>.</li></ul> 
+<li><?php linkTo("command","euclmod","mod");?>(<span class="arg">a</span>,<span class="arg">b</span>) computes <span class="arg">a</span> <?php linkTo("command","minus","-");?> (<span class="arg">b</span> <?php linkTo("command","mult","*");?> <?php linkTo("command","eucldiv","div");?>(<span class="arg">a</span>,<span class="arg">b</span>)). 
+In other words, it returns the remainder of the Euclidian division 
+of <span class="arg">a</span> by <span class="arg">b</span>. 
+</li><li>See <?php linkTo("command","eucldiv","div");?> for subtle cases involving polynomials whose degree can 
+not easily be computed by the tool as their leading coefficient is 
+given as a constant expression that is mathematically zero but for 
+which the tool is unable to detect this fact. 
 </ul> 
 </div> 
 <div class="divExamples"> 
