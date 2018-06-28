@@ -1,3 +1,81 @@
+Changes from version 6.0 to 7.0:
+================================
+Critical bug fixes:
+  * Some particular combinations of calls to the plot command,
+    together with external procedures and forks could lead to
+    inappropriate behaviors. This has been fixed.
+  * Fixed the bug [#21376] in implementpoly that made the tool crash.
+  * Fixed a segmentation fault issue with fpminimax command (when
+    called in a fixed-point context, with a list of points, and
+    without providing pstar).
+
+Major bug fixes:
+  * Fixed a bug in remez command leading to evaluating the function on
+    points outside its domain.
+  * The zeros of a function lying very close to 0 where not properly
+    recovered by dirtyfindzeros. This is fixed.
+  * Fixed bug [#21592]: differentiation of some polynomials was
+    wrongly computed.
+  * The 'file' option of plot did now work properly: this is fixed.
+  * Fixed bug [#21658] regarding elliptic lists defined with too large
+    integers.
+  * Fixed bug [#21680] regarding faithful evaluation of expressions
+    involving infinities.
+
+Changes of syntax and output:
+  * The read keyword that was deprecated since Sollya 2.0 is now
+    removed.
+  * Expressions involving log10 and negative powers of 10, together
+    with "exact" functions like floor, ceil, etc., are now
+    automatically simplified.
+  * Comparisons involving NaN now behave according to the philosophy
+    of IEEE 754-2008 standard.
+  * The environment variable SOLLYA_GNUPLOT now allows the user to
+    specify their desired gnuplot binary.
+  * Most messages of remez command now only display for higher
+    verbosity than the default one.
+  * Expressions returned by diff have been changed to gain homogeneity
+    from a base function to another.
+
+Major new functionnalities:
+  * New commands gcd, mod and div allow for computations of gcds,
+    remainders and quotients of polynomials or integers (see
+    documentation for details).
+
+Minor new functionnalities:
+  * The library provides a new function
+    sollya_lib_get_constant_as_uint64_array (see documentation for
+    details).
+
+Improvements in internal handling:
+  * Multiplication of polynomials is now sub-quadratic (and most often
+    quasi-linear).
+  * Code involving rational arithmetic on polynomials has been
+    optimized.
+  * Patched a performance bug when handling polynomials of the form
+    constant * a factored polynomial of high degree (such as, e.g.,
+    (1+x)^200000)
+  * Improved polynomial division when the divisor is a monomial.
+  * Added an additional safety net for external procedures, library
+    functions and library constants
+  * Made many internal operations more efficient by using the DAG
+    structure of expressions.
+  * The command annotate now returns faster when annotating a function
+    with a polynomial.
+  * Improved precision handling in commands dirtyfindzeros,
+    dirtyinfnorm and remez.
+  * Improved precision handling in calls to library functions.
+  * The sort command is now faster.
+  * The plot command now produces a window that is alive (allowing,
+    e.g., for zooming with certain gnuplot terminals).
+
+Others:
+  * Sollya can now be also compiled as a shared library on Cygwin.
+
+And many bugs fixed.
+
+----------------------------------------------------------------------
+
 Changes from version 5.0 to 6.0:
 ================================
 Critical bug fixes:
@@ -442,7 +520,6 @@ Minor new functionnalities:
   * Extended syntax of round command
 
 Improvements in internal handling:
-
   * Added smart sign test used for proving that some constant
     expressions are constant zero
   * Made exact simplifier simplify things like D(sin(3)),
