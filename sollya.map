@@ -1,4 +1,4 @@
-LIBSOLLYA_6.0.0 {
+LIBSOLLYA_7.0.1 {
 global:
 sollya_lib_*;
 ##
