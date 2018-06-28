@@ -38,7 +38,7 @@ Changes of syntax and output:
     from a base function to another.
 
 Major new functionnalities:
-  * New commands gcd, mod and div allow for computations of gcds,
+  * New commands gcd, mod and div allow for computation of gcds,
     remainders and quotients of polynomials or integers (see
     documentation for details).
 
@@ -50,14 +50,7 @@ Minor new functionnalities:
 Improvements in internal handling:
   * Multiplication of polynomials is now sub-quadratic (and most often
     quasi-linear).
-  * Code involving rational arithmetic on polynomials has been
-    optimized.
-  * Patched a performance bug when handling polynomials of the form
-    constant * a factored polynomial of high degree (such as, e.g.,
-    (1+x)^200000)
-  * Improved polynomial division when the divisor is a monomial.
-  * Added an additional safety net for external procedures, library
-    functions and library constants
+  * Pratical performance of polynomial arithmetic has been improved.
   * Made many internal operations more efficient by using the DAG
     structure of expressions.
   * The command annotate now returns faster when annotating a function
