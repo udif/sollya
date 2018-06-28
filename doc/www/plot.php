@@ -32,9 +32,9 @@
 </div> 
 <div class="divDescription"> 
 <h2 class="category">Description: </h2><ul> 
-<li>This command plots one or several functions <span class="arg">f1</span>, ... ,<span class="arg">fn</span> on an interval <span class="arg">I</span>. 
-Functions can be either given as parameters of <?php linkTo("command","plot","plot");?> or as a list <span class="arg">L</span> 
-which elements are functions. 
+<li>This command plots one or several functions <span class="arg">f1</span>, ... ,<span class="arg">fn</span> on an 
+interval <span class="arg">I</span>. Functions can be either given as parameters of <?php linkTo("command","plot","plot");?> or as a 
+list <span class="arg">L</span> which elements are functions. 
 The functions are drawn on the same plot with different colors. 
 </li><li>If <span class="arg">L</span> contains an element that is not a function (or a constant), an error 
 occurs. 
@@ -44,7 +44,7 @@ evaluated at n evenly distributed points in <span class="arg">I</span>. At each 
 computed value is a faithful rounding of the exact value with a sufficiently 
 high precision. Each point is finally plotted. 
 This should avoid numerical artefacts such as critical cancellations. 
-</li><li>You can save the function plot either as a data file or as a postscript file. 
+</li><li>The plot can be saved either as a data file or as a postscript file. 
 </li><li>If you use argument <?php linkTo("command","file","file");?> with a string <span class="arg">name</span>, Sollya will save a data file 
 called name.dat and a gnuplot directives file called name.p. Invoking gnuplot 
 on name.p will plot the data stored in name.dat. 
@@ -52,7 +52,9 @@ on name.p will plot the data stored in name.dat.
 postscript file called name.eps representing your plot. 
 </li><li>If you use argument <?php linkTo("command","postscriptfile","postscriptfile");?> with a string <span class="arg">name</span>, Sollya will  
 produce the corresponding name.dat, name.p and name.eps. 
-</li><li>This command uses gnuplot to produce the final plot. 
+</li><li>By default, this command uses gnuplot to produce the final plot. If Sollya 
+is run while the environment variable SOLLYA_GNUPLOT is set, the content of 
+that variable is used as the gnuplot binary. 
 If your terminal is not graphic (typically if you use Sollya through  
 ssh without -X) 
 gnuplot should be able to detect that and produce an ASCII-art version on the 
