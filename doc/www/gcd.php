@@ -16,27 +16,24 @@
 <div class="divParameters"> 
 <h2 class="category">Parameters: </h2> 
 <ul> 
-<li><span class="arg">p</span> is a polynomial.</li> 
-<li><span class="arg">q</span> is a polynomial.</li> 
+<li><span class="arg">p</span> is a constant or a polynomial.</li> 
+<li><span class="arg">q</span> is a constant or a polynomial.</li> 
 </ul> 
 </div> 
 <div class="divDescription"> 
 <h2 class="category">Description: </h2><ul> 
-<li>When both <span class="arg">p</span> and <span class="arg">q</span> are integers, <?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span class="arg">q</span>) computes the 
-greatest common divisor of these two integers, i.e. the greatest 
-integer dividing both <span class="arg">p</span> and <span class="arg">q</span>. 
-</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are rational numbers, say a/b and 
-c/d, <?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span class="arg">q</span>) computes the greatest common divisor 
-of a * d and b * c, divided by the 
-product of the denominators, b * d. 
-</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are constants but at least one of them is 
-no rational number, <?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span class="arg">q</span>) returns 1. 
-</li><li>When at least one of <span class="arg">p</span> or <span class="arg">q</span> is a polynomial of degree at least 
-1, <?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span class="arg">q</span>) returns the polynomial of greatest degree 
-dividing both <span class="arg">p</span> and <span class="arg">q</span>. The coefficient of the monomial of greatest 
-degree of the returned polynomial is set to the greatest common 
-divisor of the coefficients of the monomials of greatest degree of <span class="arg">p</span> 
-and <span class="arg">q</span>. 
+<li>When both <span class="arg">p</span> and <span class="arg">q</span> are integers, <?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span class="arg">q</span>) computes the greatest 
+common divisor of these two integers, i.e. the greatest non-negative integer 
+dividing both <span class="arg">p</span> and <span class="arg">q</span>. 
+</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are rational numbers, say a/b and c/d, 
+<?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span class="arg">q</span>) computes the greatest common divisor of a * d and b * c, 
+divided by the product of the denominators, b * d. 
+</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are constants but at least one of them is no rational 
+number, <?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span class="arg">q</span>) returns 1. 
+</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are polynomials with at least one being non-constant, 
+<?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span class="arg">q</span>) returns the polynomial of greatest degree dividing both <span class="arg">p</span> and 
+<span class="arg">q</span>, and whose leading coefficient is the greatest common divisor of the 
+leading coefficients of <span class="arg">p</span> and <span class="arg">q</span>. 
 </li><li>When at least one of <span class="arg">p</span> or <span class="arg">q</span> is a function that is no polynomial, 
 <?php linkTo("command","gcd","gcd");?>(<span class="arg">p</span>,<span class="arg">q</span>) returns 1. 
 </ul> 

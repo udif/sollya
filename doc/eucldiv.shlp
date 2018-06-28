@@ -6,21 +6,19 @@
 
 #LIBRARYNAME sollya_obj_t sollya_lib_euclidian_div(sollya_obj_t, sollya_obj_t)
 
-#PARAMETERS <a> is a polynomial.
-#PARAMETERS <b> is a polynomial.
+#PARAMETERS <a> is a constant or a polynomial.
+#PARAMETERS <b> is a constant or a polynomial.
 
 #DESCRIPTION
-When both <a> and <b> are constants, $COMMAND(<a>,<b>) computes the
-largest integer less than or equal to <a> divided by <b>. In other
-words, it returns the quotient of the Euclidian division of <a> by
-<b>.
+When both <a> and <b> are constants, $COMMAND(<a>,<b>) computes
+$FLOOR(<a> $DIVIDE <b>). In other words, it returns the quotient of the Euclidian
+division of <a> by <b>.
 
 #DESCRIPTION
-When at least one of <a> or <b> is a polynomial of degree at least
-§§1§$1$§§, $COMMAND(<a>,<b>) computes two polynomials <q> and <r> such
-that <a> is equal to the product of <q> and <b> plus <r>. The
-polynomial <r> is of least degree possible. The $COMMAND command
-returns <q>. In order to recover <r>, use the $EUCLMOD command.
+When both <a> and <b> are polynomials with at least one being non-constant,
+$COMMAND(<a>,<b>) computes the unique polynomial <q> such
+that the polynomial <r> equal to §§<a> - <q> * <b>§$a-qb$§§ is of degree strictly
+smaller than the degree of <b>. In order to recover <r>, use the $EUCLMOD command.
 
 #DESCRIPTION
 When at least one of <a> or <b> is a function that is no polynomial,

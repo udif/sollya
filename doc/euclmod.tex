@@ -6,28 +6,26 @@
 \verb|   sollya_obj_t sollya_lib_euclidian_mod(sollya_obj_t, sollya_obj_t)|\\[0.2cm]
 \noindent Usage: 
 \begin{center}
-\textbf{mod}(\emph{p}, \emph{q}) : (\textsf{function}, \textsf{function}) $\rightarrow$ \textsf{function}\\
+\textbf{mod}(\emph{a}, \emph{b}) : (\textsf{function}, \textsf{function}) $\rightarrow$ \textsf{function}\\
 \end{center}
 Parameters: 
 \begin{itemize}
-\item \emph{p} is a polynomial.
-\item \emph{q} is a polynomial.
+\item \emph{a} is a constant or a polynomial.
+\item \emph{b} is a constant or a polynomial.
 \end{itemize}
 \noindent Description: \begin{itemize}
 
-\item When both \emph{a} and \emph{b} are constants, \textbf{mod}(\emph{a},\emph{b}) computes \emph{a}
-   less the product of \emph{b} and the largest integer less than or equal to
-   \emph{a} divided by \emph{b}. In other words, it returns the rest of the
-   Euclidian division of \emph{a} by \emph{b}.
+\item \textbf{mod}(\emph{a},\emph{b}) computes \emph{a} \textbf{$-$} (\emph{b} \textbf{$*$} \textbf{div}(\emph{a}, \emph{b})). In other words, it
+   returns the remainder of the Euclidian division of \emph{a} by \emph{b}.
 
-\item When at least one of \emph{a} or \emph{b} is a polynomial of degree at least
-   $1$, \textbf{mod}(\emph{a},\emph{b}) computes two polynomials \emph{q} and \emph{r} such
-   that \emph{a} is equal to the product of \emph{q} and \emph{b} plus \emph{r}. The
-   polynomial \emph{r} is of least degree possible. The \textbf{mod} command
-   returns \emph{r}. In order to recover \emph{q}, use the \textbf{div} command.
-
-\item When at least one of \emph{a} or \emph{b} is a function that is no polynomial,
-   \textbf{mod}(\emph{a},\emph{b}) returns \emph{a}.
+\item In particular notice that, following the semantics of \textbf{div}:\begin{itemize}
+   \item when both \emph{a} and \emph{b} are constants, \textbf{mod}(\emph{a},\emph{b}) is a constant lying
+       between $0$ (included) and \emph{b} (excluded);
+   \item when both \emph{a} and \emph{b} are polynomials with at least one being
+       non-constant, \textbf{mod}(\emph{a},\emph{b}) is a polynomial of degree strictly smaller
+       than the degree of \emph{b};
+   \item finally, when at least one of \emph{a} or \emph{b} is a function that is no
+       polynomial, \textbf{mod}(\emph{a},\emph{b}) returns \emph{a}.\end{itemize}
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]

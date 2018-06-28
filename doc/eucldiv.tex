@@ -10,21 +10,19 @@
 \end{center}
 Parameters: 
 \begin{itemize}
-\item \emph{a} is a polynomial.
-\item \emph{b} is a polynomial.
+\item \emph{a} is a constant or a polynomial.
+\item \emph{b} is a constant or a polynomial.
 \end{itemize}
 \noindent Description: \begin{itemize}
 
-\item When both \emph{a} and \emph{b} are constants, \textbf{div}(\emph{a},\emph{b}) computes the
-   largest integer less than or equal to \emph{a} divided by \emph{b}. In other
-   words, it returns the quotient of the Euclidian division of \emph{a} by
-   \emph{b}.
+\item When both \emph{a} and \emph{b} are constants, \textbf{div}(\emph{a},\emph{b}) computes
+   \textbf{floor}(\emph{a} \textbf{/} \emph{b}). In other words, it returns the quotient of the Euclidian
+   division of \emph{a} by \emph{b}.
 
-\item When at least one of \emph{a} or \emph{b} is a polynomial of degree at least
-   $1$, \textbf{div}(\emph{a},\emph{b}) computes two polynomials \emph{q} and \emph{r} such
-   that \emph{a} is equal to the product of \emph{q} and \emph{b} plus \emph{r}. The
-   polynomial \emph{r} is of least degree possible. The \textbf{div} command
-   returns \emph{q}. In order to recover \emph{r}, use the \textbf{mod} command.
+\item When both \emph{a} and \emph{b} are polynomials with at least one being non-constant,
+   \textbf{div}(\emph{a},\emph{b}) computes the unique polynomial \emph{q} such
+   that the polynomial \emph{r} equal to $a-qb$ is of degree strictly
+   smaller than the degree of \emph{b}. In order to recover \emph{r}, use the \textbf{mod} command.
 
 \item When at least one of \emph{a} or \emph{b} is a function that is no polynomial,
    \textbf{div}(\emph{a},\emph{b}) returns $0$.

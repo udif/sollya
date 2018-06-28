@@ -16,21 +16,19 @@
 <div class="divParameters"> 
 <h2 class="category">Parameters: </h2> 
 <ul> 
-<li><span class="arg">a</span> is a polynomial.</li> 
-<li><span class="arg">b</span> is a polynomial.</li> 
+<li><span class="arg">a</span> is a constant or a polynomial.</li> 
+<li><span class="arg">b</span> is a constant or a polynomial.</li> 
 </ul> 
 </div> 
 <div class="divDescription"> 
 <h2 class="category">Description: </h2><ul> 
-<li>When both <span class="arg">a</span> and <span class="arg">b</span> are constants, <?php linkTo("command","eucldiv","div");?>(<span class="arg">a</span>,<span class="arg">b</span>) computes the 
-largest integer less than or equal to <span class="arg">a</span> divided by <span class="arg">b</span>. In other 
-words, it returns the quotient of the Euclidian division of <span class="arg">a</span> by 
-<span class="arg">b</span>. 
-</li><li>When at least one of <span class="arg">a</span> or <span class="arg">b</span> is a polynomial of degree at least 
-1, <?php linkTo("command","eucldiv","div");?>(<span class="arg">a</span>,<span class="arg">b</span>) computes two polynomials <span class="arg">q</span> and <span class="arg">r</span> such 
-that <span class="arg">a</span> is equal to the product of <span class="arg">q</span> and <span class="arg">b</span> plus <span class="arg">r</span>. The 
-polynomial <span class="arg">r</span> is of least degree possible. The <?php linkTo("command","eucldiv","div");?> command 
-returns <span class="arg">q</span>. In order to recover <span class="arg">r</span>, use the <?php linkTo("command","euclmod","mod");?> command. 
+<li>When both <span class="arg">a</span> and <span class="arg">b</span> are constants, <?php linkTo("command","eucldiv","div");?>(<span class="arg">a</span>,<span class="arg">b</span>) computes 
+<?php linkTo("command","floor","floor");?>(<span class="arg">a</span> <?php linkTo("command","divide","/");?> <span class="arg">b</span>). In other words, it returns the quotient of the Euclidian 
+division of <span class="arg">a</span> by <span class="arg">b</span>. 
+</li><li>When both <span class="arg">a</span> and <span class="arg">b</span> are polynomials with at least one being non-constant, 
+<?php linkTo("command","eucldiv","div");?>(<span class="arg">a</span>,<span class="arg">b</span>) computes the unique polynomial <span class="arg">q</span> such 
+that the polynomial <span class="arg">r</span> equal to <span class="arg">a</span> - <span class="arg">q</span> * <span class="arg">b</span> is of degree strictly 
+smaller than the degree of <span class="arg">b</span>. In order to recover <span class="arg">r</span>, use the <?php linkTo("command","euclmod","mod");?> command. 
 </li><li>When at least one of <span class="arg">a</span> or <span class="arg">b</span> is a function that is no polynomial, 
 <?php linkTo("command","eucldiv","div");?>(<span class="arg">a</span>,<span class="arg">b</span>) returns 0. 
 </ul> 

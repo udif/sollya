@@ -1,30 +1,27 @@
 #NAME $EUCLMOD
 #QUICK_DESCRIPTION Computes the euclidian division of polynomials or numbers and returns the rest
 
-#CALLING $COMMAND(<p>, <q>)
+#CALLING $COMMAND(<a>, <b>)
 #TYPE ($FUNCTION_TYPE, $FUNCTION_TYPE) -> $FUNCTION_TYPE
 
 #LIBRARYNAME sollya_obj_t sollya_lib_euclidian_mod(sollya_obj_t, sollya_obj_t)
 
-#PARAMETERS <p> is a polynomial.
-#PARAMETERS <q> is a polynomial.
+#PARAMETERS <a> is a constant or a polynomial.
+#PARAMETERS <b> is a constant or a polynomial.
 
 #DESCRIPTION
-When both <a> and <b> are constants, $COMMAND(<a>,<b>) computes <a>
-less the product of <b> and the largest integer less than or equal to
-<a> divided by <b>. In other words, it returns the rest of the
-Euclidian division of <a> by <b>.
+$COMMAND(<a>,<b>) computes <a> $MINUS (<b> $MULT $EUCLDIV(<a>, <b>)). In other words, it
+returns the remainder of the Euclidian division of <a> by <b>.
 
 #DESCRIPTION
-When at least one of <a> or <b> is a polynomial of degree at least
-§§1§$1$§§, $COMMAND(<a>,<b>) computes two polynomials <q> and <r> such
-that <a> is equal to the product of <q> and <b> plus <r>. The
-polynomial <r> is of least degree possible. The $COMMAND command
-returns <r>. In order to recover <q>, use the $EUCLDIV command.
-
-#DESCRIPTION
-When at least one of <a> or <b> is a function that is no polynomial,
-$COMMAND(<a>,<b>) returns <a>.
+In particular notice that, following the semantics of $EUCLDIV:§§ §\begin{itemize}§§
+§§  -§\item§§ when both <a> and <b> are constants, $COMMAND(<a>,<b>) is a constant lying
+    between §§0§$0$§§ (included) and <b> (excluded);
+§§  -§\item§§ when both <a> and <b> are polynomials with at least one being
+    non-constant, $COMMAND(<a>,<b>) is a polynomial of degree strictly smaller
+    than the degree of <b>;
+§§  -§\item§§ finally, when at least one of <a> or <b> is a function that is no
+    polynomial, $COMMAND(<a>,<b>) returns <a>.§§ §\end{itemize}§§
 
 #EXAMPLE
 mod(1001, 231);
