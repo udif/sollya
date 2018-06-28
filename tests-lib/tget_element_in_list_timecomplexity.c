@@ -18,7 +18,7 @@
 #if defined(HAVE_GETTIMEOFDAY) && HAVE_GETTIMEOFDAY
 
 #include <inttypes.h>
-#define LIST_SIZE 8000
+#define LIST_SIZE 80000
 
 int main(void) {
   sollya_obj_t listobj;
@@ -50,7 +50,7 @@ int main(void) {
     length1 = (double)(t2.tv_sec - t1.tv_sec) * 1000000. +
       (double)(t2.tv_usec - t1.tv_usec);
 
-  } while ( (nb_iter < INT64_MAX/2) && (length1 < 1000)); /* The loop must take at least 1000 ms */
+  } while ( (nb_iter < INT64_MAX/2) && (length1 < 4000)); /* The loop must take at least 4000 ms */
   sollya_lib_clear_obj(listobj);
 
   /* Measures time on list 1 */
@@ -77,7 +77,7 @@ int main(void) {
     (double)(t2.tv_usec - t1.tv_usec);
   sollya_lib_clear_obj(listobj);
 
-  if ((0.75 <= length2/length1) && (length2/length1 <= 1.25))
+  if ((0.75 <= length2/length1) && (length2/length1 <= 1.75))
     sollya_lib_printf("Testing that a call to get_element_in_list has complexity O(1): OK\n");
   else {
     sollya_lib_printf("Testing that a call to get_element_in_list has complexity O(1): not OK. Observed ratio: length1/length2 = %.0f/%.0f = %g (should be close to 1 for O(1) complexity, and close to 2 for linear complexity). Number of iterations: nb_iter = %" PRId64 "\n", length1, length2, length2/length1, nb_iter);
