@@ -789,10 +789,13 @@ int evaluateNodeEvalHook(sollya_mpfi_t y, sollya_mpfi_t x, mp_prec_t prec, int t
   sollya_mpfi_init2(myYRndWithDelta, pY + 1);
 
   sollya_mpfi_set(myYRnd, myY);
-  sollya_mpfi_blow_1ulp(myYRnd);
+  if (!sollya_mpfi_is_zero(myYRnd)) {
+    sollya_mpfi_blow_1ulp(myYRnd);
+  }
   sollya_mpfi_add(myYRndWithDelta, myY, hook->delta);
 
-  if (sollya_mpfi_is_inside(myYRndWithDelta, myYRnd) && 
+  if ((sollya_mpfi_is_inside(myYRndWithDelta, myYRnd) ||
+       (sollya_mpfi_is_zero(myYRndWithDelta) && sollya_mpfi_is_zero(myYRnd))) && 
       (!(sollya_mpfi_has_nan(myYRndWithDelta) || 
 	 (sollya_mpfi_has_infinity(myYRndWithDelta) && 
 	  (!sollya_mpfi_is_infinity(myYRndWithDelta)))))) okay = 1;
@@ -1274,10 +1277,14 @@ int evaluatePolyEvalHook(sollya_mpfi_t y, sollya_mpfi_t x, mp_prec_t prec, int t
 	  hook->reusedVarMyYRndWithDeltaInit = 1;
 	}
 	sollya_mpfi_set(hook->reusedVarMyYRnd, hook->reusedVarMyY);
-	sollya_mpfi_blow_1ulp(hook->reusedVarMyYRnd);
+	if (!sollya_mpfi_is_zero(hook->reusedVarMyYRnd)) {
+	  sollya_mpfi_blow_1ulp(hook->reusedVarMyYRnd);
+	}
 	sollya_mpfi_add(hook->reusedVarMyYRndWithDelta, hook->reusedVarMyY, hook->delta);
 	
-	if (sollya_mpfi_is_inside(hook->reusedVarMyYRndWithDelta, hook->reusedVarMyYRnd) && 
+	if ((sollya_mpfi_is_inside(hook->reusedVarMyYRndWithDelta, hook->reusedVarMyYRnd) ||
+	     (sollya_mpfi_is_zero(hook->reusedVarMyYRndWithDelta) &&
+	      sollya_mpfi_is_zero(hook->reusedVarMyYRnd))) && 
 	    (!(sollya_mpfi_has_nan(hook->reusedVarMyYRndWithDelta) || 
 	       (sollya_mpfi_has_infinity(hook->reusedVarMyYRndWithDelta) && 
 		(!sollya_mpfi_is_infinity(hook->reusedVarMyYRndWithDelta)))))) okay = 1;
@@ -1317,10 +1324,14 @@ int evaluatePolyEvalHook(sollya_mpfi_t y, sollya_mpfi_t x, mp_prec_t prec, int t
 
     sollya_mpfi_set(hook->reusedVarMyYRnd, hook->reusedVarMyY);
 
-    sollya_mpfi_blow_1ulp(hook->reusedVarMyYRnd);
+    if (!sollya_mpfi_is_zero(hook->reusedVarMyYRnd)) {
+      sollya_mpfi_blow_1ulp(hook->reusedVarMyYRnd);
+    }
     sollya_mpfi_add(hook->reusedVarMyYRndWithDelta, hook->reusedVarMyY, hook->delta);
 
-    if (sollya_mpfi_is_inside(hook->reusedVarMyYRndWithDelta, hook->reusedVarMyYRnd) && 
+    if ((sollya_mpfi_is_inside(hook->reusedVarMyYRndWithDelta, hook->reusedVarMyYRnd) ||
+	 (sollya_mpfi_is_zero(hook->reusedVarMyYRndWithDelta) &&
+	  sollya_mpfi_is_zero(hook->reusedVarMyYRnd))) && 
 	(!(sollya_mpfi_has_nan(hook->reusedVarMyYRndWithDelta) || 
 	   (sollya_mpfi_has_infinity(hook->reusedVarMyYRndWithDelta) && 
 	    (!sollya_mpfi_is_infinity(hook->reusedVarMyYRndWithDelta)))))) okay = 1;

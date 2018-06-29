@@ -25854,6 +25854,17 @@ node *evaluateThingInnerst(node *tree) {
 		if (!resB) {
 		  printMessage(1,SOLLYA_MSG_ANNOTATION_COULD_NOT_BE_SET_UP,"Warning: the annotation could not be set up. The function is returned as-is.\n");
 		  tempNode4 = copyThing(tempNode);
+		} else {
+		  if (tempNode4->nodeType == MEMREF) {
+		    if (isConstant(tempNode4)) {
+		      if (tempNode4->cache->simplifyCache != NULL) {
+			freeThing(tempNode4->cache->simplifyCache);
+		      }
+		      tempNode4->cache->simplifyCacheDoesNotSimplify = -1;
+		      tempNode4->cache->simplifyCacheRationalMode = -1;
+		      tempNode4->cache->simplifyCache = NULL;
+		    }
+		  }
 		}
 		freeThing(copy);
 		copy = tempNode4;
