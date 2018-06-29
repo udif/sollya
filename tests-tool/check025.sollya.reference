@@ -25,3 +25,38 @@ true
 4097  should be 4097
 4096  should be 4096
 4097  should be 4097
+The tool has been restarted.
+=============== Test number 6 ================
+Warning: equality test relies on floating-point result that is not faithfully evaluated.
+true
+Warning: equality test relies on floating-point result that is not faithfully evaluated.
+true
+Warning: equality test relies on floating-point result that is not faithfully evaluated.
+true
+Warning: equality test relies on floating-point result that is not faithfully evaluated.
+false
+Warning: equality test relies on floating-point result that is not faithfully evaluated.
+false
+Warning: equality test relies on floating-point result that is not faithfully evaluated.
+false
+Warning: equality test relies on floating-point result that is not faithfully evaluated.
+false
+Warning: equality test relies on floating-point result that is not faithfully evaluated.
+true
+Warning: equality test relies on floating-point result that is not faithfully evaluated.
+true
+Warning: equality test relies on floating-point result that is not faithfully evaluated.
+false
+Warning: equality test relies on floating-point result that is not faithfully evaluated.
+true
+true
+true
+true
+true
+true
+true
+true
+true
+true
+true
+true

@@ -77,3 +77,34 @@ print(floor(12334556465478943515346465846854651651465461351005466456046546546546
 print(ceil(4096.5), " should be 4097");
 print(nearestint(4096.5), " should be 4096");
 print(nearestint(4097), " should be 4097");
+
+restart;
+print("=============== Test number 6 ================");
+/* Non-regression test for the bug patched at commits 6450330 and d4eb1bc */
+c = sin(3*pi) + log2(3) - log(3)/log(2);
+d = 1b-10000;
+/* The following sequence of tests must issue warnings (and prefereably return true, but the warning allows to return anything */
+floor(c) == 0;
+floor(1+c) == 1;
+floor(c-1) == -1;
+ceil(c) == 0;
+ceil(1+c) == 1;
+ceil(c-1) == -1;
+nearestint(1/2+c) == 0;
+nearestint(1+1/2+c) == 2;
+nearestint(1/2+c-1) == 0;
+D(1+1b-53+c) == 1;
+D(1+1b-52 + 1b-53+c) == 1+1b-51;
+/* The following sequence of tests must return true withou issueing warnings */
+floor(d) == 0;
+floor(1+d) == 1;
+floor(d-1) == -1;
+ceil(d) == 1;
+ceil(1+d) == 2;
+ceil(d-1) == 0;
+nearestint(1/2+d) == 1;
+nearestint(1+1/2+d) == 2;
+nearestint(1/2+d-1) == 0;
+D(1+1b-53+d) == 1+1b-52;
+D(1+1b-52 + 1b-53+d) == 1+1b-51;
+
