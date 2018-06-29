@@ -1843,7 +1843,7 @@ node *simplify_rounding_function(baseFunction *rounding_func, node *g, mp_prec_t
       rounding_func->interval_eval(zI, yI);
       ok = ( mpfr_number_p(&(zI->left)) &&
              mpfr_number_p(&(zI->right)) &&
-             (mpfr_cmp(&(zI->left), &(zI->left)) == 0) );
+             (mpfr_cmp(&(zI->left), &(zI->right)) == 0) );
       if (ok) {
         value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
         mpfr_init2(*value, precx);
