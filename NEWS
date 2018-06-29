@@ -50,7 +50,7 @@ Minor new functionnalities:
 Improvements in internal handling:
   * Multiplication of polynomials is now sub-quadratic (and most often
     quasi-linear).
-  * Pratical performance of polynomial arithmetic has been improved.
+  * Practical performance of polynomial arithmetic has been improved.
   * Made many internal operations more efficient by using the DAG
     structure of expressions.
   * The command annotate now returns faster when annotating a function
