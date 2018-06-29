@@ -362,3 +362,12 @@ restart;
 verbosity=0!;
 p=remez(1,[|0, 4, 7, 9, 10, 11, 12|],[-163b-6;489b-6],1 / erf(-861b-6 + x),2621b-19,[13b-61;13b-59]);
 p==p;
+
+print("=============== Check #16 ================");
+restart;
+c = log2(13)/log2(17) - log(13)/log(17);
+muell = annotatefunction(c,0,[-infty;infty],[0]);
+print(c);
+autosimplify = off!;
+print(c);
+
