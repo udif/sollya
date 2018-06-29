@@ -25863,6 +25863,10 @@ node *evaluateThingInnerst(node *tree) {
 		      tempNode4->cache->simplifyCacheDoesNotSimplify = -1;
 		      tempNode4->cache->simplifyCacheRationalMode = -1;
 		      tempNode4->cache->simplifyCache = NULL;
+		      mpfr_set_prec(b, 12);
+		      mpfr_set_si(b, 1, GMP_RNDN);
+		      mpfr_set_prec(c, tools_precision);
+		      evaluateFaithful(c, tempNode4, b, tools_precision);
 		    }
 		  }
 		}

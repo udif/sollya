@@ -3956,6 +3956,15 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
       mpfr_clear(temp);
       return addMemRef(res);
     }
+    if (tree->cache->isConstantIsCached &&
+	tree->cache->isConstantCacheResult &&
+	(tree->cache->evaluationHook != NULL)) {
+      if ((tree->cache->pointEvalCacheY != NULL) &&
+	  (tree->cache->pointEvalCacheResultType == POINT_EVAL_EXACT)) {
+	res = makeConstant(*(tree->cache->pointEvalCacheY));
+	return addMemRef(res);
+      }
+    }
     if (tree->cache->polynomialRepresentation != NULL) {
       if ((tree->child1 == NULL) || tree->cache->memRefChildFromPolynomial) return copyTree(tree);
       res = addMemRefEvenOnNull(NULL);
