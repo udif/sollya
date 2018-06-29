@@ -2586,6 +2586,7 @@ int try_exact_rational_eval_piecewise_constant_functions(baseFunction *f, mpq_t 
     return 0;
   }
   sollya_mpfr_to_mpq(res, rF);
+  mpfr_clear(rF);
   return 1;
 }
 
