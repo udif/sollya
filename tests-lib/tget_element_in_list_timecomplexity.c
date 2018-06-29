@@ -37,6 +37,8 @@ int main(void) {
   for(i=0;i<LIST_SIZE;i++) tab[i] = SOLLYA_CONST(i);
 
   listobj = sollya_lib_list(tab, (LIST_SIZE/8));
+  sollya_lib_get_element_in_list(&a, listobj, (LIST_SIZE/8)-1);
+  sollya_lib_clear_obj(a);  
   nb_iter = 1024;
 
   do {
@@ -50,11 +52,13 @@ int main(void) {
     length1 = (double)(t2.tv_sec - t1.tv_sec) * 1000000. +
       (double)(t2.tv_usec - t1.tv_usec);
 
-  } while ( (nb_iter < INT64_MAX/2) && (length1 < 4000)); /* The loop must take at least 4000 ms */
+  } while ( (nb_iter < INT64_MAX/2) && (length1 < 4000000.)); /* The loop must take at least 4000 ms */
   sollya_lib_clear_obj(listobj);
 
   /* Measures time on list 1 */
   listobj = sollya_lib_list(tab, (LIST_SIZE/8));
+  sollya_lib_get_element_in_list(&a, listobj, (LIST_SIZE/8)-1);
+  sollya_lib_clear_obj(a);  
   gettimeofday(&t1, NULL);
   for(k=0;k<nb_iter;k++) {
     sollya_lib_get_element_in_list(&a, listobj, (LIST_SIZE/8)-1);
@@ -67,6 +71,8 @@ int main(void) {
 
   /* Measures time on list 2 */
   listobj = sollya_lib_list(tab, LIST_SIZE);
+  sollya_lib_get_element_in_list(&a, listobj, LIST_SIZE-1);
+  sollya_lib_clear_obj(a);
   gettimeofday(&t1, NULL);
   for(k=0;k<nb_iter;k++) {
     sollya_lib_get_element_in_list(&a, listobj, LIST_SIZE-1);
@@ -77,7 +83,7 @@ int main(void) {
     (double)(t2.tv_usec - t1.tv_usec);
   sollya_lib_clear_obj(listobj);
 
-  if ((0.25 <= length2/length1) && (length2/length1 <= 4.0))
+  if ((0.75 <= length2/length1) && (length2/length1 <= 1.5))
     sollya_lib_printf("Testing that a call to get_element_in_list has complexity O(1): OK\n");
   else {
     sollya_lib_printf("Testing that a call to get_element_in_list has complexity O(1): not OK. Observed ratio: length1/length2 = %.0f/%.0f = %g (should be close to 1 for O(1) complexity, and close to 8 for linear complexity). Number of iterations: nb_iter = %" PRId64 "\n", length1, length2, length2/length1, nb_iter);
