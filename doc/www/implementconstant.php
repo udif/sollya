@@ -92,6 +92,16 @@ code on one machine whilst it has been produced on another.
 <h2 class="category">Example 1: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; implementconstant(exp(1)+log(2)/sqrt(1/10)); <br> 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="specialcomment">[ The first 100 lines of the output have been removed ]</span><br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cause this generated code and its skeleton and the resulting Sollya<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;output files to be licensed under the CeCILL-C licence without this<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;special exception.<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;This special exception was added by the Sollya copyright holders in<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;version 4.1 of Sollya.<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br> 
+&nbsp;&nbsp;&nbsp;*/<br> 
+&nbsp;&nbsp;&nbsp;<br> 
+&nbsp;&nbsp;&nbsp;<br> 
 &nbsp;&nbsp;&nbsp;#include &lt;mpfr.h&gt;<br> 
 &nbsp;&nbsp;&nbsp;<br> 
 &nbsp;&nbsp;&nbsp;void<br> 
@@ -186,6 +196,16 @@ code on one machine whilst it has been produced on another.
 <h2 class="category">Example 3: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; implementconstant(asin(1/3 * pi),default,"arcsin_of_one_third_pi"); <br> 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="specialcomment">[ The first 100 lines of the output have been removed ]</span><br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cause this generated code and its skeleton and the resulting Sollya<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;output files to be licensed under the CeCILL-C licence without this<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;special exception.<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;This special exception was added by the Sollya copyright holders in<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;version 4.1 of Sollya.<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br> 
+&nbsp;&nbsp;&nbsp;*/<br> 
+&nbsp;&nbsp;&nbsp;<br> 
+&nbsp;&nbsp;&nbsp;<br> 
 &nbsp;&nbsp;&nbsp;#include &lt;mpfr.h&gt;<br> 
 &nbsp;&nbsp;&nbsp;<br> 
 &nbsp;&nbsp;&nbsp;void<br> 
