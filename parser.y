@@ -4176,8 +4176,8 @@ help:                   CONSTANTTOKEN
 			  }
                       | EUCLDIVTOKEN
                           {
-#ifdef HELP_EUCLDIV_TEXT
-			    outputMode(); sollyaPrintf(HELP_EUCLDIV_TEXT);
+#ifdef HELP_DIVEUCL_TEXT
+			    outputMode(); sollyaPrintf(HELP_DIVEUCL_TEXT);
 #else
 			    outputMode(); sollyaPrintf("Euclidian division (quotient): div(a, b).\n");
 #if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
@@ -4187,8 +4187,8 @@ help:                   CONSTANTTOKEN
 			  }
                       | EUCLMODTOKEN
                           {
-#ifdef HELP_EUCLMOD_TEXT
-			    outputMode(); sollyaPrintf(HELP_EUCLMOD_TEXT);
+#ifdef HELP_MODEUCL_TEXT
+			    outputMode(); sollyaPrintf(HELP_MODEUCL_TEXT);
 #else
 			    outputMode(); sollyaPrintf("Euclidian division (rest): mod(a, b).\n");
 #if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT

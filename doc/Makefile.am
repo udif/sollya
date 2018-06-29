@@ -261,8 +261,8 @@ worstcase.tex \
 write.tex \
 xfreevariable.tex \
 gcd.tex \
-eucldiv.tex \
-euclmod.tex
+diveucl.tex \
+modeucl.tex
 
 EXTRA_DIST = $(TEXSOURCES)
 

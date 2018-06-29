@@ -1,4 +1,4 @@
-#NAME $EUCLDIV
+#NAME $DIVEUCL
 #QUICK_DESCRIPTION Computes the euclidian division of polynomials or numbers and returns the quotient
 
 #CALLING $COMMAND(<a>, <b>)
@@ -18,7 +18,7 @@ division of <a> by <b>.
 When both <a> and <b> are polynomials with at least one being non-constant,
 $COMMAND(<a>,<b>) computes a polynomial <q> such that the polynomial <r> equal to
 §§<a> - <q> * <b>§$a-qb$§§ is of degree strictly smaller than the degree of <b> (see
-exception below). In order to recover <r>, use the $EUCLMOD command.
+exception below). In order to recover <r>, use the $MODEUCL command.
 
 #DESCRIPTION
 $COMMAND works on polynomials whose coefficients are constant
@@ -33,7 +33,7 @@ may be unable to correctly determine that <r> is actually of degree
 stricly smaller than the degree of <b>. The issue arises in particular
 for polynomials whose leading coefficient is a constant expression
 which is zero without the tool being able to detect this. In these
-cases, $COMMAND, together with $EUCLMOD, just guarantee that <q> and
+cases, $COMMAND, together with $MODEUCL, just guarantee that <q> and
 <r>, as returned by the two commands, satisfy that <r> added to the
 product of <q> and <b> yields <a>, and that <r> is of the smallest
 degree the tool can admit. However, there might exist another pair of
@@ -61,7 +61,7 @@ div(x^2, x^3);
 div(exp(x), x^2);
 
 #SEEALSO $GCD
-#SEEALSO $EUCLMOD
+#SEEALSO $MODEUCL
 #SEEALSO $NUMBERROOTS
 
 

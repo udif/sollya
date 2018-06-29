@@ -30,7 +30,7 @@ $COMMAND(<p>,<q>) returns the polynomial of greatest degree dividing both <p> an
 leading coefficients of <p> and <q>.
 
 #DESCRIPTION
-Similarly to the cases documented for $EUCLDIV and $EUCLMOD, $COMMAND
+Similarly to the cases documented for $DIVEUCL and $MODEUCL, $COMMAND
 may fail to return the unique polynomial of largest degree dividing
 both <p> and <q> in cases when certain coefficients of either <p> or
 <q> are constant expressions for which the tool is unable to determine
@@ -61,8 +61,8 @@ gcd(1001 * x^2, 231 * x);
 #EXAMPLE
 gcd(exp(x), x^2);
 
-#SEEALSO $EUCLDIV
-#SEEALSO $EUCLMOD
+#SEEALSO $DIVEUCL
+#SEEALSO $MODEUCL
 #SEEALSO $NUMBERROOTS
 
 
