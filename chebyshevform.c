@@ -558,7 +558,7 @@ void composition_CM(chebModel *t,chebModel *g, chebModel *f, int boundLevel, mpf
 */
 
 
-void computeMonotoneRemainderCheb(sollya_mpfi_t *bound, int typeOfFunction, baseFunction *basefun, node *f, mpfr_t p,
+void computeMonotoneRemainderCheb(sollya_mpfi_t *bound, int typeOfFunction, baseFunction const *basefun, node *f, mpfr_t p,
                                   int n, sollya_mpfi_t *poly_array, sollya_mpfi_t x){
   sollya_mpfi_t xinf, xsup;
   mpfr_t xinfFr, xsupFr;
@@ -642,7 +642,7 @@ void computeMonotoneRemainderCheb(sollya_mpfi_t *bound, int typeOfFunction, base
 
 /* This function computes a cheb model for a basic function, with the same convention
    as with computeMonotoneRemainderCheb */
-void base_CMAux(chebModel *t, int typeOfFunction, baseFunction *basefun, node *f, mpfr_t p, int n, sollya_mpfi_t x,int verbosity, mp_prec_t prec){
+void base_CMAux(chebModel *t, int typeOfFunction, baseFunction const *basefun, node *f, mpfr_t p, int n, sollya_mpfi_t x,int verbosity, mp_prec_t prec){
   int i;
   chebModel *tt;
   sollya_mpfi_t *nDeriv;

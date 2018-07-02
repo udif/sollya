@@ -1403,7 +1403,7 @@ node *nearestint_diff_expr(node *g) {
 /******************************************************************************/
 
 /* Generic algorithm for simplifying an expression of the form f(g) where g is already simplified */
-node *simplify_generic(baseFunction *f, node *g) {
+node *simplify_generic(baseFunction const *f, node *g) {
   node *simplified;
   mpfr_t *value;
 
@@ -1433,7 +1433,7 @@ node *simplify_generic(baseFunction *f, node *g) {
 }
 
 /* Algorithm for simplifying an expression of the form f(g) where f is nearestint|floor|ceil and g is already simplified */
-node *simplify_integer_rounding_functions(baseFunction *f, node *g) {
+node *simplify_integer_rounding_functions(baseFunction const *f, node *g) {
   node *simplified;
   mpfr_t *value = NULL;
   mpfi_t xI, yI, zI;
@@ -1819,7 +1819,7 @@ node *simplify_abs(node *g) {
 }
 
 
-node *simplify_rounding_function(baseFunction *rounding_func, node *g, mp_prec_t min_precx, mp_prec_t precy) {
+node *simplify_rounding_function(baseFunction const *rounding_func, node *g, mp_prec_t min_precx, mp_prec_t precy) {
   node *simplified;
   mpfr_t *value = NULL;
   int ok = 0; /* Boolean: stores whether we manage to exactly evaluate the value of f(g) in variable *value */
@@ -2489,7 +2489,7 @@ mp_prec_t getRecursePrec_expm1(mp_prec_t cutoffPrec, mp_prec_t prec, int conside
 /******************************************************************************/
 
 
-int try_exact_rational_eval_special_cases(baseFunction *f, mpq_t res, mpq_t a) {
+int try_exact_rational_eval_special_cases(baseFunction const *f, mpq_t res, mpq_t a) {
   int success = 1;
   mpfr_t num, den, numres, denres;
   int numtern, dentern;
@@ -2530,7 +2530,7 @@ int try_exact_rational_eval_special_cases(baseFunction *f, mpq_t res, mpq_t a) {
 }
 
 
-int try_exact_rational_eval_piecewise_constant_functions(baseFunction *f, mpq_t res, mpq_t a) {
+int try_exact_rational_eval_piecewise_constant_functions(baseFunction const *f, mpq_t res, mpq_t a) {
   sollya_mpfi_t aI, rI;
   mpfr_t aF, rF;
   mp_prec_t prec;
@@ -2640,7 +2640,7 @@ int try_exact_rational_eval_nearestint(mpq_t res, mpq_t x) { return try_exact_ra
 /*                                                                            */
 /******************************************************************************/
 
-baseFunction basefun_sqrt_obj = {
+static const baseFunction basefun_sqrt_obj = {
   .baseFunctionCode = SQRT,
   .functionName = "sqrt",
   .xmlString = "<root/>\n",
@@ -2662,9 +2662,9 @@ baseFunction basefun_sqrt_obj = {
   .simplify = simplify_sqrt,
   .evalsign = sqrt_evalsign
 };
-baseFunction *basefun_sqrt = &basefun_sqrt_obj;
+baseFunction const *basefun_sqrt = &basefun_sqrt_obj;
 
-baseFunction basefun_exp_obj = {
+static const baseFunction basefun_exp_obj = {
   .baseFunctionCode = EXP,
   .functionName = "exp",
   .xmlString = "<exp/>\n",
@@ -2686,9 +2686,9 @@ baseFunction basefun_exp_obj = {
   .simplify = simplify_exp,
   .evalsign = exp_evalsign
 };
-baseFunction *basefun_exp = &basefun_exp_obj;
+baseFunction const *basefun_exp = &basefun_exp_obj;
 
-baseFunction basefun_log_obj = {
+static const baseFunction basefun_log_obj = {
   .baseFunctionCode = LOG,
   .functionName = "log",
   .xmlString = "<ln/>\n",
@@ -2710,9 +2710,9 @@ baseFunction basefun_log_obj = {
   .simplify = simplify_log,
   .evalsign = log_evalsign
 };
-baseFunction *basefun_log = &basefun_log_obj;
+baseFunction const *basefun_log = &basefun_log_obj;
 
-baseFunction basefun_log2_obj = {
+static const baseFunction basefun_log2_obj = {
   .baseFunctionCode = LOG_2,
   .functionName = "log2",
   .xmlString = "<log/><logbase><cn>2</cn></logbase>\n",
@@ -2734,9 +2734,9 @@ baseFunction basefun_log2_obj = {
   .simplify = simplify_log2,
   .evalsign = log2_evalsign
 };
-baseFunction *basefun_log2 = &basefun_log2_obj;
+baseFunction const *basefun_log2 = &basefun_log2_obj;
 
-baseFunction basefun_log10_obj = {
+static const baseFunction basefun_log10_obj = {
   .baseFunctionCode = LOG_10,
   .functionName = "log10",
   .xmlString = "<log/>\n",
@@ -2758,9 +2758,9 @@ baseFunction basefun_log10_obj = {
   .simplify = simplify_log10,
   .evalsign = log10_evalsign
 };
-baseFunction *basefun_log10 = &basefun_log10_obj;
+baseFunction const *basefun_log10 = &basefun_log10_obj;
 
-baseFunction basefun_sin_obj = {
+static const baseFunction basefun_sin_obj = {
   .baseFunctionCode = SIN,
   .functionName = "sin",
   .xmlString = "<sin/>\n",
@@ -2782,9 +2782,9 @@ baseFunction basefun_sin_obj = {
   .simplify = simplify_sin,
   .evalsign = sin_evalsign
 };
-baseFunction *basefun_sin = &basefun_sin_obj;
+baseFunction const *basefun_sin = &basefun_sin_obj;
 
-baseFunction basefun_cos_obj = {
+static const baseFunction basefun_cos_obj = {
   .baseFunctionCode = COS,
   .functionName = "cos",
   .xmlString = "<cos/>\n",
@@ -2806,9 +2806,9 @@ baseFunction basefun_cos_obj = {
   .simplify = simplify_cos,
   .evalsign = cos_evalsign
 };
-baseFunction *basefun_cos = &basefun_cos_obj;
+baseFunction const *basefun_cos = &basefun_cos_obj;
 
-baseFunction basefun_tan_obj = {
+static const baseFunction basefun_tan_obj = {
   .baseFunctionCode = TAN,
   .functionName = "tan",
   .xmlString = "<tan/>\n",
@@ -2830,9 +2830,9 @@ baseFunction basefun_tan_obj = {
   .simplify = simplify_tan,
   .evalsign = tan_evalsign
 };
-baseFunction *basefun_tan = &basefun_tan_obj;
+baseFunction const *basefun_tan = &basefun_tan_obj;
 
-baseFunction basefun_asin_obj = {
+static const baseFunction basefun_asin_obj = {
   .baseFunctionCode = ASIN,
   .functionName = "asin",
   .xmlString = "<arcsin/>\n",
@@ -2854,9 +2854,9 @@ baseFunction basefun_asin_obj = {
   .simplify = simplify_asin,
   .evalsign = asin_evalsign
 };
-baseFunction *basefun_asin = &basefun_asin_obj;
+baseFunction const *basefun_asin = &basefun_asin_obj;
 
-baseFunction basefun_acos_obj = {
+static const baseFunction basefun_acos_obj = {
   .baseFunctionCode = ACOS,
   .functionName = "acos",
   .xmlString = "<arccos/>\n",
@@ -2878,9 +2878,9 @@ baseFunction basefun_acos_obj = {
   .simplify = simplify_acos,
   .evalsign = acos_evalsign
 };
-baseFunction *basefun_acos = &basefun_acos_obj;
+baseFunction const *basefun_acos = &basefun_acos_obj;
 
-baseFunction basefun_atan_obj = {
+static const baseFunction basefun_atan_obj = {
   .baseFunctionCode = ATAN,
   .functionName = "atan",
   .xmlString = "<arctan/>\n",
@@ -2902,9 +2902,9 @@ baseFunction basefun_atan_obj = {
   .simplify = simplify_atan,
   .evalsign = atan_evalsign
 };
-baseFunction *basefun_atan = &basefun_atan_obj;
+baseFunction const *basefun_atan = &basefun_atan_obj;
 
-baseFunction basefun_sinh_obj = {
+static const baseFunction basefun_sinh_obj = {
   .baseFunctionCode = SINH,
   .functionName = "sinh",
   .xmlString = "<sinh/>\n",
@@ -2926,9 +2926,9 @@ baseFunction basefun_sinh_obj = {
   .simplify = simplify_sinh,
   .evalsign = sinh_evalsign
 };
-baseFunction *basefun_sinh = &basefun_sinh_obj;
+baseFunction const *basefun_sinh = &basefun_sinh_obj;
 
-baseFunction basefun_cosh_obj = {
+static const baseFunction basefun_cosh_obj = {
   .baseFunctionCode = COSH,
   .functionName = "cosh",
   .xmlString = "<cosh/>\n",
@@ -2950,9 +2950,9 @@ baseFunction basefun_cosh_obj = {
   .simplify = simplify_cosh,
   .evalsign = cosh_evalsign
 };
-baseFunction *basefun_cosh = &basefun_cosh_obj;
+baseFunction const *basefun_cosh = &basefun_cosh_obj;
 
-baseFunction basefun_tanh_obj = {
+static const baseFunction basefun_tanh_obj = {
   .baseFunctionCode = TANH,
   .functionName = "tanh",
   .xmlString = "<tanh/>\n",
@@ -2974,9 +2974,9 @@ baseFunction basefun_tanh_obj = {
   .simplify = simplify_tanh,
   .evalsign = tanh_evalsign
 };
-baseFunction *basefun_tanh = &basefun_tanh_obj;
+baseFunction const *basefun_tanh = &basefun_tanh_obj;
 
-baseFunction basefun_asinh_obj = {
+static const baseFunction basefun_asinh_obj = {
   .baseFunctionCode = ASINH,
   .functionName = "asinh",
   .xmlString = "<arcsinh/>\n",
@@ -2998,9 +2998,9 @@ baseFunction basefun_asinh_obj = {
   .simplify = simplify_asinh,
   .evalsign = asinh_evalsign
 };
-baseFunction *basefun_asinh = &basefun_asinh_obj;
+baseFunction const *basefun_asinh = &basefun_asinh_obj;
 
-baseFunction basefun_acosh_obj = {
+static const baseFunction basefun_acosh_obj = {
   .baseFunctionCode = ACOSH,
   .functionName = "acosh",
   .xmlString = "<arccosh/>\n",
@@ -3022,9 +3022,9 @@ baseFunction basefun_acosh_obj = {
   .simplify = simplify_acosh,
   .evalsign = acosh_evalsign
 };
-baseFunction *basefun_acosh = &basefun_acosh_obj;
+baseFunction const *basefun_acosh = &basefun_acosh_obj;
 
-baseFunction basefun_atanh_obj = {
+static const baseFunction basefun_atanh_obj = {
   .baseFunctionCode = ATANH,
   .functionName = "atanh",
   .xmlString = "<arctanh/>\n",
@@ -3046,9 +3046,9 @@ baseFunction basefun_atanh_obj = {
   .simplify = simplify_atanh,
   .evalsign = atanh_evalsign
 };
-baseFunction *basefun_atanh = &basefun_atanh_obj;
+baseFunction const *basefun_atanh = &basefun_atanh_obj;
 
-baseFunction basefun_abs_obj = {
+static const baseFunction basefun_abs_obj = {
   .baseFunctionCode = ABS,
   .functionName = "abs",
   .xmlString = "<abs/>\n",
@@ -3070,9 +3070,9 @@ baseFunction basefun_abs_obj = {
   .simplify = simplify_abs,
   .evalsign = abs_evalsign
 };
-baseFunction *basefun_abs = &basefun_abs_obj;
+baseFunction const *basefun_abs = &basefun_abs_obj;
 
-baseFunction basefun_erf_obj = {
+static const baseFunction basefun_erf_obj = {
   .baseFunctionCode = ERF,
   .functionName = "erf",
   .xmlString = "<csymbol definitionURL=\"http://www.openmath.org/CDs/errorFresnelInts.ocd\" encoding=\"OpenMath\">erf</csymbol>\n",
@@ -3094,9 +3094,9 @@ baseFunction basefun_erf_obj = {
   .simplify = simplify_erf,
   .evalsign = erf_evalsign
 };
-baseFunction *basefun_erf = &basefun_erf_obj;
+baseFunction const *basefun_erf = &basefun_erf_obj;
 
-baseFunction basefun_erfc_obj = {
+static const baseFunction basefun_erfc_obj = {
   .baseFunctionCode = ERFC,
   .functionName = "erfc",
   .xmlString = "<csymbol definitionURL=\"http://www.openmath.org/CDs/errorFresnelInts.ocd\" encoding=\"OpenMath\">erfc</csymbol>\n",
@@ -3118,9 +3118,9 @@ baseFunction basefun_erfc_obj = {
   .simplify = simplify_erfc,
   .evalsign = erfc_evalsign
 };
-baseFunction *basefun_erfc = &basefun_erfc_obj;
+baseFunction const *basefun_erfc = &basefun_erfc_obj;
 
-baseFunction basefun_log1p_obj = {
+static const baseFunction basefun_log1p_obj = {
   .baseFunctionCode = LOG_1P,
   .functionName = "log1p",
   .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">log1p</csymbol>\n",
@@ -3142,9 +3142,9 @@ baseFunction basefun_log1p_obj = {
   .simplify = simplify_log1p,
   .evalsign = log1p_evalsign
 };
-baseFunction *basefun_log1p = &basefun_log1p_obj;
+baseFunction const *basefun_log1p = &basefun_log1p_obj;
 
-baseFunction basefun_expm1_obj = {
+static const baseFunction basefun_expm1_obj = {
   .baseFunctionCode = EXP_M1,
   .functionName = "expm1",
   .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">expm1</csymbol>\n",
@@ -3166,9 +3166,9 @@ baseFunction basefun_expm1_obj = {
   .simplify = simplify_expm1,
   .evalsign = expm1_evalsign
 };
-baseFunction *basefun_expm1 = &basefun_expm1_obj;
+baseFunction const *basefun_expm1 = &basefun_expm1_obj;
 
-baseFunction basefun_double_obj = {
+static const baseFunction basefun_double_obj = {
   .baseFunctionCode = DOUBLE,
   .functionName = "double",
   .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">double</csymbol>\n",
@@ -3190,9 +3190,9 @@ baseFunction basefun_double_obj = {
   .simplify = simplify_double,
   .evalsign = double_evalsign
 };
-baseFunction *basefun_double = &basefun_double_obj;
+baseFunction const *basefun_double = &basefun_double_obj;
 
-baseFunction basefun_single_obj = {
+static const baseFunction basefun_single_obj = {
   .baseFunctionCode = SINGLE,
   .functionName = "single",
   .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">single</csymbol>\n",
@@ -3214,9 +3214,9 @@ baseFunction basefun_single_obj = {
   .simplify = simplify_single,
   .evalsign = single_evalsign
 };
-baseFunction *basefun_single = &basefun_single_obj;
+baseFunction const *basefun_single = &basefun_single_obj;
 
-baseFunction basefun_halfprecision_obj = {
+static const baseFunction basefun_halfprecision_obj = {
   .baseFunctionCode = HALFPRECISION,
   .functionName = "halfprecision",
   .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">halfprecision</csymbol>\n",
@@ -3238,9 +3238,9 @@ baseFunction basefun_halfprecision_obj = {
   .simplify = simplify_halfprecision,
   .evalsign = halfprecision_evalsign
 };
-baseFunction *basefun_halfprecision = &basefun_halfprecision_obj;
+baseFunction const *basefun_halfprecision = &basefun_halfprecision_obj;
 
-baseFunction basefun_quad_obj = {
+static const baseFunction basefun_quad_obj = {
   .baseFunctionCode = QUAD,
   .functionName = "quad",
   .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">quad</csymbol>\n",
@@ -3262,9 +3262,9 @@ baseFunction basefun_quad_obj = {
   .simplify = simplify_quad,
   .evalsign = quad_evalsign
 };
-baseFunction *basefun_quad = &basefun_quad_obj;
+baseFunction const *basefun_quad = &basefun_quad_obj;
 
-baseFunction basefun_doubledouble_obj = {
+static const baseFunction basefun_doubledouble_obj = {
   .baseFunctionCode = DOUBLEDOUBLE,
   .functionName = "doubledouble",
   .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">doubledouble</csymbol>\n",
@@ -3286,9 +3286,9 @@ baseFunction basefun_doubledouble_obj = {
   .simplify = simplify_doubledouble,
   .evalsign = doubledouble_evalsign
 };
-baseFunction *basefun_doubledouble = &basefun_doubledouble_obj;
+baseFunction const *basefun_doubledouble = &basefun_doubledouble_obj;
 
-baseFunction basefun_tripledouble_obj = {
+static const baseFunction basefun_tripledouble_obj = {
   .baseFunctionCode = TRIPLEDOUBLE,
   .functionName = "tripledouble",
   .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">tripledouble</csymbol>\n",
@@ -3310,9 +3310,9 @@ baseFunction basefun_tripledouble_obj = {
   .simplify = simplify_tripledouble,
   .evalsign = tripledouble_evalsign
 };
-baseFunction *basefun_tripledouble = &basefun_tripledouble_obj;
+baseFunction const *basefun_tripledouble = &basefun_tripledouble_obj;
 
-baseFunction basefun_doubleextended_obj = {
+static const baseFunction basefun_doubleextended_obj = {
   .baseFunctionCode = DOUBLEEXTENDED,
   .functionName = "doubleextended",
   .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">doubleextended</csymbol>\n",
@@ -3334,9 +3334,9 @@ baseFunction basefun_doubleextended_obj = {
   .simplify = simplify_doubleextended,
   .evalsign = doubleextended_evalsign
 };
-baseFunction *basefun_doubleextended = &basefun_doubleextended_obj;
+baseFunction const *basefun_doubleextended = &basefun_doubleextended_obj;
 
-baseFunction basefun_ceil_obj = {
+static const baseFunction basefun_ceil_obj = {
   .baseFunctionCode = CEIL,
   .functionName = "ceil",
   .xmlString = "<ceiling/>\n",
@@ -3358,9 +3358,9 @@ baseFunction basefun_ceil_obj = {
   .simplify = simplify_ceil,
   .evalsign = ceil_evalsign
 };
-baseFunction *basefun_ceil = &basefun_ceil_obj;
+baseFunction const *basefun_ceil = &basefun_ceil_obj;
 
-baseFunction basefun_floor_obj = {
+static const baseFunction basefun_floor_obj = {
   .baseFunctionCode = FLOOR,
   .functionName = "floor",
   .xmlString = "<floor/>\n",
@@ -3382,9 +3382,9 @@ baseFunction basefun_floor_obj = {
   .simplify = simplify_floor,
   .evalsign = floor_evalsign
 };
-baseFunction *basefun_floor = &basefun_floor_obj;
+baseFunction const *basefun_floor = &basefun_floor_obj;
 
-baseFunction basefun_nearestint_obj = {
+static const baseFunction basefun_nearestint_obj = {
   .baseFunctionCode = NEARESTINT,
   .functionName = "nearestint",
   .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">nearestint</csymbol>\n",
@@ -3406,7 +3406,7 @@ baseFunction basefun_nearestint_obj = {
   .simplify = simplify_nearestint,
   .evalsign = nearestint_evalsign
 };
-baseFunction *basefun_nearestint = &basefun_nearestint_obj;
+baseFunction const *basefun_nearestint = &basefun_nearestint_obj;
 
 
 

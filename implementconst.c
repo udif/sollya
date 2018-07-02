@@ -719,7 +719,7 @@ mp_exp_t *sollya_mpfi_min_exp(sollya_mpfi_t x) {
 /* Let a be the constant given by the expression cste and f the function with */
 /* node type nodeType. This functions generates code for the implementation   */
 /* of f(a) in precision prec+gamma0, the result being stored in resName.      */
-int unaryFunctionCase(baseFunction *baseFun, node *cste, int gamma0, struct implementCsteProgram *program) {
+int unaryFunctionCase(baseFunction const *baseFun, node *cste, int gamma0, struct implementCsteProgram *program) {
   sollya_mpfi_t a, b, u, v, tmp;
   mpfr_t alpha, beta;
   mp_prec_t prec = getToolPrecision();

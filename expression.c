@@ -11251,7 +11251,7 @@ node *makeBinary(node *op1, node *op2, int opType) {
   return res;
 }
 
-node *makeUnary(node *op1, baseFunction *f) {
+node *makeUnary(node *op1, baseFunction const *f) {
   node *res;
 
   res = allocateNode();

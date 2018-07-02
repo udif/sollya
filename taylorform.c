@@ -423,7 +423,7 @@ void ctMultiplication_TM(tModel*d, tModel*s, sollya_mpfi_t c,int mode){
 */
 
 /* FIXME: maybe boundx0 can be safely replaced by [0] */
-int computeMonotoneRemainder(sollya_mpfi_t *bound, int mode, int typeOfFunction, baseFunction *basefun, node *f, mpfr_t p,
+int computeMonotoneRemainder(sollya_mpfi_t *bound, int mode, int typeOfFunction, baseFunction const *basefun, node *f, mpfr_t p,
                              int n, sollya_mpfi_t *poly_array, sollya_mpfi_t x0, sollya_mpfi_t x, int *silent){
   sollya_mpfi_t xinf, xsup;
   mpfr_t xinfFr, xsupFr;
@@ -543,7 +543,7 @@ int computeMonotoneRemainder(sollya_mpfi_t *bound, int mode, int typeOfFunction,
 
 /* This function computes a taylor model for a function, with the same convention
    as with computeMonotoneRemainder */
-void base_TMAux(tModel *t, int typeOfFunction, baseFunction *basefun, node *f, mpfr_t p, int n, sollya_mpfi_t x0, sollya_mpfi_t x, int mode, int *silent){
+void base_TMAux(tModel *t, int typeOfFunction, baseFunction const *basefun, node *f, mpfr_t p, int n, sollya_mpfi_t x0, sollya_mpfi_t x, int mode, int *silent){
   int i, useZ;
   tModel *tt;
   sollya_mpfi_t *nDeriv;

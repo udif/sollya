@@ -182,7 +182,7 @@ struct nodeStruct
   node *child1;
   node *child2;
   libraryFunction *libFun;
-  baseFunction *baseFun;
+  baseFunction const *baseFun;
   int libFunDeriv;
   char *string;
   chain *arguments;
@@ -403,7 +403,7 @@ node *makeDiv(node *op1, node *op2);
 node *makeNeg(node *op1);
 node *makePow(node *op1, node *op2);
 node *makePi();
-node *makeUnary(node *op1, baseFunction *baseFun);
+node *makeUnary(node *op1, baseFunction const *baseFun);
 node *makeBinary(node *op1, node *op2, int opType);
 
 node* addMemRef(node *);
