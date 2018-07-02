@@ -661,6 +661,19 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]],
                  LDFLAGS="$AM_LDFLAGS $USER_LDFLAGS"
               ])
 
+LDFLAGS="$AM_LDFLAGS -z muldefs $USER_LDFLAGS"
+AC_MSG_CHECKING([for -z muldefs support])
+AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]],
+                               [[exit(0);]]
+                              )],
+              [
+                 AC_MSG_RESULT(yes)
+                 AM_LDFLAGS="$AM_LDFLAGS -z muldefs"
+              ],
+              [
+                 AC_MSG_RESULT(no)
+                 LDFLAGS="$AM_LDFLAGS $USER_LDFLAGS"
+              ])
 
 AC_MSG_CHECKING([if compiler activates FTZ by default])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdint.h>]],
