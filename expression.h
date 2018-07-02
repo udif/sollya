@@ -212,16 +212,12 @@ struct rangetypeStruct
   mpfr_t *b;
 };
 
-/* Two static functions needed to access indirectly memory-referenced
-   node * structs.  The functions should be inlined for maximum
-   performance. They can be static for performance as they are used
-   only internally.
-*/
-
 #define MEMREF 278
 
 void *safeMalloc(size_t);
 void safeFree(void *);
+
+/* Highly important and often used functions */
 
 static inline node* allocateNode() {
   node *res;
@@ -314,7 +310,7 @@ static inline node* accessThruMemRef(node *tree) {
   return res;
 }
 
-/* End of the static inline functions */
+/* End of highly used functions */
 
 void printTree(node *tree);
 node* differentiate(node *tree);
@@ -411,5 +407,6 @@ node* accessThruMemRef(node *);
 
 void freeVariableCache();
 void resetVariableCacheHandling();
+
 
 #endif /* ifdef EXPRESSION_H*/

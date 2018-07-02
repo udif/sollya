@@ -65,14 +65,977 @@
 
 */
 
+#define BASE_FUNCTION_IMPLEMENTATION (1)
+
 #include <stdlib.h>
 #include "general.h"
-#include "expression.h"
 #include "base-functions.h"
 #include "autodiff.h"
 #include "mpfi-compat.h"
 #include "infnorm.h"
 #include "double.h"
+
+/******************************************************************************/
+/*                                                                            */
+/*                     DECLARATIONS OF THE INTERNAL FUNCTIONS                 */
+/*                                                                            */
+/******************************************************************************/
+
+static void sqrt_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void exp_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void expm1_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void log_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void log1p_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void log2_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void log10_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void sin_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void cos_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void sinh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void cosh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void tan_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void tanh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void atan_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void atanh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void asin_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void acos_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void asinh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void acosh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void erf_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void erfc_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void abs_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void single_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void quad_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void halfprecision_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void double_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void doubledouble_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void tripledouble_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void doubleextended_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void ceil_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void floor_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static void nearestint_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent);
+static basefun_node_ptr_t sqrt_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t exp_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t log_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t log2_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t log10_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t sin_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t cos_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t tan_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t asin_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t acos_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t atan_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t sinh_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t cosh_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t tanh_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t asinh_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t acosh_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t atanh_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t erf_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t erfc_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t log1p_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t expm1_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t abs_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t double_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t single_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t quad_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t halfprecision_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t doubledouble_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t tripledouble_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t doubleextended_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t ceil_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t floor_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t nearestint_diff_expr(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_generic(baseFunction const *f, basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_integer_rounding_functions(baseFunction const *f, basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_exp(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_log2(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_log10(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_sin(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_cos(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_tan(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_sinh(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_cosh(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_tanh(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_asinh(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_acosh(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_atanh(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_erf(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_erfc(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_log1p(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_expm1(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_sqrt(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_log(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_asin(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_acos(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_atan(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_abs(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_rounding_function(baseFunction const *rounding_func, basefun_node_ptr_t g, mp_prec_t min_precx, mp_prec_t precy);
+static basefun_node_ptr_t simplify_double(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_single(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_quad(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_halfprecision(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_doubledouble(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_tripledouble(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_doubleextended(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_floor(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_ceil(basefun_node_ptr_t g);
+static basefun_node_ptr_t simplify_nearestint(basefun_node_ptr_t g);
+static int evaluateSignTrigoUnsafe(int *s, basefun_node_ptr_t child, int baseFunctionCode);
+static int sqrt_evalsign(int *sign, basefun_node_ptr_t c);
+static int log_evalsign(int *sign, basefun_node_ptr_t c);
+static int log2_evalsign(int *sign, basefun_node_ptr_t c);
+static int log10_evalsign(int *sign, basefun_node_ptr_t c);
+static int sin_evalsign(int *sign, basefun_node_ptr_t c);
+static int cos_evalsign(int *sign, basefun_node_ptr_t c);
+static int tan_evalsign(int *sign, basefun_node_ptr_t c);
+static int asin_evalsign(int *sign, basefun_node_ptr_t c);
+static int acos_evalsign(int *sign, basefun_node_ptr_t c);
+static int odd_increasing_function_evalsign(int *sign, basefun_node_ptr_t c);
+static int atan_evalsign(int *sign, basefun_node_ptr_t c);
+static int sinh_evalsign(int *sign, basefun_node_ptr_t c);
+static int tanh_evalsign(int *sign, basefun_node_ptr_t c);
+static int asinh_evalsign(int *sign, basefun_node_ptr_t c);
+static int erf_evalsign(int *sign, basefun_node_ptr_t c);
+static int expm1_evalsign(int *sign, basefun_node_ptr_t c);
+static int positive_function_evalsign(int *sign, basefun_node_ptr_t c);
+static int cosh_evalsign(int *sign, basefun_node_ptr_t c);
+static int erfc_evalsign(int *sign, basefun_node_ptr_t c);
+static int exp_evalsign(int *sign, basefun_node_ptr_t c);
+static int acosh_evalsign(int *sign, basefun_node_ptr_t c);
+static int atanh_evalsign(int *sign, basefun_node_ptr_t c);
+static int void_evalsign(int *sign, basefun_node_ptr_t c);
+static int abs_evalsign(int *sign, basefun_node_ptr_t c)  ;
+static int double_evalsign(int *sign, basefun_node_ptr_t c);
+static int single_evalsign(int *sign, basefun_node_ptr_t c);
+static int quad_evalsign(int *sign, basefun_node_ptr_t c);
+static int halfprecision_evalsign(int *sign, basefun_node_ptr_t c);
+static int doubledouble_evalsign(int *sign, basefun_node_ptr_t c);
+static int tripledouble_evalsign(int *sign, basefun_node_ptr_t c);
+static int doubleextended_evalsign(int *sign, basefun_node_ptr_t c);
+static int log1p_evalsign(int *sign, basefun_node_ptr_t c);
+static int ceil_evalsign(int *sign, basefun_node_ptr_t c);
+static int floor_evalsign(int *sign, basefun_node_ptr_t c);
+static int nearestint_evalsign(int *sign, basefun_node_ptr_t c);
+static int sqrt_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int exp_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int log_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int log2_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int log10_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int sin_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int cos_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int tan_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int asin_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int acos_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int atan_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int sinh_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int cosh_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int tanh_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int asinh_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int acosh_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int atanh_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int abs_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int erf_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int erfc_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int log1p_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int expm1_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int ceil_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int floor_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static int nearestint_point_eval(mpfr_ptr res, mpfr_srcptr x);
+static mp_exp_t getRecurseCutoff_default(mp_exp_t cutoff, mp_prec_t prec);
+static mp_exp_t getRecurseCutoff_linearContractive(mp_exp_t cutoff, mp_prec_t prec);
+static mp_exp_t getRecurseCutoff_linearNotContractive(mp_exp_t cutoff, mp_prec_t prec);
+static mp_exp_t getRecurseCutoff_nonZeroWellConditioned(mp_exp_t cutoff, mp_prec_t prec);
+static mp_exp_t getRecurseCutoff_sqrt(mp_exp_t cutoff, mp_prec_t prec);
+static mp_exp_t getRecurseCutoff_cos(mp_exp_t cutoff, mp_prec_t prec);
+static mp_exp_t getRecurseCutoff_cosh(mp_exp_t cutoff, mp_prec_t prec);
+static mp_exp_t getRecurseCutoff_acosh(mp_exp_t cutoff, mp_prec_t prec);
+static mp_prec_t getRecursePrec_default(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_sqrt(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_exp(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_log(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_log2(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_log10(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_sin(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_cos(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_tan(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_asin(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_acos(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_atan(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_sinh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_cosh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_tanh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_asinh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_acosh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_atanh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_erf(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_erfc(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_log1p(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static mp_prec_t getRecursePrec_expm1(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff);
+static int try_exact_rational_eval_special_cases(baseFunction const *f, mpq_t res, mpq_t a);
+static int try_exact_rational_eval_piecewise_constant_functions(baseFunction const *f, mpq_t res, mpq_t a);
+static int try_exact_rational_eval_f0_eq_0(mpq_t res, mpq_t a);
+static int try_exact_rational_eval_f0_eq_1(mpq_t res, mpq_t a);
+static int try_exact_rational_eval_f1_eq_0(mpq_t res, mpq_t a);
+static int try_exact_rational_eval_abs(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_sqrt(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_log2(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_log10(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_double(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_doubledouble(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_tripledouble(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_doubleextended(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_quad(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_single(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_halfprecision(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_floor(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_ceil(mpq_t res, mpq_t x);
+static int try_exact_rational_eval_nearestint(mpq_t res, mpq_t x);
+
+
+/******************************************************************************/
+/*                                                                            */
+/*                     DEFINITIONS OF THE BASEFUN OBJECTS                     */
+/*                                                                            */
+/******************************************************************************/
+
+static const baseFunction basefun_sqrt[1] = { {
+    .baseFunctionCode = SQRT,
+    .functionName = "sqrt",
+    .xmlString = "<root/>\n",
+    .mpfrName = "mpfr_sqrt",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 0,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 1,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_sqrt,
+    .getRecursePrec = getRecursePrec_sqrt,
+    .baseAutodiff = sqrt_diff,
+    .interval_eval = sollya_mpfi_sqrt,
+    .point_eval = sqrt_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_sqrt,
+    .diff_expr = sqrt_diff_expr,
+    .simplify = simplify_sqrt,
+    .evalsign = sqrt_evalsign
+  } };
+
+static const baseFunction basefun_exp[1] = { {
+    .baseFunctionCode = EXP,
+    .functionName = "exp",
+    .xmlString = "<exp/>\n",
+    .mpfrName = "mpfr_exp",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 1,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_nonZeroWellConditioned,
+    .getRecursePrec = getRecursePrec_exp,
+    .baseAutodiff = exp_diff,
+    .interval_eval = sollya_mpfi_exp,
+    .point_eval = exp_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_1,
+    .diff_expr = exp_diff_expr,
+    .simplify = simplify_exp,
+    .evalsign = exp_evalsign
+  } };
+
+static const baseFunction basefun_log[1] = { {
+    .baseFunctionCode = LOG,
+    .functionName = "log",
+    .xmlString = "<ln/>\n",
+    .mpfrName = "mpfr_log",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 0,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_default,
+    .getRecursePrec = getRecursePrec_log,
+    .baseAutodiff = log_diff,
+    .interval_eval = sollya_mpfi_log,
+    .point_eval = log_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f1_eq_0,
+    .diff_expr = log_diff_expr,
+    .simplify = simplify_log,
+    .evalsign = log_evalsign
+  } };
+
+static const baseFunction basefun_log2[1] = { {
+    .baseFunctionCode = LOG_2,
+    .functionName = "log2",
+    .xmlString = "<log/><logbase><cn>2</cn></logbase>\n",
+    .mpfrName = "mpfr_log2",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 0,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_default,
+    .getRecursePrec = getRecursePrec_log2,
+    .baseAutodiff = log2_diff,
+    .interval_eval = sollya_mpfi_log2,
+    .point_eval = log2_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_log2,
+    .diff_expr = log2_diff_expr,
+    .simplify = simplify_log2,
+    .evalsign = log2_evalsign
+  } };
+
+static const baseFunction basefun_log10[1] = { {
+    .baseFunctionCode = LOG_10,
+    .functionName = "log10",
+    .xmlString = "<log/>\n",
+    .mpfrName = "mpfr_log10",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 0,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_default,
+    .getRecursePrec = getRecursePrec_log10,
+    .baseAutodiff = log10_diff,
+    .interval_eval = sollya_mpfi_log10,
+    .point_eval = log10_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_log10,
+    .diff_expr = log10_diff_expr,
+    .simplify = simplify_log10,
+    .evalsign = log10_evalsign
+  } };
+
+static const baseFunction basefun_sin[1] = { {
+    .baseFunctionCode = SIN,
+    .functionName = "sin",
+    .xmlString = "<sin/>\n",
+    .mpfrName = "mpfr_sin",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = MONOTONICITY_NONE,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_linearContractive,
+    .getRecursePrec = getRecursePrec_sin,
+    .baseAutodiff = sin_diff,
+    .interval_eval = sollya_mpfi_sin,
+    .point_eval = sin_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+    .diff_expr = sin_diff_expr,
+    .simplify = simplify_sin,
+    .evalsign = sin_evalsign
+  } };
+
+static const baseFunction basefun_cos[1] = { {
+    .baseFunctionCode = COS,
+    .functionName = "cos",
+    .xmlString = "<cos/>\n",
+    .mpfrName = "mpfr_cos",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = MONOTONICITY_NONE,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_cos,
+    .getRecursePrec = getRecursePrec_cos,
+    .baseAutodiff = cos_diff,
+    .interval_eval = sollya_mpfi_cos,
+    .point_eval = cos_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_1,
+    .diff_expr = cos_diff_expr,
+    .simplify = simplify_cos,
+    .evalsign = cos_evalsign
+  } };
+
+static const baseFunction basefun_tan[1] = { {
+    .baseFunctionCode = TAN,
+    .functionName = "tan",
+    .xmlString = "<tan/>\n",
+    .mpfrName = "mpfr_tan",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 0,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = MONOTONICITY_NONE,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_linearNotContractive,
+    .getRecursePrec = getRecursePrec_tan,
+    .baseAutodiff = tan_diff,
+    .interval_eval = sollya_mpfi_tan,
+    .point_eval = tan_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+    .diff_expr = tan_diff_expr,
+    .simplify = simplify_tan,
+    .evalsign = tan_evalsign
+  } };
+
+static const baseFunction basefun_asin[1] = { {
+    .baseFunctionCode = ASIN,
+    .functionName = "asin",
+    .xmlString = "<arcsin/>\n",
+    .mpfrName = "mpfr_asin",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 0,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 1,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_linearNotContractive,
+    .getRecursePrec = getRecursePrec_asin,
+    .baseAutodiff = asin_diff,
+    .interval_eval = sollya_mpfi_asin,
+    .point_eval = asin_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+    .diff_expr = asin_diff_expr,
+    .simplify = simplify_asin,
+    .evalsign = asin_evalsign
+  } };
+
+static const baseFunction basefun_acos[1] = { {
+    .baseFunctionCode = ACOS,
+    .functionName = "acos",
+    .xmlString = "<arccos/>\n",
+    .mpfrName = "mpfr_acos",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 0,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = DECREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_nonZeroWellConditioned,
+    .getRecursePrec = getRecursePrec_acos,
+    .baseAutodiff = acos_diff,
+    .interval_eval = sollya_mpfi_acos,
+    .point_eval = acos_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f1_eq_0,
+    .diff_expr = acos_diff_expr,
+    .simplify = simplify_acos,
+    .evalsign = acos_evalsign
+  } };
+
+static const baseFunction basefun_atan[1] = { {
+    .baseFunctionCode = ATAN,
+    .functionName = "atan",
+    .xmlString = "<arctan/>\n",
+    .mpfrName = "mpfr_atan",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 1,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_linearContractive,
+    .getRecursePrec = getRecursePrec_atan,
+    .baseAutodiff = atan_diff,
+    .interval_eval = sollya_mpfi_atan,
+    .point_eval = atan_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+    .diff_expr = atan_diff_expr,
+    .simplify = simplify_atan,
+    .evalsign = atan_evalsign
+  } };
+
+static const baseFunction basefun_sinh[1] = { {
+    .baseFunctionCode = SINH,
+    .functionName = "sinh",
+    .xmlString = "<sinh/>\n",
+    .mpfrName = "mpfr_sinh",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 1,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_linearNotContractive,
+    .getRecursePrec = getRecursePrec_sinh,
+    .baseAutodiff = sinh_diff,
+    .interval_eval = sollya_mpfi_sinh,
+    .point_eval = sinh_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+    .diff_expr = sinh_diff_expr,
+    .simplify = simplify_sinh,
+    .evalsign = sinh_evalsign
+  } };
+
+static const baseFunction basefun_cosh[1] = { {
+    .baseFunctionCode = COSH,
+    .functionName = "cosh",
+    .xmlString = "<cosh/>\n",
+    .mpfrName = "mpfr_cosh",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 1,
+    .monotonicity = MONOTONICITY_NONE,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_cosh,
+    .getRecursePrec = getRecursePrec_cosh,
+    .baseAutodiff = cosh_diff,
+    .interval_eval = sollya_mpfi_cosh,
+    .point_eval = cosh_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_1,
+    .diff_expr = cosh_diff_expr,
+    .simplify = simplify_cosh,
+    .evalsign = cosh_evalsign
+  } };
+
+static const baseFunction basefun_tanh[1] = { {
+    .baseFunctionCode = TANH,
+    .functionName = "tanh",
+    .xmlString = "<tanh/>\n",
+    .mpfrName = "mpfr_tanh",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 1,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_linearContractive,
+    .getRecursePrec = getRecursePrec_tanh,
+    .baseAutodiff = tanh_diff,
+    .interval_eval = sollya_mpfi_tanh,
+    .point_eval = tanh_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+    .diff_expr = tanh_diff_expr,
+    .simplify = simplify_tanh,
+    .evalsign = tanh_evalsign
+  } };
+
+static const baseFunction basefun_asinh[1] = { {
+    .baseFunctionCode = ASINH,
+    .functionName = "asinh",
+    .xmlString = "<arcsinh/>\n",
+    .mpfrName = "mpfr_asinh",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 1,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_linearContractive,
+    .getRecursePrec = getRecursePrec_asinh,
+    .baseAutodiff = asinh_diff,
+    .interval_eval = sollya_mpfi_asinh,
+    .point_eval = asinh_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+    .diff_expr = asinh_diff_expr,
+    .simplify = simplify_asinh,
+    .evalsign = asinh_evalsign
+  } };
+
+static const baseFunction basefun_acosh[1] = { {
+    .baseFunctionCode = ACOSH,
+    .functionName = "acosh",
+    .xmlString = "<arccosh/>\n",
+    .mpfrName = "mpfr_acosh",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 0,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_acosh,
+    .getRecursePrec = getRecursePrec_acosh,
+    .baseAutodiff = acosh_diff,
+    .interval_eval = sollya_mpfi_acosh,
+    .point_eval = acosh_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f1_eq_0,
+    .diff_expr = acosh_diff_expr,
+    .simplify = simplify_acosh,
+    .evalsign = acosh_evalsign
+  } };
+
+static const baseFunction basefun_atanh[1] = { {
+    .baseFunctionCode = ATANH,
+    .functionName = "atanh",
+    .xmlString = "<arctanh/>\n",
+    .mpfrName = "mpfr_atanh",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 0,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 1,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_linearNotContractive,
+    .getRecursePrec = getRecursePrec_atanh,
+    .baseAutodiff = atanh_diff,
+    .interval_eval = sollya_mpfi_atanh,
+    .point_eval = atanh_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+    .diff_expr = atanh_diff_expr,
+    .simplify = simplify_atanh,
+    .evalsign = atanh_evalsign
+  } };
+
+static const baseFunction basefun_abs[1] = { {
+    .baseFunctionCode = ABS,
+    .functionName = "abs",
+    .xmlString = "<abs/>\n",
+    .mpfrName = "mpfr_abs",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 0,
+    .onlyZeroIsZero = 1,
+    .doesNotVanish = 0,
+    .monotonicity = MONOTONICITY_NONE,
+    .faithEvaluationOptimizedSupported = 0,
+    .getRecurseCutoff = getRecurseCutoff_linearContractive, /* Simply transmit the cutoff unchanged */
+    .getRecursePrec = getRecursePrec_default,
+    .baseAutodiff = abs_diff,
+    .interval_eval = sollya_mpfi_abs,
+    .point_eval = abs_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_abs,
+    .diff_expr = abs_diff_expr,
+    .simplify = simplify_abs,
+    .evalsign = abs_evalsign
+  } };
+
+static const baseFunction basefun_erf[1] = { {
+    .baseFunctionCode = ERF,
+    .functionName = "erf",
+    .xmlString = "<csymbol definitionURL=\"http://www.openmath.org/CDs/errorFresnelInts.ocd\" encoding=\"OpenMath\">erf</csymbol>\n",
+    .mpfrName = "mpfr_erf",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 1,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_linearNotContractive, /* Zero at zero, first Taylor coefficient less than 2, series has alternating sign */
+    .getRecursePrec = getRecursePrec_erf,
+    .baseAutodiff = erf_diff,
+    .interval_eval = sollya_mpfi_erf,
+    .point_eval = erf_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+    .diff_expr = erf_diff_expr,
+    .simplify = simplify_erf,
+    .evalsign = erf_evalsign
+  } };
+
+static const baseFunction basefun_erfc[1] = { {
+    .baseFunctionCode = ERFC,
+    .functionName = "erfc",
+    .xmlString = "<csymbol definitionURL=\"http://www.openmath.org/CDs/errorFresnelInts.ocd\" encoding=\"OpenMath\">erfc</csymbol>\n",
+    .mpfrName = "mpfr_erfc",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 1,
+    .monotonicity = DECREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_nonZeroWellConditioned,
+    .getRecursePrec = getRecursePrec_erfc,
+    .baseAutodiff = erfc_diff,
+    .interval_eval = sollya_mpfi_erfc,
+    .point_eval = erfc_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_1,
+    .diff_expr = erfc_diff_expr,
+    .simplify = simplify_erfc,
+    .evalsign = erfc_evalsign
+  } };
+
+static const baseFunction basefun_log1p[1] = { {
+    .baseFunctionCode = LOG_1P,
+    .functionName = "log1p",
+    .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">log1p</csymbol>\n",
+    .mpfrName = "mpfr_log1p",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 0,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 1,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_linearContractive,
+    .getRecursePrec = getRecursePrec_log1p,
+    .baseAutodiff = log1p_diff,
+    .interval_eval = sollya_mpfi_log1p,
+    .point_eval = log1p_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+    .diff_expr = log1p_diff_expr,
+    .simplify = simplify_log1p,
+    .evalsign = log1p_evalsign
+  } };
+
+static const baseFunction basefun_expm1[1] = { {
+    .baseFunctionCode = EXP_M1,
+    .functionName = "expm1",
+    .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">expm1</csymbol>\n",
+    .mpfrName = "mpfr_expm1",
+    .handledByImplementconst = 1,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 1,
+    .onlyZeroIsZero = 1,
+    .doesNotVanish = 0,
+    .monotonicity = INCREASING,
+    .faithEvaluationOptimizedSupported = 1,
+    .getRecurseCutoff = getRecurseCutoff_linearNotContractive,
+    .getRecursePrec = getRecursePrec_expm1,
+    .baseAutodiff = expm1_diff,
+    .interval_eval = sollya_mpfi_expm1,
+    .point_eval = expm1_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
+    .diff_expr = expm1_diff_expr,
+    .simplify = simplify_expm1,
+    .evalsign = expm1_evalsign
+  } };
+
+static const baseFunction basefun_double[1] = { {
+    .baseFunctionCode = DOUBLE,
+    .functionName = "double",
+    .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">double</csymbol>\n",
+    .mpfrName = "",
+    .handledByImplementconst = 0,
+    .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
+    .isDifferentiableEverywhere = 0,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = NONDECREASING,
+    .faithEvaluationOptimizedSupported = 0,
+    .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
+    .getRecursePrec = getRecursePrec_default,
+    .baseAutodiff = double_diff,
+    .interval_eval = sollya_mpfi_round_to_double,
+    .point_eval = sollya_mpfr_round_to_double,
+    .try_exact_rational_eval = try_exact_rational_eval_double,
+    .diff_expr = double_diff_expr,
+    .simplify = simplify_double,
+    .evalsign = double_evalsign
+  } };
+
+static const baseFunction basefun_single[1] = { {
+    .baseFunctionCode = SINGLE,
+    .functionName = "single",
+    .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">single</csymbol>\n",
+    .mpfrName = "",
+    .handledByImplementconst = 0,
+    .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
+    .isDifferentiableEverywhere = 0,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = NONDECREASING,
+    .faithEvaluationOptimizedSupported = 0,
+    .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
+    .getRecursePrec = getRecursePrec_default,
+    .baseAutodiff = single_diff,
+    .interval_eval = sollya_mpfi_round_to_single,
+    .point_eval = sollya_mpfr_round_to_single,
+    .try_exact_rational_eval = try_exact_rational_eval_single,
+    .diff_expr = single_diff_expr,
+    .simplify = simplify_single,
+    .evalsign = single_evalsign
+  } };
+
+
+static const baseFunction basefun_halfprecision[1] = { {
+    .baseFunctionCode = HALFPRECISION,
+    .functionName = "halfprecision",
+    .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">halfprecision</csymbol>\n",
+    .mpfrName = "",
+    .handledByImplementconst = 0,
+    .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
+    .isDifferentiableEverywhere = 0,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = NONDECREASING,
+    .faithEvaluationOptimizedSupported = 0,
+    .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
+    .getRecursePrec = getRecursePrec_default,
+    .baseAutodiff = halfprecision_diff,
+    .interval_eval = sollya_mpfi_round_to_halfprecision,
+    .point_eval = sollya_mpfr_round_to_halfprecision,
+    .try_exact_rational_eval = try_exact_rational_eval_halfprecision,
+    .diff_expr = halfprecision_diff_expr,
+    .simplify = simplify_halfprecision,
+    .evalsign = halfprecision_evalsign
+  } };
+
+static const baseFunction basefun_quad[1] = { {
+    .baseFunctionCode = QUAD,
+    .functionName = "quad",
+    .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">quad</csymbol>\n",
+    .mpfrName = "",
+    .handledByImplementconst = 0,
+    .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
+    .isDifferentiableEverywhere = 0,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = NONDECREASING,
+    .faithEvaluationOptimizedSupported = 0,
+    .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
+    .getRecursePrec = getRecursePrec_default,
+    .baseAutodiff = quad_diff,
+    .interval_eval = sollya_mpfi_round_to_quad,
+    .point_eval = sollya_mpfr_round_to_quad,
+    .try_exact_rational_eval = try_exact_rational_eval_quad,
+    .diff_expr = quad_diff_expr,
+    .simplify = simplify_quad,
+    .evalsign = quad_evalsign
+  } };
+
+static const baseFunction basefun_doubledouble[1] = { {
+    .baseFunctionCode = DOUBLEDOUBLE,
+    .functionName = "doubledouble",
+    .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">doubledouble</csymbol>\n",
+    .mpfrName = "",
+    .handledByImplementconst = 0,
+    .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
+    .isDifferentiableEverywhere = 0,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = NONDECREASING,
+    .faithEvaluationOptimizedSupported = 0,
+    .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
+    .getRecursePrec = getRecursePrec_default,
+    .baseAutodiff = doubledouble_diff,
+    .interval_eval = sollya_mpfi_round_to_doubledouble,
+    .point_eval = sollya_mpfr_round_to_doubledouble,
+    .try_exact_rational_eval = try_exact_rational_eval_doubledouble,
+    .diff_expr = doubledouble_diff_expr,
+    .simplify = simplify_doubledouble,
+    .evalsign = doubledouble_evalsign
+  } };
+
+
+static const baseFunction basefun_tripledouble[1] = { {
+    .baseFunctionCode = TRIPLEDOUBLE,
+    .functionName = "tripledouble",
+    .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">tripledouble</csymbol>\n",
+    .mpfrName = "",
+    .handledByImplementconst = 0,
+    .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
+    .isDifferentiableEverywhere = 0,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = NONDECREASING,
+    .faithEvaluationOptimizedSupported = 0,
+    .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
+    .getRecursePrec = getRecursePrec_default,
+    .baseAutodiff = tripledouble_diff,
+    .interval_eval = sollya_mpfi_round_to_tripledouble,
+    .point_eval = sollya_mpfr_round_to_tripledouble,
+    .try_exact_rational_eval = try_exact_rational_eval_tripledouble,
+    .diff_expr = tripledouble_diff_expr,
+    .simplify = simplify_tripledouble,
+    .evalsign = tripledouble_evalsign
+  } };
+
+static const baseFunction basefun_doubleextended[1] = { {
+    .baseFunctionCode = DOUBLEEXTENDED,
+    .functionName = "doubleextended",
+    .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">doubleextended</csymbol>\n",
+    .mpfrName = "",
+    .handledByImplementconst = 0,
+    .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
+    .isDifferentiableEverywhere = 0,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = NONDECREASING,
+    .faithEvaluationOptimizedSupported = 0,
+    .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
+    .getRecursePrec = getRecursePrec_default,
+    .baseAutodiff = doubleextended_diff,
+    .interval_eval = sollya_mpfi_round_to_doubleextended,
+    .point_eval = sollya_mpfr_round_to_doubleextended,
+    .try_exact_rational_eval = try_exact_rational_eval_doubleextended,
+    .diff_expr = doubleextended_diff_expr,
+    .simplify = simplify_doubleextended,
+    .evalsign = doubleextended_evalsign
+  } };
+
+static const baseFunction basefun_ceil[1] = { {
+    .baseFunctionCode = CEIL,
+    .functionName = "ceil",
+    .xmlString = "<ceiling/>\n",
+    .mpfrName = "",
+    .handledByImplementconst = 0,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 0,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = NONDECREASING,
+    .faithEvaluationOptimizedSupported = 0,
+    .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
+    .getRecursePrec = getRecursePrec_default,
+    .baseAutodiff = ceil_diff,
+    .interval_eval = sollya_mpfi_ceil,
+    .point_eval = ceil_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_ceil,
+    .diff_expr = ceil_diff_expr,
+    .simplify = simplify_ceil,
+    .evalsign = ceil_evalsign
+  } };
+
+static const baseFunction basefun_floor[1] = { {
+    .baseFunctionCode = FLOOR,
+    .functionName = "floor",
+    .xmlString = "<floor/>\n",
+    .mpfrName = "",
+    .handledByImplementconst = 0,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 0,
+    .doesNotVanish = 0,
+    .monotonicity = NONDECREASING,
+    .faithEvaluationOptimizedSupported = 0,
+    .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
+    .getRecursePrec = getRecursePrec_default,
+    .baseAutodiff = floor_diff,
+    .onlyZeroIsZero = 0,
+    .interval_eval = sollya_mpfi_floor,
+    .point_eval = floor_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_floor,
+    .diff_expr = floor_diff_expr,
+    .simplify = simplify_floor,
+    .evalsign = floor_evalsign
+  } };
+
+static const baseFunction basefun_nearestint[1] = { {
+    .baseFunctionCode = NEARESTINT,
+    .functionName = "nearestint",
+    .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">nearestint</csymbol>\n",
+    .mpfrName = "",
+    .handledByImplementconst = 0,
+    .isDefinedEverywhere = 1,
+    .isDifferentiableEverywhere = 0,
+    .onlyZeroIsZero = 0,
+    .doesNotVanish = 0,
+    .monotonicity = NONDECREASING,
+    .faithEvaluationOptimizedSupported = 0,
+    .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
+    .getRecursePrec = getRecursePrec_default,
+    .baseAutodiff = nearestint_diff,
+    .interval_eval = sollya_mpfi_nearestint,
+    .point_eval = nearestint_point_eval,
+    .try_exact_rational_eval = try_exact_rational_eval_nearestint,
+    .diff_expr = nearestint_diff_expr,
+    .simplify = simplify_nearestint,
+    .evalsign = nearestint_evalsign
+  } };
+
 
 
 /******************************************************************************/
@@ -81,7 +1044,7 @@
 /*                                                                            */
 /******************************************************************************/
 
-void sqrt_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void sqrt_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   mpfr_t oneHalf;
   mpfr_init2(oneHalf, 12);
   mpfr_set_d(oneHalf, 0.5, GMP_RNDN);
@@ -90,7 +1053,7 @@ void sqrt_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   return;
 }
 
-void exp_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void exp_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i;
   sollya_mpfi_t temp;
   mp_prec_t prec;
@@ -110,14 +1073,14 @@ void exp_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   return;
 }
 
-void expm1_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void expm1_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   exp_diff(res, x, n, silent);
   sollya_mpfi_sub_ui(res[0], res[0], 1);
   return;
 }
 
 
-void log_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void log_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   mpfr_t minusOne;
   mp_prec_t prec;
   int i;
@@ -136,7 +1099,7 @@ void log_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   return;
 }
 
-void log1p_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void log1p_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   mpfr_t minusOne;
   sollya_mpfi_t u;
   int i;
@@ -162,7 +1125,7 @@ void log1p_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 }
 
 /* log2(x) = log(x) * (1/log(2)) */
-void log2_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void log2_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i;
   sollya_mpfi_t log2;
   mp_prec_t prec;
@@ -179,7 +1142,7 @@ void log2_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 }
 
 /* idem */
-void log10_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void log10_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i;
   sollya_mpfi_t log10;
   mp_prec_t prec;
@@ -195,7 +1158,7 @@ void log10_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   return;
 }
 
-void sin_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void sin_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i;
 
   UNUSED_PARAM(silent);
@@ -213,7 +1176,7 @@ void sin_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   return;
 }
 
-void cos_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void cos_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i;
 
   UNUSED_PARAM(silent);
@@ -231,7 +1194,7 @@ void cos_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   return;
 }
 
-void sinh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void sinh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i;
 
   UNUSED_PARAM(silent);
@@ -247,7 +1210,7 @@ void sinh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   return;
 }
 
-void cosh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void cosh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i;
 
   UNUSED_PARAM(silent);
@@ -270,7 +1233,7 @@ void cosh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
     -> p_n of degree n+1
 */
 
-void tan_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void tan_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i,index;
   sollya_mpfi_t *coeffs_array;
   sollya_mpfi_t u;
@@ -327,7 +1290,7 @@ void tan_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
     -> p_n of degree n+1
 */
 
-void tanh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void tanh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i,index;
   sollya_mpfi_t *coeffs_array;
   sollya_mpfi_t u;
@@ -378,17 +1341,17 @@ void tanh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 }
 
 /*
-   Some thoughts:
-   For all holonomic functions, but especially for those below, it would certainly be more interesting to use the recurrence relation that exists between the successive values of the derivative at point x, instead of using a recurrence on the polynomials giving the closed form of the n-th derivative.
+  Some thoughts:
+  For all holonomic functions, but especially for those below, it would certainly be more interesting to use the recurrence relation that exists between the successive values of the derivative at point x, instead of using a recurrence on the polynomials giving the closed form of the n-th derivative.
 
-   The fact is that the recurrence on the polynomials is more general, as it gives an expression for the derivative *at any point*, but since we are only interested at evaluating the successive derivatives at one single point, it is probably not a good idea as each polynomial requires O(n) operations to be constructed and evaluated, hence a total O(degree^2) operations. This should be compared with O(degree) operations with the recurrence on the coefficients, but it might be that it is not suitable for interval computations, as it may involve recurrence with two or more terms.
+  The fact is that the recurrence on the polynomials is more general, as it gives an expression for the derivative *at any point*, but since we are only interested at evaluating the successive derivatives at one single point, it is probably not a good idea as each polynomial requires O(n) operations to be constructed and evaluated, hence a total O(degree^2) operations. This should be compared with O(degree) operations with the recurrence on the coefficients, but it might be that it is not suitable for interval computations, as it may involve recurrence with two or more terms.
 
-   Moreover, the code could be automatically generated (this of few interest here, but could turn very interesting if it were to be recoded inside COQ for instance) for any holonomic function. Here is something I began to write on this topic, on the example of asin:
-   deq := holexprtodiffeq(arcsin(x+x0),y(x));
-   rec := diffeqtorec(deq,y(x),a(n));
-   recc := op(1, rec); cond := [seq(op(i, rec), i=2..nops(rec))];
-   recc := collect(recc,a(n)); # a(n) is asin^(n)(x0)/n! and recc is the recurrence it satisfies
-   recc := add(factor(op(i,recc)),i=1..nops(recc));
+  Moreover, the code could be automatically generated (this of few interest here, but could turn very interesting if it were to be recoded inside COQ for instance) for any holonomic function. Here is something I began to write on this topic, on the example of asin:
+  deq := holexprtodiffeq(arcsin(x+x0),y(x));
+  rec := diffeqtorec(deq,y(x),a(n));
+  recc := op(1, rec); cond := [seq(op(i, rec), i=2..nops(rec))];
+  recc := collect(recc,a(n)); # a(n) is asin^(n)(x0)/n! and recc is the recurrence it satisfies
+  recc := add(factor(op(i,recc)),i=1..nops(recc));
 */
 
 
@@ -400,7 +1363,7 @@ void tanh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 
    --> degree of p_n is (n-1)
 */
-void atan_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void atan_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i,index;
   sollya_mpfi_t *coeffs_array, *coeffs_array_diff;
   sollya_mpfi_t u, temp;
@@ -483,7 +1446,7 @@ void atan_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 
    --> degree of p_n is (n-1)
 */
-void atanh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void atanh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i,index;
   sollya_mpfi_t *coeffs_array, *coeffs_array_diff;
   sollya_mpfi_t u, temp;
@@ -568,7 +1531,7 @@ void atanh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 
    --> degree of p_n is (n-1)
 */
-void asin_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void asin_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i,index;
   sollya_mpfi_t *coeffs_array, *coeffs_array_diff;
   sollya_mpfi_t u, temp;
@@ -647,7 +1610,7 @@ void asin_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 
 
 /* acos_diff : except for the res[0], all the terms are equal to -asin^(n)(x)/n! */
-void acos_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void acos_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i;
 
   asin_diff(res,x,n,silent);
@@ -667,7 +1630,7 @@ void acos_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 
    --> degree of p_n is (n-1)
 */
-void asinh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void asinh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i,index;
   sollya_mpfi_t *coeffs_array, *coeffs_array_diff;
   sollya_mpfi_t u, temp;
@@ -751,7 +1714,7 @@ void asinh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 
    --> degree of p_n is (n-1)
 */
-void acosh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void acosh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i,index;
   sollya_mpfi_t *coeffs_array, *coeffs_array_diff;
   sollya_mpfi_t u, temp;
@@ -832,7 +1795,7 @@ void acosh_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
 /* with p_1(x) = 2/sqrt(pi)                    */
 /* and p_(n+1)(x) = (p_n'(x) - 2xp_n(x))/(n+1) */
 /*  -> degree of p_n is n-1                    */
-void erf_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void erf_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i,index;
   sollya_mpfi_t *coeffs_array, *coeffs_array_diff;
   sollya_mpfi_t u, temp;
@@ -905,7 +1868,7 @@ void erf_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   return;
 }
 
-void erfc_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void erfc_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i;
 
   erf_diff(res, x, n, silent);
@@ -917,7 +1880,7 @@ void erfc_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   return;
 }
 
-void abs_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
+static void abs_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   int i;
   mpfr_t temp2;
   mp_prec_t prec;
@@ -946,7 +1909,7 @@ void abs_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent) {
   return;
 }
 
-void single_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
+static void single_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   int i;
   mpfr_t temp;
   mp_prec_t prec;
@@ -966,7 +1929,7 @@ void single_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   mpfr_clear(temp);
 }
 
-void quad_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
+static void quad_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   int i;
   mpfr_t temp;
   mp_prec_t prec;
@@ -986,7 +1949,7 @@ void quad_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   mpfr_clear(temp);
 }
 
-void halfprecision_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
+static void halfprecision_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   int i;
   mpfr_t temp;
   mp_prec_t prec;
@@ -1006,7 +1969,7 @@ void halfprecision_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent)
   mpfr_clear(temp);
 }
 
-void double_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
+static void double_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   int i;
   mpfr_t temp;
   mp_prec_t prec;
@@ -1026,7 +1989,7 @@ void double_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   mpfr_clear(temp);
 }
 
-void doubledouble_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
+static void doubledouble_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   int i;
   mpfr_t temp;
   mp_prec_t prec;
@@ -1046,7 +2009,7 @@ void doubledouble_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   mpfr_clear(temp);
 }
 
-void tripledouble_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
+static void tripledouble_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   int i;
   mpfr_t temp;
   mp_prec_t prec;
@@ -1066,7 +2029,7 @@ void tripledouble_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   mpfr_clear(temp);
 }
 
-void doubleextended_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
+static void doubleextended_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   int i;
   mpfr_t temp;
   mp_prec_t prec;
@@ -1086,7 +2049,7 @@ void doubleextended_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent
   mpfr_clear(temp);
 }
 
-void ceil_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
+static void ceil_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   int i;
   mpfr_t temp;
   mp_prec_t prec;
@@ -1106,7 +2069,7 @@ void ceil_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   mpfr_clear(temp);
 }
 
-void floor_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
+static void floor_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   int i;
   mpfr_t temp;
   mp_prec_t prec;
@@ -1126,7 +2089,7 @@ void floor_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   mpfr_clear(temp);
 }
 
-void nearestint_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
+static void nearestint_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
   int i;
   mpfr_t temp;
   mp_prec_t prec;
@@ -1157,7 +2120,7 @@ void nearestint_diff(sollya_mpfi_t *res, sollya_mpfi_t x, int n, int *silent){
 /*                                                                            */
 /******************************************************************************/
 
-node *sqrt_diff_expr(node *g) {
+static basefun_node_ptr_t sqrt_diff_expr(basefun_node_ptr_t g) {
   return makeDiv( differentiateUnsimplified(g),
                   makeMul(makeConstantDouble(2.0),
                           makeSqrt(copyTree(g))
@@ -1165,44 +2128,44 @@ node *sqrt_diff_expr(node *g) {
                   );
 }
 
-node *exp_diff_expr(node *g) {
+static basefun_node_ptr_t exp_diff_expr(basefun_node_ptr_t g) {
   return makeMul( makeExp(copyTree(g)),
                   differentiateUnsimplified(g)
                   );
 }
 
-node *log_diff_expr(node *g) {
+static basefun_node_ptr_t log_diff_expr(basefun_node_ptr_t g) {
   return makeDiv( differentiateUnsimplified(g),
                   copyTree(g)
                   );
 }
 
-node *log2_diff_expr(node *g) {
+static basefun_node_ptr_t log2_diff_expr(basefun_node_ptr_t g) {
   return makeDiv( differentiateUnsimplified(g),
                   makeMul(copyTree(g), makeLog(makeConstantDouble(2.0)))
                   );
 }
 
-node *log10_diff_expr(node *g) {
+static basefun_node_ptr_t log10_diff_expr(basefun_node_ptr_t g) {
   return makeDiv( differentiateUnsimplified(g),
                   makeMul(copyTree(g), makeLog(makeConstantDouble(10.0)))
                   );
 }
 
-node *sin_diff_expr(node *g) {
+static basefun_node_ptr_t sin_diff_expr(basefun_node_ptr_t g) {
   return makeMul( makeCos(copyTree(g)),
                   differentiateUnsimplified(g)
                   );
 }
 
-node *cos_diff_expr(node *g) {
+static basefun_node_ptr_t cos_diff_expr(basefun_node_ptr_t g) {
   return makeNeg( makeMul( makeSin(copyTree(g)),
                            differentiateUnsimplified(g)
                            )
                   );
 }
 
-node *tan_diff_expr(node *g) {
+static basefun_node_ptr_t tan_diff_expr(basefun_node_ptr_t g) {
   return makeMul( makeAdd(makeConstantDouble(1.0),
                           makePow(makeTan(copyTree(g)), makeConstantDouble(2.0))
                           ),
@@ -1210,7 +2173,7 @@ node *tan_diff_expr(node *g) {
                   );
 }
 
-node *asin_diff_expr(node *g) {
+static basefun_node_ptr_t asin_diff_expr(basefun_node_ptr_t g) {
   return makeDiv( differentiateUnsimplified(g),
                   makeSqrt(makeSub(makeConstantDouble(1.0),
                                    makePow(copyTree(g), makeConstantDouble(2.0))
@@ -1219,7 +2182,7 @@ node *asin_diff_expr(node *g) {
                   );
 }
 
-node *acos_diff_expr(node *g) {
+static basefun_node_ptr_t acos_diff_expr(basefun_node_ptr_t g) {
   return makeNeg( makeDiv( differentiateUnsimplified(g),
                            makeSqrt(makeSub(makeConstantDouble(1.0),
                                             makePow(copyTree(g), makeConstantDouble(2.0))
@@ -1229,7 +2192,7 @@ node *acos_diff_expr(node *g) {
                   );
 }
 
-node *atan_diff_expr(node *g) {
+static basefun_node_ptr_t atan_diff_expr(basefun_node_ptr_t g) {
   return makeDiv( differentiateUnsimplified(g),
                   makeAdd(makeConstantDouble(1.0),
                           makePow(copyTree(g), makeConstantDouble(2.0))
@@ -1237,19 +2200,19 @@ node *atan_diff_expr(node *g) {
                   );
 }
 
-node *sinh_diff_expr(node *g) {
+static basefun_node_ptr_t sinh_diff_expr(basefun_node_ptr_t g) {
   return makeMul( makeCosh(copyTree(g)),
                   differentiateUnsimplified(g)
                   );
 }
 
-node *cosh_diff_expr(node *g) {
+static basefun_node_ptr_t cosh_diff_expr(basefun_node_ptr_t g) {
   return makeMul( makeSinh(copyTree(g)),
                   differentiateUnsimplified(g)
                   );
 }
 
-node *tanh_diff_expr(node *g) {
+static basefun_node_ptr_t tanh_diff_expr(basefun_node_ptr_t g) {
   return makeMul( makeSub(makeConstantDouble(1.0),
                           makePow(makeTanh(copyTree(g)), makeConstantDouble(2.0))
                           ),
@@ -1257,7 +2220,7 @@ node *tanh_diff_expr(node *g) {
                   );
 }
 
-node *asinh_diff_expr(node *g) {
+static basefun_node_ptr_t asinh_diff_expr(basefun_node_ptr_t g) {
   return makeDiv(differentiateUnsimplified(g),
                  makeSqrt(makeAdd(makeConstantDouble(1.0),
                                   makePow(copyTree(g), makeConstantDouble(2.0))
@@ -1266,7 +2229,7 @@ node *asinh_diff_expr(node *g) {
                  );
 }
 
-node *acosh_diff_expr(node *g) {
+static basefun_node_ptr_t acosh_diff_expr(basefun_node_ptr_t g) {
   return makeDiv(differentiateUnsimplified(g),
                  makeSqrt(makeSub(makePow(copyTree(g), makeConstantDouble(2.0)),
                                   makeConstantDouble(1.0)
@@ -1275,7 +2238,7 @@ node *acosh_diff_expr(node *g) {
                  );
 }
 
-node *atanh_diff_expr(node *g) {
+static basefun_node_ptr_t atanh_diff_expr(basefun_node_ptr_t g) {
   return makeDiv(differentiateUnsimplified(g),
                  makeSub(makeConstantDouble(1.0),
                          makePow(copyTree(g), makeConstantDouble(2.0))
@@ -1283,7 +2246,7 @@ node *atanh_diff_expr(node *g) {
                  );
 }
 
-node *erf_diff_expr(node *g) {
+static basefun_node_ptr_t erf_diff_expr(basefun_node_ptr_t g) {
   return makeMul( makeDiv(makeConstantDouble(2.0), makeSqrt(makePi())),
                   makeMul(makeExp(makeNeg(makePow(copyTree(g), makeConstantDouble(2.0)))),
                           differentiateUnsimplified(g)
@@ -1291,7 +2254,7 @@ node *erf_diff_expr(node *g) {
                   );
 }
 
-node *erfc_diff_expr(node *g) {
+static basefun_node_ptr_t erfc_diff_expr(basefun_node_ptr_t g) {
   return makeNeg(makeMul( makeDiv(makeConstantDouble(2.0), makeSqrt(makePi())),
                           makeMul(makeExp(makeNeg(makePow(copyTree(g), makeConstantDouble(2.0)))),
                                   differentiateUnsimplified(g)
@@ -1300,7 +2263,7 @@ node *erfc_diff_expr(node *g) {
                  );
 }
 
-node *log1p_diff_expr(node *g) {
+static basefun_node_ptr_t log1p_diff_expr(basefun_node_ptr_t g) {
   return makeDiv(differentiateUnsimplified(g),
                  makeAdd(makeConstantDouble(1.0),
                          copyTree(g)
@@ -1308,13 +2271,13 @@ node *log1p_diff_expr(node *g) {
                  );
 }
 
-node *expm1_diff_expr(node *g) {
+static basefun_node_ptr_t expm1_diff_expr(basefun_node_ptr_t g) {
   return makeMul( makeExp(copyTree(g)),
                   differentiateUnsimplified(g)
                   );
 }
 
-node *abs_diff_expr(node *g) {
+static basefun_node_ptr_t abs_diff_expr(basefun_node_ptr_t g) {
   return makeMul( makeDiv( copyTree(g),
                            makeAbs(copyTree(g))
                            ),
@@ -1322,69 +2285,69 @@ node *abs_diff_expr(node *g) {
                   );
 }
 
-node *double_diff_expr(node *g) {
+static basefun_node_ptr_t double_diff_expr(basefun_node_ptr_t g) {
   UNUSED_PARAM(g);
   printMessage(1,SOLLYA_MSG_DOUBLE_NOT_DIFFERENTIABLE,
                "Warning: the double rounding operator is not differentiable.\nReplacing it by a constant function when differentiating.\n");
   return makeConstantDouble(0.0);
 }
 
-node *single_diff_expr(node *g) {
+static basefun_node_ptr_t single_diff_expr(basefun_node_ptr_t g) {
   UNUSED_PARAM(g);
   printMessage(1,SOLLYA_MSG_SINGLE_NOT_DIFFERENTIABLE,
                "Warning: the single rounding operator is not differentiable.\nReplacing it by a constant function when differentiating.\n");
   return makeConstantDouble(0.0);
 }
 
-node *quad_diff_expr(node *g) {
+static basefun_node_ptr_t quad_diff_expr(basefun_node_ptr_t g) {
   UNUSED_PARAM(g);
   printMessage(1,SOLLYA_MSG_QUAD_NOT_DIFFERENTIABLE,
                "Warning: the quad rounding operator is not differentiable.\nReplacing it by a constant function when differentiating.\n");
   return makeConstantDouble(0.0);
 }
 
-node *halfprecision_diff_expr(node *g) {
+static basefun_node_ptr_t halfprecision_diff_expr(basefun_node_ptr_t g) {
   UNUSED_PARAM(g);
   printMessage(1,SOLLYA_MSG_HALF_NOT_DIFFERENTIABLE,
                "Warning: the half-precision rounding operator is not differentiable.\nReplacing it by a constant function when differentiating.\n");
   return makeConstantDouble(0.0);
 }
 
-node *doubledouble_diff_expr(node *g) {
+static basefun_node_ptr_t doubledouble_diff_expr(basefun_node_ptr_t g) {
   UNUSED_PARAM(g);
   printMessage(1,SOLLYA_MSG_DOUBLE_DOUBLE_NOT_DIFFERENTIABLE,
                "Warning: the double-double rounding operator is not differentiable.\nReplacing it by a constant function when differentiating.\n");
   return makeConstantDouble(0.0);
 }
 
-node *tripledouble_diff_expr(node *g) {
+static basefun_node_ptr_t tripledouble_diff_expr(basefun_node_ptr_t g) {
   UNUSED_PARAM(g);
   printMessage(1,SOLLYA_MSG_TRIPLE_DOUBLE_NOT_DIFFERENTIABLE,
                "Warning: the triple-double rounding operator is not differentiable.\nReplacing it by a constant function when differentiating.\n");
   return makeConstantDouble(0.0);
 }
 
-node *doubleextended_diff_expr(node *g) {
+static basefun_node_ptr_t doubleextended_diff_expr(basefun_node_ptr_t g) {
   UNUSED_PARAM(g);
   printMessage(1,SOLLYA_MSG_DOUBLEEXTENDED_NOT_DIFFERENTIABLE,
                "Warning: the double-extended rounding operator is not differentiable.\nReplacing it by a constant function when differentiating.\n");
   return makeConstantDouble(0.0);
 }
 
-node *ceil_diff_expr(node *g) {
+static basefun_node_ptr_t ceil_diff_expr(basefun_node_ptr_t g) {
   UNUSED_PARAM(g);	printMessage(1,SOLLYA_MSG_CEIL_NOT_DIFFERENTIABLE,
                                      "Warning: the ceil operator is not differentiable.\nReplacing it by a constant function when differentiating.\n");
   return makeConstantDouble(0.0);
 }
 
-node *floor_diff_expr(node *g) {
+static basefun_node_ptr_t floor_diff_expr(basefun_node_ptr_t g) {
   UNUSED_PARAM(g);
   printMessage(1,SOLLYA_MSG_FLOOR_NOT_DIFFERENTIABLE,
                "Warning: the floor operator is not differentiable.\nReplacing it by a constant function when differentiating.\n");
   return makeConstantDouble(0.0);
 }
 
-node *nearestint_diff_expr(node *g) {
+static basefun_node_ptr_t nearestint_diff_expr(basefun_node_ptr_t g) {
   UNUSED_PARAM(g);
   printMessage(1,SOLLYA_MSG_NEARESTINT_NOT_DIFFERENTIABLE,
                "Warning: the nearestint operator is not differentiable.\nReplacing it by a constant function when differentiating.\n");
@@ -1403,8 +2366,8 @@ node *nearestint_diff_expr(node *g) {
 /******************************************************************************/
 
 /* Generic algorithm for simplifying an expression of the form f(g) where g is already simplified */
-node *simplify_generic(baseFunction const *f, node *g) {
-  node *simplified;
+static basefun_node_ptr_t simplify_generic(baseFunction const *f, basefun_node_ptr_t g) {
+  basefun_node_ptr_t simplified;
   mpfr_t *value;
 
   simplified = allocateNode();
@@ -1433,8 +2396,8 @@ node *simplify_generic(baseFunction const *f, node *g) {
 }
 
 /* Algorithm for simplifying an expression of the form f(g) where f is nearestint|floor|ceil and g is already simplified */
-node *simplify_integer_rounding_functions(baseFunction const *f, node *g) {
-  node *simplified;
+static basefun_node_ptr_t simplify_integer_rounding_functions(baseFunction const *f, basefun_node_ptr_t g) {
+  basefun_node_ptr_t simplified;
   mpfr_t *value = NULL;
   mpfi_t xI, yI, zI;
   rangetype xrange, yrange;
@@ -1497,25 +2460,25 @@ node *simplify_integer_rounding_functions(baseFunction const *f, node *g) {
   return simplified;
 }
 
-node *simplify_exp(node *g) { return simplify_generic(basefun_exp, g); }
-node *simplify_log2(node *g) { return simplify_generic(basefun_log2, g); }
-node *simplify_log10(node *g) { return simplify_generic(basefun_log10, g); }
-node *simplify_sin(node *g) { return simplify_generic(basefun_sin, g); }
-node *simplify_cos(node *g) { return simplify_generic(basefun_cos, g); }
-node *simplify_tan(node *g) { return simplify_generic(basefun_tan, g); }
-node *simplify_sinh(node *g) { return simplify_generic(basefun_sinh, g); }
-node *simplify_cosh(node *g) { return simplify_generic(basefun_cosh, g); }
-node *simplify_tanh(node *g) { return simplify_generic(basefun_tanh, g); }
-node *simplify_asinh(node *g) { return simplify_generic(basefun_asinh, g); }
-node *simplify_acosh(node *g) { return simplify_generic(basefun_acosh, g); }
-node *simplify_atanh(node *g) { return simplify_generic(basefun_atanh, g); }
-node *simplify_erf(node *g) { return simplify_generic(basefun_erf, g); }
-node *simplify_erfc(node *g) { return simplify_generic(basefun_erfc, g); }
-node *simplify_log1p(node *g) { return simplify_generic(basefun_log1p, g); }
-node *simplify_expm1(node *g) { return simplify_generic(basefun_expm1, g); }
+static basefun_node_ptr_t simplify_exp(basefun_node_ptr_t g) { return simplify_generic(basefun_exp, g); }
+static basefun_node_ptr_t simplify_log2(basefun_node_ptr_t g) { return simplify_generic(basefun_log2, g); }
+static basefun_node_ptr_t simplify_log10(basefun_node_ptr_t g) { return simplify_generic(basefun_log10, g); }
+static basefun_node_ptr_t simplify_sin(basefun_node_ptr_t g) { return simplify_generic(basefun_sin, g); }
+static basefun_node_ptr_t simplify_cos(basefun_node_ptr_t g) { return simplify_generic(basefun_cos, g); }
+static basefun_node_ptr_t simplify_tan(basefun_node_ptr_t g) { return simplify_generic(basefun_tan, g); }
+static basefun_node_ptr_t simplify_sinh(basefun_node_ptr_t g) { return simplify_generic(basefun_sinh, g); }
+static basefun_node_ptr_t simplify_cosh(basefun_node_ptr_t g) { return simplify_generic(basefun_cosh, g); }
+static basefun_node_ptr_t simplify_tanh(basefun_node_ptr_t g) { return simplify_generic(basefun_tanh, g); }
+static basefun_node_ptr_t simplify_asinh(basefun_node_ptr_t g) { return simplify_generic(basefun_asinh, g); }
+static basefun_node_ptr_t simplify_acosh(basefun_node_ptr_t g) { return simplify_generic(basefun_acosh, g); }
+static basefun_node_ptr_t simplify_atanh(basefun_node_ptr_t g) { return simplify_generic(basefun_atanh, g); }
+static basefun_node_ptr_t simplify_erf(basefun_node_ptr_t g) { return simplify_generic(basefun_erf, g); }
+static basefun_node_ptr_t simplify_erfc(basefun_node_ptr_t g) { return simplify_generic(basefun_erfc, g); }
+static basefun_node_ptr_t simplify_log1p(basefun_node_ptr_t g) { return simplify_generic(basefun_log1p, g); }
+static basefun_node_ptr_t simplify_expm1(basefun_node_ptr_t g) { return simplify_generic(basefun_expm1, g); }
 
-node *simplify_sqrt(node *g) {
-  node *simplified;
+static basefun_node_ptr_t simplify_sqrt(basefun_node_ptr_t g) {
+  basefun_node_ptr_t simplified;
   mpfr_t *value;
   mp_prec_t prec, p;
 
@@ -1559,8 +2522,8 @@ node *simplify_sqrt(node *g) {
 }
 
 
-node *simplify_log(node *g) {
-  node *simplified;
+static basefun_node_ptr_t simplify_log(basefun_node_ptr_t g) {
+  basefun_node_ptr_t simplified;
   mpfr_t *value;
 
   simplified = allocateNode();
@@ -1617,8 +2580,8 @@ node *simplify_log(node *g) {
 
 
 
-node *simplify_asin(node *g) {
-  node *simplified;
+static basefun_node_ptr_t simplify_asin(basefun_node_ptr_t g) {
+  basefun_node_ptr_t simplified;
   mpfr_t *value;
   mpfr_t temp;
 
@@ -1675,8 +2638,8 @@ node *simplify_asin(node *g) {
 }
 
 
-node *simplify_acos(node *g) {
-  node *simplified;
+static basefun_node_ptr_t simplify_acos(basefun_node_ptr_t g) {
+  basefun_node_ptr_t simplified;
   mpfr_t *value;
   mpfr_t temp;
 
@@ -1713,8 +2676,8 @@ node *simplify_acos(node *g) {
 }
 
 
-node *simplify_atan(node *g) {
-  node *simplified;
+static basefun_node_ptr_t simplify_atan(basefun_node_ptr_t g) {
+  basefun_node_ptr_t simplified;
   mpfr_t *value;
   mpfr_t temp;
 
@@ -1772,8 +2735,8 @@ node *simplify_atan(node *g) {
 
 
 
-node *simplify_abs(node *g) {
-  node *simplified;
+static basefun_node_ptr_t simplify_abs(basefun_node_ptr_t g) {
+  basefun_node_ptr_t simplified;
   mpfr_t *value;
   int s = 17;
 
@@ -1819,8 +2782,8 @@ node *simplify_abs(node *g) {
 }
 
 
-node *simplify_rounding_function(baseFunction const *rounding_func, node *g, mp_prec_t min_precx, mp_prec_t precy) {
-  node *simplified;
+static basefun_node_ptr_t simplify_rounding_function(baseFunction const *rounding_func, basefun_node_ptr_t g, mp_prec_t min_precx, mp_prec_t precy) {
+  basefun_node_ptr_t simplified;
   mpfr_t *value = NULL;
   int ok = 0; /* Boolean: stores whether we manage to exactly evaluate the value of f(g) in variable *value */
   mpfi_t xI, yI, zI;
@@ -1839,9 +2802,9 @@ node *simplify_rounding_function(baseFunction const *rounding_func, node *g, mp_
       mpfi_init2(yI, precy);
       mpfi_init2(zI, precx);
       mpfi_set_ui(xI, 1);
-    /* HACK ALERT: For performance reasons, we will access the internals of an mpfi_t !!! */
-    /* Also, since mpfr_t is an array of 1 __mpfr_struct, the address of a __mpf
-       be both interpreted as a mpfr_t or a (mpfr_t *) */
+      /* HACK ALERT: For performance reasons, we will access the internals of an mpfi_t !!! */
+      /* Also, since mpfr_t is an array of 1 __mpfr_struct, the address of a __mpf
+	 be both interpreted as a mpfr_t or a (mpfr_t *) */
       xrange.a = (mpfr_t *)(&(xI->left)); xrange.b = (mpfr_t *)(&(xI->right));
       yrange.a = (mpfr_t *)(&(yI->left)); yrange.b = (mpfr_t *)(&(yI->right));
       evaluateRangeFunction(yrange, g, xrange, precy);
@@ -1880,16 +2843,16 @@ node *simplify_rounding_function(baseFunction const *rounding_func, node *g, mp_
   return simplified;
 }
 
-node *simplify_double(node *g) { return simplify_rounding_function(basefun_double, g, 64, 96); }
-node *simplify_single(node *g) { return simplify_rounding_function(basefun_single, g, 64, 96); }
-node *simplify_quad(node *g) { return simplify_rounding_function(basefun_quad, g, 128, 160); }
-node *simplify_halfprecision(node *g) { return simplify_rounding_function(basefun_halfprecision, g, 64, 32); }
-node *simplify_doubledouble(node *g) { return simplify_rounding_function(basefun_doubledouble, g, 129, 161); }
-node *simplify_tripledouble(node *g) { return simplify_rounding_function(basefun_tripledouble, g, 200, 224); }
-node *simplify_doubleextended(node *g) { return simplify_rounding_function(basefun_doubleextended, g, 128, 96); }
-node *simplify_floor(node *g) { return simplify_integer_rounding_functions(basefun_floor, g); }
-node *simplify_ceil(node *g) { return simplify_integer_rounding_functions(basefun_ceil, g); }
-node *simplify_nearestint(node *g) { return simplify_integer_rounding_functions(basefun_nearestint, g); }
+static basefun_node_ptr_t simplify_double(basefun_node_ptr_t g) { return simplify_rounding_function(basefun_double, g, 64, 96); }
+static basefun_node_ptr_t simplify_single(basefun_node_ptr_t g) { return simplify_rounding_function(basefun_single, g, 64, 96); }
+static basefun_node_ptr_t simplify_quad(basefun_node_ptr_t g) { return simplify_rounding_function(basefun_quad, g, 128, 160); }
+static basefun_node_ptr_t simplify_halfprecision(basefun_node_ptr_t g) { return simplify_rounding_function(basefun_halfprecision, g, 64, 32); }
+static basefun_node_ptr_t simplify_doubledouble(basefun_node_ptr_t g) { return simplify_rounding_function(basefun_doubledouble, g, 129, 161); }
+static basefun_node_ptr_t simplify_tripledouble(basefun_node_ptr_t g) { return simplify_rounding_function(basefun_tripledouble, g, 200, 224); }
+static basefun_node_ptr_t simplify_doubleextended(basefun_node_ptr_t g) { return simplify_rounding_function(basefun_doubleextended, g, 128, 96); }
+static basefun_node_ptr_t simplify_floor(basefun_node_ptr_t g) { return simplify_integer_rounding_functions(basefun_floor, g); }
+static basefun_node_ptr_t simplify_ceil(basefun_node_ptr_t g) { return simplify_integer_rounding_functions(basefun_ceil, g); }
+static basefun_node_ptr_t simplify_nearestint(basefun_node_ptr_t g) { return simplify_integer_rounding_functions(basefun_nearestint, g); }
 
 
 
@@ -1900,12 +2863,12 @@ node *simplify_nearestint(node *g) { return simplify_integer_rounding_functions(
 /*                                                                            */
 /******************************************************************************/
 
-int evaluateSignTrigoUnsafe(int *s, node *child, int baseFunctionCode) {
+static int evaluateSignTrigoUnsafe(int *s, basefun_node_ptr_t child, int baseFunctionCode) {
   mpfr_t value, value2;
   mpfr_t piHalf;
   mpfr_t dummyX;
   int okay, res;
-  node *tempNode;
+  basefun_node_ptr_t tempNode;
   int signA;
 
   okay = 0;
@@ -1974,7 +2937,7 @@ int evaluateSignTrigoUnsafe(int *s, node *child, int baseFunctionCode) {
   return okay;
 }
 
-int sqrt_evalsign(int *sign, node *c) {
+static int sqrt_evalsign(int *sign, basefun_node_ptr_t c) {
   int okayA, signA;
   okayA = evaluateSign(&signA, c);
   if (okayA && (signA >= 0)) {
@@ -1984,9 +2947,9 @@ int sqrt_evalsign(int *sign, node *c) {
   return 0;
 }
 
-int log_evalsign(int *sign, node *c) {
+static int log_evalsign(int *sign, basefun_node_ptr_t c) {
   int okayA, signA, okayB, signB;
-  node * tempNode;
+  basefun_node_ptr_t  tempNode;
   tempNode = makeConstantDouble(1.0);
   okayA = compareConstant(&signA, c, tempNode, NULL, 0);
   free_memory(tempNode);
@@ -1998,10 +2961,10 @@ int log_evalsign(int *sign, node *c) {
   return 0;
 }
 
-int log2_evalsign(int *sign, node *c) { return log_evalsign(sign, c); }
-int log10_evalsign(int *sign, node *c) { return log_evalsign(sign, c); }
+static int log2_evalsign(int *sign, basefun_node_ptr_t c) { return log_evalsign(sign, c); }
+static int log10_evalsign(int *sign, basefun_node_ptr_t c) { return log_evalsign(sign, c); }
 
-int sin_evalsign(int *sign, node *c) {
+static int sin_evalsign(int *sign, basefun_node_ptr_t c) {
   int okayA, signA;
   okayA = evaluateSign(&signA, c);
   if (okayA && (signA == 0)) {
@@ -2012,7 +2975,7 @@ int sin_evalsign(int *sign, node *c) {
   return evaluateSignTrigoUnsafe(sign, c, SIN);
 }
 
-int cos_evalsign(int *sign, node *c) {
+static int cos_evalsign(int *sign, basefun_node_ptr_t c) {
   int okayA, signA;
   okayA = evaluateSign(&signA, c);
   if (okayA && (signA == 0)) {
@@ -2023,7 +2986,7 @@ int cos_evalsign(int *sign, node *c) {
   return evaluateSignTrigoUnsafe(sign, c, COS);
 }
 
-int tan_evalsign(int *sign, node *c) {
+static int tan_evalsign(int *sign, basefun_node_ptr_t c) {
   int okayA, signA;
   okayA = evaluateSign(&signA, c);
   if (okayA && (signA == 0)) {
@@ -2035,9 +2998,9 @@ int tan_evalsign(int *sign, node *c) {
 }
 
 
-int asin_evalsign(int *sign, node *c) {
+static int asin_evalsign(int *sign, basefun_node_ptr_t c) {
   int okayA, signA, okayB, signB;
-  node *tempNode, *tempNode2;
+  basefun_node_ptr_t tempNode, tempNode2;
   okayA = evaluateSign(&signA, c);
   tempNode = makeAbs(copyTree(c));
   tempNode2 = makeConstantDouble(1.0);
@@ -2052,9 +3015,9 @@ int asin_evalsign(int *sign, node *c) {
   return 0;
 }
 
-int acos_evalsign(int *sign, node *c) {
+static int acos_evalsign(int *sign, basefun_node_ptr_t c) {
   int okayA, signA, okayB, signB, okayC, signC;
-  node *tempNode, *tempNode2;
+  basefun_node_ptr_t tempNode, tempNode2;
   okayA = evaluateSign(&signA, c);
   tempNode = makeAbs(copyTree(c));
   tempNode2 = makeConstantDouble(1.0);
@@ -2070,19 +3033,19 @@ int acos_evalsign(int *sign, node *c) {
   return 0;
 }
 
-int odd_increasing_function_evalsign(int *sign, node *c) {
+static int odd_increasing_function_evalsign(int *sign, basefun_node_ptr_t c) {
   return evaluateSign(sign, c);
 }
 
-int atan_evalsign(int *sign, node *c) { return odd_increasing_function_evalsign(sign, c); }
-int sinh_evalsign(int *sign, node *c) { return odd_increasing_function_evalsign(sign, c); }
-int tanh_evalsign(int *sign, node *c) { return odd_increasing_function_evalsign(sign, c); }
-int asinh_evalsign(int *sign, node *c) { return odd_increasing_function_evalsign(sign, c); }
-int erf_evalsign(int *sign, node *c) { return odd_increasing_function_evalsign(sign, c); }
-int expm1_evalsign(int *sign, node *c) { return odd_increasing_function_evalsign(sign, c); }
+static int atan_evalsign(int *sign, basefun_node_ptr_t c) { return odd_increasing_function_evalsign(sign, c); }
+static int sinh_evalsign(int *sign, basefun_node_ptr_t c) { return odd_increasing_function_evalsign(sign, c); }
+static int tanh_evalsign(int *sign, basefun_node_ptr_t c) { return odd_increasing_function_evalsign(sign, c); }
+static int asinh_evalsign(int *sign, basefun_node_ptr_t c) { return odd_increasing_function_evalsign(sign, c); }
+static int erf_evalsign(int *sign, basefun_node_ptr_t c) { return odd_increasing_function_evalsign(sign, c); }
+static int expm1_evalsign(int *sign, basefun_node_ptr_t c) { return odd_increasing_function_evalsign(sign, c); }
 
-int positive_function_evalsign(int *sign, node *c) {
- int signA;
+static int positive_function_evalsign(int *sign, basefun_node_ptr_t c) {
+  int signA;
   if (evaluateSign(&signA, c)) {
     *sign = 1;
     return 1;
@@ -2090,13 +3053,13 @@ int positive_function_evalsign(int *sign, node *c) {
   return 0;
 }
 
-int cosh_evalsign(int *sign, node *c) { return positive_function_evalsign(sign, c); }
-int erfc_evalsign(int *sign, node *c) { return positive_function_evalsign(sign, c); }
-int exp_evalsign(int *sign, node *c) {  return positive_function_evalsign(sign, c); }
+static int cosh_evalsign(int *sign, basefun_node_ptr_t c) { return positive_function_evalsign(sign, c); }
+static int erfc_evalsign(int *sign, basefun_node_ptr_t c) { return positive_function_evalsign(sign, c); }
+static int exp_evalsign(int *sign, basefun_node_ptr_t c) {  return positive_function_evalsign(sign, c); }
 
-int acosh_evalsign(int *sign, node *c) {
+static int acosh_evalsign(int *sign, basefun_node_ptr_t c) {
   int okayA, signA;
-  node *tempNode;
+  basefun_node_ptr_t tempNode;
   tempNode = makeConstantDouble(1.0);
   okayA = compareConstant(&signA, c, tempNode, NULL, 0);
   free_memory(tempNode);
@@ -2107,9 +3070,9 @@ int acosh_evalsign(int *sign, node *c) {
   return 0;
 }
 
-int atanh_evalsign(int *sign, node *c) {
+static int atanh_evalsign(int *sign, basefun_node_ptr_t c) {
   int okayA, signA, okayB, signB;
-  node *tempNode, *tempNode2;
+  basefun_node_ptr_t tempNode, tempNode2;
   okayA = evaluateSign(&signA, c);
   tempNode = makeAbs(copyTree(c));
   tempNode2 = makeConstantDouble(1.0);
@@ -2123,25 +3086,25 @@ int atanh_evalsign(int *sign, node *c) {
   return 0;
 }
 
-int void_evalsign(int *sign, node *c) {
+static int void_evalsign(int *sign, basefun_node_ptr_t c) {
   UNUSED_PARAM(sign);
   UNUSED_PARAM(c);
   return 0;
 }
 
 
-int abs_evalsign(int *sign, node *c)  { return void_evalsign(sign, c); }
-int double_evalsign(int *sign, node *c) { return void_evalsign(sign, c); }
-int single_evalsign(int *sign, node *c) { return void_evalsign(sign, c); }
-int quad_evalsign(int *sign, node *c) { return void_evalsign(sign, c); }
-int halfprecision_evalsign(int *sign, node *c) { return void_evalsign(sign, c); }
-int doubledouble_evalsign(int *sign, node *c) { return void_evalsign(sign, c); }
-int tripledouble_evalsign(int *sign, node *c) { return void_evalsign(sign, c); }
-int doubleextended_evalsign(int *sign, node *c) { return void_evalsign(sign, c); }
+static int abs_evalsign(int *sign, basefun_node_ptr_t c)  { return void_evalsign(sign, c); }
+static int double_evalsign(int *sign, basefun_node_ptr_t c) { return void_evalsign(sign, c); }
+static int single_evalsign(int *sign, basefun_node_ptr_t c) { return void_evalsign(sign, c); }
+static int quad_evalsign(int *sign, basefun_node_ptr_t c) { return void_evalsign(sign, c); }
+static int halfprecision_evalsign(int *sign, basefun_node_ptr_t c) { return void_evalsign(sign, c); }
+static int doubledouble_evalsign(int *sign, basefun_node_ptr_t c) { return void_evalsign(sign, c); }
+static int tripledouble_evalsign(int *sign, basefun_node_ptr_t c) { return void_evalsign(sign, c); }
+static int doubleextended_evalsign(int *sign, basefun_node_ptr_t c) { return void_evalsign(sign, c); }
 
-int log1p_evalsign(int *sign, node *c) {
+static int log1p_evalsign(int *sign, basefun_node_ptr_t c) {
   int okayA, signA, okayB, signB;
-  node *tempNode;
+  basefun_node_ptr_t tempNode;
   tempNode = makeConstantDouble(-1.0);
   okayA = compareConstant(&signA, c, tempNode, NULL, 0);
   okayB = evaluateSign(&signB, c);
@@ -2153,9 +3116,9 @@ int log1p_evalsign(int *sign, node *c) {
   return 0;
 }
 
-int ceil_evalsign(int *sign, node *c) {
+static int ceil_evalsign(int *sign, basefun_node_ptr_t c) {
   int okay, s, okayA, signA, okayB, signB;
-  node *tempNode;
+  basefun_node_ptr_t tempNode;
   okay = 0;
   okayA = evaluateSign(&signA, c);
   tempNode = makeConstantDouble(-1.0);
@@ -2180,9 +3143,9 @@ int ceil_evalsign(int *sign, node *c) {
   return okay;
 }
 
-int floor_evalsign(int *sign, node *c) {
+static int floor_evalsign(int *sign, basefun_node_ptr_t c) {
   int okay, s, okayA, signA, okayB, signB;
-  node *tempNode;
+  basefun_node_ptr_t tempNode;
   okay = 0;
   okayA = evaluateSign(&signA, c);
   tempNode = makeConstantDouble(1.0);
@@ -2207,9 +3170,9 @@ int floor_evalsign(int *sign, node *c) {
   return okay;
 }
 
-int nearestint_evalsign(int *sign, node *c) {
+static int nearestint_evalsign(int *sign, basefun_node_ptr_t c) {
   int okay, s, okayA, signA, okayB, signB;
-  node *tempNode;
+  basefun_node_ptr_t tempNode;
   tempNode = NULL;
   okay = 0;
   okayA = evaluateSign(&signA, c);
@@ -2248,31 +3211,31 @@ int nearestint_evalsign(int *sign, node *c) {
 /*                       POINTWISE EVALUATION FUNCTIONS                       */
 /*                                                                            */
 /******************************************************************************/
-int sqrt_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_sqrt(res, x, MPFR_RNDN); }
-int exp_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_exp(res, x, MPFR_RNDN); }
-int log_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_log(res, x, MPFR_RNDN); }
-int log2_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_log2(res, x, MPFR_RNDN); }
-int log10_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_log10(res, x, MPFR_RNDN); }
-int sin_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_sin(res, x, MPFR_RNDN); }
-int cos_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_cos(res, x, MPFR_RNDN); }
-int tan_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_tan(res, x, MPFR_RNDN); }
-int asin_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_asin(res, x, MPFR_RNDN); }
-int acos_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_acos(res, x, MPFR_RNDN); }
-int atan_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_atan(res, x, MPFR_RNDN); }
-int sinh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_sinh(res, x, MPFR_RNDN); }
-int cosh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_cosh(res, x, MPFR_RNDN); }
-int tanh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_tanh(res, x, MPFR_RNDN); }
-int asinh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_asinh(res, x, MPFR_RNDN); }
-int acosh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_acosh(res, x, MPFR_RNDN); }
-int atanh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_atanh(res, x, MPFR_RNDN); }
-int abs_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_abs(res, x, MPFR_RNDN); }
-int erf_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_erf(res, x, MPFR_RNDN); }
-int erfc_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_erfc(res, x, MPFR_RNDN); }
-int log1p_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_log1p(res, x, MPFR_RNDN); }
-int expm1_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_expm1(res, x, MPFR_RNDN); }
-int ceil_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_rint_ceil(res, x, MPFR_RNDN); }
-int floor_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_rint_floor(res, x, MPFR_RNDN); }
-int nearestint_point_eval(mpfr_ptr res, mpfr_srcptr x) { return sollya_mpfr_rint_nearestint(res, x, MPFR_RNDN); }
+static int sqrt_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_sqrt(res, x, MPFR_RNDN); }
+static int exp_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_exp(res, x, MPFR_RNDN); }
+static int log_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_log(res, x, MPFR_RNDN); }
+static int log2_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_log2(res, x, MPFR_RNDN); }
+static int log10_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_log10(res, x, MPFR_RNDN); }
+static int sin_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_sin(res, x, MPFR_RNDN); }
+static int cos_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_cos(res, x, MPFR_RNDN); }
+static int tan_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_tan(res, x, MPFR_RNDN); }
+static int asin_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_asin(res, x, MPFR_RNDN); }
+static int acos_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_acos(res, x, MPFR_RNDN); }
+static int atan_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_atan(res, x, MPFR_RNDN); }
+static int sinh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_sinh(res, x, MPFR_RNDN); }
+static int cosh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_cosh(res, x, MPFR_RNDN); }
+static int tanh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_tanh(res, x, MPFR_RNDN); }
+static int asinh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_asinh(res, x, MPFR_RNDN); }
+static int acosh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_acosh(res, x, MPFR_RNDN); }
+static int atanh_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_atanh(res, x, MPFR_RNDN); }
+static int abs_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_abs(res, x, MPFR_RNDN); }
+static int erf_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_erf(res, x, MPFR_RNDN); }
+static int erfc_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_erfc(res, x, MPFR_RNDN); }
+static int log1p_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_log1p(res, x, MPFR_RNDN); }
+static int expm1_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_expm1(res, x, MPFR_RNDN); }
+static int ceil_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_rint_ceil(res, x, MPFR_RNDN); }
+static int floor_point_eval(mpfr_ptr res, mpfr_srcptr x) { return mpfr_rint_floor(res, x, MPFR_RNDN); }
+static int nearestint_point_eval(mpfr_ptr res, mpfr_srcptr x) { return sollya_mpfr_rint_nearestint(res, x, MPFR_RNDN); }
 
 
 
@@ -2285,7 +3248,7 @@ int nearestint_point_eval(mpfr_ptr res, mpfr_srcptr x) { return sollya_mpfr_rint
 /* For the functions that are infinitely bad conditioned at zero (e.g. log) or
    those for which one does not know what to return
    --> reset cutoff to smallest possible value */
-mp_exp_t getRecurseCutoff_default(mp_exp_t cutoff, mp_prec_t prec) {
+static mp_exp_t getRecurseCutoff_default(mp_exp_t cutoff, mp_prec_t prec) {
   UNUSED_PARAM(cutoff);
   UNUSED_PARAM(prec);
   return mpfr_get_emin_min();
@@ -2293,14 +3256,14 @@ mp_exp_t getRecurseCutoff_default(mp_exp_t cutoff, mp_prec_t prec) {
 
 /* For functions f such that f(x) ~ x at zero and |f(x)|<=|x| on [-1/2, 1/2]
    --> typically f(x) = sum a_i*x^i with a_0=0, a_1=1 and (a_i) has alternating signs */
-mp_exp_t getRecurseCutoff_linearContractive(mp_exp_t cutoff, mp_prec_t prec) {
+static mp_exp_t getRecurseCutoff_linearContractive(mp_exp_t cutoff, mp_prec_t prec) {
   UNUSED_PARAM(prec);
   return cutoff;
 }
 
 /* For functions f such that f(x) ~ x at zero and |f(x)|<=2|x| on [-1/2, 1/2]
    --> typically f(x) = sum a_i*x^i with a_0=0, a_1=1 and a_i >= 0 decreasing fast enough */
-mp_exp_t getRecurseCutoff_linearNotContractive(mp_exp_t cutoff, mp_prec_t prec) {
+static mp_exp_t getRecurseCutoff_linearNotContractive(mp_exp_t cutoff, mp_prec_t prec) {
   mp_exp_t res;
   UNUSED_PARAM(prec);
   res = cutoff - 1;
@@ -2309,13 +3272,13 @@ mp_exp_t getRecurseCutoff_linearNotContractive(mp_exp_t cutoff, mp_prec_t prec) 
 }
 
 /* For functions that behaves like a+bx around zero with |a/b| not smaller than 2 */
-mp_exp_t getRecurseCutoff_nonZeroWellConditioned(mp_exp_t cutoff, mp_prec_t prec) {
+static mp_exp_t getRecurseCutoff_nonZeroWellConditioned(mp_exp_t cutoff, mp_prec_t prec) {
   UNUSED_PARAM(cutoff);
   return -(prec + 3);
 }
 
 /* Zero at zero, x < 2^(c * 2) implies sqrt(x) < 2^c */
-mp_exp_t getRecurseCutoff_sqrt(mp_exp_t cutoff, mp_prec_t prec) {
+static mp_exp_t getRecurseCutoff_sqrt(mp_exp_t cutoff, mp_prec_t prec) {
   mp_exp_t res, temp;
   UNUSED_PARAM(prec);
   temp = mpfr_get_emin_min();
@@ -2327,19 +3290,19 @@ mp_exp_t getRecurseCutoff_sqrt(mp_exp_t cutoff, mp_prec_t prec) {
 }
 
 /* No zero at zero, take Taylor development around zero and precision */
-mp_exp_t getRecurseCutoff_cos(mp_exp_t cutoff, mp_prec_t prec) {
+static mp_exp_t getRecurseCutoff_cos(mp_exp_t cutoff, mp_prec_t prec) {
   UNUSED_PARAM(cutoff);
   return -((prec >> 1) + 4);
 }
 
 /* No zero at zero, take Taylor development around zero and precision */
-mp_exp_t getRecurseCutoff_cosh(mp_exp_t cutoff, mp_prec_t prec) {
+static mp_exp_t getRecurseCutoff_cosh(mp_exp_t cutoff, mp_prec_t prec) {
   UNUSED_PARAM(cutoff);
   return -(prec + 3); /* TODO: why not the same as cos? */
 }
 
 /* Not defined around zero, cutoff = -1 suffices to sees that */
-mp_exp_t getRecurseCutoff_acosh(mp_exp_t cutoff, mp_prec_t prec) {
+static mp_exp_t getRecurseCutoff_acosh(mp_exp_t cutoff, mp_prec_t prec) {
   UNUSED_PARAM(cutoff);
   UNUSED_PARAM(prec);
   return -1;
@@ -2354,126 +3317,126 @@ mp_exp_t getRecurseCutoff_acosh(mp_exp_t cutoff, mp_prec_t prec) {
 /******************************************************************************/
 
 /* To use when one does not know what to do */
-mp_prec_t getRecursePrec_default(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_default(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   return prec+10;
 }
 
-mp_prec_t getRecursePrec_sqrt(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_sqrt(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere */
   return prec;
 }
-mp_prec_t getRecursePrec_exp(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_exp(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Range: double precision range */
   return prec + 12;
 }
-mp_prec_t getRecursePrec_log(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_log(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around 1 */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_prec_t getRecursePrec_log2(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_log2(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around 1 */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_prec_t getRecursePrec_log10(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_log10(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around 1 */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_prec_t getRecursePrec_sin(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_sin(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around zeros of sin */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_prec_t getRecursePrec_cos(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_cos(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around zeros of cos */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_prec_t getRecursePrec_tan(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_tan(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around zeros and poles of tan */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_prec_t getRecursePrec_asin(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_asin(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere but around +/- 1 */
   return prec + 10;
 }
-mp_prec_t getRecursePrec_acos(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_acos(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   /* Fine everywhere but around + 1 */
   if (considerCutoff) return cutoffPrec;
   return prec + 10;
 }
-mp_prec_t getRecursePrec_atan(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_atan(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere */
   return prec;
 }
-mp_prec_t getRecursePrec_sinh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_sinh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Range: double precision range */
   return prec + 12;
 }
-mp_prec_t getRecursePrec_cosh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_cosh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Range: double precision range */
   return prec + 12;
 }
-mp_prec_t getRecursePrec_tanh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_tanh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* When x is large, very difficult function */
   return prec + 50;
 }
-mp_prec_t getRecursePrec_asinh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_asinh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere */
   return prec;
 }
-mp_prec_t getRecursePrec_acosh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_acosh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere but around + 1 */
   return prec + 10;
 }
-mp_prec_t getRecursePrec_atanh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_atanh(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere but around +/- 1 */
   return prec + 10;
 }
-mp_prec_t getRecursePrec_erf(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_erf(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere */
   return prec;
 }
-mp_prec_t getRecursePrec_erfc(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_erfc(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere in negative range, okay up to x = 100 */
   return prec + 15;
 }
-mp_prec_t getRecursePrec_log1p(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_log1p(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Fine everywhere but around - 1 */
   return prec + 10;
 }
-mp_prec_t getRecursePrec_expm1(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
+static mp_prec_t getRecursePrec_expm1(mp_prec_t cutoffPrec, mp_prec_t prec, int considerCutoff) {
   UNUSED_PARAM(considerCutoff);
   UNUSED_PARAM(cutoffPrec);
   /* Range: double precision range */
@@ -2489,7 +3452,7 @@ mp_prec_t getRecursePrec_expm1(mp_prec_t cutoffPrec, mp_prec_t prec, int conside
 /******************************************************************************/
 
 
-int try_exact_rational_eval_special_cases(baseFunction const *f, mpq_t res, mpq_t a) {
+static int try_exact_rational_eval_special_cases(baseFunction const *f, mpq_t res, mpq_t a) {
   int success = 1;
   mpfr_t num, den, numres, denres;
   int numtern, dentern;
@@ -2530,7 +3493,7 @@ int try_exact_rational_eval_special_cases(baseFunction const *f, mpq_t res, mpq_
 }
 
 
-int try_exact_rational_eval_piecewise_constant_functions(baseFunction const *f, mpq_t res, mpq_t a) {
+static int try_exact_rational_eval_piecewise_constant_functions(baseFunction const *f, mpq_t res, mpq_t a) {
   sollya_mpfi_t aI, rI;
   mpfr_t aF, rF;
   mp_prec_t prec;
@@ -2590,7 +3553,7 @@ int try_exact_rational_eval_piecewise_constant_functions(baseFunction const *f, 
   return 1;
 }
 
-int try_exact_rational_eval_f0_eq_0(mpq_t res, mpq_t a) {
+static int try_exact_rational_eval_f0_eq_0(mpq_t res, mpq_t a) {
   if (mpq_cmp_ui(a, 0, 1) == 0) {
     mpq_set_ui(res, 0, 1);
     return 1;
@@ -2598,7 +3561,7 @@ int try_exact_rational_eval_f0_eq_0(mpq_t res, mpq_t a) {
   return 0;
 }
 
-int try_exact_rational_eval_f0_eq_1(mpq_t res, mpq_t a) {
+static int try_exact_rational_eval_f0_eq_1(mpq_t res, mpq_t a) {
   if (mpq_cmp_ui(a, 0, 1) == 0) {
     mpq_set_ui(res, 1, 1);
     return 1;
@@ -2606,7 +3569,7 @@ int try_exact_rational_eval_f0_eq_1(mpq_t res, mpq_t a) {
   return 0;
 }
 
-int try_exact_rational_eval_f1_eq_0(mpq_t res, mpq_t a) {
+static int try_exact_rational_eval_f1_eq_0(mpq_t res, mpq_t a) {
   if (mpq_cmp_ui(a, 1, 1) == 0) {
     mpq_set_ui(res, 0, 1);
     return 1;
@@ -2614,804 +3577,65 @@ int try_exact_rational_eval_f1_eq_0(mpq_t res, mpq_t a) {
   return 0;
 }
 
-int try_exact_rational_eval_abs(mpq_t res, mpq_t x) {
+static int try_exact_rational_eval_abs(mpq_t res, mpq_t x) {
   mpq_abs(res, x); return 1;
 }
 
-int try_exact_rational_eval_sqrt(mpq_t res, mpq_t x) { return try_exact_rational_eval_special_cases(basefun_sqrt, res, x); }
-int try_exact_rational_eval_log2(mpq_t res, mpq_t x) { return try_exact_rational_eval_special_cases(basefun_log2, res, x); }
-int try_exact_rational_eval_log10(mpq_t res, mpq_t x) { return try_exact_rational_eval_special_cases(basefun_log10, res, x); }
+static int try_exact_rational_eval_sqrt(mpq_t res, mpq_t x) { return try_exact_rational_eval_special_cases(basefun_sqrt, res, x); }
+static int try_exact_rational_eval_log2(mpq_t res, mpq_t x) { return try_exact_rational_eval_special_cases(basefun_log2, res, x); }
+static int try_exact_rational_eval_log10(mpq_t res, mpq_t x) { return try_exact_rational_eval_special_cases(basefun_log10, res, x); }
 
-int try_exact_rational_eval_double(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_double, res, x); }
-int try_exact_rational_eval_doubledouble(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_doubledouble, res, x); }
-int try_exact_rational_eval_tripledouble(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_tripledouble, res, x); }
-int try_exact_rational_eval_doubleextended(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_doubleextended, res, x); }
-int try_exact_rational_eval_quad(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_quad, res, x); }
-int try_exact_rational_eval_single(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_single, res, x); }
-int try_exact_rational_eval_halfprecision(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_halfprecision, res, x); }
-int try_exact_rational_eval_floor(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_floor, res, x); }
-int try_exact_rational_eval_ceil(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_ceil, res, x); }
-int try_exact_rational_eval_nearestint(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_nearestint, res, x); }
+static int try_exact_rational_eval_double(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_double, res, x); }
+static int try_exact_rational_eval_doubledouble(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_doubledouble, res, x); }
+static int try_exact_rational_eval_tripledouble(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_tripledouble, res, x); }
+static int try_exact_rational_eval_doubleextended(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_doubleextended, res, x); }
+static int try_exact_rational_eval_quad(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_quad, res, x); }
+static int try_exact_rational_eval_single(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_single, res, x); }
+static int try_exact_rational_eval_halfprecision(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_halfprecision, res, x); }
+static int try_exact_rational_eval_floor(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_floor, res, x); }
+static int try_exact_rational_eval_ceil(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_ceil, res, x); }
+static int try_exact_rational_eval_nearestint(mpq_t res, mpq_t x) { return try_exact_rational_eval_piecewise_constant_functions(basefun_nearestint, res, x); }
+
 
 
 /******************************************************************************/
 /*                                                                            */
-/*                     DEFINITIONS OF THE BASEFUN OBJECTS                     */
+/*                     EXTERNAL ACCESSORS FOR INTERNAL FUNCTIONS              */
 /*                                                                            */
 /******************************************************************************/
 
-static const baseFunction basefun_sqrt_obj = {
-  .baseFunctionCode = SQRT,
-  .functionName = "sqrt",
-  .xmlString = "<root/>\n",
-  .mpfrName = "mpfr_sqrt",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 0,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 1,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_sqrt,
-  .getRecursePrec = getRecursePrec_sqrt,
-  .baseAutodiff = sqrt_diff,
-  .interval_eval = sollya_mpfi_sqrt,
-  .point_eval = sqrt_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_sqrt,
-  .diff_expr = sqrt_diff_expr,
-  .simplify = simplify_sqrt,
-  .evalsign = sqrt_evalsign
-};
-baseFunction const *basefun_sqrt = &basefun_sqrt_obj;
-
-static const baseFunction basefun_exp_obj = {
-  .baseFunctionCode = EXP,
-  .functionName = "exp",
-  .xmlString = "<exp/>\n",
-  .mpfrName = "mpfr_exp",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 1,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_nonZeroWellConditioned,
-  .getRecursePrec = getRecursePrec_exp,
-  .baseAutodiff = exp_diff,
-  .interval_eval = sollya_mpfi_exp,
-  .point_eval = exp_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_1,
-  .diff_expr = exp_diff_expr,
-  .simplify = simplify_exp,
-  .evalsign = exp_evalsign
-};
-baseFunction const *basefun_exp = &basefun_exp_obj;
-
-static const baseFunction basefun_log_obj = {
-  .baseFunctionCode = LOG,
-  .functionName = "log",
-  .xmlString = "<ln/>\n",
-  .mpfrName = "mpfr_log",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 0,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_default,
-  .getRecursePrec = getRecursePrec_log,
-  .baseAutodiff = log_diff,
-  .interval_eval = sollya_mpfi_log,
-  .point_eval = log_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f1_eq_0,
-  .diff_expr = log_diff_expr,
-  .simplify = simplify_log,
-  .evalsign = log_evalsign
-};
-baseFunction const *basefun_log = &basefun_log_obj;
-
-static const baseFunction basefun_log2_obj = {
-  .baseFunctionCode = LOG_2,
-  .functionName = "log2",
-  .xmlString = "<log/><logbase><cn>2</cn></logbase>\n",
-  .mpfrName = "mpfr_log2",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 0,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_default,
-  .getRecursePrec = getRecursePrec_log2,
-  .baseAutodiff = log2_diff,
-  .interval_eval = sollya_mpfi_log2,
-  .point_eval = log2_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_log2,
-  .diff_expr = log2_diff_expr,
-  .simplify = simplify_log2,
-  .evalsign = log2_evalsign
-};
-baseFunction const *basefun_log2 = &basefun_log2_obj;
-
-static const baseFunction basefun_log10_obj = {
-  .baseFunctionCode = LOG_10,
-  .functionName = "log10",
-  .xmlString = "<log/>\n",
-  .mpfrName = "mpfr_log10",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 0,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_default,
-  .getRecursePrec = getRecursePrec_log10,
-  .baseAutodiff = log10_diff,
-  .interval_eval = sollya_mpfi_log10,
-  .point_eval = log10_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_log10,
-  .diff_expr = log10_diff_expr,
-  .simplify = simplify_log10,
-  .evalsign = log10_evalsign
-};
-baseFunction const *basefun_log10 = &basefun_log10_obj;
-
-static const baseFunction basefun_sin_obj = {
-  .baseFunctionCode = SIN,
-  .functionName = "sin",
-  .xmlString = "<sin/>\n",
-  .mpfrName = "mpfr_sin",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = MONOTONICITY_NONE,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_linearContractive,
-  .getRecursePrec = getRecursePrec_sin,
-  .baseAutodiff = sin_diff,
-  .interval_eval = sollya_mpfi_sin,
-  .point_eval = sin_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
-  .diff_expr = sin_diff_expr,
-  .simplify = simplify_sin,
-  .evalsign = sin_evalsign
-};
-baseFunction const *basefun_sin = &basefun_sin_obj;
-
-static const baseFunction basefun_cos_obj = {
-  .baseFunctionCode = COS,
-  .functionName = "cos",
-  .xmlString = "<cos/>\n",
-  .mpfrName = "mpfr_cos",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = MONOTONICITY_NONE,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_cos,
-  .getRecursePrec = getRecursePrec_cos,
-  .baseAutodiff = cos_diff,
-  .interval_eval = sollya_mpfi_cos,
-  .point_eval = cos_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_1,
-  .diff_expr = cos_diff_expr,
-  .simplify = simplify_cos,
-  .evalsign = cos_evalsign
-};
-baseFunction const *basefun_cos = &basefun_cos_obj;
-
-static const baseFunction basefun_tan_obj = {
-  .baseFunctionCode = TAN,
-  .functionName = "tan",
-  .xmlString = "<tan/>\n",
-  .mpfrName = "mpfr_tan",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 0,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = MONOTONICITY_NONE,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_linearNotContractive,
-  .getRecursePrec = getRecursePrec_tan,
-  .baseAutodiff = tan_diff,
-  .interval_eval = sollya_mpfi_tan,
-  .point_eval = tan_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
-  .diff_expr = tan_diff_expr,
-  .simplify = simplify_tan,
-  .evalsign = tan_evalsign
-};
-baseFunction const *basefun_tan = &basefun_tan_obj;
-
-static const baseFunction basefun_asin_obj = {
-  .baseFunctionCode = ASIN,
-  .functionName = "asin",
-  .xmlString = "<arcsin/>\n",
-  .mpfrName = "mpfr_asin",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 0,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 1,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_linearNotContractive,
-  .getRecursePrec = getRecursePrec_asin,
-  .baseAutodiff = asin_diff,
-  .interval_eval = sollya_mpfi_asin,
-  .point_eval = asin_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
-  .diff_expr = asin_diff_expr,
-  .simplify = simplify_asin,
-  .evalsign = asin_evalsign
-};
-baseFunction const *basefun_asin = &basefun_asin_obj;
-
-static const baseFunction basefun_acos_obj = {
-  .baseFunctionCode = ACOS,
-  .functionName = "acos",
-  .xmlString = "<arccos/>\n",
-  .mpfrName = "mpfr_acos",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 0,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = DECREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_nonZeroWellConditioned,
-  .getRecursePrec = getRecursePrec_acos,
-  .baseAutodiff = acos_diff,
-  .interval_eval = sollya_mpfi_acos,
-  .point_eval = acos_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f1_eq_0,
-  .diff_expr = acos_diff_expr,
-  .simplify = simplify_acos,
-  .evalsign = acos_evalsign
-};
-baseFunction const *basefun_acos = &basefun_acos_obj;
-
-static const baseFunction basefun_atan_obj = {
-  .baseFunctionCode = ATAN,
-  .functionName = "atan",
-  .xmlString = "<arctan/>\n",
-  .mpfrName = "mpfr_atan",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 1,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_linearContractive,
-  .getRecursePrec = getRecursePrec_atan,
-  .baseAutodiff = atan_diff,
-  .interval_eval = sollya_mpfi_atan,
-  .point_eval = atan_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
-  .diff_expr = atan_diff_expr,
-  .simplify = simplify_atan,
-  .evalsign = atan_evalsign
-};
-baseFunction const *basefun_atan = &basefun_atan_obj;
-
-static const baseFunction basefun_sinh_obj = {
-  .baseFunctionCode = SINH,
-  .functionName = "sinh",
-  .xmlString = "<sinh/>\n",
-  .mpfrName = "mpfr_sinh",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 1,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_linearNotContractive,
-  .getRecursePrec = getRecursePrec_sinh,
-  .baseAutodiff = sinh_diff,
-  .interval_eval = sollya_mpfi_sinh,
-  .point_eval = sinh_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
-  .diff_expr = sinh_diff_expr,
-  .simplify = simplify_sinh,
-  .evalsign = sinh_evalsign
-};
-baseFunction const *basefun_sinh = &basefun_sinh_obj;
-
-static const baseFunction basefun_cosh_obj = {
-  .baseFunctionCode = COSH,
-  .functionName = "cosh",
-  .xmlString = "<cosh/>\n",
-  .mpfrName = "mpfr_cosh",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 1,
-  .monotonicity = MONOTONICITY_NONE,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_cosh,
-  .getRecursePrec = getRecursePrec_cosh,
-  .baseAutodiff = cosh_diff,
-  .interval_eval = sollya_mpfi_cosh,
-  .point_eval = cosh_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_1,
-  .diff_expr = cosh_diff_expr,
-  .simplify = simplify_cosh,
-  .evalsign = cosh_evalsign
-};
-baseFunction const *basefun_cosh = &basefun_cosh_obj;
-
-static const baseFunction basefun_tanh_obj = {
-  .baseFunctionCode = TANH,
-  .functionName = "tanh",
-  .xmlString = "<tanh/>\n",
-  .mpfrName = "mpfr_tanh",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 1,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_linearContractive,
-  .getRecursePrec = getRecursePrec_tanh,
-  .baseAutodiff = tanh_diff,
-  .interval_eval = sollya_mpfi_tanh,
-  .point_eval = tanh_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
-  .diff_expr = tanh_diff_expr,
-  .simplify = simplify_tanh,
-  .evalsign = tanh_evalsign
-};
-baseFunction const *basefun_tanh = &basefun_tanh_obj;
-
-static const baseFunction basefun_asinh_obj = {
-  .baseFunctionCode = ASINH,
-  .functionName = "asinh",
-  .xmlString = "<arcsinh/>\n",
-  .mpfrName = "mpfr_asinh",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 1,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_linearContractive,
-  .getRecursePrec = getRecursePrec_asinh,
-  .baseAutodiff = asinh_diff,
-  .interval_eval = sollya_mpfi_asinh,
-  .point_eval = asinh_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
-  .diff_expr = asinh_diff_expr,
-  .simplify = simplify_asinh,
-  .evalsign = asinh_evalsign
-};
-baseFunction const *basefun_asinh = &basefun_asinh_obj;
-
-static const baseFunction basefun_acosh_obj = {
-  .baseFunctionCode = ACOSH,
-  .functionName = "acosh",
-  .xmlString = "<arccosh/>\n",
-  .mpfrName = "mpfr_acosh",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 0,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_acosh,
-  .getRecursePrec = getRecursePrec_acosh,
-  .baseAutodiff = acosh_diff,
-  .interval_eval = sollya_mpfi_acosh,
-  .point_eval = acosh_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f1_eq_0,
-  .diff_expr = acosh_diff_expr,
-  .simplify = simplify_acosh,
-  .evalsign = acosh_evalsign
-};
-baseFunction const *basefun_acosh = &basefun_acosh_obj;
-
-static const baseFunction basefun_atanh_obj = {
-  .baseFunctionCode = ATANH,
-  .functionName = "atanh",
-  .xmlString = "<arctanh/>\n",
-  .mpfrName = "mpfr_atanh",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 0,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 1,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_linearNotContractive,
-  .getRecursePrec = getRecursePrec_atanh,
-  .baseAutodiff = atanh_diff,
-  .interval_eval = sollya_mpfi_atanh,
-  .point_eval = atanh_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
-  .diff_expr = atanh_diff_expr,
-  .simplify = simplify_atanh,
-  .evalsign = atanh_evalsign
-};
-baseFunction const *basefun_atanh = &basefun_atanh_obj;
-
-static const baseFunction basefun_abs_obj = {
-  .baseFunctionCode = ABS,
-  .functionName = "abs",
-  .xmlString = "<abs/>\n",
-  .mpfrName = "mpfr_abs",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 0,
-  .onlyZeroIsZero = 1,
-  .doesNotVanish = 0,
-  .monotonicity = MONOTONICITY_NONE,
-  .faithEvaluationOptimizedSupported = 0,
-  .getRecurseCutoff = getRecurseCutoff_linearContractive, /* Simply transmit the cutoff unchanged */
-  .getRecursePrec = getRecursePrec_default,
-  .baseAutodiff = abs_diff,
-  .interval_eval = sollya_mpfi_abs,
-  .point_eval = abs_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_abs,
-  .diff_expr = abs_diff_expr,
-  .simplify = simplify_abs,
-  .evalsign = abs_evalsign
-};
-baseFunction const *basefun_abs = &basefun_abs_obj;
-
-static const baseFunction basefun_erf_obj = {
-  .baseFunctionCode = ERF,
-  .functionName = "erf",
-  .xmlString = "<csymbol definitionURL=\"http://www.openmath.org/CDs/errorFresnelInts.ocd\" encoding=\"OpenMath\">erf</csymbol>\n",
-  .mpfrName = "mpfr_erf",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 1,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_linearNotContractive, /* Zero at zero, first Taylor coefficient less than 2, series has alternating sign */
-  .getRecursePrec = getRecursePrec_erf,
-  .baseAutodiff = erf_diff,
-  .interval_eval = sollya_mpfi_erf,
-  .point_eval = erf_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
-  .diff_expr = erf_diff_expr,
-  .simplify = simplify_erf,
-  .evalsign = erf_evalsign
-};
-baseFunction const *basefun_erf = &basefun_erf_obj;
-
-static const baseFunction basefun_erfc_obj = {
-  .baseFunctionCode = ERFC,
-  .functionName = "erfc",
-  .xmlString = "<csymbol definitionURL=\"http://www.openmath.org/CDs/errorFresnelInts.ocd\" encoding=\"OpenMath\">erfc</csymbol>\n",
-  .mpfrName = "mpfr_erfc",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 1,
-  .monotonicity = DECREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_nonZeroWellConditioned,
-  .getRecursePrec = getRecursePrec_erfc,
-  .baseAutodiff = erfc_diff,
-  .interval_eval = sollya_mpfi_erfc,
-  .point_eval = erfc_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_1,
-  .diff_expr = erfc_diff_expr,
-  .simplify = simplify_erfc,
-  .evalsign = erfc_evalsign
-};
-baseFunction const *basefun_erfc = &basefun_erfc_obj;
-
-static const baseFunction basefun_log1p_obj = {
-  .baseFunctionCode = LOG_1P,
-  .functionName = "log1p",
-  .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">log1p</csymbol>\n",
-  .mpfrName = "mpfr_log1p",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 0,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 1,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_linearContractive,
-  .getRecursePrec = getRecursePrec_log1p,
-  .baseAutodiff = log1p_diff,
-  .interval_eval = sollya_mpfi_log1p,
-  .point_eval = log1p_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
-  .diff_expr = log1p_diff_expr,
-  .simplify = simplify_log1p,
-  .evalsign = log1p_evalsign
-};
-baseFunction const *basefun_log1p = &basefun_log1p_obj;
-
-static const baseFunction basefun_expm1_obj = {
-  .baseFunctionCode = EXP_M1,
-  .functionName = "expm1",
-  .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">expm1</csymbol>\n",
-  .mpfrName = "mpfr_expm1",
-  .handledByImplementconst = 1,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 1,
-  .onlyZeroIsZero = 1,
-  .doesNotVanish = 0,
-  .monotonicity = INCREASING,
-  .faithEvaluationOptimizedSupported = 1,
-  .getRecurseCutoff = getRecurseCutoff_linearNotContractive,
-  .getRecursePrec = getRecursePrec_expm1,
-  .baseAutodiff = expm1_diff,
-  .interval_eval = sollya_mpfi_expm1,
-  .point_eval = expm1_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_f0_eq_0,
-  .diff_expr = expm1_diff_expr,
-  .simplify = simplify_expm1,
-  .evalsign = expm1_evalsign
-};
-baseFunction const *basefun_expm1 = &basefun_expm1_obj;
-
-static const baseFunction basefun_double_obj = {
-  .baseFunctionCode = DOUBLE,
-  .functionName = "double",
-  .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">double</csymbol>\n",
-  .mpfrName = "",
-  .handledByImplementconst = 0,
-  .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
-  .isDifferentiableEverywhere = 0,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = NONDECREASING,
-  .faithEvaluationOptimizedSupported = 0,
-  .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
-  .getRecursePrec = getRecursePrec_default,
-  .baseAutodiff = double_diff,
-  .interval_eval = sollya_mpfi_round_to_double,
-  .point_eval = sollya_mpfr_round_to_double,
-  .try_exact_rational_eval = try_exact_rational_eval_double,
-  .diff_expr = double_diff_expr,
-  .simplify = simplify_double,
-  .evalsign = double_evalsign
-};
-baseFunction const *basefun_double = &basefun_double_obj;
-
-static const baseFunction basefun_single_obj = {
-  .baseFunctionCode = SINGLE,
-  .functionName = "single",
-  .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">single</csymbol>\n",
-  .mpfrName = "",
-  .handledByImplementconst = 0,
-  .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
-  .isDifferentiableEverywhere = 0,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = NONDECREASING,
-  .faithEvaluationOptimizedSupported = 0,
-  .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
-  .getRecursePrec = getRecursePrec_default,
-  .baseAutodiff = single_diff,
-  .interval_eval = sollya_mpfi_round_to_single,
-  .point_eval = sollya_mpfr_round_to_single,
-  .try_exact_rational_eval = try_exact_rational_eval_single,
-  .diff_expr = single_diff_expr,
-  .simplify = simplify_single,
-  .evalsign = single_evalsign
-};
-baseFunction const *basefun_single = &basefun_single_obj;
-
-static const baseFunction basefun_halfprecision_obj = {
-  .baseFunctionCode = HALFPRECISION,
-  .functionName = "halfprecision",
-  .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">halfprecision</csymbol>\n",
-  .mpfrName = "",
-  .handledByImplementconst = 0,
-  .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
-  .isDifferentiableEverywhere = 0,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = NONDECREASING,
-  .faithEvaluationOptimizedSupported = 0,
-  .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
-  .getRecursePrec = getRecursePrec_default,
-  .baseAutodiff = halfprecision_diff,
-  .interval_eval = sollya_mpfi_round_to_halfprecision,
-  .point_eval = sollya_mpfr_round_to_halfprecision,
-  .try_exact_rational_eval = try_exact_rational_eval_halfprecision,
-  .diff_expr = halfprecision_diff_expr,
-  .simplify = simplify_halfprecision,
-  .evalsign = halfprecision_evalsign
-};
-baseFunction const *basefun_halfprecision = &basefun_halfprecision_obj;
-
-static const baseFunction basefun_quad_obj = {
-  .baseFunctionCode = QUAD,
-  .functionName = "quad",
-  .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">quad</csymbol>\n",
-  .mpfrName = "",
-  .handledByImplementconst = 0,
-  .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
-  .isDifferentiableEverywhere = 0,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = NONDECREASING,
-  .faithEvaluationOptimizedSupported = 0,
-  .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
-  .getRecursePrec = getRecursePrec_default,
-  .baseAutodiff = quad_diff,
-  .interval_eval = sollya_mpfi_round_to_quad,
-  .point_eval = sollya_mpfr_round_to_quad,
-  .try_exact_rational_eval = try_exact_rational_eval_quad,
-  .diff_expr = quad_diff_expr,
-  .simplify = simplify_quad,
-  .evalsign = quad_evalsign
-};
-baseFunction const *basefun_quad = &basefun_quad_obj;
-
-static const baseFunction basefun_doubledouble_obj = {
-  .baseFunctionCode = DOUBLEDOUBLE,
-  .functionName = "doubledouble",
-  .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">doubledouble</csymbol>\n",
-  .mpfrName = "",
-  .handledByImplementconst = 0,
-  .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
-  .isDifferentiableEverywhere = 0,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = NONDECREASING,
-  .faithEvaluationOptimizedSupported = 0,
-  .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
-  .getRecursePrec = getRecursePrec_default,
-  .baseAutodiff = doubledouble_diff,
-  .interval_eval = sollya_mpfi_round_to_doubledouble,
-  .point_eval = sollya_mpfr_round_to_doubledouble,
-  .try_exact_rational_eval = try_exact_rational_eval_doubledouble,
-  .diff_expr = doubledouble_diff_expr,
-  .simplify = simplify_doubledouble,
-  .evalsign = doubledouble_evalsign
-};
-baseFunction const *basefun_doubledouble = &basefun_doubledouble_obj;
-
-static const baseFunction basefun_tripledouble_obj = {
-  .baseFunctionCode = TRIPLEDOUBLE,
-  .functionName = "tripledouble",
-  .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">tripledouble</csymbol>\n",
-  .mpfrName = "",
-  .handledByImplementconst = 0,
-  .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
-  .isDifferentiableEverywhere = 0,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = NONDECREASING,
-  .faithEvaluationOptimizedSupported = 0,
-  .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
-  .getRecursePrec = getRecursePrec_default,
-  .baseAutodiff = tripledouble_diff,
-  .interval_eval = sollya_mpfi_round_to_tripledouble,
-  .point_eval = sollya_mpfr_round_to_tripledouble,
-  .try_exact_rational_eval = try_exact_rational_eval_tripledouble,
-  .diff_expr = tripledouble_diff_expr,
-  .simplify = simplify_tripledouble,
-  .evalsign = tripledouble_evalsign
-};
-baseFunction const *basefun_tripledouble = &basefun_tripledouble_obj;
-
-static const baseFunction basefun_doubleextended_obj = {
-  .baseFunctionCode = DOUBLEEXTENDED,
-  .functionName = "doubleextended",
-  .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">doubleextended</csymbol>\n",
-  .mpfrName = "",
-  .handledByImplementconst = 0,
-  .isDefinedEverywhere = 0, /* because of overflows: for large numbers, it becomes +Inf */
-  .isDifferentiableEverywhere = 0,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = NONDECREASING,
-  .faithEvaluationOptimizedSupported = 0,
-  .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
-  .getRecursePrec = getRecursePrec_default,
-  .baseAutodiff = doubleextended_diff,
-  .interval_eval = sollya_mpfi_round_to_doubleextended,
-  .point_eval = sollya_mpfr_round_to_doubleextended,
-  .try_exact_rational_eval = try_exact_rational_eval_doubleextended,
-  .diff_expr = doubleextended_diff_expr,
-  .simplify = simplify_doubleextended,
-  .evalsign = doubleextended_evalsign
-};
-baseFunction const *basefun_doubleextended = &basefun_doubleextended_obj;
-
-static const baseFunction basefun_ceil_obj = {
-  .baseFunctionCode = CEIL,
-  .functionName = "ceil",
-  .xmlString = "<ceiling/>\n",
-  .mpfrName = "",
-  .handledByImplementconst = 0,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 0,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = NONDECREASING,
-  .faithEvaluationOptimizedSupported = 0,
-  .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
-  .getRecursePrec = getRecursePrec_default,
-  .baseAutodiff = ceil_diff,
-  .interval_eval = sollya_mpfi_ceil,
-  .point_eval = ceil_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_ceil,
-  .diff_expr = ceil_diff_expr,
-  .simplify = simplify_ceil,
-  .evalsign = ceil_evalsign
-};
-baseFunction const *basefun_ceil = &basefun_ceil_obj;
-
-static const baseFunction basefun_floor_obj = {
-  .baseFunctionCode = FLOOR,
-  .functionName = "floor",
-  .xmlString = "<floor/>\n",
-  .mpfrName = "",
-  .handledByImplementconst = 0,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 0,
-  .doesNotVanish = 0,
-  .monotonicity = NONDECREASING,
-  .faithEvaluationOptimizedSupported = 0,
-  .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
-  .getRecursePrec = getRecursePrec_default,
-  .baseAutodiff = floor_diff,
-  .onlyZeroIsZero = 0,
-  .interval_eval = sollya_mpfi_floor,
-  .point_eval = floor_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_floor,
-  .diff_expr = floor_diff_expr,
-  .simplify = simplify_floor,
-  .evalsign = floor_evalsign
-};
-baseFunction const *basefun_floor = &basefun_floor_obj;
-
-static const baseFunction basefun_nearestint_obj = {
-  .baseFunctionCode = NEARESTINT,
-  .functionName = "nearestint",
-  .xmlString = "<csymbol definitionURL=\"http://www.google.com/\" encoding=\"OpenMath\">nearestint</csymbol>\n",
-  .mpfrName = "",
-  .handledByImplementconst = 0,
-  .isDefinedEverywhere = 1,
-  .isDifferentiableEverywhere = 0,
-  .onlyZeroIsZero = 0,
-  .doesNotVanish = 0,
-  .monotonicity = NONDECREASING,
-  .faithEvaluationOptimizedSupported = 0,
-  .getRecurseCutoff = getRecurseCutoff_default, /* could do something smarter */
-  .getRecursePrec = getRecursePrec_default,
-  .baseAutodiff = nearestint_diff,
-  .interval_eval = sollya_mpfi_nearestint,
-  .point_eval = nearestint_point_eval,
-  .try_exact_rational_eval = try_exact_rational_eval_nearestint,
-  .diff_expr = nearestint_diff_expr,
-  .simplify = simplify_nearestint,
-  .evalsign = nearestint_evalsign
-};
-baseFunction const *basefun_nearestint = &basefun_nearestint_obj;
-
-
-
-
-
+const baseFunction *get_basefun_sqrt() { return basefun_sqrt; }
+const baseFunction *get_basefun_exp() { return basefun_exp; }
+const baseFunction *get_basefun_log() { return basefun_log; }
+const baseFunction *get_basefun_log2() { return basefun_log2; }
+const baseFunction *get_basefun_log10() { return basefun_log10; }
+const baseFunction *get_basefun_sin() { return basefun_sin; }
+const baseFunction *get_basefun_cos() { return basefun_cos; }
+const baseFunction *get_basefun_tan() { return basefun_tan; }
+const baseFunction *get_basefun_asin() { return basefun_asin; }
+const baseFunction *get_basefun_acos() { return basefun_acos; }
+const baseFunction *get_basefun_atan() { return basefun_atan; }
+const baseFunction *get_basefun_sinh() { return basefun_sinh; }
+const baseFunction *get_basefun_cosh() { return basefun_cosh; }
+const baseFunction *get_basefun_tanh() { return basefun_tanh; }
+const baseFunction *get_basefun_asinh() { return basefun_asinh; }
+const baseFunction *get_basefun_acosh() { return basefun_acosh; }
+const baseFunction *get_basefun_atanh() { return basefun_atanh; }
+const baseFunction *get_basefun_abs() { return basefun_abs; }
+const baseFunction *get_basefun_double() { return basefun_double; }
+const baseFunction *get_basefun_single() { return basefun_single; }
+const baseFunction *get_basefun_halfprecision() { return basefun_halfprecision; }
+const baseFunction *get_basefun_quad() { return basefun_quad; }
+const baseFunction *get_basefun_doubledouble() { return basefun_doubledouble; }
+const baseFunction *get_basefun_tripledouble() { return basefun_tripledouble; }
+const baseFunction *get_basefun_erf() { return basefun_erf; }
+const baseFunction *get_basefun_erfc() { return basefun_erfc; }
+const baseFunction *get_basefun_log1p() { return basefun_log1p; }
+const baseFunction *get_basefun_expm1() { return basefun_expm1; }
+const baseFunction *get_basefun_doubleextended() { return basefun_doubleextended; }
+const baseFunction *get_basefun_ceil() { return basefun_ceil; }
+const baseFunction *get_basefun_floor() { return basefun_floor; }
+const baseFunction *get_basefun_nearestint() { return basefun_nearestint; }
 
 /******************************************************************************/
 /*                                                                            */

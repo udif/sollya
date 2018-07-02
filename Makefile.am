@@ -30,8 +30,6 @@ libsollya_la_NO_UNDEFINED = -no-undefined
 
 libsollya_la_SOURCES = \
 sollya.h \
-base-functions.c \
-base-functions.h \
 mpfi-compat.h \
 mpfi-compat.c \
 hash.c \
