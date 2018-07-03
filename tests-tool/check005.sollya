@@ -3,6 +3,7 @@ print("=============== Test number 81 ================");
 p = 0x3ff0000000000000 + x * (0x3ff0000000000000 + x * (0x3fe0000000000000 + x * (0x3fc5555555555559 + x * (0x3fa55555555555bd + x * (0x3f811111111106e2 + x * (0x3f56c16c16bf5eb7 + x * (0x3f2a01a01a292dcd + x * (0x3efa01a0218a016a + x * (0x3ec71de360331aad + x * (0x3e927e42e3823bf3 + x * (0x3e5ae6b2710c2c9a + x * (0x3e2203730c0a7c1d + x * 0x3de5da557e0781df))))))))))));
 q = implementpoly(p,[-1/2;1/2],1b-60,D,"p","implementation.c",honorcoeffprec,"implementation.gappa");
 if (q != p) then print("During implementation, rounding has happened.") else print("Polynomial implemented as given.");	
+bashexecute("rm -rf implementation.c implementation.gappa");
 
 /*********************************************************************************/
 restart;
@@ -18,6 +19,7 @@ infnorm(exp(x),[-2;3],[| [0;1], [2;2.5] |]);
 restart;
 print("=============== Test number 84 ================");
 infnorm(exp(x),[-2;3],"proof.txt", [| [0;1], [2;2.5] |]);
+bashexecute("rm -rf proof.txt");
 
 /*********************************************************************************/
 restart;

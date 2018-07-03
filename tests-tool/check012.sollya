@@ -86,7 +86,7 @@ readfile("foo.sol");
 restart;
 print("=============== Test number 232 ================");
 write(x + 2 + exp(sin(x))) >> "foo.sol";
-
+bashexecute("rm -rf foo.sol");
 
 /*********************************************************************************/
 restart;

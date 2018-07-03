@@ -254,6 +254,7 @@ for dd in d do {
     bind(foo_gen,n,expr);
   };
 };
+bashexecute("rm -rf foo.sol");
 
 restart;
 print("=============== Test number 248 ================");

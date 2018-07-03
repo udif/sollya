@@ -103,7 +103,7 @@ q = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p","imple
 printexpansion(q);
 r = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p","implementation.c",honorcoeffprec);
 printexpansion(r);
-
+bashexecute("rm -rf implementation.c");
 
 /*********************************************************************************/
 restart;
@@ -131,3 +131,4 @@ q = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p","imple
 printexpansion(q);
 r = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p","implementation.c",honorcoeffprec);
 printexpansion(r);
+bashexecute("rm -rf implementation.c");
