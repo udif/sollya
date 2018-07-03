@@ -4,11 +4,19 @@
 
   Centre de recherche INRIA Sophia Antipolis Mediterranee,
   Equipes APICS, FACTAS,
-  Sophia Antipolis, France.
+  Sophia Antipolis, France
 
-  Contributors S. Chevillard
+  and by
+
+  Sorbonne Université
+  CNRS, Laboratoire d'Informatique de Paris 6, LIP6
+  F - 75005 Paris
+  France.
+
+  Contributors S. Chevillard, Ch. Lauter
 
   sylvain.chevillard@ens-lyon.org
+  christoph.lauter@ens-lyon.org
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is
