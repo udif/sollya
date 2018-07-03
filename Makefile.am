@@ -168,12 +168,14 @@ sollyaman_verbose = $(sollyaman_verbose_@AM_V@)
 sollyaman_verbose_ = $(sollyaman_verbose_@AM_DEFAULT_V@)
 sollyaman_verbose_0 = @echo "  H2M      "$@;
 
-sollya.1: sollya sollya.h2m
-	 $(sollyaman_verbose) SOLLYA_BANNER_OFF=YES LANG=C LC_ALL=C $(HELP2MAN) \
+sollya.1: version.h sollya.h2m
+	@echo "Recompiling sollya if necessary..."; \
+	$(MAKE) $(AM_MAKEFLAGS) sollya
+	$(sollyaman_verbose) SOLLYA_BANNER_OFF=YES LANG=C LC_ALL=C $(HELP2MAN) \
 			-s 1 \
 			$(AM_H2MFLAGS) \
 			-I $(top_srcdir)/sollya.h2m \
 			-n $(sollya_DESCRIPTION) \
 			-o $@ \
-		$(top_builddir)/$<
+			$(top_srcdir)/sollya
 endif
