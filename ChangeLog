@@ -1,3 +1,36 @@
+2018-07-03  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* base-functions.h: Updated copyrights
+
+2018-07-03  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* Makefile.am: Disabling locale support in help2man...  ... as some
+	versions of help2man are not configured to work with this support,
+	and we are not really using it anyway. The only thing we care are
+	the environment variables that set the language which is used by
+	help2man for generating its header.
+
+2018-07-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* Makefile.am, base-functions.c, base-functions.h, expression.h: 
+	Solved that fu**ing multiple definition issue seen on Mac OS X.
+
+2018-07-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* configure.ac: Again trying to do something for certain versions of
+	lld and llvm on Mac OS X.
+
+2018-07-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* base-functions.c, base-functions.h, chebyshevform.c,
+	expression.c, expression.h, implementconst.c, taylorform.c: Trying
+	to work around a problem seen on Mac OS X with the fixif
+	integration.
+
+2018-07-02  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* ChangeLog: New ChangeLog
+
 2018-06-29  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
 
 	* base-functions.c: Fixed a memory leak
