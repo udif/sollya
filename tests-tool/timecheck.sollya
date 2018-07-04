@@ -18,8 +18,8 @@ i := i + 1;
 
 /* Test #2 */
 i;
- p = ( (x-pi)^25-exp(1) )^3;
-t = time(c = coeff(p,65))/yardstick;
+q = ( (x-pi)^25-exp(1) )^3;
+t = time(c = coeff(q,65))/yardstick;
 if (t in 0.05 * variance) then "Okay" else round(t,12,RN);
 i := i + 1;
 
