@@ -121,18 +121,21 @@ The installation of the tool and the library follow the same steps, described be
 The <span class="sollya">Sollya</span> distribution can be compiled and installed using the usual
 <code>./configure</code>, <code>make</code>, <code>make install</code>
 procedure. Besides a <code>C</code> and a <code>C++</code> compiler, <span class="sollya">Sollya</span> needs the following
-software libraries and tools to be installed. The <code>./configure</code>
-script checks for the installation of the libraries. However <span class="sollya">Sollya</span>
-will build without error if some of its external tools are not
-installed. In this case an error will be displayed at runtime.
+software libraries and tools to be installed:
 <ul>
 <li> <code>GMP</code>
 </li><li> <code>MPFR</code>
 </li><li> <code>MPFI</code>
 </li><li> <code>fplll</code>
 </li><li> <code>libxml2</code>
-</li><li> <code>gnuplot</code> (external tool)
+</li><li> <code>gnuplot</code> (external tool).
 </li></ul>
+
+<p>The <code>./configure</code> script checks for the installation of the
+libraries. However <span class="sollya">Sollya</span>
+will build without error if <code>gnuplot</code> is not
+installed.  In this case an error will be displayed at runtime.
+
 <p>The use of the external tool <code>rlwrap</code> is highly recommended but
 not required to use the <span class="sollya">Sollya</span> interactive tool. Use the <code>-A</code> option of <code>rlwrap</code> for
 correctly displayed ANSI X3.64/ ISO/IEC 6429 colored prompts (see

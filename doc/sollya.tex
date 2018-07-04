@@ -139,18 +139,20 @@ The installation of the tool and the library follow the same steps, described be
 The \sollya distribution can be compiled and installed using the usual
 \texttt{./configure}, \texttt{make}, \texttt{make install}
 procedure. Besides a \texttt{C} and a \texttt{C++} compiler, \sollya needs the following
-software libraries and tools to be installed. The \texttt{./configure}
-script checks for the installation of the libraries. However \sollya
-will build without error if some of its external tools are not
-installed. In this case an error will be displayed at runtime.
+software libraries and tools to be installed:
 \begin{itemize}
 \item \texttt{GMP}
 \item \texttt{MPFR}
 \item \texttt{MPFI}
 \item \texttt{fplll}
 \item \texttt{libxml2}
-\item \texttt{gnuplot} (external tool)
+\item \texttt{gnuplot} (external tool).
 \end{itemize}
+
+The \texttt{./configure} script checks for the installation of the
+libraries. However \sollya will build without error if \texttt{gnuplot} is not
+installed.  In this case an error will be displayed at runtime.
+
 The use of the external tool \texttt{rlwrap} is highly recommended but
 not required to use the \sollya interactive tool. Use the \texttt{-A}
 option of \texttt{rlwrap} for correctly displayed ANSI X3.64/ ISO/IEC
