@@ -114,7 +114,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
   <li>Or as a C library that provides all the features of the tool within the C programming language.</li>
 </ul>
 <p>
-The installation of the tool and the library follow the same steps, desribed below. The present documentation focuses more on the interactive tool. As a matter of fact, the library works exactly the same way as the tool, so it is necessary to know a little about the tool in order to correctly use the library. The reader who is only interested in the library should at least read the following Sections&nbsp;<a href="#sec:introduction">Introduction</a>,  <a href="#sec:general_principles">General Principles</a> and <a href="#sec:data_types">Data Types</a>. A documentation specifically describing the library usage is available in Appendix&nbsp;<a href="#Libsollya">the <span class="sollya">Sollya</span> library</a> at the end of the present documentation.
+The installation of the tool and the library follow the same steps, described below. The present documentation focuses more on the interactive tool. As a matter of fact, the library works exactly the same way as the tool, so it is necessary to know a little about the tool in order to correctly use the library. The reader who is only interested in the library should at least read the following Sections&nbsp;<a href="#sec:introduction">Introduction</a>,  <a href="#sec:general_principles">General Principles</a> and <a href="#sec:data_types">Data Types</a>. A documentation specifically describing the library usage is available in Appendix&nbsp;<a href="#Libsollya">the <span class="sollya">Sollya</span> library</a> at the end of the present documentation.
 
 <h2>1.1 - Compilation dependencies</h2>
 <p>
@@ -142,7 +142,7 @@ below).
 <p>
 <span class="sollya">Sollya</span> can read input on standard input or in a file whose name is given 
 as an argument when <span class="sollya">Sollya</span> is invoked. The tool will always produce its 
-output on standard output, unless specificly instructed by a particular
+output on standard output, unless specifically instructed by a particular
 <span class="sollya">Sollya</span> command that writes to a file.
 The following lines are valid invocations of <span class="sollya">Sollya</span>, assuming that 
 <code>bash</code> is used as a shell:
@@ -171,7 +171,7 @@ to the predefined <span class="sollya">Sollya</span> variable <code>__argv</code
 is implicitly assumed if a <span class="sollya">Sollya</span> script filename has already been specified with a 
 preceding command line argument and none of the subsequent command line arguments 
 is one of the special options given in this list.
-</li><li> <code>--donotmodifystacksize</code>: When invoked, <span class="sollya">Sollya</span> trys to increase
+</li><li> <code>--donotmodifystacksize</code>: When invoked, <span class="sollya">Sollya</span> tries to increase
 the stack size that is available to a user process to the maximum size
 supported by the kernel. On some systems, the correspondent <code>ioctl</code> 
 does not work properly. Use the option to prevent <span class="sollya">Sollya</span> from changing the 
@@ -185,12 +185,12 @@ are used to communicate with <span class="sollya">Sollya</span> from another pro
   using ANSI X3.64/ ISO/IEC 6429 escape sequences. Coloring is
   deactivated when <span class="sollya">Sollya</span> is connected on standard input to a file
   that is not a terminal. This option forces the deactivation of ANSI
-  coloring. This might be necessary on very old grey-scale terminals or when
+  coloring. This might be necessary on very old gray-scale terminals or when
   encountering problems with old versions of <code>rlwrap</code>. 
 </li><li> <code>--noprompt</code>: <span class="sollya">Sollya</span> prints a prompt symbol when
   connected on standard input to a pseudo-file that is a terminal. The
   option deactivates the prompt.
-</li><li> <code>--oldautoprint</code>: The behaviour of an undocumented
+</li><li> <code>--oldautoprint</code>: The behavior of an undocumented
 feature for displaying values has changed in <span class="sollya">Sollya</span> from version 1.1
 to version 2.0. The old feature is deprecated. If you wish to use it
 nevertheless, use this deprecated option.
@@ -255,7 +255,7 @@ If you really want to unbind 'x', you can use the <code class="com">rename</code
 <p>
 <?php include("introExample3.php"); ?>
 <p>
-<span class="sollya">Sollya</span> has a reserved keyword that can always be used to refer to the free variable. This keyword is <code class="key">_x_</code>. This is particularly useful in contexts when the name of the variable is not known: typically when refering to the free variable in a pattern matching or inside a procedure.
+<span class="sollya">Sollya</span> has a reserved keyword that can always be used to refer to the free variable. This keyword is <code class="key">_x_</code>. This is particularly useful in contexts when the name of the variable is not known: typically when referring to the free variable in a pattern matching or inside a procedure.
 <p>
 <?php include("introExample3bis.php"); ?>
 <p>
@@ -280,9 +280,9 @@ Let us finish this Section with a small complete example that shows a bit of wha
 <!--  Warning: this file must be manually corrected: delete the extra ">" -->
 <?php include("introExample8.php"); ?>
 <p>
-In this example, we define a function f, an interval d and we compute the best degree-2 polynomial approximation of f on d with respect to the infinity norm. In other words, max {|p(x)-f(x)|, x in d} is minimal amongst polynomials with degree not greater than 2. Then, we compute the list of the zeros of the derivative of p-f and add the bounds of d to this list. Finally, we evaluate |p-f| for each point in the list and store the maximum and the point where it is reached. We conclude by printing the result in a formatted way.
+In this example, we define a function f, an interval d and we compute the best degree-2 polynomial approximation of f on d with respect to the infinity norm. In other words, max {|p(x)-f(x)|, x in d} is minimal among polynomials with degree not greater than 2. Then, we compute the list of the zeros of the derivative of p-f and add the bounds of d to this list. Finally, we evaluate |p-f| for each point in the list and store the maximum and the point where it is reached. We conclude by printing the result in a formatted way.
 <p>
-Let us mention as a sidenote that you do not really need to use such a script for computing an infinity norm; as we will see, the command <code class="com">dirtyinfnorm</code> does this for you.
+Let us mention as a side-note that you do not really need to use such a script for computing an infinity norm; as we will see, the command <code class="com">dirtyinfnorm</code> does this for you.
 
 <a name="sec:general_principles"></a>
 <h1>3 - General principles</h1>
@@ -413,7 +413,7 @@ The comparison operators <code class="key">==</code> and <code class="key">!=</c
 <h2>5.2 - Numbers</h2> 
 <p>
 <span class="sollya">Sollya</span> represents numbers as binary multi-precision floating-point values. For integer values and values in dyadic, binary, hexadecimal or memory dump notation, it 
-automatically uses a precision needed for representing the value exactly (unless this behaviour is overridden using the syntax given below). Additionally, automatic precision adaption takes place for all 
+automatically uses a precision needed for representing the value exactly (unless this behavior is overridden using the syntax given below). Additionally, automatic precision adaption takes place for all 
 integer values (even in decimal notation) written without the exponent sign <code>e</code> or with the exponent sign <code>e</code> and an exponent sufficiently 
 small that they are less than 10^999. Otherwise the values are represented with the current precision <code class="com">prec</code>. When a number must be rounded, it is rounded to the precision <code class="com">prec</code> before the expression get evaluated:
 <p>
@@ -552,7 +552,7 @@ interval.
 In some cases, intervals become infinitely thin in theory, in which
 case one tends to think of point intervals even if their
 floating-point representation is not infinitely thin. <span class="sollya">Sollya</span> provides
-a very covenient way for input of such point intervals. Instead of
+a very convenient way for input of such point intervals. Instead of
 writing <code>[a;a]</code>, it is possible to just write
 <code>[a]</code>. <span class="sollya">Sollya</span> will expand the notation while making sure that
 the inclusion property is satisfied:
@@ -623,13 +623,13 @@ When such expressions involving intervals are given, <span class="sollya">Sollya
 follow the rules of interval arithmetic in precision <code class="com">prec</code> for
 immediately evaluating them to interval enclosures. While <span class="sollya">Sollya</span>'s
 evaluator always guarantees the inclusion property, it also applies
-some optimisations in some cases in order to make the image interval
+some optimizations in some cases in order to make the image interval
 as thin as possible. For example, <span class="sollya">Sollya</span> will use a Taylor expansion
 based evaluation if a composed function, call it f, is applied to an
 interval. In other words, in this case <span class="sollya">Sollya</span> will behave as if the
 <code class="com">evaluate</code> command (see Section&nbsp;<a href="help.php?name=evaluate&amp;goBack=none">evaluate</a>) were implicitly
 used. In most cases, the result will be different from the one obtained
-by replacing all occurences of the free variable of a function by the 
+by replacing all occurrences of the free variable of a function by the 
 interval the function is to be evaluated on:
 <p>
 <?php include("introExample43.php"); ?>
@@ -1078,7 +1078,7 @@ on intervals is not possible. This point is illustrated in the next example:
 <?php include("introExample57.php"); ?>
 <p>
 With respect to pattern matching on lists or character sequences
-defined using the <code class="key">@</code> operator, the following is to be mentionned:
+defined using the <code class="key">@</code> operator, the following is to be mentioned:
 <ul>
 <li> Patterns like <code class="key">a @ b</code> are not allowed as they would need to
   perform an ambiguous cut of the list or character sequence to be
@@ -1088,7 +1088,7 @@ defined using the <code class="key">@</code> operator, the following is to be me
   unambiguous.
 </li><li> Recursive use of the <code class="key">@</code> operator (even mixed with the
   operators <code class="key">.:</code> and <code class="key">:.</code>) is possible under the condition
-  that there must not exist any other parenthezation of the term in
+  that there must not exist any other parenthesizing of the term in
   concatenations (<code class="key">@</code>) such that the rule of one single variable
   for <code class="key">@</code> above gets violated. For instance,
   <code class="key">( [| 1 |] @ a) @ (b @ [| 4 |])</code> is not possible as it can be re-parenthesized
@@ -1099,7 +1099,7 @@ defined using the <code class="key">@</code> operator, the following is to be me
 
 <?php include("introExample58.php"); ?>
 <p>
-As mentionned above, pattern matching on <span class="sollya">Sollya</span> structures is
+As mentioned above, pattern matching on <span class="sollya">Sollya</span> structures is
 possible. Patterns for such a match are given in a literately,
 <em>i.e.</em>, using the syntax <code class="key">{ .a&nbsp;=&nbsp;<em>exprA</em>, .b&nbsp;=&nbsp;<em>exprB</em>,&nbsp;...&nbsp;}</code>. A structure pattern <em>sp</em> will be matched by a
 structure <em>s</em> iff that structure <em>s</em> contains at least all the
@@ -1517,7 +1517,7 @@ pointer.
 <p>
 The functions whose name contains <code>_with_data</code>
 allow for the same binding of an external function to a <span class="sollya">Sollya</span> object as the corresponding functions (without <code>_with_data</code> in their name),
-but additionnally permit an opaque data pointer <code>data</code> to be
+but additionally permit an opaque data pointer <code>data</code> to be
 registered together with the function pointer&nbsp;<code>f</code>. The data
 pointer <code>data</code> will be represented to the function <code>f</code> on
 each call, in an additional (last) argument of type <code>void *</code> that
@@ -1529,7 +1529,7 @@ unique function pointer is available and the actual procedural code
 is contained in a closure represented thru the data pointer.
 <p>
 As the data field the <code>data</code> pointer points to may require
-deallocation once the <span class="sollya">Sollya</span> object built thru invokation of the
+deallocation once the <span class="sollya">Sollya</span> object built thru invocation of the
 functions described inhere and all of its copies eventually get
 deallocated, a data-field-deallocation function <code>dealloc_func</code>
 may be registered together with the data field. That function will be
@@ -1667,7 +1667,7 @@ command&nbsp;<a href="help.php?name=externalproc">externalproc</a>. The same mec
   <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;void *data,</code><br>
   <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;void (*dealloc_func)(void *));</code><br>
   function allows for the same binding of an external procedure to a
-  <span class="sollya">Sollya</span> object but additionnally permits an opaque data pointer
+  <span class="sollya">Sollya</span> object but additionally permits an opaque data pointer
   <code>data</code> to be registered together with the function pointer
   <code>p</code>. The data pointer <code>data</code> will be represented to the
   function <code>p</code> on each call, in an additional (last) argument of
@@ -1679,7 +1679,7 @@ command&nbsp;<a href="help.php?name=externalproc">externalproc</a>. The same mec
   is contained in a closure represented thru the data pointer.
 
   As the data field the <code>data</code> pointer points to may require
-  deallocation once the <span class="sollya">Sollya</span> object built thru invokation of the
+  deallocation once the <span class="sollya">Sollya</span> object built thru invocation of the
   <code>sollya_lib_externalprocedure_with_data</code> and all of its copies
   eventually get deallocated, a data-field-deallocation function
   <code>dealloc_func</code> may be registered together with the data
@@ -1913,7 +1913,7 @@ If a <code>sollya_obj_t</code> contains a functional expression, one can decompo
   <li> <code>int sollya_lib_get_function_arity(int *n, sollya_obj_t f)</code>: it stores the arity of the head function in <code>f</code> at the address referred to by <code>n</code>. Currently, the mathematical functions handled in <span class="sollya">Sollya</span> are at most dyadic. Mathematical constants are considered as 0-adic functions. The free variable is regarded as the identity function applied to the free variable: its arity is hence 1.</li>
   <li> <code>int sollya_lib_get_head_function(sollya_base_function_t *type, sollya_obj_t f)</code>:<br>
 it stores the type of <code>f</code> at the address referred to by <code>type</code>. The <code>sollya_base_function_t</code> is an enum type listing all possible cases (see Table&nbsp;<a href="#list_of_sollya_base_function_t">List of values defined in type <code>sollya_base_function_t</code></a>).</li>
-  <li> <code>int sollya_lib_get_subfunctions(sollya_obj_t f, int *n, ...)</code>: let us denote by <code>g_1</code>, ..., <code>g_k</code> the arguments following the argument <code>n</code>. They must be of type <code>sollya_obj_t *</code>. The function stores the arity of <code>f</code> at the address referred to by <code>n</code> (except if <code>n</code> is <code>NULL</code>, in which case, <code>sollya_lib_get_subfunctions</code> simply ignores it and goes on). Suppose that <code>f</code> contains an expression of the form f<sub>0</sub>(f<sub>1</sub>,...,f<sub>s</sub>) (as a particular case, if <code>f</code> is just the free variable, it is regarded in this context as the identity function applied to the free variable, so both f<sub>0</sub> and f<sub>1</sub> are the free variable). For each i from 1 to s, the expression corresponding to f<sub>i</sub> is stored at the address referred to by <code>g_i</code>, unless one of the <code>g_i</code> is <code>NULL</code> in which case the function returns when encountering it. In practice, it means that the user should always put <code>NULL</code> as last argument, in order to prevent the case when they would not provide enough variables <code>g_i</code>. They can check afterwards that they provided enough variables by checking the value contained at the address referred to by <code>n</code>. If the user does not put <code>NULL</code> as last argument and do not provide enough variables <code>g_i</code>, the algorithm will continue storing arguments at random places in the memory (on the contrary, providing more arguments than necessary does not harm: useless arguments are simply ignored and left unchanged). In the case when f<sub>0</sub> is a library function, a constant (<em>i.e.</em>, represented by the <code>sollya_base_function_t</code> <code>SOLLYA_BASE_FUNC_CONSTANT</code>), a library constant, the constant pi (<em>i.e.</em>, represented by the <code>sollya_base_function_t</code> <code>SOLLYA_BASE_FUNC_PI</code>) or a procedure function, and if the user provides a non-<code>NULL</code> argument <code>g_t</code> after <code>g_s</code>, additionnal information is returned in the remaining argument:
+  <li> <code>int sollya_lib_get_subfunctions(sollya_obj_t f, int *n, ...)</code>: let us denote by <code>g_1</code>, ..., <code>g_k</code> the arguments following the argument <code>n</code>. They must be of type <code>sollya_obj_t *</code>. The function stores the arity of <code>f</code> at the address referred to by <code>n</code> (except if <code>n</code> is <code>NULL</code>, in which case, <code>sollya_lib_get_subfunctions</code> simply ignores it and goes on). Suppose that <code>f</code> contains an expression of the form f<sub>0</sub>(f<sub>1</sub>,...,f<sub>s</sub>) (as a particular case, if <code>f</code> is just the free variable, it is regarded in this context as the identity function applied to the free variable, so both f<sub>0</sub> and f<sub>1</sub> are the free variable). For each i from 1 to s, the expression corresponding to f<sub>i</sub> is stored at the address referred to by <code>g_i</code>, unless one of the <code>g_i</code> is <code>NULL</code> in which case the function returns when encountering it. In practice, it means that the user should always put <code>NULL</code> as last argument, in order to prevent the case when they would not provide enough variables <code>g_i</code>. They can check afterwards that they provided enough variables by checking the value contained at the address referred to by <code>n</code>. If the user does not put <code>NULL</code> as last argument and do not provide enough variables <code>g_i</code>, the algorithm will continue storing arguments at random places in the memory (on the contrary, providing more arguments than necessary does not harm: useless arguments are simply ignored and left unchanged). In the case when f<sub>0</sub> is a library function, a constant (<em>i.e.</em>, represented by the <code>sollya_base_function_t</code> <code>SOLLYA_BASE_FUNC_CONSTANT</code>), a library constant, the constant pi (<em>i.e.</em>, represented by the <code>sollya_base_function_t</code> <code>SOLLYA_BASE_FUNC_PI</code>) or a procedure function, and if the user provides a non-<code>NULL</code> argument <code>g_t</code> after <code>g_s</code>, additional information is returned in the remaining argument:
   <ul>
     <li> If f<sub>0</sub> is a library function, a <span class="sollya">Sollya</span> object corresponding to the expression f<sub>0</sub>(x) is stored at the address referred to by <code>g_t</code>. This allows the user to get a <span class="sollya">Sollya</span> object corresponding to function f<sub>0</sub>. This object can further be used to evaluate f<sub>0</sub> at points or to build new expressions involving f<sub>0</sub>. Please notice that a library function object is not necessarily the result of a call to the <code>library</code> command: it can also be, <em>e.g.</em>, the derivative of a function created by a call to <code>library</code>.</li>
     <li> If f<sub>0</sub> is a procedure function, a <span class="sollya">Sollya</span> object corresponding to the expression f<sub>0</sub>(x) is stored at the address referred to by <code>g_t</code>. The same remarks as above apply.</li>
@@ -1987,7 +1987,7 @@ Functions are provided to allow the user to retrieve further information from li
     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>int *deriv, sollya_obj_t *e,</code><br>
     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>void **data, void (**dealloc)(void *),</code><br>
     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>sollya_obj_t g)</code>:<br>
-  works exactly as the previous function but additionnally returns a pointer to the <code>void *</code> data field and the pointer to the deallocation function that had been provided when the library function was created. Notice that, in the case when <code>g</code> represents an expression f<sub>0</sub>(f<sub>1</sub>) where f<sub>0</sub> is indeed a library function, but has been constructed with <code>sollya_lib_libraryfunction</code> or <code>sollya_lib_build_function_libraryfunction</code> and not with one of the <code>_with_data</code> variants, this function will fail and return false without touching any of its argument.</li>
+  works exactly as the previous function but additionally returns a pointer to the <code>void *</code> data field and the pointer to the deallocation function that had been provided when the library function was created. Notice that, in the case when <code>g</code> represents an expression f<sub>0</sub>(f<sub>1</sub>) where f<sub>0</sub> is indeed a library function, but has been constructed with <code>sollya_lib_libraryfunction</code> or <code>sollya_lib_build_function_libraryfunction</code> and not with one of the <code>_with_data</code> variants, this function will fail and return false without touching any of its argument.</li>
   <li> <code>int sollya_lib_decompose_procedurefunction(sollya_obj_t *f, int *deriv,</code><br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>sollya_obj_t *e, sollya_obj_t g)</code>:<br>
 assume that <code>g</code> represents an expression f<sub>0</sub>(f<sub>1</sub>) where f<sub>0</sub> is a procedure function. Then, f<sub>0</sub> is the n-th derivative (for some n) of a function provided within <span class="sollya">Sollya</span> via a procedure <code>proc(X, n, p) {...}</code>.<br>
@@ -1998,7 +1998,7 @@ As a result of a call to <code>sollya_lib_decompose_procedurefunction</code>, th
   <li> <code>int sollya_lib_decompose_libraryconstant_with_data(void (**f)(mpfr_t, mp_prec_t, void *),</code><br>
     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>void **data, void (**dealloc)(void *),</code><br>
     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>sollya_obj_t c)</code>:<br>
-    works exactly as the previous function but additionnally returns a pointer to the <code>void *</code> data field and the pointer to the deallocation function that had been provided when the library constant was created. Similarly to <code>sollya_lib_decompose_libraryfunction_with_data</code>, this function fails on library constants that have been created with <code>sollya_lib_libraryconstant</code> or <code>sollya_lib_build_function_libraryconstant</code> instead of using the <code>_with_data</code> variant of these constructors.
+    works exactly as the previous function but additionally returns a pointer to the <code>void *</code> data field and the pointer to the deallocation function that had been provided when the library constant was created. Similarly to <code>sollya_lib_decompose_libraryfunction_with_data</code>, this function fails on library constants that have been created with <code>sollya_lib_libraryconstant</code> or <code>sollya_lib_build_function_libraryconstant</code> instead of using the <code>_with_data</code> variant of these constructors.
 </li>
   <li> <code>int sollya_lib_decompose_externalprocedure(sollya_externalprocedure_type_t *res,</code><br>
     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>sollya_externalprocedure_type_t **args,</code><br>
@@ -2010,7 +2010,7 @@ As a result of a call to <code>sollya_lib_decompose_procedurefunction</code>, th
     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>int *arity, void **f,</code><br>
     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>void **data, void (**dealloc)(void *),</code><br>
     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>sollya_obj_t p)</code>:<br>
-    works exactly as the previous function but additionnally returns a pointer to the <code>void *</code> data field and the pointer to the deallocation function that had been provided when the external procedure was created. The same remark as with <code>sollya_lib_decompose_libraryfunction_with_data</code> and  <code>sollya_lib_decompose_libraryconstant_with_data</code> also applies: this function fails when used on an external procedure that has been constructed without the <code>_with_data</code> variant of the constructor.
+    works exactly as the previous function but additionally returns a pointer to the <code>void *</code> data field and the pointer to the deallocation function that had been provided when the external procedure was created. The same remark as with <code>sollya_lib_decompose_libraryfunction_with_data</code> and  <code>sollya_lib_decompose_libraryconstant_with_data</code> also applies: this function fails when used on an external procedure that has been constructed without the <code>_with_data</code> variant of the constructor.
 </li>
 </ul>
 

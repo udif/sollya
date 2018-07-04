@@ -131,7 +131,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 \item Or as a C library that provides all the features of the tool within the C programming language.
 \end{itemize}
 
-The installation of the tool and the library follow the same steps, desribed below. The present documentation focuses more on the interactive tool. As a matter of fact, the library works exactly the same way as the tool, so it is necessary to know a little about the tool in order to correctly use the library. The reader who is only interested in the library should at least read the following Sections~\ref{sec:introduction}, \ref{sec:general_principles} and \ref{sec:data_types}. A documentation specifically describing the library usage is available in Appendix~\ref{Libsollya} at the end of the present documentation.
+The installation of the tool and the library follow the same steps, described below. The present documentation focuses more on the interactive tool. As a matter of fact, the library works exactly the same way as the tool, so it is necessary to know a little about the tool in order to correctly use the library. The reader who is only interested in the library should at least read the following Sections~\ref{sec:introduction}, \ref{sec:general_principles} and \ref{sec:data_types}. A documentation specifically describing the library usage is available in Appendix~\ref{Libsollya} at the end of the present documentation.
 
 
 \subsection{Compilation dependencies}
@@ -160,7 +160,7 @@ option of \texttt{rlwrap} for correctly displayed ANSI X3.64/ ISO/IEC
 
 \sollya can read input on standard input or in a file whose name is given 
 as an argument when \sollya is invoked. The tool will always produce its 
-output on standard output, unless specificly instructed by a particular
+output on standard output, unless specifically instructed by a particular
 \sollya command that writes to a file.
 The following lines are valid invocations of \sollya, assuming that 
 \texttt{bash} is used as a shell:
@@ -188,7 +188,7 @@ to the predefined \sollya variable \texttt{\_\_argv}. The \texttt{-{}-args} argu
 is implicitly assumed if a \sollya script filename has already been specified with a 
 preceding command line argument and none of the subsequent command line arguments 
 is one of the special options given in this list.
-\item \texttt{-{}-donotmodifystacksize}: When invoked, \sollya trys to increase
+\item \texttt{-{}-donotmodifystacksize}: When invoked, \sollya tries to increase
 the stack size that is available to a user process to the maximum size
 supported by the kernel. On some systems, the correspondent \texttt{ioctl} 
 does not work properly. Use the option to prevent \sollya from changing the 
@@ -202,12 +202,12 @@ are used to communicate with \sollya from another program.
   using ANSI X3.64/ ISO/IEC 6429 escape sequences. Coloring is
   deactivated when \sollya is connected on standard input to a file
   that is not a terminal. This option forces the deactivation of ANSI
-  coloring. This might be necessary on very old grey-scale terminals or when
+  coloring. This might be necessary on very old gray-scale terminals or when
   encountering problems with old versions of \texttt{rlwrap}. 
 \item \texttt{-{}-noprompt}: \sollya prints a prompt symbol when
   connected on standard input to a pseudo-file that is a terminal. The
   option deactivates the prompt.
-\item \texttt{-{}-oldautoprint}: The behaviour of an undocumented
+\item \texttt{-{}-oldautoprint}: The behavior of an undocumented
 feature for displaying values has changed in \sollya from version 1.1
 to version 2.0. The old feature is deprecated. If you wish to use it
 nevertheless, use this deprecated option.
@@ -272,7 +272,7 @@ If you really want to unbind $x$, you can use the \com{rename} command and chang
 
 \input{introExample3}
 
-\sollya has a reserved keyword that can always be used to refer to the free variable. This keyword is \verb|_x_|. This is particularly useful in contexts when the name of the variable is not known: typically when refering to the free variable in a pattern matching or inside a procedure.
+\sollya has a reserved keyword that can always be used to refer to the free variable. This keyword is \verb|_x_|. This is particularly useful in contexts when the name of the variable is not known: typically when referring to the free variable in a pattern matching or inside a procedure.
 
 \input{introExample3bis}
 
@@ -297,9 +297,9 @@ Let us finish this Section with a small complete example that shows a bit of wha
 % Warning: this file must be manually corrected: delete the extra ">"
 \input{introExample8}
 
-In this example, we define a function $f$, an interval $d$ and we compute the best degree-2 polynomial approximation of $f$ on $d$ with respect to the infinity norm. In other words, $\max_{x \in d} \{|p(x)-f(x)|\}$ is minimal amongst polynomials with degree not greater than $2$. Then, we compute the list of the zeros of the derivative of $p-f$ and add the bounds of $d$ to this list. Finally, we evaluate $|p-f|$ for each point in the list and store the maximum and the point where it is reached. We conclude by printing the result in a formatted way.
+In this example, we define a function $f$, an interval $d$ and we compute the best degree-2 polynomial approximation of $f$ on $d$ with respect to the infinity norm. In other words, $\max_{x \in d} \{|p(x)-f(x)|\}$ is minimal among polynomials with degree not greater than $2$. Then, we compute the list of the zeros of the derivative of $p-f$ and add the bounds of $d$ to this list. Finally, we evaluate $|p-f|$ for each point in the list and store the maximum and the point where it is reached. We conclude by printing the result in a formatted way.
 
-Let us mention as a sidenote that you do not really need to use such a script for computing an infinity norm; as we will see, the command \com{dirtyinfnorm} does this for you.
+Let us mention as a side-note that you do not really need to use such a script for computing an infinity norm; as we will see, the command \com{dirtyinfnorm} does this for you.
 
 \section{General principles}\label{sec:general_principles}
 The first purpose of \sollya is to help people using numerical functions and numerical algorithms in a safe way. It is first designed to be used interactively but it can also be used in scripts\footnote{Remark: some of the behaviors of \sollya slightly change when it is used in scripts. For example, no prompt is printed.}.
@@ -422,7 +422,7 @@ The comparison operators \key{==} and \key{!=} are polymorphic. You can use them
 
 \subsection{Numbers} \label{sec:numbers}
 \sollya represents numbers as binary multi-precision floating-point values. For integer values and values in dyadic, binary, hexadecimal or memory dump notation, it 
-automatically uses a precision needed for representing the value exactly (unless this behaviour is overridden using the syntax given below). Additionally, automatic precision adaption takes place for all 
+automatically uses a precision needed for representing the value exactly (unless this behavior is overridden using the syntax given below). Additionally, automatic precision adaption takes place for all 
 integer values (even in decimal notation) written without the exponent sign \texttt{e} or with the exponent sign \texttt{e} and an exponent sufficiently 
 small that they are less than $10^{999}$. Otherwise the values are represented with the current precision \com{prec}. When a number must be rounded, it is rounded to the precision \com{prec} before the expression get evaluated:
 
@@ -562,7 +562,7 @@ interval.
 In some cases, intervals become infinitely thin in theory, in which
 case one tends to think of point intervals even if their
 floating-point representation is not infinitely thin. \sollya provides
-a very covenient way for input of such point intervals. Instead of
+a very convenient way for input of such point intervals. Instead of
 writing \texttt{[a;a]}, it is possible to just write
 \texttt{[a]}. \sollya will expand the notation while making sure that
 the inclusion property is satisfied:
@@ -631,13 +631,13 @@ When such expressions involving intervals are given, \sollya will
 follow the rules of interval arithmetic in precision \com{prec} for
 immediately evaluating them to interval enclosures. While \sollya's
 evaluator always guarantees the inclusion property, it also applies
-some optimisations in some cases in order to make the image interval
+some optimizations in some cases in order to make the image interval
 as thin as possible. For example, \sollya will use a Taylor expansion
 based evaluation if a composed function, call it $f$, is applied to an
 interval. In other words, in this case \sollya will behave as if the
 \com{evaluate} command (see Section~\ref{labevaluate}) were implicitly
 used. In most cases, the result will be different from the one obtained
-by replacing all occurences of the free variable of a function by the 
+by replacing all occurrences of the free variable of a function by the 
 interval the function is to be evaluated on:
 
 \input{introExample43}
@@ -1079,7 +1079,7 @@ on intervals is not possible. This point is illustrated in the next example:
 \input{introExample57}
 
 With respect to pattern matching on lists or character sequences
-defined using the \key{@} operator, the following is to be mentionned:
+defined using the \key{@} operator, the following is to be mentioned:
 \begin{itemize}
 \item Patterns like \key{a @ b} are not allowed as they would need to
   perform an ambiguous cut of the list or character sequence to be
@@ -1089,7 +1089,7 @@ defined using the \key{@} operator, the following is to be mentionned:
   unambiguous.
 \item Recursive use of the \key{@} operator (even mixed with the
   operators \key{.:} and \key{:.}) is possible under the condition
-  that there must not exist any other parenthezation of the term in
+  that there must not exist any other parenthesizing of the term in
   concatenations (\key{@}) such that the rule of one single variable
   for \key{@} above gets violated. For instance, \key{( [| 1 |] @ a) @
     (b @ [| 4 |])} is not possible as it can be re-parenthesized \key{
@@ -1099,7 +1099,7 @@ These points are illustrated in this example:
 
 \input{introExample58}
 
-As mentionned above, pattern matching on \sollya structures is
+As mentioned above, pattern matching on \sollya structures is
 possible. Patterns for such a match are given in a literately,
 \emph{i.e.}, using the syntax \key{ \{ .a = {\it exprA}, .b = {\it exprB},
   {\it \dots}~\}}. A structure pattern {\it sp} will be matched by a
@@ -1516,7 +1516,7 @@ pointer.
 
 The functions whose name contains \verb|_with_data|
 allow for the same binding of an external function to a \sollya object as the corresponding functions (without \verb|_with_data| in their name),
-but additionnally permit an opaque data pointer \verb|data| to be
+but additionally permit an opaque data pointer \verb|data| to be
 registered together with the function pointer~\verb|f|. The data
 pointer \verb|data| will be represented to the function \verb|f| on
 each call, in an additional (last) argument of type \verb|void *| that
@@ -1528,7 +1528,7 @@ unique function pointer is available and the actual procedural code
 is contained in a closure represented thru the data pointer.
 
 As the data field the \verb|data| pointer points to may require
-deallocation once the \sollya object built thru invokation of the
+deallocation once the \sollya object built thru invocation of the
 functions described inhere and all of its copies eventually get
 deallocated, a data-field-deallocation function \verb|dealloc_func|
 may be registered together with the data field. That function will be
@@ -1660,7 +1660,7 @@ Section~\ref{labexternalproc}. The same mechanism is available in the \sollya li
   \verb|                            void *data,|\\
   \verb|                            void (*dealloc_func)(void *));|\\
   function allows for the same binding of an external procedure to a
-  \sollya object but additionnally permits an opaque data pointer
+  \sollya object but additionally permits an opaque data pointer
   \verb|data| to be registered together with the function pointer
   \verb|p|. The data pointer \verb|data| will be represented to the
   function \verb|p| on each call, in an additional (last) argument of
@@ -1672,7 +1672,7 @@ Section~\ref{labexternalproc}. The same mechanism is available in the \sollya li
   is contained in a closure represented thru the data pointer.
 
   As the data field the \verb|data| pointer points to may require
-  deallocation once the \sollya object built thru invokation of the
+  deallocation once the \sollya object built thru invocation of the
   \verb|sollya_lib_externalprocedure_with_data| and all of its copies
   eventually get deallocated, a data-field-deallocation function
   \verb|dealloc_func| may be registered together with the data
@@ -1929,7 +1929,7 @@ If a \texttt{sollya\_obj\_t} contains a functional expression, one can decompose
 \item \verb|int sollya_lib_get_function_arity(int *n, sollya_obj_t f)|: it stores the arity of the head function in \texttt{f} at the address referred to by \texttt{n}. Currently, the mathematical functions handled in \sollya are at most dyadic. Mathematical constants are considered as 0-adic functions. The free variable is regarded as the identity function applied to the free variable: its arity is hence $1$.
 \item \verb|int sollya_lib_get_head_function(sollya_base_function_t *type, sollya_obj_t f)|:\\
 it stores the type of \texttt{f} at the address referred to by \texttt{type}. The \texttt{sollya\_base\_function\_t} is an enum type listing all possible cases (see Table~\ref{list_of_sollya_base_function_t}).
-\item \verb|int sollya_lib_get_subfunctions(sollya_obj_t f, int *n, ...)|: let us denote by \texttt{g\_1}, \dots, \texttt{g\_k} the arguments following the argument \texttt{n}. They must be of type \verb|sollya_obj_t *|. The function stores the arity of \texttt{f} at the address referred to by \texttt{n} (except if \texttt{n} is \verb|NULL|, in which case, \verb|sollya_lib_get_subfunctions| simply ignores it and goes on). Suppose that \texttt{f} contains an expression of the form $f_0(f_1,\dots,f_s)$ (as a particular case, if \texttt{f} is just the free variable, it is regarded in this context as the identity function applied to the free variable, so both $f_0$ and $f_1$ are the free variable). For each $i$ from $1$ to $s$, the expression corresponding to $f_i$ is stored at the address referred to by \texttt{g\_i}, unless one of the \texttt{g\_i} is \texttt{NULL} in which case the function returns when encountering it. In practice, it means that the user should always put \texttt{NULL} as last argument, in order to prevent the case when they would not provide enough variables \texttt{g\_i}. They can check afterwards that they provided enough variables by checking the value contained at the address referred to by \texttt{n}. If the user does not put \texttt{NULL} as last argument and do not provide enough variables \texttt{g\_i}, the algorithm will continue storing arguments at random places in the memory (on the contrary, providing more arguments than necessary does not harm: useless arguments are simply ignored and left unchanged). In the case when $f_0$ is a library function, a constant (\emph{i.e.}, represented by the \verb|sollya_base_function_t| \verb|SOLLYA_BASE_FUNC_CONSTANT|), a library constant, the constant $\pi$ (\emph{i.e.}, represented by the \verb|sollya_base_function_t| \verb|SOLLYA_BASE_FUNC_PI|) or a procedure function, and if the user provides a non-\texttt{NULL} argument \texttt{g\_t} after \texttt{g\_s}, additionnal information is returned in the remaining argument:
+\item \verb|int sollya_lib_get_subfunctions(sollya_obj_t f, int *n, ...)|: let us denote by \texttt{g\_1}, \dots, \texttt{g\_k} the arguments following the argument \texttt{n}. They must be of type \verb|sollya_obj_t *|. The function stores the arity of \texttt{f} at the address referred to by \texttt{n} (except if \texttt{n} is \verb|NULL|, in which case, \verb|sollya_lib_get_subfunctions| simply ignores it and goes on). Suppose that \texttt{f} contains an expression of the form $f_0(f_1,\dots,f_s)$ (as a particular case, if \texttt{f} is just the free variable, it is regarded in this context as the identity function applied to the free variable, so both $f_0$ and $f_1$ are the free variable). For each $i$ from $1$ to $s$, the expression corresponding to $f_i$ is stored at the address referred to by \texttt{g\_i}, unless one of the \texttt{g\_i} is \texttt{NULL} in which case the function returns when encountering it. In practice, it means that the user should always put \texttt{NULL} as last argument, in order to prevent the case when they would not provide enough variables \texttt{g\_i}. They can check afterwards that they provided enough variables by checking the value contained at the address referred to by \texttt{n}. If the user does not put \texttt{NULL} as last argument and do not provide enough variables \texttt{g\_i}, the algorithm will continue storing arguments at random places in the memory (on the contrary, providing more arguments than necessary does not harm: useless arguments are simply ignored and left unchanged). In the case when $f_0$ is a library function, a constant (\emph{i.e.}, represented by the \verb|sollya_base_function_t| \verb|SOLLYA_BASE_FUNC_CONSTANT|), a library constant, the constant $\pi$ (\emph{i.e.}, represented by the \verb|sollya_base_function_t| \verb|SOLLYA_BASE_FUNC_PI|) or a procedure function, and if the user provides a non-\texttt{NULL} argument \texttt{g\_t} after \texttt{g\_s}, additional information is returned in the remaining argument:
   \begin{itemize}
   \item If $f_0$ is a library function, a \sollya object corresponding to the expression $f_0(x)$ is stored at the address referred to by \texttt{g\_t}. This allows the user to get a \sollya object corresponding to function $f_0$. This object can further be used to evaluate $f_0$ at points or to build new expressions involving $f_0$. Please notice that a library function object is not necessarily the result of a call to the \verb|library| command: it can also be, \emph{e.g.}, the derivative of a function created by a call to \verb|library|.
   \item If $f_0$ is a procedure function, a \sollya object corresponding to the expression $f_0(x)$ is stored at the address referred to by \texttt{g\_t}. The same remarks as above apply.
@@ -2004,7 +2004,7 @@ As a result of a call to \verb|sollya_lib_decompose_libraryfunction|, the value 
 \phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|int (**f)(mpfi_t, mpfi_t, int, void *),|\\
 \phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|int *deriv, sollya_obj_t *e,|\\
 \phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|void **data, void (**dealloc)(void *),|\\
-\phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|sollya_obj_t g)|:\\ works exactly as the previous function but additionnally returns a pointer to the \verb|void *| data field and to the pointer to the deallocation function that had been provided when the library function was created. Notice that, in the case when \verb|g| represents an expression $f_0(f_1)$ where $f_0$ is indeed a library function, but has been constructed with \verb|sollya_lib_libraryfunction| or \verb|sollya_lib_build_function_libraryfunction| and not with one of the \verb|_with_data| variants, this function will fail and return false without touching any of its argument.
+\phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|sollya_obj_t g)|:\\ works exactly as the previous function but additionally returns a pointer to the \verb|void *| data field and to the pointer to the deallocation function that had been provided when the library function was created. Notice that, in the case when \verb|g| represents an expression $f_0(f_1)$ where $f_0$ is indeed a library function, but has been constructed with \verb|sollya_lib_libraryfunction| or \verb|sollya_lib_build_function_libraryfunction| and not with one of the \verb|_with_data| variants, this function will fail and return false without touching any of its argument.
 \item \verb|int sollya_lib_decompose_procedurefunction(sollya_obj_t *f, int *deriv,|\\
 \phantom{\texttt{int sollya\_lib\_decompose\_procedurefunction( }}\verb|sollya_obj_t *e, sollya_obj_t g)|:\\
 assume that \verb|g| represents an expression $f_0(f_1)$ where $f_0$ is a procedure function. Then, $f_0$ is the $n$-th derivative (for some $n$) of a function provided within \sollya via a procedure \verb|proc(X, n, p) {...}|.\\
@@ -2016,7 +2016,7 @@ assume that \verb|c| is a constant provided via an external C function \verb|voi
 \phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|void (**f)(mpfr_t, mp_prec_t, void *),|\\
 \phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|void **data, void (**dealloc)(void *),|\\
 \phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|sollya_obj_t c)|:\\
-works exactly as the previous function but additionnally returns a pointer to the \verb|void *| data field and the pointer to the deallocation function that had been provided when the library constant was created. Similarly to \verb|sollya_lib_decompose_libraryfunction_with_data|, this function fails on library constants that have been created with \verb|sollya_lib_libraryconstant| or \verb|sollya_lib_build_function_libraryconstant| instead of using the \verb|_with_data| variant of these constructors.
+works exactly as the previous function but additionally returns a pointer to the \verb|void *| data field and the pointer to the deallocation function that had been provided when the library constant was created. Similarly to \verb|sollya_lib_decompose_libraryfunction_with_data|, this function fails on library constants that have been created with \verb|sollya_lib_libraryconstant| or \verb|sollya_lib_build_function_libraryconstant| instead of using the \verb|_with_data| variant of these constructors.
 \item \verb|int sollya_lib_decompose_externalprocedure(sollya_externalprocedure_type_t *res,|\\
 \phantom{\texttt{int sollya\_lib\_decompose\_externalprocedure( }}\verb|sollya_externalprocedure_type_t **args,|\\
 \phantom{\texttt{int sollya\_lib\_decompose\_externalprocedure( }}\verb|int *arity, void **f,|\\
@@ -2029,7 +2029,7 @@ an array of its argument types is allocated, filled and stored at the address po
 \phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|int *arity, void **f,|\\
 \phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|void **data, void (**dealloc)(void *),|\\
 \phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|sollya_obj_t p)|:\\
-works exactly as the previous function but additionnally returns a pointer to the \verb|void *| data field and the pointer to the deallocation function that had been provided when the external procedure was created. The same remark as with \verb|sollya_lib_decompose_libraryfunction_with_data| and  \verb|sollya_lib_decompose_libraryconstant_with_data| also applies: this function fails when used on an external procedure that has been constructed without the \verb|_with_data| variant of the constructor.
+works exactly as the previous function but additionally returns a pointer to the \verb|void *| data field and the pointer to the deallocation function that had been provided when the external procedure was created. The same remark as with \verb|sollya_lib_decompose_libraryfunction_with_data| and  \verb|sollya_lib_decompose_libraryconstant_with_data| also applies: this function fails when used on an external procedure that has been constructed without the \verb|_with_data| variant of the constructor.
 \end{itemize}
 \subsection{Faithfully evaluate a functional expression}
 Let us suppose that \verb|f| is a functional expression and \verb|a| is a numerical value or a constant expression. One of the very convenient features of the interactive tool is that the user can simply write \verb|f(a)| at the prompt: the tool automatically adapts its internal precision in order to compute a value that is a faithful rounding (at the current tool precision) of the true value $f(a)$. Sometimes it does not achieve to find a faithful rounding, but in any case, if the result is not proved to be exact, a warning is displayed explaining how confident one should be with respect to the returned value. The object \verb|a| can also be an interval, in which case \sollya automatically performs the evaluation using an enhanced interval arithmetic, \emph{e.g.}, using L'Hopital's rule to produce finite (yet valid of course) enclosures even in cases when $f$ exhibits removable singularities (for instance $\sin(x)/x$ over an interval containing $0$). This behavior is reproduced in the library with the \verb|sollya_lib_apply| function (this function is in fact to be used to reproduce any construction of the form \verb|obj1(obj2, obj3, ...)| within the library; for instance \verb|obj1| might also be a procedure. See Section~\ref{library_commands_and_functions} for a more detailed description of this function). More precisely if \verb|f| and \verb|a| are two \verb|sollya_obj_t| representing respectively a univariate function and a constant or an interval, the following call returns a new \verb|sollya_obj_t| representing the object that would be produced as a result of typing \verb|f(a);| at the interactive prompt:
