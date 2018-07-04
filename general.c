@@ -2550,7 +2550,7 @@ static int general(int argc, char *argv[]) {
           }
 	  sollyaPrintf("\n");
 	}
- 	return 1;
+ 	return 0;
       } else
 	if (strcmp(argv[i],"--args") == 0) argsArgRead = 1; else
 	  if (strcmp(argv[i],"--nocolor") == 0) noColor = 1; else
