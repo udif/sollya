@@ -233,6 +233,34 @@ deprecated option.
   option.
 </li>
 </ul>
+<p>The <span class="sollya">Sollya</span> interactive tool process returns the following exit status
+values, depending on the various reasons the tool exits:
+<ul>
+ <li> The exit status <code>0</code> is returned when <span class="sollya">Sollya</span> is quit
+    using the <code class="com">quit</code> command. This is the standard way of
+    terminating the <span class="sollya">Sollya</span> process. The same exit status is returned
+    for cases when  <span class="sollya">Sollya</span> is run with one of the <code>--help</code> or
+    <code>--version</code> options (see above).</li>
+ <li> The exit status <code>1</code> is returned when the <span class="sollya">Sollya</span> is
+    terminated due to an internal error. This case should never
+    happen.  This exit status <code>1</code> is also returned when two or
+    more command line options (as documented above) are inconsistent,
+    syntactically incorrect or provoke some other low-level error (such as
+    a file in input not being readable).</li>
+ <li> The exit status <code>2</code> is returned when the <span class="sollya">Sollya</span> tool
+    is terminated upon a <span class="sollya">Sollya</span> language level error and
+    <code class="key">dieonerrormode</code> is set to <code class="key">on</code> (see the documentation of that keyword for details).</li>
+ <li> The exit status <code>3</code> is returned when the last <span class="sollya">Sollya</span>
+    command gets parsed and executed correctly but input reaches
+    an end-of-file condition without the <code class="com">quit</code> command being
+    executed beforehand.</li>
+ <li> The exit status <code>4</code> is returned when <span class="sollya">Sollya</span> reaches an
+    end-of-file condition upon incomplete input, <em>i.e.</em>, when it started
+    parsing a new <span class="sollya">Sollya</span> command (or expression), which is
+    incomplete. Remark that the empty input (end-of-file immediately
+    upon <span class="sollya">Sollya</span> process launch) is an incomplete input for reasons
+   to be found in the <span class="sollya">Sollya</span> grammar.</li>
+ </ul>
 
 <p><a name="sec:introduction"></a>
 <h1>2 - Introduction</h1>
