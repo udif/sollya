@@ -5774,6 +5774,7 @@ static inline int __evaluateThingToIntegerSafe(int *result, node *tree, int *def
   int okay, warn, res;
 
   res = 17; /* Makes compiler happy */
+  
   warn = 0;
   if (result != NULL) {
     res = *result;
@@ -5818,6 +5819,8 @@ int evaluateThingToMpzInteger(mpz_t result, node *tree, mpz_t *defaultVal) {
   mpfr_t *defValMpfrPtr;
   int tern, ok;
 
+  resInt = 17; /* Make compiler happy */
+  
   lazy = 1;
   defValIntPtr = NULL;
   if (defaultVal != NULL) {
