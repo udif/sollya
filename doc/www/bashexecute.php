@@ -32,7 +32,7 @@ with help of commands like <?php linkTo("command","execute","execute");?>, <?php
 <div class="divExample"> 
 <h2 class="category">Example 1: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; bashexecute("LANG=C date");<br> 
-&nbsp;&nbsp;&nbsp;Fri Jun 29 16:41:54 CEST 2018<br> 
+&nbsp;&nbsp;&nbsp;Thu Jul&nbsp;&nbsp;5 16:17:53 CEST 2018<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 
