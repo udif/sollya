@@ -5773,13 +5773,15 @@ int evaluateThingToInteger(int *result, node *tree, int *defaultVal) {
 static inline int __evaluateThingToIntegerSafe(int *result, node *tree, int *defaultVal) {
   int okay, warn, res;
 
+  res = 17; /* Makes compiler happy */
   warn = 0;
   if (result != NULL) {
     res = *result;
   }
+
   okay = __evaluateThingToIntegerInner(&res, tree, defaultVal, &warn);
 
-  if (okay && warn) {
+  if (warn) {
     okay = 0;
   }
 
