@@ -249,6 +249,34 @@ nevertheless, use this deprecated option.
   option.
 \end{itemize}
 
+The \sollya interactive tool process returns the following exit status
+values, depending on the various reasons the tool exits:
+\begin{itemize}
+  \item The exit status \texttt{0} is returned when \sollya is quit
+    using the \com{quit} command. This is the standard way of
+    terminating the \sollya process. The same exit status is returned
+    for cases when \sollya is run with one of the \texttt{-{}-help} or
+    \texttt{-{}-version} options (see above). 
+  \item The exit status \texttt{1} is returned when the \sollya is
+    terminated due to an internal error. This case should never
+    happen.  This exit status \texttt{1} is also returned when two or
+    more command line options (as documented above) are inconsistant,
+    syntactically incorrect or provoke some other low-level error (such as
+    a file in input not being readable).
+  \item The exit status \texttt{2} is returned when the \sollya tool
+    is terminated upon an \sollya language level error and
+    \key{dieonerrormode} is set to \key{on} (see below).
+  \item The exit status \texttt{3} is returned when the last \sollya
+    command gets parsed and executed correctly but input reaches
+    an end-of-file condition without the \com{quit} command being
+    executed beforehand.
+  \item The exit status \texttt{4} is returned when \sollya reaches an
+    end-of-file condition upon incomplete input, i.e. when it started
+    parsing a new \sollya command (or expression), which is
+    incomplete. Remark that the empty input (end-of-file immediately
+    upon \sollya process launch) is an incomplete input for reasons
+    to be found in the \sollya grammar.
+\end{itemize}
 
 \section{Introduction}
 \label{sec:introduction}
