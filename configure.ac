@@ -1,3 +1,4 @@
+
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 # Skeleton initially generated with autoscan
@@ -537,7 +538,8 @@ AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER]], [[$FPLLL_PROG]])],
                                                 FPLLLMODERNAPI="no"
                                                 AC_MSG_RESULT(yes)
                                              ],
-                                             [AC_MSG_RESULT(no)]
+                                             [AC_MSG_RESULT(no)
+                                              AC_MSG_ERROR([libfplll not found])]
             )]
           )]
         )]
