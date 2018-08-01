@@ -366,28 +366,32 @@ AC_MSG_CHECKING([if libgmp is found at runtime])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <gmp.h>]],
                                [[mpz_t a; mpz_init(a); mpz_clear(a); return 0;]])],
 	      [AC_MSG_RESULT(yes)],
-              [AC_MSG_WARN([libgmp is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
+              [AC_MSG_RESULT(no)
+               AC_MSG_WARN([libgmp is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
 
 
 AC_MSG_CHECKING([if libmpfr is found at runtime])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <mpfr.h>]],
                                [[mpfr_t a; mpfr_init2(a, 53); mpfr_clear(a); return 0;]])],
 	      [AC_MSG_RESULT(yes)],
-              [AC_MSG_WARN([libmpfr is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
+              [AC_MSG_RESULT(no)
+               AC_MSG_WARN([libmpfr is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
 
 
 AC_MSG_CHECKING([if libmpfi is found at runtime])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <mpfi.h>]],
                                [[mpfi_t a; mpfi_init(a); mpfi_clear(a); return 0;]])],
 	      [AC_MSG_RESULT(yes)],
-              [AC_MSG_WARN([libmpfi is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
+              [AC_MSG_RESULT(no)
+               AC_MSG_WARN([libmpfi is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
 
 
 AC_MSG_CHECKING([if libxml2 is found at runtime])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <libxml/xmlreader.h>]],
                                [[xmlCleanupParser(); return 0;]])],
 	      [AC_MSG_RESULT(yes)],
-              [AC_MSG_WARN([libxml2 is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
+              [AC_MSG_RESULT(no)
+               AC_MSG_WARN([libxml2 is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
 
 
 
@@ -612,7 +616,8 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[ #undef malloc
                                [[$FPLLL_GOOD_PROG]])
               ],
               [AC_MSG_RESULT(yes)],
-              [AC_MSG_WARN([libfplll is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
+              [AC_MSG_RESULT(no)
+               AC_MSG_WARN([libfplll is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
 
 AC_LANG_POP([C++])
 
