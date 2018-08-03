@@ -28,7 +28,8 @@ AC_LANG_PUSH([C++])
 AC_MSG_CHECKING([whether C++ compiler works])
 AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]], [[exit(0);]])],
                [AC_MSG_RESULT(yes)],
-               [AC_MSG_ERROR(no)])
+               [AC_MSG_RESULT(no)
+                AC_MSG_ERROR([C++ compiler does not work])])
 AC_LANG_POP([C++])
 AC_PROG_LEX
 if test "$missing_dir" = ""; then
@@ -103,7 +104,8 @@ else
   then
     AC_MSG_RESULT([flex version unable to compile the lexer from the grammar files])
   else
-    AC_MSG_ERROR(no)
+    AC_MSG_RESULT(no)
+    AC_MSG_ERROR([flex does not support interactive and pure lexers])
   fi
 fi
 
@@ -115,7 +117,8 @@ else
   if test "x$STRICTFLEXBISONTESTING" = "x"; then
     AC_MSG_RESULT([bison version unable to compile the parser from the grammar files])
   else
-    AC_MSG_ERROR(no)
+    AC_MSG_RESULT(no)
+    AC_MSG_ERROR([bison does not support interactive and pure parsers])
   fi
 fi
 
