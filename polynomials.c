@@ -4525,6 +4525,22 @@ static inline void constantEvalMpfi(sollya_mpfi_t rop, constant_t c) {
   }
 }
 
+static inline void constantEvalMpfrUp(mpfr_t rop, constant_t c) {
+  sollya_mpfi_t temp;
+
+  /* Handle stupid input */
+  if (c == NULL) {
+    mpfr_set_nan(rop);
+    return;
+  }
+
+  /* Handle general case thru interval arithmetic */
+  sollya_mpfi_init2(temp, (mpfr_get_prec(rop) + ((mp_prec_t) 10)));
+  constantEvalMpfi(temp, c);
+  sollya_mpfi_get_right(rop, temp);
+  sollya_mpfi_clear(temp);
+}
+
 static inline constant_t constantRoundDyadic(constant_t c, mp_prec_t prec) {
   mpfr_t v;
   constant_t res;
@@ -4598,6 +4614,155 @@ static inline constant_t constantRound(constant_t c, mp_prec_t prec) {
   mpfr_clear(v);
 
   return res;
+}
+
+static inline constant_t constantRoundWithErrorBound(constant_t c, sollya_mpfi_t I, mpfr_t delta) {
+  mp_prec_t prec, p;
+  long pl, pll;
+  sollya_mpfi_t tI;
+  mpfr_t t1, t2;
+
+  /* Handle stupid input */
+  if (c == NULL) return NULL;
+
+  /* Handle the cases when delta is NaN or zero
+
+     Just return an unrounded copy of the constant.
+
+  */
+  if (mpfr_nan_p(delta) || mpfr_zero_p(delta)) {
+    return constantFromCopy(c);
+  }
+
+  /* Handle the cases when I contains Inf or NaN 
+
+     Just return an unrounded copy of the constant.
+
+  */
+  if (sollya_mpfi_has_nan(I) || sollya_mpfi_has_infinity(I)) {
+    return constantFromCopy(c);
+  }
+
+  /* Handle the case when delta is Inf 
+
+     Just round the constant to 53 bits.
+
+  */
+  if (mpfr_inf_p(delta)) {
+    return constantRound(c, ((mp_prec_t) 53));
+  }
+  
+  /* Here delta is neither NaN, nor Inf nor zero and I is neither NaN
+     nor Inf
+
+     Perform the rounding with a precision p such that 
+
+     cTilde = c + c * eps
+
+     and 
+
+     abs(c * eps * I) <= abs(delta). 
+
+     As for a given precision p >= 2,
+
+     abs(eps) <= 2^(-p) 
+
+     we have to ensure that 
+
+     2^(-p) <= abs(delta)/max(abs(c * I)).
+
+     This requires us to have a first idea of c.
+     
+     We evaluate c using interval arithmetic with the precision
+     similar to the one of I (and at least 70 bits) and deduce 
+     an interval enclosure of abs(c * I).
+
+     If the maximum of that interval enclosure of abs(c * I) is 
+     zero, negative, Inf or NaN, we return the constant unrounded.
+
+     Otherwise we compute 
+
+     abs(delta) / max(abs(c * I)) 
+
+     with floating-point arithmetic, rounding in such a way 
+     that the value we obtain is certainly less or equal the 
+     exact value. 
+
+     If that value is negative, zero, Inf or NaN, we return the
+     constant unrounded.
+
+     Otherwise, we compute 
+
+     p = min(12, ceil(-log2(abs(delta) / max(c * I))))
+
+     rounded in such a way that the value we obtain is surely larger
+     or equal to the exact value.
+
+  */
+  prec = sollya_mpfi_get_prec(I);
+  if (prec < mpfr_get_prec(delta)) prec = mpfr_get_prec(delta);
+  if (prec < ((mp_prec_t) 70)) prec = (mp_prec_t) 70;
+  sollya_mpfi_init2(tI, prec);
+  constantEvalMpfi(tI, c);
+  sollya_mpfi_mul(tI, tI, I);
+  sollya_mpfi_abs(tI, tI);
+  mpfr_init2(t2, sollya_mpfi_get_prec(tI));
+  sollya_mpfi_get_right(t2, tI);
+  sollya_mpfi_clear(tI);
+  
+  if (mpfr_inf_p(t2) || (mpfr_nan_p(t2) || (mpfr_sgn(t2) <= 0))) {
+    mpfr_clear(t2);
+    return constantFromCopy(c);
+  }
+
+  mpfr_init2(t1, sollya_mpfi_get_prec(tI));
+  mpfr_abs(t1, delta, GMP_RNDD);
+  mpfr_div(t1, t1, t2, GMP_RNDD);
+
+  if (mpfr_inf_p(t1) || (mpfr_nan_p(t1) || (mpfr_sgn(t1) <= 0))) {
+    mpfr_clear(t1);
+    mpfr_clear(t2);
+    return constantFromCopy(c);
+  }
+
+  mpfr_log2(t1, t1, GMP_RNDD);
+  mpfr_neg(t1, t1, GMP_RNDU);
+  mpfr_ceil(t1, t1);
+
+  if (mpfr_inf_p(t1) || mpfr_nan_p(t1)) {
+    mpfr_clear(t1);
+    mpfr_clear(t2);
+    return constantFromCopy(c);
+  }
+
+  if (mpfr_cmp_si(t1, 12) < 0) {
+    mpfr_set_si(t1, 12, GMP_RNDU);
+  }
+
+  if (!mpfr_fits_slong_p(t1, GMP_RNDU)) {
+    mpfr_clear(t1);
+    mpfr_clear(t2);
+    return constantFromCopy(c);
+  }
+
+  pl = mpfr_get_si(t1, GMP_RNDU);
+  p = (mp_prec_t) pl;
+  pll = (long) p;
+  if (!((pl == pll) && (pl >= ((long) 0)))) {
+    mpfr_clear(t1);
+    mpfr_clear(t2);
+    return constantFromCopy(c);
+  }
+  if (p < ((mp_prec_t) 12)) {
+    p = (mp_prec_t) 12;
+  }
+  mpfr_clear(t1);
+  mpfr_clear(t2);
+  
+  /* Round the constant to precision p, using the round-to-precision
+     function 
+  */
+  return constantRound(c, p);
 }
 
 static inline int constantReferencesExpression(constant_t c, node *expr) {
@@ -9136,7 +9301,7 @@ static inline sparse_polynomial_t sparsePolynomialRound(sparse_polynomial_t p, m
   }
 
   /* If res->monomialCount still is zero, we never added anything
-     because the two polynomials multiplied gave zero. We add a zero
+     because the rounded polynomial became zero. We add a zero
      coefficient in this case.
   */
   if (res->monomialCount == 0u) {
@@ -9156,6 +9321,145 @@ static inline sparse_polynomial_t sparsePolynomialRound(sparse_polynomial_t p, m
   /* Adjust the degree for zero leading coefficients */
   __sparsePolynomialAdjustDegree(res);
 
+  /* Return the polynomial */
+  return res;
+}
+
+static inline sparse_polynomial_t sparsePolynomialRoundWithErrorBound(sparse_polynomial_t p, sollya_mpfi_t I, mpfr_t delta) {
+  mp_prec_t prec;
+  mpfr_t deltaCoeff, deg;
+  sparse_polynomial_t res;
+  unsigned int startSize, i;
+  constant_t c;
+  sollya_mpfi_t IpowDeg, degI;
+  
+  /* Handle stupid input */
+  if (p == NULL) return NULL;
+
+  /* Handle the cases when delta is NaN or zero
+
+     Just return an unrounded copy of the polynomial.
+
+  */
+  if (mpfr_nan_p(delta) || mpfr_zero_p(delta)) {
+    return sparsePolynomialFromCopy(p);
+  }
+
+  /* Handle the cases when I contains Inf or NaN 
+
+     Just return an unrounded copy of the polynomial
+
+  */
+  if (sollya_mpfi_has_nan(I) || sollya_mpfi_has_infinity(I)) {
+    return sparsePolynomialFromCopy(p);
+  }
+
+  /* Handle the case when delta is Inf 
+
+     Just round each of the polynomial's coefficients to 53 bits.
+
+  */
+  if (mpfr_inf_p(delta)) {
+    return sparsePolynomialRound(p, ((mp_prec_t) 53));
+  }
+
+  /* Handle the stupid case when p has no monomials
+
+     Just return an unrounded copy of p.
+
+  */
+  if (p->monomialCount == 0u) {
+    return sparsePolynomialFromCopy(p);
+  }
+  
+  /* Here delta is neither NaN, nor Inf nor zero and I is neither NaN
+     nor Inf
+
+     Perform the rounding with an error bounded by abs(delta).
+
+  */
+  prec = mpfr_get_prec(delta);
+  if (prec < ((mp_prec_t) (8 * sizeof(unsigned int) + 10))) {
+    prec = (mp_prec_t) (8 * sizeof(unsigned int) + 10);
+  }
+  mpfr_init2(deltaCoeff, prec);
+  mpfr_abs(deltaCoeff, delta, GMP_RNDD);
+  mpfr_div_ui(deltaCoeff, deltaCoeff, p->monomialCount, GMP_RNDD);
+
+  /* Handle the strange (and rare) case when deltaCoeff is zero.
+
+     Just return an unrounded copy of p.
+
+     Subsume the cases when deltaCoeff is negative, Inf or NaN in the case
+     special case code.
+
+  */
+  if (mpfr_inf_p(deltaCoeff) || (mpfr_nan_p(deltaCoeff) || (mpfr_sgn(deltaCoeff) <= 0))) {
+    mpfr_clear(deltaCoeff);
+    return sparsePolynomialFromCopy(p);
+  }
+
+  /* Initialize an interval variable to hold I^deg for the different
+     degrees 
+  */
+  sollya_mpfi_init2(IpowDeg, (sollya_mpfi_get_prec(I) + ((mp_prec_t) 64)));
+
+  /* Initialize an FP variable to hold an upper rounding of the
+     different degrees and a temporary interval variable of same
+     precision
+  */
+  mpfr_init2(deg, (sollya_mpfi_get_prec(I) + ((mp_prec_t) 64)));
+  sollya_mpfi_init2(degI, mpfr_get_prec(deg));
+  
+  /* Handle coefficient by coefficient */
+  res = __sparsePolynomialAllocate();
+  res->refCount = 1;
+  res->hash.hasHash = 0;
+  res->monomialCount = 0u;
+  startSize = p->monomialCount;
+  res->coeffs = (constant_t *) safeCalloc(startSize, sizeof(constant_t));
+  res->monomialDegrees = (constant_t *) safeCalloc(startSize, sizeof(constant_t));
+  for (i=0u;i<p->monomialCount;i++) {
+    constantEvalMpfrUp(deg, p->monomialDegrees[i]);
+    sollya_mpfi_set_fr(degI, deg);
+    sollya_mpfi_pow(IpowDeg, I, degI);
+    c = constantRoundWithErrorBound(p->coeffs[i], IpowDeg, deltaCoeff);
+    if (!constantIsZero(c, 0)) {
+      res->coeffs[res->monomialCount] = c;
+      res->monomialDegrees[res->monomialCount] = constantFromCopy(p->monomialDegrees[i]);
+      (res->monomialCount)++;
+    } else {
+      constantFree(c);
+    }
+  }
+
+    /* If res->monomialCount still is zero, we never added anything
+     because the rounded polynomial became zero. We add a zero
+     coefficient in this case.
+  */
+  if (res->monomialCount == 0u) {
+    res->coeffs[res->monomialCount] = constantFromInt(0);
+    res->monomialDegrees[res->monomialCount] = constantFromInt(0);
+    (res->monomialCount)++;
+  }
+  /* Set the degree of the polynomial */
+  res->deg = constantFromCopy(res->monomialDegrees[res->monomialCount - 1u]);
+  /* Adjust memory to the real amount of monomials */
+  if (res->monomialCount != startSize) {
+    res->coeffs = (constant_t *) safeRealloc(res->coeffs,
+					     ((size_t) (res->monomialCount)) * sizeof(constant_t));
+    res->monomialDegrees = (constant_t *) safeRealloc(res->monomialDegrees,
+						      ((size_t) (res->monomialCount)) * sizeof(constant_t));
+  }
+  /* Adjust the degree for zero leading coefficients */
+  __sparsePolynomialAdjustDegree(res);
+
+  /* Clear temporaries */
+  mpfr_clear(deltaCoeff);
+  sollya_mpfi_clear(IpowDeg);
+  mpfr_clear(deg);
+  sollya_mpfi_clear(degI);
+  
   /* Return the polynomial */
   return res;
 }
@@ -12476,6 +12780,15 @@ polynomial_t polynomialRound(polynomial_t p, mp_prec_t prec) {
   */
   __polynomialSparsify(p);
   return __polynomialBuildFromSparse(sparsePolynomialRound(p->value.sparse, prec));
+}
+
+polynomial_t polynomialRoundWithErrorBound(polynomial_t p, sollya_mpfi_t I, mpfr_t delta) {
+  /* Handle stupid input */
+  if (p == NULL) return NULL;
+
+  /* General case: sparsify the polynomial and round */
+  __polynomialSparsify(p);
+  return __polynomialBuildFromSparse(sparsePolynomialRoundWithErrorBound(p->value.sparse, I, delta));
 }
 
 int polynomialIsHornerized(polynomial_t p) {
