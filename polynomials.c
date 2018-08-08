@@ -5798,6 +5798,21 @@ static inline sparse_polynomial_t sparsePolynomialAddConstant(sparse_polynomial_
   return res;
 }
 
+static inline sparse_polynomial_t sparsePolynomialSubConstant(sparse_polynomial_t p, constant_t c) {
+  sparse_polynomial_t t, res;
+
+  /* Handle the stupid cases */
+  if (p == NULL) return NULL;
+  if (c == NULL) return NULL;
+
+  /* Can be optimized */
+  t = sparsePolynomialFromConstant(c);
+  res = sparsePolynomialSub(p, t);
+  sparsePolynomialFree(t);
+
+  return res;
+}
+
 static inline int __sparsePolynomialMulOptimizedKaratsubaCut(sparse_polynomial_t *rh, sparse_polynomial_t *rl, sparse_polynomial_t p, unsigned int d) {
   constant_t dd;
   sparse_polynomial_t resh, resl;
@@ -9544,9 +9559,249 @@ static inline uint64_t sparsePolynomialHash(sparse_polynomial_t p) {
   return hash;
 }
 
-static inline sparse_polynomial_t sparsePolynomialInterpolateWithConstants(constant_t *X, constant_t *Y, unsigned int n) {
-  /* STUB */
-  return NULL;
+static inline int __sparsePolynomialInterpolateWithConstantsDividedDifferences(constant_t *dividedDifferences, constant_t *X, constant_t *Y, unsigned int n) {
+  unsigned int i, j, k, l;
+  constant_t *dd, *t;
+  constant_t t1, t2, t3;
+
+  /* Allocate a vector for the divided differences */
+  dd = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    dd[i] = NULL;
+  }
+  
+  /* Allocate a temporary vector of size n */
+  t = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    t[i] = NULL;
+  }
+  
+  /* Compute the divided differences and write back the diagonal
+     results of the divided differences matrix.
+
+     The temporary vector t only holds one column of the matrix at a
+     time and it only starts at the diagonal.
+  */
+  for (i=0u;i<=n-1u;i++) {
+    if (t[i] != NULL) {
+      constantFree(t[i]);
+      t[i] = NULL;
+    }
+    t[i] = constantFromCopy(Y[i]);
+    if (i > 0u) {
+      for (j=i-1u,k=i;k>0u;j--,k--) {
+	t1 = constantSub(X[i], X[j]);
+	if (constantIsZero(t1, 1)) {
+	  /* Two entries in the X vector are equal as they should be. 
+
+	     Deallocate the temporary vector and the vector holding the
+	     divided differences 
+	  */
+	  for (l=0u;l<=n-1u;l++) {
+	    if (t[l] != NULL) {
+	      constantFree(t[l]);
+	    }
+	    if (dd[l] != NULL) {
+	      constantFree(dd[l]);
+	    }
+	  }
+	  safeFree(t);
+	  safeFree(dd);
+
+	  /* Free t1 */
+	  constantFree(t1);
+	  
+	  /* Signal failure */
+	  return 0;
+	}
+	/* Here, t1 is surely non-zero and we can hence divide by it */
+	t2 = constantSub(t[j+1u], t[j]);
+	t3 = constantDiv(t2, t1);
+	if (t[j] != NULL) {
+	  constantFree(t[j]);
+	  t[j] = NULL;
+	}
+	t[j] = t3;
+	constantFree(t1);
+	constantFree(t2);
+      }
+    }
+    if (dd[i] != NULL) {
+      constantFree(dd[i]);
+      dd[i] = NULL;
+    }
+    dd[i] = constantFromCopy(t[0]);
+  }
+
+  /* Check if we filled in all dd slots */
+  for (i=0u;i<=n-1u;i++) {
+    if (dd[i] == NULL) {
+      /* Deallocate the temporary vector and the vector holding the
+	 divided differences 
+      */
+      for (l=0u;l<=n-1u;l++) {
+	if (t[l] != NULL) {
+	  constantFree(t[l]);
+	}
+	if (dd[l] != NULL) {
+	  constantFree(dd[l]);
+	}
+      }
+      safeFree(t);
+      safeFree(dd);
+      
+      /* Signal failure */
+      return 0;
+    }
+  }
+
+  /* Write back the result */
+  for (i=0u;i<=n-1u;i++) {
+    dividedDifferences[i] = constantFromCopy(dd[i]);
+  }
+  
+  /* Deallocate the temporary vector and the vector holding the
+     divided differences 
+  */
+  for (i=0u;i<=n-1u;i++) {
+    if (t[i] != NULL) {
+      constantFree(t[i]);
+    }
+    if (dd[i] != NULL) {
+      constantFree(dd[i]);
+    }
+  }
+  safeFree(t);
+  safeFree(dd);
+
+  /* Signal success */
+  return 1;
+}
+
+static inline int sparsePolynomialInterpolateWithConstants(sparse_polynomial_t *poly, constant_t *X, constant_t *Y, unsigned int n) {
+  unsigned int i;
+  constant_t *dd;
+  sparse_polynomial_t p, id, t1, t2, t3;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (Y[i] == NULL) return 0;
+  }
+
+  /* Allocate vector of constants to hold diagonal of divided differences */
+  dd = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    dd[i] = NULL;
+  }
+
+  /* Try to computed the divided differences */
+  if (!__sparsePolynomialInterpolateWithConstantsDividedDifferences(dd, X, Y, n)) {
+    /* Something went wrong with the computation of the divided
+       differences. In most cases this just means that there was a
+       repeated (non-distinct) entry in the X vector. 
+
+       We deallocate our stuff and signal failure.
+
+    */
+    for (i=0u;i<=n-1u;i++) {
+      if (dd[i] != NULL) constantFree(dd[i]);
+    }
+    safeFree(dd);
+    return 0;
+  }
+
+  /* We must form the polynomial 
+
+     p(x) = dd[0] + (x-X[0]) * (dd[1] + (x-X[1]) * (dd[2] + ...))
+     
+     thru Horner evaluation.
+  */
+  id = sparsePolynomialFromIdentity();
+  p = sparsePolynomialFromIntConstant(0);
+  for (i=n-1u;(i+1u)>0u;i--) {
+    t1 = sparsePolynomialSubConstant(id, X[i]);
+    t2 = sparsePolynomialMul(t1, p);
+    t3 = sparsePolynomialAddConstant(t2, dd[i]);
+    sparsePolynomialFree(p);
+    p = t3;
+    sparsePolynomialFree(t1);
+    sparsePolynomialFree(t2);
+  }
+  sparsePolynomialFree(id);
+
+  /* Deallocate the divided differences */
+  for (i=0u;i<=n-1u;i++) {
+    if (dd[i] != NULL) constantFree(dd[i]);
+  }
+  safeFree(dd);
+  
+  /* Write back the result and signal success */
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    sparsePolynomialFree(p);
+  }
+  return 1;
+}
+
+static inline int sparsePolynomialInterpolateWithExpressions(sparse_polynomial_t *poly, node **X, node **Y, unsigned int n) {
+  unsigned int i;
+  constant_t *XX, *YY;
+  sparse_polynomial_t p;
+  int res;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (Y[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+    if (!isConstant(Y[i])) return 0;
+  }
+
+  /* Allocate two vectors of constants XX and YY and convert the
+     expressions to constants.
+  */
+  XX = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  YY = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    XX[i] = constantFromExpression(X[i]);
+    YY[i] = constantFromExpression(Y[i]);
+  }
+
+  /* Interpolate with the vectors of constants */
+  res = sparsePolynomialInterpolateWithConstants(&p, XX, YY, n);
+
+  /* Deallocate the vectors of constants */
+  for (i=0u;i<=n-1u;i++) {
+    constantFree(XX[i]);
+    constantFree(YY[i]);
+  }
+  safeFree(XX);
+  safeFree(YY);
+
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
 }
 
 /* End of part for sparse polynomials */
@@ -12927,3 +13182,25 @@ uint64_t polynomialHash(polynomial_t p) {
   /* Return the hash */
   return hash;
 }
+
+int polynomialInterpolateWithExpressions(polynomial_t *poly, node **X, node **Y, unsigned int n) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateWithExpressions(&sp, X, Y, n)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
