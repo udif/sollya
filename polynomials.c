@@ -9544,6 +9544,11 @@ static inline uint64_t sparsePolynomialHash(sparse_polynomial_t p) {
   return hash;
 }
 
+static inline sparse_polynomial_t sparsePolynomialInterpolateWithConstants(constant_t *X, constant_t *Y, unsigned int n) {
+  /* STUB */
+  return NULL;
+}
+
 /* End of part for sparse polynomials */
 
 /* Start of part for general (composed) polynomials */
