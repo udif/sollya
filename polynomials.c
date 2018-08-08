@@ -204,7 +204,7 @@ struct __polynomial_struct_t {
 #define CONSTANT_INTEGER_CACHE_MAX (16383)
 #define CONSTANT_INTEGER_CACHE_SIZE ((CONSTANT_INTEGER_CACHE_MAX) - (CONSTANT_INTEGER_CACHE_MIN) + 1)
 
-#define CONSTANT_MALLOC_CACHE_SIZE (4096)
+#define CONSTANT_MALLOC_CACHE_SIZE (65536)
 
 typedef struct __cached_constant_struct_t __cached_constant_t;
 struct __cached_constant_struct_t {
@@ -9698,7 +9698,7 @@ static inline int sparsePolynomialInterpolateWithConstants(sparse_polynomial_t *
     dd[i] = NULL;
   }
 
-  /* Try to computed the divided differences */
+  /* Try to compute the divided differences */
   if (!__sparsePolynomialInterpolateWithConstantsDividedDifferences(dd, X, Y, n)) {
     /* Something went wrong with the computation of the divided
        differences. In most cases this just means that there was a
