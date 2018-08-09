@@ -150,6 +150,7 @@ polynomial_t polynomialRoundWithErrorBound(polynomial_t, sollya_mpfi_t, mpfr_t);
 
 /* Interpolation routines */
 int polynomialInterpolateWithExpressions(polynomial_t *, struct nodeStruct **, struct nodeStruct **, unsigned int);
+int polynomialInterpolateFunctionWithExpressions(polynomial_t *, struct nodeStruct **, struct nodeStruct *, unsigned int);
 
 /* A function to prevent memory reference loops */
 int polynomialReferencesExpression(polynomial_t, struct nodeStruct *);
