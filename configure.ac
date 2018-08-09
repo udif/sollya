@@ -51,6 +51,20 @@ AC_SUBST(AR_FLAGS, "cr")   # To prevent a warning on some Ubuntu. See fbb8016bef
 AC_PATH_PROG([HELP2MAN],[help2man],[no])
 AM_CONDITIONAL([HAVE_HELP2MAN], [test "x$HELP2MAN" != "xno"])
 
+if test "x$HELP2MAN" != "xno"
+then
+  AC_MSG_CHECKING([whether help2man supports the --locale option])
+  if help2man --locale=C.UTF-8 -o .tmp_help2man help2man 2> /dev/null
+  then
+    HELP2MAN_SUPPORTS_LOCALE="yes"
+  else
+    HELP2MAN_SUPPORTS_LOCALE="no"
+  fi
+  AC_MSG_RESULT($HELP2MAN_SUPPORTS_LOCALE)
+  rm -rf .tmp_help2man
+fi
+AM_CONDITIONAL([HAVE_HELP2MAN_LOCALE], [test "x$HELP2MAN_SUPPORTS_LOCALE" == "xyes"])
+
 #Checking for pdflatex with the required packages
 AC_PATH_PROG([PDFLATEX],[pdflatex],[no])
 if test "x$PDFLATEX" != "xno"

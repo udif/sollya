@@ -157,9 +157,16 @@ man_MANS = sollya.1
 
 if HAVE_HELP2MAN
 
+if HAVE_HELP2MAN_LOCALE
+AM_H2MFLAGS = \
+	--locale=C.UTF-8 \
+	--libtool \
+	--no-info
+else
 AM_H2MFLAGS = \
 	--libtool \
 	--no-info
+endif
 
 # Short descriptions for manpages
 sollya_DESCRIPTION =  "tool environment for safe floating-point code development -- command-line interface"
