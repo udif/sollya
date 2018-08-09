@@ -9804,6 +9804,56 @@ static inline int sparsePolynomialInterpolateWithExpressions(sparse_polynomial_t
   return res;
 }
 
+static inline int sparsePolynomialInterpolateFunctionWithExpressions(sparse_polynomial_t *poly, node **X, node *f, unsigned int n) {
+  unsigned int i;
+  node **Y;
+  sparse_polynomial_t p;
+  int res;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+  }
+
+  /* Allocate a vector Y of size n to hold the f(X[i]) and form the
+     f(X[i]) 
+  */
+  Y = (node **) safeCalloc(n,sizeof(node *));
+  for (i=0u;i<=n-1u;i++) {
+    Y[i] = substitute(f,X[i]);
+  }
+
+  /* Call the interpolation routine on vectors X/Y */
+  res = sparsePolynomialInterpolateWithExpressions(&p, X, Y, n);
+
+  /* Deallocate the temporary vector */
+  for (i=0u;i<=n-1u;i++) {
+    freeThing(Y[i]);
+  }
+  safeFree(Y);
+  
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
+}
+
 /* End of part for sparse polynomials */
 
 /* Start of part for general (composed) polynomials */
@@ -13192,6 +13242,27 @@ int polynomialInterpolateWithExpressions(polynomial_t *poly, node **X, node **Y,
   */
   sp = NULL;
   if (!sparsePolynomialInterpolateWithExpressions(&sp, X, Y, n)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateFunctionWithExpressions(polynomial_t *poly, node **X, node *f, unsigned int n) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateFunctionWithExpressions(&sp, X, f, n)) return 0;
   if (sp == NULL) return 0;
 
   /* Form the polynomial, write it back and return a success indication */
