@@ -151,6 +151,12 @@ polynomial_t polynomialRoundWithErrorBound(polynomial_t, sollya_mpfi_t, mpfr_t);
 /* Interpolation routines */
 int polynomialInterpolateWithExpressions(polynomial_t *, struct nodeStruct **, struct nodeStruct **, unsigned int);
 int polynomialInterpolateFunctionWithExpressions(polynomial_t *, struct nodeStruct **, struct nodeStruct *, unsigned int);
+int polynomialInterpolateWithPoints(polynomial_t *, mpfr_t *, mpfr_t *, unsigned int);
+int polynomialInterpolateFunctionWithPoints(polynomial_t *, mpfr_t *, struct nodeStruct *, unsigned int);
+int polynomialInterpolateWithExpressionsPermitError(polynomial_t *, struct nodeStruct **, struct nodeStruct **, unsigned int, sollya_mpfi_t, mpfr_t);
+int polynomialInterpolateFunctionWithExpressionsPermitError(polynomial_t *, struct nodeStruct **, struct nodeStruct *, unsigned int, sollya_mpfi_t, mpfr_t);
+int polynomialInterpolateWithPointsPermitError(polynomial_t *, mpfr_t *, mpfr_t *, unsigned int, sollya_mpfi_t, mpfr_t);
+int polynomialInterpolateFunctionWithPointsPermitError(polynomial_t *, mpfr_t *, struct nodeStruct *, unsigned int, sollya_mpfi_t, mpfr_t);
 
 /* A function to prevent memory reference loops */
 int polynomialReferencesExpression(polynomial_t, struct nodeStruct *);
@@ -159,4 +165,4 @@ int polynomialReferencesExpression(polynomial_t, struct nodeStruct *);
 uint64_t polynomialHash(polynomial_t);
 
 
-#endif /* ifdef POLYNOMIALS_H*/
+#endif /* ifdef POLYNOMIALS_H */

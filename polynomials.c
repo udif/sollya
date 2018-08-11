@@ -9854,6 +9854,711 @@ static inline int sparsePolynomialInterpolateFunctionWithExpressions(sparse_poly
   return res;
 }
 
+static inline int sparsePolynomialInterpolateWithPoints(sparse_polynomial_t *poly, mpfr_t *X, mpfr_t *Y, unsigned int n) {
+  unsigned int i;
+  constant_t *XX, *YY;
+  sparse_polynomial_t p;
+  int res;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (mpfr_inf_p(X[i])) return 0;
+    if (mpfr_nan_p(X[i])) return 0;
+    if (mpfr_inf_p(Y[i])) return 0;
+    if (mpfr_inf_p(Y[i])) return 0;
+  }
+
+  /* Allocate two vectors of constants XX and YY and convert the
+     numbers to constants.
+  */
+  XX = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  YY = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    XX[i] = constantFromMpfr(X[i]);
+    YY[i] = constantFromMpfr(Y[i]);
+  }
+
+  /* Interpolate with the vectors of constants */
+  res = sparsePolynomialInterpolateWithConstants(&p, XX, YY, n);
+
+  /* Deallocate the vectors of constants */
+  for (i=0u;i<=n-1u;i++) {
+    constantFree(XX[i]);
+    constantFree(YY[i]);
+  }
+  safeFree(XX);
+  safeFree(YY);
+
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
+}
+
+static inline int sparsePolynomialInterpolateFunctionWithPoints(sparse_polynomial_t *poly, mpfr_t *X, node *f, unsigned int n) {
+  unsigned int i;
+  node **XX, **YY;
+  sparse_polynomial_t p;
+  int res;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (mpfr_inf_p(X[i])) return 0;
+    if (mpfr_nan_p(X[i])) return 0;
+  }
+
+  /* Allocate two vectors XX and YY of size n to hold 
+     
+     * expressions XX[i] corresponding to the numbers X[i]
+     * expressions YY[i] corresponding to f(XX[i]) 
+
+     Form all these expressions.
+
+  */
+  XX = (node **) safeCalloc(n,sizeof(node *));
+  YY = (node **) safeCalloc(n,sizeof(node *));
+  for (i=0u;i<=n-1u;i++) {
+    XX[i] = makeConstant(X[i]);
+    YY[i] = substitute(f,XX[i]);
+  }
+
+  /* Call the interpolation routine on vectors XX/YY */
+  res = sparsePolynomialInterpolateWithExpressions(&p, XX, YY, n);
+
+  /* Deallocate the temporary vectors */
+  for (i=0u;i<=n-1u;i++) {
+    freeThing(XX[i]);
+    freeThing(YY[i]);
+  }
+  safeFree(XX);
+  safeFree(YY);
+  
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
+}
+
+static inline int sparsePolynomialInterpolateWithExpressionsPermitError(sparse_polynomial_t *poly, node **X, node **Y, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i;
+  int res;
+  sparse_polynomial_t p;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (Y[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+    if (!isConstant(Y[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+
+  /* Handle the case when the bound delta is zero or the interval I
+     contains infinity 
+  */
+  if (mpfr_zero_p(delta) || sollya_mpfi_has_infinity(I)) {
+    return sparsePolynomialInterpolateWithExpressions(poly, X, Y, n);
+  }
+
+  /* Handle the case when delta is non-zero and not NaN and I does
+     not contain NaNs nor infinities.
+
+     We compute an exact interpolation polynomial and round its
+     coefficients in such a way that the absolute error due to this
+     rounding, over I, stays bounded in magnitude by abs(delta).
+
+  */
+  res = sparsePolynomialInterpolateWithExpressions(&p, X, Y, n);
+
+  /* If we got no result, we just return failure */
+  if (!res) return 0;
+
+  /* Here, p got computed and is valid 
+
+     If poly is NULL, the caller is just interested whether the
+     polynomial could be computed not in the polynomial itself.
+     
+     We just free the polynomial p and return success.
+
+  */
+  if (poly == NULL) {
+    sparsePolynomialFree(p);
+    return 1;
+  }
+
+  /* Here, poly is valid, p is valid 
+
+     We round according to the interval and the error bound.
+
+  */
+  *poly = sparsePolynomialRoundWithErrorBound(p, I, delta);
+
+  /* Free the intermediate polynomial p */
+  sparsePolynomialFree(p);
+
+  /* Signal success */
+  return 1;
+}
+
+static inline void __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinatesEvaluate(mpfr_t y,
+															      sollya_mpfi_t delta,
+															      node *f,
+															      constant_t x,
+															      mp_prec_t prec,
+															      sollya_mpfi_t scratch) {
+  sollya_mpfi_set_prec(scratch, prec + 15);
+  constantEvalMpfi(scratch, x);
+  evaluateIntervalPlain(delta, f, scratch);
+  sollya_mpfi_mid(y, delta);
+  sollya_mpfi_sub_fr(delta, delta, y);
+}
+
+static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinatesInterpolate(constant_t *X,
+																sollya_mpfi_t *Y,
+																unsigned int n,
+																sollya_mpfi_t I,
+																mpfr_t delta,
+																mp_prec_t prec,
+																int *retry) {
+  /* STUB */
+  return 0;
+}
+																
+static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinates(constant_t *Y,
+														     constant_t *X,
+														     node *f,
+														     unsigned int n,
+														     sollya_mpfi_t I,
+														     mpfr_t delta) {
+  unsigned int i;
+  mpfr_t *YY;
+  sollya_mpfi_t *YYDelta;
+  int iter, okay, retry;
+  mp_prec_t prec;
+  sollya_mpfi_t s1;
+
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (Y[i] != NULL) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+  if (mpfr_zero_p(delta)) return 0;
+  if (sollya_mpfi_has_infinity(I)) return 0;
+  
+  /* Set a starting precision */
+  prec = 12;
+
+  /* Initialize scratch variables */
+  sollya_mpfi_init2(s1, prec);
+  
+  /* Initialize a vector of n MPFR numbers and n intervals and
+     initialize them to prec bits of precision.
+  */
+  YY = (mpfr_t *) safeCalloc(n, sizeof(mpfr_t));
+  YYDelta = (sollya_mpfi_t *) safeCalloc(n, sizeof(sollya_mpfi_t));
+  for (i=0u;i<=n-1u;i++) {
+    mpfr_init2(YY[i], prec);
+    sollya_mpfi_init2(YYDelta[i], prec);
+  }
+
+  /* Loop to determine an appropriate precision */
+  iter = 0;
+  okay = 0;
+  do {
+    /* Evaluate f(X[i]) as YY[i] + YYDelta[i] */
+    for (i=0u;i<=n-1u;i++) {
+      __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinatesEvaluate(YY[i],
+														 YYDelta[i],
+														 f,
+														 X[i],
+														 prec,
+														 s1);
+    }
+
+    /* Check whether interpolation on abscissas X[i] and intervals YYDelta[i] over I depasses delta */
+    retry = 1;
+    if (__sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinatesInterpolate(X,
+														      YYDelta,
+														      n,
+														      I,
+														      delta,
+														      prec,
+														      &retry)) {
+      /* Success */
+      okay = 1;
+      break;
+    }
+
+    /* Here, we have a failure. 
+
+       If retry has been set to zero, there is no hope we can find
+       an appropriate precision. We just bail out.
+
+    */
+    if (!retry) break;
+
+    /* Retry: double the precision */
+    prec <<= 1;
+    for (i=0u;i<=n-1u;i++) {
+      mpfr_set_prec(YY[i], prec);
+      sollya_mpfi_set_prec(YYDelta[i], prec);
+    }
+    iter++;
+  } while (iter < 17);
+
+  /* If we have the impression we've found the right precision,
+     we double-check not to have any NaNs or infinities.
+  */
+  if (okay) {
+    for (i=0u;i<=n-1u;i++) {
+      if (!(mpfr_number_p(YY[i]) || mpfr_zero_p(YY[i]))) {
+	okay = 0;
+	break;
+      }
+    }
+  }
+  
+  /* If we could not find a correct precision, we just deallocate
+     all intermediate variables and vectors and signal failure.
+  */
+  if (!okay) {
+    for (i=0u;i<=n-1u;i++) {
+      mpfr_clear(YY[i]);
+      sollya_mpfi_clear(YYDelta[i]);
+    }
+    safeFree(YY);
+    safeFree(YYDelta);
+    sollya_mpfi_clear(s1);
+    return 0;
+  }
+
+  /* Here, we have appropriate ordinates in the YY vector.
+
+     We convert them to constants, deallocate the intermediates and
+     return success.
+
+  */
+  for (i=0u;i<=n-1u;i++) {
+    Y[i] = constantFromMpfr(YY[i]);
+    mpfr_clear(YY[i]);
+    sollya_mpfi_clear(YYDelta[i]);
+  }
+  safeFree(YY);
+  safeFree(YYDelta);
+  sollya_mpfi_clear(s1);
+  return 1;
+}
+
+static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRational(sparse_polynomial_t *poly,
+												     node **X, node *f,
+												     unsigned int n,
+												     sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i, k;
+  mpq_t *XX;
+  constant_t *XXX, *YYY;
+  mpfr_t deltaHalf;
+  sparse_polynomial_t p;
+
+  /* Make compiler happy */
+  p = NULL;
+
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+
+  /* Handle input we can't do anything about in this special
+     function.
+  */
+  if (mpfr_zero_p(delta) || sollya_mpfi_has_infinity(I)) return 0;
+
+  /* Check whether all expressions X[i] can be simplified to rational
+     numbers. Store these rational numbers in a vector XX of mpq_t.
+
+     If one of the expressions cannot be evaluated to a rational
+     number, deallocate the allocated rational numbers and return
+     failure. The general function will handle this case at higher
+     cost.
+
+  */
+  XX = (mpq_t *) safeCalloc(n, sizeof(mpq_t));
+  for (i=0u;i<=n-1u;i++) {
+    mpq_init(XX[i]);
+    if (!tryEvaluateConstantTermToMpq(XX[i], X[i])) {
+      for (k=0u;k<=i;k++) {
+	mpq_clear(XX[i]);
+      }
+      safeFree(XX);
+      return 0;
+    }
+  }
+
+  /* Here, we have a vector XX of rational numbers XX[i] corresponding
+     exactly to the expressions X[i]. 
+
+     We convert these rational numbers XX[i] into constants XXX[i].
+
+  */
+  XXX = (constant_t *) safeCalloc(n, sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    XXX[i] = constantFromMpq(XX[i]);
+    mpq_clear(XX[i]);
+  }
+  safeFree(XX);
+
+  /* Now we cut the maximum allowed error into two halves:
+
+     * we keep one half for the final rounding of the coefficients
+       of the interpolation polynomial,
+
+     * we use the other half to approximate the function f 
+       on the XXX in such a way that when evaluating f
+       to dyadic numbers YYY in an approximate manner
+       does not affect the interpolation polynomial
+       with an absolute error greater than abs(delta/2), 
+       when evaluating it over I.
+
+  */
+  mpfr_init2(deltaHalf, mpfr_get_prec(delta));
+  mpfr_div_2ui(deltaHalf, delta, 1u, GMP_RNDN); /* exact */
+
+  /* Compute the YYY according to their specification above */
+  YYY = (constant_t *) safeCalloc(n, sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    YYY[i] = NULL;
+  }
+  if (!__sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinates(YYY, XXX, f, n, I, deltaHalf)) {
+    /* Something went wrong. 
+
+       Deallocate everything, signal failure and let the general
+       function take over.
+
+    */
+    for (i=0u;i<=n-1u;i++) {
+      constantFree(XXX[i]);
+      constantFree(YYY[i]);
+    }
+    safeFree(XXX);
+    safeFree(YYY);
+    mpfr_clear(deltaHalf);
+    return 0;
+  }
+
+  /* Here we have two vectors of rational constants XXX and YYY the
+     interpolation polynomial of which is no farer away from the
+     interpolation polynomial of f in X than abs(delta), in magnitude
+     over I.
+
+     We try to compute an interpolation polynomial for XXX/YYY.
+
+  */
+  if (!sparsePolynomialInterpolateWithConstants(&p, XXX, YYY, n)) {
+    /* Something went wrong.
+
+       Deallocate everything, signal failure and let the general
+       function take over.
+
+    */
+    for (i=0u;i<=n-1u;i++) {
+      constantFree(XXX[i]);
+      constantFree(YYY[i]);
+    }
+    safeFree(XXX);
+    safeFree(YYY);
+    mpfr_clear(deltaHalf);
+    return 0;
+  }
+
+  /* Here p is an interpolation polynomial for XXX/YYY. 
+
+     Deallocate XXX and YYY, as they are no longer needed.
+
+  */
+  for (i=0u;i<=n-1u;i++) {
+    constantFree(XXX[i]);
+    constantFree(YYY[i]);
+  }
+  safeFree(XXX);
+  safeFree(YYY);
+
+  /* Here, p got computed and is valid 
+
+     If poly is NULL, the caller is just interested whether the
+     polynomial could be computed not in the polynomial itself.
+     
+     We just free the polynomial p and the intermediate variables and
+     return success.
+
+  */
+  if (poly == NULL) {
+    mpfr_clear(deltaHalf);
+    sparsePolynomialFree(p);
+    return 1;
+  }
+
+  /* Here, poly is valid, p is valid 
+
+     We round according to the interval and the error bound deltaHalf.
+
+  */
+  *poly = sparsePolynomialRoundWithErrorBound(p, I, deltaHalf);
+
+  /* Free the intermediate polynomial p */
+  sparsePolynomialFree(p);
+
+  /* Deallocate the intermediate variables */
+  mpfr_clear(deltaHalf);
+
+  /* Signal success */
+  return 1;
+}
+
+static inline int sparsePolynomialInterpolateFunctionWithExpressionsPermitError(sparse_polynomial_t *poly, node **X, node *f, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i;
+  int res;
+  sparse_polynomial_t p, q;
+
+  /* Make compiler happy */
+  p = NULL;
+  q = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+
+  /* Handle the case when the bound delta is zero or the interval I
+     contains infinity 
+  */
+  if (mpfr_zero_p(delta) || sollya_mpfi_has_infinity(I)) {
+    return sparsePolynomialInterpolateFunctionWithExpressions(poly, X, f, n);
+  }
+
+  /* Try to handle the case when the values X are all rational numbers
+     with some special code.
+  */
+  if (__sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRational(&q, X, f, n, I, delta)) {
+    /* The special code did the work. 
+
+       Write back the result (if possible) and return success.
+
+    */
+    if (poly != NULL) {
+      *poly = q;
+    } else {
+      sparsePolynomialFree(q);
+    }
+    return 1;
+  }
+  
+  /* Handle the case when delta is non-zero and not NaN and I does
+     not contain NaNs nor infinities.
+
+     We compute an exact interpolation polynomial and round its
+     coefficients in such a way that the absolute error due to this
+     rounding, over I, stays bounded in magnitude by abs(delta).
+
+  */
+  res = sparsePolynomialInterpolateFunctionWithExpressions(&p, X, f, n);
+
+  /* If we got no result, we just return failure */
+  if (!res) return 0;
+
+  /* Here, p got computed and is valid 
+
+     If poly is NULL, the caller is just interested whether the
+     polynomial could be computed not in the polynomial itself.
+     
+     We just free the polynomial p and return success.
+
+  */
+  if (poly == NULL) {
+    sparsePolynomialFree(p);
+    return 1;
+  }
+
+  /* Here, poly is valid, p is valid 
+
+     We round according to the interval and the error bound.
+
+  */
+  *poly = sparsePolynomialRoundWithErrorBound(p, I, delta);
+
+  /* Free the intermediate polynomial p */
+  sparsePolynomialFree(p);
+
+  /* Signal success */
+  return 1;
+}
+
+static inline int sparsePolynomialInterpolateWithPointsPermitError(sparse_polynomial_t *poly, mpfr_t *X, mpfr_t *Y, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i;
+  node **XX, **YY;
+  int res;
+  sparse_polynomial_t p;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (mpfr_inf_p(X[i])) return 0;
+    if (mpfr_nan_p(X[i])) return 0;
+    if (mpfr_inf_p(Y[i])) return 0;
+    if (mpfr_inf_p(Y[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+
+  /* Allocate and fill two vectors of expressions XX and YY
+     corresponding to X and Y.
+  */
+  XX = (node **) safeCalloc(n,sizeof(node *));
+  YY = (node **) safeCalloc(n,sizeof(node *));
+  for (i=0u;i<=n-1u;i++) {
+    XX[i] = makeConstant(X[i]);
+    YY[i] = makeConstant(Y[i]);
+  }
+
+  /* Call the interpolation routine on vectors XX/YY */
+  res = sparsePolynomialInterpolateWithExpressionsPermitError(&p, XX, YY, n, I, delta);
+
+  /* Deallocate the temporary vectors */
+  for (i=0u;i<=n-1u;i++) {
+    freeThing(XX[i]);
+    freeThing(YY[i]);
+  }
+  safeFree(XX);
+  safeFree(YY);
+  
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
+}
+
+static inline int sparsePolynomialInterpolateFunctionWithPointsPermitError(sparse_polynomial_t *poly, mpfr_t *X, node *f, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i;
+  node **XX;
+  sparse_polynomial_t p;
+  int res;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (mpfr_inf_p(X[i])) return 0;
+    if (mpfr_nan_p(X[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+  
+  /* Allocate a vector XX of size n to hold expressions XX[i]
+     corresponding to the numbers X[i]
+
+     Form the expressions.
+
+  */
+  XX = (node **) safeCalloc(n,sizeof(node *));
+  for (i=0u;i<=n-1u;i++) {
+    XX[i] = makeConstant(X[i]);
+  }
+
+  /* Call the interpolation routine on vector XX and function f */
+  res = sparsePolynomialInterpolateFunctionWithExpressionsPermitError(&p, XX, f, n, I, delta);
+
+  /* Deallocate the temporary vector */
+  for (i=0u;i<=n-1u;i++) {
+    freeThing(XX[i]);
+  }
+  safeFree(XX);
+  
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
+}
+
 /* End of part for sparse polynomials */
 
 /* Start of part for general (composed) polynomials */
@@ -13275,3 +13980,128 @@ int polynomialInterpolateFunctionWithExpressions(polynomial_t *poly, node **X, n
   return 1;
 }
 
+int polynomialInterpolateWithPoints(polynomial_t *poly, mpfr_t *X, mpfr_t *Y, unsigned int n) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateWithPoints(&sp, X, Y, n)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateFunctionWithPoints(polynomial_t *poly, mpfr_t *X, node *f, unsigned int n) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateFunctionWithPoints(&sp, X, f, n)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateWithExpressionsPermitError(polynomial_t *poly, node **X, node **Y, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateWithExpressionsPermitError(&sp, X, Y, n, I, delta)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateFunctionWithExpressionsPermitError(polynomial_t *poly, node **X, node *f, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateFunctionWithExpressionsPermitError(&sp, X, f, n, I, delta)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateWithPointsPermitError(polynomial_t *poly, mpfr_t *X, mpfr_t *Y, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateWithPointsPermitError(&sp, X, Y, n, I, delta)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateFunctionWithPointsPermitError(polynomial_t *poly, mpfr_t *X, node *f, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateFunctionWithPointsPermitError(&sp, X, f, n, I, delta)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
