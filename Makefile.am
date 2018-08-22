@@ -184,5 +184,5 @@ sollya.1: version.h sollya.h2m
 			-I $(top_srcdir)/sollya.h2m \
 			-n $(sollya_DESCRIPTION) \
 			-o $@ \
-			$(top_srcdir)/sollya
+			$(top_builddir)/sollya
 endif
