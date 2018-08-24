@@ -1,3 +1,51 @@
+2018-08-24  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/bashevaluate.tex, doc/bashexecute.tex,
+	doc/introExample51.tex, doc/printxml.tex, doc/readxml.tex,
+	doc/remez.tex, doc/sollya.pdf, doc/time.tex, doc/timing.tex,
+	doc/www/bashevaluate.php, doc/www/bashexecute.php,
+	doc/www/introExample51.php, doc/www/printxml.php,
+	doc/www/readxml.php, doc/www/remez.php, doc/www/time.php,
+	doc/www/timing.php, help.h, sollya.1: Recompiled the documentation.
+
+
+2018-08-24  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/readxmlexample.xml, general.c,
+	tests-tool/check008.sollya.reference, xml.c: Changed
+	sollya.gforge.inria.fr to sollya.org
+
+2018-08-22  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* Makefile.am: Made help2man work in a VPATH build context.
+
+2018-08-09  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* Makefile.am, configure.ac: Yet improved support of locale with
+	help2man  We now test whether the --locale=C.UTF-8 option works or
+	not in configure.
+
+2018-08-03  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Generalized the policy of displaying a meaningful
+	answer in configure before exiting.  AC_MSG_ERROR and AC_MSG_WARN
+	must be used to display additional information on stderr.
+
+2018-08-01  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: configure must stop whenever no version of fplll is
+	found.
+
+2018-08-01  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Display no as a result of a test, before printing a
+	more detailed warning.  Notices that AC_MSG_RESULT displays on
+	stdout, whereas AC_MSG_WARN displays on stderr.
+
+2018-07-05  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* ChangeLog: Regenerated ChangeLog
+
 2018-07-05  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
 
 	* doc/bashevaluate.tex, doc/bashexecute.tex, doc/remez.tex,
