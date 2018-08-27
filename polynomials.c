@@ -9592,7 +9592,7 @@ static inline int __sparsePolynomialInterpolateWithConstantsDividedDifferences(c
       for (j=i-1u,k=i;k>0u;j--,k--) {
 	t1 = constantSub(X[i], X[j]);
 	if (constantIsZero(t1, 1)) {
-	  /* Two entries in the X vector are equal as they should be. 
+	  /* Two entries in the X vector are equal, not as they should be. 
 
 	     Deallocate the temporary vector and the vector holding the
 	     divided differences 
@@ -10056,7 +10056,65 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
 																sollya_mpfi_t I,
 																mpfr_t delta,
 																mp_prec_t prec,
-																int *retry) {
+																int *retry,
+																sollya_mpfi_t *a,
+																sollya_mpfi_t *t,
+																sollya_mpfi_t s1,
+																sollya_mpfi_t s2) {
+  unsigned int i, j, k;
+  constant_t t1;
+
+  /* Handle case n = 0 to make compiler happy */
+  if (n == 0u) {
+    *retry = 0;
+    return 0;
+  }
+
+  /* Start out optimistic */
+  *retry = 1;
+  
+  /* Set precision for all interval variables */
+  for (i=0;i<=n-1u;i++) {
+    sollya_mpfi_set_prec(a[i], prec + 10);
+    sollya_mpfi_set_prec(t[i], prec + 10);
+  }
+  sollya_mpfi_set_prec(s1, prec + 10);
+  sollya_mpfi_set_prec(s2, prec + 10);
+
+  /* Compute interval divided differences in a for
+
+     * constant_t abscissas    and
+     * interval   ordinates.
+
+     Use t to hold one column of the divided differences
+     matrix, put the top row in a.
+
+     If one of the differences X[i] - X[j] ends
+     up being zero, return failure without indicating 
+     that a retry makes sense.
+
+  */
+  for (i=0;i<=n-1u;i++) {
+    sollya_mpfi_set(t[i], Y[i]);
+    if (i != 0u) {
+      for (k=i,j=i-1u;k>0u;k--,j--) {
+	t1 = constantSub(X[i], X[j]);
+	if (constantIsZero(t1, 1)) {
+	  constantFree(t1);
+	  *retry = 0;
+	  return 0;
+	}
+	constantEvalMpfi(s1, t1);
+	constantFree(t1);
+	sollya_mpfi_sub(s2, t[j+1u], t[j]);
+	sollya_mpfi_div(t[j], s2, s1);
+      }
+    }
+    sollya_mpfi_set(a[i], t[0]);
+  }
+
+  /* Evaluate */
+  
   /* STUB */
   return 0;
 }
@@ -10072,7 +10130,8 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
   sollya_mpfi_t *YYDelta;
   int iter, okay, retry;
   mp_prec_t prec;
-  sollya_mpfi_t s1;
+  sollya_mpfi_t s1, s2;
+  sollya_mpfi_t *scratch1, *scratch2;
 
   /* Handle stupid input */
   if (X == NULL) return 0;
@@ -10093,6 +10152,13 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
 
   /* Initialize scratch variables */
   sollya_mpfi_init2(s1, prec);
+  sollya_mpfi_init2(s2, prec);
+  scratch1 = (sollya_mpfi_t *) safeCalloc(n, sizeof(sollya_mpfi_t));
+  scratch2 = (sollya_mpfi_t *) safeCalloc(n, sizeof(sollya_mpfi_t));
+  for (i=0u;i<=n-1u;i++) {
+    sollya_mpfi_init2(scratch1[i], prec);
+    sollya_mpfi_init2(scratch2[i], prec);
+  }
   
   /* Initialize a vector of n MPFR numbers and n intervals and
      initialize them to prec bits of precision.
@@ -10126,7 +10192,10 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
 														      I,
 														      delta,
 														      prec,
-														      &retry)) {
+														      &retry,
+														      scratch1,
+														      scratch2,
+														      s1, s2)) {
       /* Success */
       okay = 1;
       break;
@@ -10172,6 +10241,13 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
     safeFree(YY);
     safeFree(YYDelta);
     sollya_mpfi_clear(s1);
+    sollya_mpfi_clear(s2);
+    for (i=0u;i<=n-1u;i++) {
+      sollya_mpfi_clear(scratch1[i]);
+      sollya_mpfi_clear(scratch2[i]);
+    }
+    safeFree(scratch1);
+    safeFree(scratch2);
     return 0;
   }
 
@@ -10189,6 +10265,13 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
   safeFree(YY);
   safeFree(YYDelta);
   sollya_mpfi_clear(s1);
+  sollya_mpfi_clear(s2);
+  for (i=0u;i<=n-1u;i++) {
+    sollya_mpfi_clear(scratch1[i]);
+    sollya_mpfi_clear(scratch2[i]);
+  }
+  safeFree(scratch1);
+  safeFree(scratch2);
   return 1;
 }
 
