@@ -452,6 +452,24 @@ int sollya_mpfi_interv_fr(sollya_mpfi_t rop, mpfr_t op1, mpfr_t op2) {
   return res;
 }
 
+int sollya_mpfi_interv_symmetrical_fr(sollya_mpfi_t rop, mpfr_t op1) {
+  int res;
+  mpfr_t tmp;
+
+  /* This code can be optimized by avoiding the use of a temporary
+     variable.
+  */
+  mpfr_init2(tmp, mpfr_get_prec(op1));
+  mpfr_neg(tmp, op1, GMP_RNDN); /* exact */
+  if (mpfr_less_p(op1, tmp)) {
+    res = sollya_mpfi_interv_fr(rop, op1, tmp);
+  } else {
+    res = sollya_mpfi_interv_fr(rop, tmp, op1);
+  }
+  mpfr_clear(tmp);
+  return res;
+}
+
 int sollya_mpfi_interv_si(sollya_mpfi_t rop, long op1, long op2) {
   int res;
   res = mpfi_interv_si(rop,op1,op2);

@@ -159,6 +159,7 @@ struct __sparse_polynomial_struct_t {
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_RATIONAL_MIN_DEGREE             ((unsigned int) 64)
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_INTEGER_MIN_DEGREE              ((unsigned int) 1024)
 
+#define SPARSE_POLYNOMIAL_INTERPOLATION_DOUBLE_PRECISION_ITERATIONS     (17)
 
 typedef enum __polynomial_type_enum_t polynomial_type_t;
 enum __polynomial_type_enum_t {
@@ -10061,7 +10062,7 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
 																sollya_mpfi_t *t,
 																sollya_mpfi_t s1,
 																sollya_mpfi_t s2) {
-  unsigned int i, j, k;
+  unsigned int i, j;
   constant_t t1;
 
   /* Handle case n = 0 to make compiler happy */
@@ -10069,9 +10070,6 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
     *retry = 0;
     return 0;
   }
-
-  /* Start out optimistic */
-  *retry = 1;
   
   /* Set precision for all interval variables */
   for (i=0;i<=n-1u;i++) {
@@ -10097,7 +10095,7 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
   for (i=0;i<=n-1u;i++) {
     sollya_mpfi_set(t[i], Y[i]);
     if (i != 0u) {
-      for (k=i,j=i-1u;k>0u;k--,j--) {
+      for (j=i-1u;(j+1u)>0u;j--) {
 	t1 = constantSub(X[i], X[j]);
 	if (constantIsZero(t1, 1)) {
 	  constantFree(t1);
@@ -10113,9 +10111,57 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
     sollya_mpfi_set(a[i], t[0]);
   }
 
-  /* Evaluate */
-  
-  /* STUB */
+  /* We must evaluate the polynomial
+
+     p(x) = a[0] + (x-X[0]) * (a[1] + (x-X[1]) * (a[2] + ...))
+     
+     over the whole interval I thru Horner evaluation. This means
+     we compute "the" interval:
+
+     p(I) = a[0] + (I-X[0]) * (a[1] + (I-X[1]) * (a[2] + ...)).
+
+     In this expression, everything is already an interval but the
+     X[i]. We have to evaluate them to intervals first.
+
+     The value of p(I) will be held in s1.
+
+  */
+  sollya_mpfi_set_si(s1, 0);
+  for (i=n-1u;(i+1u)>0u;i--) {
+    constantEvalMpfi(s2, X[i]);
+    sollya_mpfi_sub(s2, I, s2);
+    sollya_mpfi_mul(s2, s2, s1);
+    sollya_mpfi_add(s1, a[i], s2);
+  }
+
+  /* Here, s1 contains an interval enclosing p(I).
+
+     We start by checking for erroneous cases, like s1 containing an
+     infinity or a NaN. In these cases, we bail out, setting "retry"
+     to false and returning failure.
+
+  */
+  if (sollya_mpfi_has_infinity(s1) ||
+      sollya_mpfi_has_nan(s1)) {
+    *retry = 0;
+    return 0;
+  }
+
+  /* Here s1 contains a finite enclosure of p(I), where p is
+     a family of polynomials containing all polynomials interpolating
+     at abscissas X[i] and ordinates taken out of Y[i]. 
+
+     We check whether the interval s1 is contained in [-delta; delta].
+
+     If it is, we return success. Otherwise, we return failure, indicating
+     that a retry is worth getting done.
+
+  */
+  sollya_mpfi_interv_symmetrical_fr(s2, delta);
+  if (sollya_mpfi_is_inside(s1, s2)) {
+    return 1;
+  }
+  *retry = 1;
   return 0;
 }
 																
@@ -10216,7 +10262,7 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
       sollya_mpfi_set_prec(YYDelta[i], prec);
     }
     iter++;
-  } while (iter < 17);
+  } while (iter < SPARSE_POLYNOMIAL_INTERPOLATION_DOUBLE_PRECISION_ITERATIONS);
 
   /* If we have the impression we've found the right precision,
      we double-check not to have any NaNs or infinities.
