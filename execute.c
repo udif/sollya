@@ -22245,55 +22245,71 @@ node *evaluateThingInner(node *tree) {
   return res;
 }
 
-node *__evaluateThingInnerstInterpolateGlueExactPoints(node **X, node **Y, unsigned int n) {
+static inline node *__evaluateThingInnerstInterpolateGlueExactPoints(node **X, node **Y, unsigned int n, char *timingString) {
   polynomial_t poly;
   node *res;
+  int okay;
 
   poly = NULL;
-  if (!polynomialInterpolateWithExpressions(&poly, X, Y, n)) return NULL;
+  if (timingString != NULL) pushTimeCounter();
+  okay = polynomialInterpolateWithExpressions(&poly, X, Y, n);
+  if (timingString != NULL) popTimeCounter(timingString);
+  if (!okay) return NULL;
   if (poly == NULL) return NULL;
   res = addMemRef(polynomialGetExpression(poly));
   polynomialFree(poly);
   return res;
 }
 
-node *__evaluateThingInnerstInterpolateGlueExactFunc(node **X, node *func, unsigned int n) {
+static inline node *__evaluateThingInnerstInterpolateGlueExactFunc(node **X, node *func, unsigned int n, char *timingString) {
   polynomial_t poly;
   node *res;
+  int okay;
 
   poly = NULL;
-  if (!polynomialInterpolateFunctionWithExpressions(&poly, X, func, n)) return NULL;
+  if (timingString != NULL) pushTimeCounter();
+  okay = polynomialInterpolateFunctionWithExpressions(&poly, X, func, n);
+  if (timingString != NULL) popTimeCounter(timingString);
+  if (!okay) return NULL;
   if (poly == NULL) return NULL;
   res = addMemRef(polynomialGetExpression(poly));
   polynomialFree(poly);
   return res;
 }
 
-node *__evaluateThingInnerstInterpolateGlueAdmitErrorPoints(node **X, node **Y, unsigned int n, mpfr_t delta, sollya_mpfi_t I) {
+static inline node *__evaluateThingInnerstInterpolateGlueAdmitErrorPoints(node **X, node **Y, unsigned int n, mpfr_t delta, sollya_mpfi_t I, char *timingString) {
   polynomial_t poly;
   node *res;
+  int okay;
 
   poly = NULL;
-  if (!polynomialInterpolateWithExpressionsPermitError(&poly, X, Y, n, I, delta)) return NULL;
+  if (timingString != NULL) pushTimeCounter();
+  okay = polynomialInterpolateWithExpressionsPermitError(&poly, X, Y, n, I, delta);
+  if (timingString != NULL) popTimeCounter(timingString);
+  if (!okay) return NULL;
   if (poly == NULL) return NULL;
   res = addMemRef(polynomialGetExpression(poly));
   polynomialFree(poly);
   return res;
 }
 
-node *__evaluateThingInnerstInterpolateGlueAdmitErrorFunc(node **X, node *func, unsigned int n, mpfr_t delta, sollya_mpfi_t I) {
+static inline node *__evaluateThingInnerstInterpolateGlueAdmitErrorFunc(node **X, node *func, unsigned int n, mpfr_t delta, sollya_mpfi_t I, char *timingString) {
   polynomial_t poly;
   node *res;
+  int okay;
 
   poly = NULL;
-  if (!polynomialInterpolateFunctionWithExpressionsPermitError(&poly, X, func, n, I, delta)) return NULL;
+  if (timingString != NULL) pushTimeCounter();
+  okay = polynomialInterpolateFunctionWithExpressionsPermitError(&poly, X, func, n, I, delta);
+  if (timingString != NULL) popTimeCounter(timingString);
+  if (!okay) return NULL;
   if (poly == NULL) return NULL;
   res = addMemRef(polynomialGetExpression(poly));
   polynomialFree(poly);
   return res;
 }
 
-node *__evaluateThingInnerstInterpolateGlueExact(node *arg1, node *arg2) {
+static inline node *__evaluateThingInnerstInterpolateGlueExact(node *arg1, node *arg2, char *timingString) {
   chain *XList, *YList;
   node *func;
   int xn, yn;
@@ -22353,7 +22369,7 @@ node *__evaluateThingInnerstInterpolateGlueExact(node *arg1, node *arg2) {
   }
 
   if (Y != NULL) {
-    res = __evaluateThingInnerstInterpolateGlueExactPoints(X, Y, n);
+    res = __evaluateThingInnerstInterpolateGlueExactPoints(X, Y, n, timingString);
     if (n != 0u) {
       for (i=0u;i<=n-1u;i++) {
 	freeThing(X[i]);
@@ -22368,7 +22384,7 @@ node *__evaluateThingInnerstInterpolateGlueExact(node *arg1, node *arg2) {
     return res;
   }
   if (func != NULL) {
-    res = __evaluateThingInnerstInterpolateGlueExactFunc(X, func, n);
+    res = __evaluateThingInnerstInterpolateGlueExactFunc(X, func, n, timingString);
     if (n != 0u) {
       for (i=0u;i<=n-1u;i++) {
 	freeThing(X[i]);
@@ -22382,7 +22398,7 @@ node *__evaluateThingInnerstInterpolateGlueExact(node *arg1, node *arg2) {
   return NULL;
 }
 
-node *__evaluateThingInnerstInterpolateGlueAdmitError(node *arg1, node *arg2, node *arg3, node *arg4) {
+static inline node *__evaluateThingInnerstInterpolateGlueAdmitError(node *arg1, node *arg2, node *arg3, node *arg4, char *timingString) {
   chain *XList, *YList;
   node *func;
   int xn, yn;
@@ -22554,7 +22570,7 @@ node *__evaluateThingInnerstInterpolateGlueAdmitError(node *arg1, node *arg2, no
   }
   
   if (Y != NULL) {
-    res = __evaluateThingInnerstInterpolateGlueAdmitErrorPoints(X, Y, n, delta, I);
+    res = __evaluateThingInnerstInterpolateGlueAdmitErrorPoints(X, Y, n, delta, I, timingString);
     if (n != 0u) {
       for (i=0u;i<=n-1u;i++) {
 	freeThing(X[i]);
@@ -22571,7 +22587,7 @@ node *__evaluateThingInnerstInterpolateGlueAdmitError(node *arg1, node *arg2, no
     return res;
   }
   if (func != NULL) {
-    res = __evaluateThingInnerstInterpolateGlueAdmitErrorFunc(X, func, n, delta, I);
+    res = __evaluateThingInnerstInterpolateGlueAdmitErrorFunc(X, func, n, delta, I, timingString);
     if (n != 0u) {
       for (i=0u;i<=n-1u;i++) {
 	freeThing(X[i]);
@@ -22589,13 +22605,13 @@ node *__evaluateThingInnerstInterpolateGlueAdmitError(node *arg1, node *arg2, no
   return NULL;
 }
 
-node *__evaluateThingInnerstInterpolateGlue(node *arg1, node *arg2, node *arg3, node *arg4) {
+static inline node *__evaluateThingInnerstInterpolateGlue(node *arg1, node *arg2, node *arg3, node *arg4, char *timingString) {
 
   if (arg3 != NULL) {
-    return __evaluateThingInnerstInterpolateGlueAdmitError(arg1, arg2, arg3, arg4);
+    return __evaluateThingInnerstInterpolateGlueAdmitError(arg1, arg2, arg3, arg4, timingString);
   }
   
-  return __evaluateThingInnerstInterpolateGlueExact(arg1, arg2);
+  return __evaluateThingInnerstInterpolateGlueExact(arg1, arg2, timingString);
 }
 
 node *evaluateThingInnerst(node *tree) {
@@ -27765,7 +27781,7 @@ node *evaluateThingInnerst(node *tree) {
       thirdArg = NULL;
       fourthArg = NULL;
     }
-    tempNode = __evaluateThingInnerstInterpolateGlue(firstArg, secondArg, thirdArg, fourthArg);
+    tempNode = __evaluateThingInnerstInterpolateGlue(firstArg, secondArg, thirdArg, fourthArg, timingString);
     if (tempNode != NULL) {
       freeThing(copy);
       copy = tempNode;
