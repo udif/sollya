@@ -366,6 +366,7 @@ int parserCheckEof() {
 %token  WORSTCASETOKEN "worstcase"
 %token  IMPLEMENTPOLYTOKEN "implementpoly"
 %token  IMPLEMENTCONSTTOKEN "implementconst"
+%token  INTERPOLATETOKEN "interpolate"
 %token  CHECKINFNORMTOKEN "checkinfnorm"
 %token  ZERODENOMINATORSTOKEN "zerodenominators"
 %token  ISEVALUABLETOKEN "isevaluable"
@@ -1884,6 +1885,10 @@ headfunction:           DIFFTOKEN LPARTOKEN thing RPARTOKEN
                       | IMPLEMENTPOLYTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
                           {
 			    $$ = makeImplementPoly(addElement(addElement(addElement(addElement(addElement($13, $11), $9), $7), $5), $3));
+			  }
+                      | INTERPOLATETOKEN LPARTOKEN thing COMMATOKEN thinglist RPARTOKEN
+                          {
+			    $$ = makeInterpolate(addElement($5, $3));
 			  }
                       | CHECKINFNORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
                           {
@@ -4249,6 +4254,17 @@ help:                   CONSTANTTOKEN
 #endif
 #endif
 			  }
+                      | INTERPOLATETOKEN
+                          {
+#ifdef HELP_INTERPOLATE_TEXT
+			    outputMode(); sollyaPrintf(HELP_INTERPOLATE_TEXT);
+#else
+			    outputMode(); sollyaPrintf("Interpolate with a polynomial: interpolate(abscissa list, ordinate list or function, delta, interval).\n");
+#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
+#warning "No help text for INTERPOLATE"
+#endif
+#endif
+			  }
                       | IMPLEMENTCONSTTOKEN
                           {
 #ifdef HELP_IMPLEMENTCONSTANT_TEXT
@@ -4766,6 +4782,7 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- hopitalrecursions\n");
 			    sollyaPrintf("- horner\n");
 			    sollyaPrintf("- if\n");
+			    sollyaPrintf("- interpolate\n");
 			    sollyaPrintf("- implementpoly\n");
 			    sollyaPrintf("- implementconstant\n");
 			    sollyaPrintf("- in\n");

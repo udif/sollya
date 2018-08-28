@@ -1764,6 +1764,30 @@ sollya_obj_t sollya_lib_v_implementpoly(sollya_obj_t obj1, sollya_obj_t obj2, so
   return evaluatedThing;
 }
 
+sollya_obj_t sollya_lib_interpolate(sollya_obj_t obj1, sollya_obj_t obj2, ...) {
+  node *thingToEvaluate, *evaluatedThing;
+  MAKE_THINGLIST_DECLS(thinglist);
+  if (obj1 == NULL) return NULL;
+  if (obj2 == NULL) return NULL;
+  MAKE_THINGLIST_FROM_VARIADIC(obj2);
+  thingToEvaluate = addMemRef(makeInterpolate(addElement(addElement(thinglist, copyThing(obj2)), copyThing(obj1))));
+  evaluatedThing = evaluateThing(thingToEvaluate);
+  freeThing(thingToEvaluate);
+  return evaluatedThing;
+}
+
+sollya_obj_t sollya_lib_v_interpolate(sollya_obj_t obj1, sollya_obj_t obj2, va_list varlist) {
+  node *thingToEvaluate, *evaluatedThing;
+  MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
+  if (obj1 == NULL) return NULL;
+  if (obj2 == NULL) return NULL;
+  MAKE_THINGLIST_FROM_VA_LIST(obj2,varlist);
+  thingToEvaluate = addMemRef(makeInterpolate(addElement(addElement(thinglist, copyThing(obj2)), copyThing(obj1))));
+  evaluatedThing = evaluateThing(thingToEvaluate);
+  freeThing(thingToEvaluate);
+  return evaluatedThing;
+}
+
 sollya_obj_t sollya_lib_checkinfnorm(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;

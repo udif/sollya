@@ -346,6 +346,7 @@ extern FILE *internyyget_in(void *scanner);
 %token  WORSTCASETOKEN "worstcase"
 %token  IMPLEMENTPOLYTOKEN "implementpoly"
 %token  IMPLEMENTCONSTTOKEN "implementconst"
+%token  INTERPOLATETOKEN "interpolate"
 %token  CHECKINFNORMTOKEN "checkinfnorm"
 %token  ZERODENOMINATORSTOKEN "zerodenominators"
 %token  ISEVALUABLETOKEN "isevaluable"
@@ -1817,6 +1818,10 @@ headfunction:           DIFFTOKEN LPARTOKEN thing RPARTOKEN
                       | IMPLEMENTCONSTTOKEN LPARTOKEN thinglist RPARTOKEN
                           {
 			    $$ = makeImplementConst($3);
+			  }
+                      | INTERPOLATETOKEN LPARTOKEN thing COMMATOKEN thinglist RPARTOKEN
+                          {
+			    $$ = makeInterpolate(addElement($5, $3));
 			  }
                       | CHECKINFNORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
                           {

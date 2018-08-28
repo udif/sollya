@@ -310,6 +310,7 @@ extern void endBuffer(void);
 #define GCD 282
 #define EUCLDIV 283
 #define EUCLMOD 284
+#define INTERPOLATE 285
 
 int executeCommand(node *);
 
@@ -505,6 +506,7 @@ node *makeIntegral(node *thing1, node *thing2);
 node *makeDirtyIntegral(node *thing1, node *thing2);
 node *makeImplementPoly(chain *thinglist);
 node *makeImplementConst(chain *thinglist);
+node *makeInterpolate(chain *thinglist);
 node *makeNewCommand(node *thing1);
 node *makeCheckInfnorm(node *thing1, node *thing2, node *thing3);
 node *makeZeroDenominators(node *thing1, node *thing2);

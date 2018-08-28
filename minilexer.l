@@ -312,6 +312,8 @@ DOTS            "..."
 IMPLEMENTPOLY   "implementpoly"
 IMPLEMENTCONST  "implementconstant"
 
+INTERPOLATE     "interpolate"
+
 CHECKINFNORM    "checkinfnorm"
 
 TAYLORRECURSIONS "taylorrecursions"
@@ -781,6 +783,7 @@ NOP             "nop"
 {WORSTCASE}       			    {  miniparserCharactersRead += yyleng; return WORSTCASETOKEN; }
 {IMPLEMENTPOLY}				    {  miniparserCharactersRead += yyleng; return IMPLEMENTPOLYTOKEN; }
 {IMPLEMENTCONST}                            {  miniparserCharactersRead += yyleng; return IMPLEMENTCONSTTOKEN; }
+{INTERPOLATE}				    {  miniparserCharactersRead += yyleng; return INTERPOLATETOKEN; }
 {CHECKINFNORM}    			    {  miniparserCharactersRead += yyleng; return CHECKINFNORMTOKEN; }
 {ZERODENOMINATORS}			    {  miniparserCharactersRead += yyleng; return ZERODENOMINATORSTOKEN; }
 {ISEVALUABLE}     			    {  miniparserCharactersRead += yyleng; return ISEVALUABLETOKEN; }

@@ -314,6 +314,8 @@ DOTS            "..."
 IMPLEMENTPOLY   "implementpoly"
 IMPLEMENTCONST  "implementconstant"
 
+INTERPOLATE     "interpolate"
+
 CHECKINFNORM    "checkinfnorm"
 
 TAYLORRECURSIONS "taylorrecursions"
@@ -772,6 +774,7 @@ NOP             "nop"
 {WORSTCASE}       			    {  return WORSTCASETOKEN; }
 {IMPLEMENTPOLY}				    {  return IMPLEMENTPOLYTOKEN; }
 {IMPLEMENTCONST}                            {  return IMPLEMENTCONSTTOKEN; }
+{INTERPOLATE}				    {  return INTERPOLATETOKEN; }
 {CHECKINFNORM}    			    {  return CHECKINFNORMTOKEN; }
 {ZERODENOMINATORS}			    {  return ZERODENOMINATORSTOKEN; }
 {ISEVALUABLE}     			    {  return ISEVALUABLETOKEN; }
