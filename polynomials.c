@@ -12644,6 +12644,9 @@ void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
     return;
   }
 
+  /* Add code here to handle the case when x is a point interval */
+  /* TODO */
+  
   /* If the polynomial is in negation form, call ourselves recursively
      and negate y.
   */
