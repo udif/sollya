@@ -5960,8 +5960,16 @@ static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, 
 	if (res != POINT_EVAL_FAILURE) return res;
       }
     }
-    if ((f->cache->polynomialRepresentation != NULL) && (f->child1 == NULL)) {
+    if (f->cache->polynomialRepresentation != NULL) {
       res = __tryFaithEvaluationOptimizedPolynomialRepresentation(y, f->cache->polynomialRepresentation, x, cutoff, minPrec, maxPrecUsed);
+      if ((res == POINT_EVAL_FAILURE) && (f->child1 != NULL)) {
+	hookGivesSomeAccuracy = 0;
+	res = __tryFaithEvaluationOptimizedHooks(y, f->cache->evaluationHook, x, cutoff, minPrec, maxPrecUsed, &hookGivesSomeAccuracy);
+	if (hookGivesSomeAccuracy) return res;
+	if (res == POINT_EVAL_FAILURE) {
+	  res = __tryFaithEvaluationOptimizedDoIt(y, getMemRefChild(f), x, cutoff, minPrec, maxPrecUsed, f);
+	}
+      }
     } else {
       hookGivesSomeAccuracy = 0;
       res = __tryFaithEvaluationOptimizedHooks(y, f->cache->evaluationHook, x, cutoff, minPrec, maxPrecUsed, &hookGivesSomeAccuracy);

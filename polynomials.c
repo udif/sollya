@@ -2523,7 +2523,7 @@ static inline int constantIsNonNegativeInteger(constant_t a, int defVal) {
       return a->isNonNegativeInteger.res;
     }
     t = addMemRef(makeSub(copyThing(a->value.expr),
-			  makeNearestInt(copyThing(a->value.expr))));
+			  addMemRef(makeNearestInt(copyThing(a->value.expr)))));
     d = simplifyRationalErrorfree(t);
     freeThing(t);
     if (!evaluateSignFast(&s, d)) {
@@ -2577,7 +2577,7 @@ static inline int constantIsInteger(constant_t a, int defVal) {
       return a->isInteger.res;
     }
     t = addMemRef(makeSub(copyThing(a->value.expr),
-			  makeNearestInt(copyThing(a->value.expr))));
+			  addMemRef(makeNearestInt(copyThing(a->value.expr)))));
     d = simplifyRationalErrorfree(t);
     freeThing(t);
     if (!evaluateSignFast(&s, d)) {
@@ -3409,8 +3409,8 @@ static inline constant_t constantAdd(constant_t a, constant_t b) {
        construct the expression for the operation
        and build the result constant.
     */
-    aExpr = constantToExpression(a);
-    bExpr = constantToExpression(b);
+    aExpr = addMemRef(constantToExpression(a));
+    bExpr = addMemRef(constantToExpression(b));
     cExpr = addMemRef(makeAdd(aExpr, bExpr));
     res = constantFromExpression(cExpr);
     freeThing(cExpr);
@@ -3450,8 +3450,8 @@ static inline constant_t constantAdd(constant_t a, constant_t b) {
       if (mpfr_number_p(a->value.mpfr) &&
 	  mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeAdd(makeConstant(a->value.mpfr),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeAdd(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
@@ -3483,8 +3483,8 @@ static inline constant_t constantAdd(constant_t a, constant_t b) {
       mpfr_add_exact_int(cM, b->value.mpfr, a->value.integer);
       if (mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeAdd(makeConstantInt(a->value.integer),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeAdd(addMemRef(makeConstantInt(a->value.integer)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
@@ -3514,8 +3514,8 @@ static inline constant_t constantAdd(constant_t a, constant_t b) {
       mpfr_add_exact_int(cM, a->value.mpfr, b->value.integer);
       if (mpfr_number_p(a->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeAdd(makeConstant(a->value.mpfr),
-				  makeConstantInt(b->value.integer)));
+	cExpr = addMemRef(makeAdd(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstantInt(b->value.integer))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
@@ -3565,8 +3565,8 @@ static inline constant_t constantAdd(constant_t a, constant_t b) {
   /* Could not convert to scaled rational form. Convert to
      expressions.
   */
-  aExpr = constantToExpression(a);
-  bExpr = constantToExpression(b);
+  aExpr = addMemRef(constantToExpression(a));
+  bExpr = addMemRef(constantToExpression(b));
   cExpr = addMemRef(makeAdd(aExpr, bExpr));
   res = constantFromExpression(cExpr);
   freeThing(cExpr);
@@ -3599,8 +3599,8 @@ static inline constant_t constantSub(constant_t a, constant_t b) {
        construct the expression for the operation
        and build the result constant.
     */
-    aExpr = constantToExpression(a);
-    bExpr = constantToExpression(b);
+    aExpr = addMemRef(constantToExpression(a));
+    bExpr = addMemRef(constantToExpression(b));
     cExpr = addMemRef(makeSub(aExpr, bExpr));
     res = constantFromExpression(cExpr);
     freeThing(cExpr);
@@ -3640,8 +3640,8 @@ static inline constant_t constantSub(constant_t a, constant_t b) {
       if (mpfr_number_p(a->value.mpfr) &&
 	  mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeSub(makeConstant(a->value.mpfr),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeSub(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
@@ -3673,8 +3673,8 @@ static inline constant_t constantSub(constant_t a, constant_t b) {
       mpfr_int_sub_exact(cM, a->value.integer, b->value.mpfr);
       if (mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeSub(makeConstantInt(a->value.integer),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeSub(addMemRef(makeConstantInt(a->value.integer)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
@@ -3704,8 +3704,8 @@ static inline constant_t constantSub(constant_t a, constant_t b) {
       mpfr_sub_exact_int(cM, a->value.mpfr, b->value.integer);
       if (mpfr_number_p(a->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeSub(makeConstant(a->value.mpfr),
-				  makeConstantInt(b->value.integer)));
+	cExpr = addMemRef(makeSub(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstantInt(b->value.integer))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
@@ -3755,8 +3755,8 @@ static inline constant_t constantSub(constant_t a, constant_t b) {
   /* Could not convert to scaled rational form. Convert to
      expressions.
   */
-  aExpr = constantToExpression(a);
-  bExpr = constantToExpression(b);
+  aExpr = addMemRef(constantToExpression(a));
+  bExpr = addMemRef(constantToExpression(b));
   cExpr = addMemRef(makeSub(aExpr, bExpr));
   res = constantFromExpression(cExpr);
   freeThing(cExpr);
@@ -3788,8 +3788,8 @@ static inline constant_t constantMul(constant_t a, constant_t b) {
        construct the expression for the operation
        and build the result constant.
     */
-    aExpr = constantToExpression(a);
-    bExpr = constantToExpression(b);
+    aExpr = addMemRef(constantToExpression(a));
+    bExpr = addMemRef(constantToExpression(b));
     cExpr = addMemRef(makeMul(aExpr, bExpr));
     res = constantFromExpression(cExpr);
     freeThing(cExpr);
@@ -3823,8 +3823,8 @@ static inline constant_t constantMul(constant_t a, constant_t b) {
       if (mpfr_number_p(a->value.mpfr) &&
 	  mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeMul(makeConstant(a->value.mpfr),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeMul(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
@@ -3856,8 +3856,8 @@ static inline constant_t constantMul(constant_t a, constant_t b) {
       mpfr_mul_exact_int(cM, b->value.mpfr, a->value.integer);
       if (mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeMul(makeConstantInt(a->value.integer),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeMul(addMemRef(makeConstantInt(a->value.integer)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
@@ -3887,8 +3887,8 @@ static inline constant_t constantMul(constant_t a, constant_t b) {
       mpfr_mul_exact_int(cM, a->value.mpfr, b->value.integer);
       if (mpfr_number_p(a->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeMul(makeConstant(a->value.mpfr),
-				  makeConstantInt(b->value.integer)));
+	cExpr = addMemRef(makeMul(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstantInt(b->value.integer))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
@@ -3938,8 +3938,8 @@ static inline constant_t constantMul(constant_t a, constant_t b) {
   /* Could not convert to scaled rational form. Convert to
      expressions.
   */
-  aExpr = constantToExpression(a);
-  bExpr = constantToExpression(b);
+  aExpr = addMemRef(constantToExpression(a));
+  bExpr = addMemRef(constantToExpression(b));
   cExpr = addMemRef(makeMul(aExpr, bExpr));
   res = constantFromExpression(cExpr);
   freeThing(cExpr);
@@ -3969,8 +3969,8 @@ static inline constant_t constantDiv(constant_t a, constant_t b) {
        construct the expression for the operation
        and build the result constant.
     */
-    aExpr = constantToExpression(a);
-    bExpr = constantToExpression(b);
+    aExpr = addMemRef(constantToExpression(a));
+    bExpr = addMemRef(constantToExpression(b));
     cExpr = addMemRef(makeDiv(aExpr, bExpr));
     res = constantFromExpression(cExpr);
     freeThing(cExpr);
@@ -4060,8 +4060,8 @@ static inline constant_t constantDiv(constant_t a, constant_t b) {
   /* Could not convert to scaled rational form or the division did not work.
      Convert to expressions.
   */
-  aExpr = constantToExpression(a);
-  bExpr = constantToExpression(b);
+  aExpr = addMemRef(constantToExpression(a));
+  bExpr = addMemRef(constantToExpression(b));
   cExpr = addMemRef(makeDiv(aExpr, bExpr));
   res = constantFromExpression(cExpr);
   freeThing(cExpr);
@@ -4096,8 +4096,8 @@ static inline constant_t constantPow(constant_t a, constant_t b) {
        construct the expression for the operation
        and build the result constant.
     */
-    aExpr = constantToExpression(a);
-    bExpr = constantToExpression(b);
+    aExpr = addMemRef(constantToExpression(a));
+    bExpr = addMemRef(constantToExpression(b));
     cExpr = addMemRef(makePow(aExpr, bExpr));
     res = constantFromExpression(cExpr);
     freeThing(cExpr);
@@ -4138,8 +4138,8 @@ static inline constant_t constantPow(constant_t a, constant_t b) {
 	if (try_mpfr_pow_exact(cM, a->value.mpfr, bAbs)) {
 	  if (mpfr_number_p(a->value.mpfr) &&
 	      (!mpfr_number_p(cM))) {
-	    cExpr = addMemRef(makePow(makeConstant(a->value.mpfr),
-				      makeConstantUnsignedInt(bAbs)));
+	    cExpr = addMemRef(makePow(addMemRef(makeConstant(a->value.mpfr)),
+				      addMemRef(makeConstantUnsignedInt(bAbs))));
 	    res = constantFromExpression(cExpr);
 	    freeThing(cExpr);
 	  } else {
@@ -4179,8 +4179,8 @@ static inline constant_t constantPow(constant_t a, constant_t b) {
 	  if (try_mpfr_pow_exact(cM, a->value.mpfr, bAbs)) {
 	    if (mpfr_number_p(a->value.mpfr) &&
 		(!mpfr_number_p(cM))) {
-	      cExpr = addMemRef(makePow(makeConstant(a->value.mpfr),
-					makeConstantInt(b->value.integer)));
+	      cExpr = addMemRef(makePow(addMemRef(makeConstant(a->value.mpfr)),
+					addMemRef(makeConstantInt(b->value.integer))));
 	      res = constantFromExpression(cExpr);
 	      freeThing(cExpr);
 	    } else {
@@ -4239,8 +4239,8 @@ static inline constant_t constantPow(constant_t a, constant_t b) {
   /* Could not convert to scaled rational form or the powering did not work.
      Convert to expressions.
   */
-  aExpr = constantToExpression(a);
-  bExpr = constantToExpression(b);
+  aExpr = addMemRef(constantToExpression(a));
+  bExpr = addMemRef(constantToExpression(b));
   cExpr = addMemRef(makePow(aExpr, bExpr));
   res = constantFromExpression(cExpr);
   freeThing(cExpr);
@@ -4321,13 +4321,13 @@ static inline void constantCutTwo14(constant_t *q, constant_t *r, constant_t a) 
     *r = constantFromInt(rI);
     break;
   case EXPRESSION:
-    qN = addMemRef(makeFloor(makeMul(copyThing(a->value.expr),
-				     makePow(makeConstantInt(2),
-					     makeConstantInt(-14)))));
+    qN = addMemRef(makeFloor(addMemRef(makeMul(copyThing(a->value.expr),
+					       addMemRef(makePow(addMemRef(makeConstantInt(2)),
+								 addMemRef(makeConstantInt(-14))))))));
     rN = addMemRef(makeSub(copyThing(a->value.expr),
-			   makeMul(makePow(makeConstantInt(2),
-					   makeConstantInt(14)),
-				   copyThing(qN))));
+			   addMemRef(makeMul(addMemRef(makePow(addMemRef(makeConstantInt(2)),
+							       addMemRef(makeConstantInt(14)))),
+					     copyThing(qN)))));
     *q = constantFromExpression(qN);
     *r = constantFromExpression(rN);
     freeThing(qN);
@@ -8363,9 +8363,9 @@ static inline int sparsePolynomialGetCoefficients(node ***coeffs, unsigned int *
       i = j;
     }
     if (coefficients[d] == NULL) {
-      coefficients[d] = constantToExpression(c);
+      coefficients[d] = addMemRef(constantToExpression(c));
     } else {
-      coefficients[d] = addMemRef(makeAdd(coefficients[d], constantToExpression(c)));
+      coefficients[d] = addMemRef(makeAdd(coefficients[d], addMemRef(constantToExpression(c))));
     }
     constantFree(c);
   }
@@ -8800,8 +8800,8 @@ static inline node *__sparsePolynomialGetExpressionCanonical(sparse_polynomial_t
 			       constantToExpression(p->monomialDegrees[0])));
     }
     return addMemRef(makeMul(constantToExpression(p->coeffs[0]),
-			     makePow(makeVariable(),
-				     constantToExpression(p->monomialDegrees[0]))));
+			     addMemRef(makePow(makeVariable(),
+					       constantToExpression(p->monomialDegrees[0])))));
   }
 
   /* Here, p has at least two monomials */
@@ -9942,7 +9942,7 @@ static inline int sparsePolynomialInterpolateFunctionWithPoints(sparse_polynomia
   XX = (node **) safeCalloc(n,sizeof(node *));
   YY = (node **) safeCalloc(n,sizeof(node *));
   for (i=0u;i<=n-1u;i++) {
-    XX[i] = makeConstant(X[i]);
+    XX[i] = addMemRef(makeConstant(X[i]));
     YY[i] = substitute(f,XX[i]);
   }
 
@@ -10605,8 +10605,8 @@ static inline int sparsePolynomialInterpolateWithPointsPermitError(sparse_polyno
   XX = (node **) safeCalloc(n,sizeof(node *));
   YY = (node **) safeCalloc(n,sizeof(node *));
   for (i=0u;i<=n-1u;i++) {
-    XX[i] = makeConstant(X[i]);
-    YY[i] = makeConstant(Y[i]);
+    XX[i] = addMemRef(makeConstant(X[i]));
+    YY[i] = addMemRef(makeConstant(Y[i]));
   }
 
   /* Call the interpolation routine on vectors XX/YY */
@@ -10663,7 +10663,7 @@ static inline int sparsePolynomialInterpolateFunctionWithPointsPermitError(spars
   */
   XX = (node **) safeCalloc(n,sizeof(node *));
   for (i=0u;i<=n-1u;i++) {
-    XX[i] = makeConstant(X[i]);
+    XX[i] = addMemRef(makeConstant(X[i]));
   }
 
   /* Call the interpolation routine on vector XX and function f */
