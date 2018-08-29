@@ -2957,7 +2957,7 @@ static inline node *constantToExpression(constant_t a) {
     return addMemRef(makeConstantInt(a->value.integer));
     break;
   case EXPRESSION:
-    return copyThing(a->value.expr);
+    return addMemRef(copyThing(a->value.expr));
     break;
   case MPFR:
     return addMemRef(makeConstant(a->value.mpfr));
@@ -2978,12 +2978,12 @@ static inline node *constantToExpression(constant_t a) {
 	res = addMemRef(makeConstant(num));
       } else {
 	mpfr_set_z(num, mpq_numref(a->value.scaledMpq.significand), GMP_RNDN); /* exact as enough precision */
-	res = addMemRef(makeMul(makePow(makeConstantInt(2),
-					makeConstantInt(a->value.scaledMpq.expo)),
-				makeConstant(num)));
+	res = addMemRef(makeMul(addMemRef(makePow(makeConstantInt(2),
+						  addMemRef(makeConstantInt(a->value.scaledMpq.expo)))),
+				addMemRef(makeConstant(num))));
       }
       mpfr_clear(num);
-      return res;
+      return addMemRef(res);
     }
     /* Here, we must take both the numerator and the denominator into
        account.
@@ -3025,13 +3025,15 @@ static inline node *constantToExpression(constant_t a) {
     }
     EE = EN - ED; /* Exponent overflow possible */
     if (EE == 0) {
-      res = addMemRef(makeDiv(makeConstant(num),makeConstant(den)));
+      res = addMemRef(makeDiv(addMemRef(makeConstant(num)),addMemRef(makeConstant(den))));
     } else {
-      res = addMemRef(makeMul(makePow(makeConstantInt(2),makeConstantInt(EE)),makeDiv(makeConstant(num),makeConstant(den))));
+      res = addMemRef(makeMul(addMemRef(makePow(addMemRef(makeConstantInt(2)),
+						addMemRef(makeConstantInt(EE)))),
+			      addMemRef(makeDiv(makeConstant(num),makeConstant(den)))));
     }
     mpfr_clear(num);
     mpfr_clear(den);
-    return res;
+    return addMemRef(res);
     break;
   }
   return NULL;
@@ -8810,17 +8812,17 @@ static inline node *__sparsePolynomialGetExpressionCanonical(sparse_polynomial_t
       if (constantIsOne(p->coeffs[0], 0)) {
 	res = makeVariable();
       } else {
-	res = makeMul(constantToExpression(p->coeffs[0]),
-		      makeVariable());
+	res = addMemRef(makeMul(constantToExpression(p->coeffs[0]),
+				makeVariable()));
       }
     } else {
       if (constantIsOne(p->coeffs[0], 0)) {
-	res = makePow(makeVariable(),
-		      constantToExpression(p->monomialDegrees[0]));
+	res = addMemRef(makePow(makeVariable(),
+				constantToExpression(p->monomialDegrees[0])));
       } else {
-	res = makeMul(constantToExpression(p->coeffs[0]),
-		      makePow(makeVariable(),
-			      constantToExpression(p->monomialDegrees[0])));
+	res = addMemRef(makeMul(constantToExpression(p->coeffs[0]),
+				addMemRef(makePow(makeVariable(),
+						  constantToExpression(p->monomialDegrees[0])))));
       }
     }
   }
@@ -8832,21 +8834,21 @@ static inline node *__sparsePolynomialGetExpressionCanonical(sparse_polynomial_t
 	if (constantIsOne(p->coeffs[i], 0)) {
 	  temp = makeVariable();
 	} else {
-	  temp = makeMul(constantToExpression(p->coeffs[i]),
-			 makeVariable());
+	  temp = addMemRef(makeMul(constantToExpression(p->coeffs[i]),
+				   makeVariable()));
 	}
       } else {
 	if (constantIsOne(p->coeffs[i], 0)) {
-	  temp = makePow(makeVariable(),
-			 constantToExpression(p->monomialDegrees[i]));
+	  temp = addMemRef(makePow(makeVariable(),
+				   constantToExpression(p->monomialDegrees[i])));
 	} else {
-	  temp = makeMul(constantToExpression(p->coeffs[i]),
-			 makePow(makeVariable(),
-				 constantToExpression(p->monomialDegrees[i])));
+	  temp = addMemRef(makeMul(constantToExpression(p->coeffs[i]),
+				   addMemRef(makePow(makeVariable(),
+						     constantToExpression(p->monomialDegrees[i])))));
 	}
       }
     }
-    res = makeAdd(res, temp);
+    res = addMemRef(makeAdd(addMemRef(res), addMemRef(temp)));
   }
 
   return addMemRef(res);
@@ -8880,8 +8882,8 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
 	  return addMemRef(makePow(makeVariable(),
 				   constantToExpression(p->monomialDegrees[0u])));
 	} else {
-	  return addMemRef(makeMul(makePow(makeVariable(),
-					   constantToExpression(p->monomialDegrees[0u])),
+	  return addMemRef(makeMul(addMemRef(makePow(makeVariable(),
+						     constantToExpression(p->monomialDegrees[0u]))),
 				   constantToExpression(p->coeffs[0u])));
 	}
       }
@@ -8913,13 +8915,13 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
 	  if (res == NULL) {
 	    res = makeVariable();
 	  } else {
-	    res = makeMul(makeVariable(), res);
+	    res = addMemRef(makeMul(makeVariable(), addMemRef(res)));
 	  }
 	} else {
 	  if (res == NULL) {
-	    res = makePow(makeVariable(),makeConstantInt(d));
+	    res = addMemRef(makePow(makeVariable(),addMemRef(makeConstantInt(d))));
 	  } else {
-	    res = makeMul(makePow(makeVariable(),makeConstantInt(d)),res);
+	    res = addMemRef(makeMul(addMemRef(makePow(makeVariable(),addMemRef(makeConstantInt(d)))),addMemRef(res)));
 	  }
 	}
       }
@@ -8930,13 +8932,13 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
 	  if (res == NULL) {
 	    res = makeVariable();
 	  } else {
-	    res = makeMul(makeVariable(), res);
+	    res = addMemRef(makeMul(makeVariable(), addMemRef(res)));
 	  }
 	} else {
 	  if (res == NULL) {
-	    res = makePow(makeVariable(),constantToExpression(dc));
+	    res = addMemRef(makePow(makeVariable(),constantToExpression(dc)));
 	  } else {
-	    res = makeMul(makePow(makeVariable(),constantToExpression(dc)),res);
+	    res = addMemRef(makeMul(addMemRef(makePow(makeVariable(),constantToExpression(dc))),res));
 	  }
 	}
       }
@@ -8944,9 +8946,9 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
     }
     /* y <- p->coeffs[i-1u] + y */
     if (res == NULL) {
-      res = makeAdd(constantToExpression(p->coeffs[i-1u]), makeConstantInt(1));
+      res = addMemRef(makeAdd(constantToExpression(p->coeffs[i-1u]), addMemRef(makeConstantInt(1))));
     } else {
-      res = makeAdd(constantToExpression(p->coeffs[i-1u]), res);
+      res = addMemRef(makeAdd(constantToExpression(p->coeffs[i-1u]), addMemRef(res)));
     }
   }
   /* y <- x^(p->monomialDegrees[0u]) * y */
@@ -8956,16 +8958,16 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
 	if (res == NULL) {
 	  res = makeVariable();
 	} else {
-	  res = makeMul(makeVariable(), res);
+	  res = addMemRef(makeMul(makeVariable(), addMemRef(res)));
 	}
       } else {
 	if (res == NULL) {
-	  res = makePow(makeVariable(),
-			makeConstantInt(a));
+	  res = addMemRef(makePow(makeVariable(),
+				  addMemRef(makeConstantInt(a))));
 	} else {
-	  res = makeMul(makePow(makeVariable(),
-				makeConstantInt(a)),
-			res);
+	  res = addMemRef(makeMul(addMemRef(makePow(makeVariable(),
+						    addMemRef(makeConstantInt(a)))),
+				  addMemRef(res)));
 	}
       }
     }
@@ -8975,23 +8977,23 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
 	if (res == NULL) {
 	  res = makeVariable();
 	} else {
-	  res = makeMul(makeVariable(), res);
+	  res = addMemRef(makeMul(makeVariable(), addMemRef(res)));
 	}
       } else {
 	if (res == NULL) {
-	  res = makePow(makeVariable(),
-			constantToExpression(p->monomialDegrees[0u]));
+	  res = addMemRef(makePow(makeVariable(),
+				  constantToExpression(p->monomialDegrees[0u])));
 	} else {
-	  res = makeMul(makePow(makeVariable(),
-				constantToExpression(p->monomialDegrees[0u])),
-			res);
+	  res = addMemRef(makeMul(addMemRef(makePow(makeVariable(),
+						    constantToExpression(p->monomialDegrees[0u]))),
+				  addMemRef(res)));
 	}
       }
     }
   }
 
   if (res == NULL) {
-    res = makeConstantInt(1);
+    res = addMemRef(makeConstantInt(1));
   }
 
   /* Return the result */
@@ -12420,7 +12422,7 @@ static inline node *__polynomialGetExpressionAnyForm(polynomial_t p) {
   /* General case */
   switch (p->type) {
   case SPARSE:
-    return sparsePolynomialGetExpression(p->value.sparse, 0); /* This must be Horner form */
+    return addMemRef(sparsePolynomialGetExpression(p->value.sparse, 0)); /* This must be Horner form */
     break;
   case ADDITION:
     return addMemRef(makeAdd(__polynomialGetExpressionAnyForm(p->value.pair.g),
@@ -12457,15 +12459,15 @@ node *polynomialGetExpressionExplicit(polynomial_t p) {
   /* If we can output the polynomial in any form, we do so. */
   if ((p->outputType == ANY_FORM) ||
       __polynomialIsConstantCheap(p)) {
-    return __polynomialGetExpressionAnyForm(p);
+    return addMemRef(__polynomialGetExpressionAnyForm(p));
   }
 
   /* Here, we have to output a "hornerized" or "canonicalized"
      form.
   */
   __polynomialSparsify(p);
-  return sparsePolynomialGetExpression(p->value.sparse,
-				       (p->outputType == CANONICAL_FORM));
+  return addMemRef(sparsePolynomialGetExpression(p->value.sparse,
+						 (p->outputType == CANONICAL_FORM)));
 }
 
 node *polynomialGetExpression(polynomial_t p) {
@@ -12623,7 +12625,7 @@ void polynomialEvalMpfr(mpfr_t y, polynomial_t p, mpfr_t x) {
   mpfr_clear(scratch);
 }
 
-void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
+static inline void __polynomialEvalMpfiImpl(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
   mp_prec_t prec;
   sollya_mpfi_t scr, Y;
   sollya_mpfi_t *scratch;
@@ -12643,15 +12645,12 @@ void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
     sparsePolynomialEvalMpfi(y, p->value.sparse, x);
     return;
   }
-
-  /* Add code here to handle the case when x is a point interval */
-  /* TODO */
   
   /* If the polynomial is in negation form, call ourselves recursively
      and negate y.
   */
   if (p->type == NEGATE) {
-    polynomialEvalMpfi(y, p->value.g, x);
+    __polynomialEvalMpfiImpl(y, p->value.g, x);
     sollya_mpfi_neg(y, y);
     return;
   }
@@ -12660,7 +12659,7 @@ void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
   if (x == y) {
     /* We can't. Call ourselves recursively. */
     sollya_mpfi_init2(Y, sollya_mpfi_get_prec(y));
-    polynomialEvalMpfi(Y, p, x);
+    __polynomialEvalMpfiImpl(Y, p, x);
     sollya_mpfi_set(y, Y);
     sollya_mpfi_clear(Y);
     return;
@@ -12675,10 +12674,11 @@ void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
 
   */
   prec = sollya_mpfi_get_prec(y);
-  reusedVars = getReusedGlobalMPFIVars(1, prec);
+  sollya_mpfi_set_prec(y, prec + 4);
+  reusedVars = getReusedGlobalMPFIVars(1, prec + 4);
   if (reusedVars == NULL) {
     usingReused = 0;
-    mpfi_init2(scr, prec);
+    mpfi_init2(scr, prec + 4);
     scratch = &scr;
   } else {
     usingReused = 1;
@@ -12687,19 +12687,19 @@ void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
 
   /* Handle composition apart */
   if (p->type == COMPOSITION) {
-    polynomialEvalMpfi(*scratch, p->value.pair.h, x);
-    polynomialEvalMpfi(y, p->value.pair.g, *scratch);
+    __polynomialEvalMpfiImpl(*scratch, p->value.pair.h, x);
+    __polynomialEvalMpfiImpl(y, p->value.pair.g, *scratch);
   } else {
     /* Everything else but composition */
     switch (p->type) {
     case ADDITION:
     case SUBTRACTION:
     case MULTIPLICATION:
-      polynomialEvalMpfi(y, p->value.pair.g, x);
-      polynomialEvalMpfi(*scratch, p->value.pair.h, x);
+      __polynomialEvalMpfiImpl(y, p->value.pair.g, x);
+      __polynomialEvalMpfiImpl(*scratch, p->value.pair.h, x);
       break;
     case POWER:
-      polynomialEvalMpfi(y, p->value.powering.g, x);
+      __polynomialEvalMpfiImpl(y, p->value.powering.g, x);
       constantEvalMpfi(*scratch, p->value.powering.c);
       break;
     default:
@@ -12728,6 +12728,12 @@ void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
   } else {
     sollya_mpfi_clear(scr);
   }
+  sollya_mpfi_prec_round(y, prec);
+}
+
+void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
+  /* This is just a wrapper for debugging purposes */
+  __polynomialEvalMpfiImpl(y, p, x);
 }
 
 static inline int __polynomialCheapCheckConstantInteger(polynomial_t p, int k) {
