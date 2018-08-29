@@ -5529,12 +5529,13 @@ static inline int __tryFaithEvaluationOptimizedFuncSupported(node *f) {
 static inline point_eval_t __tryFaithEvaluationOptimizedPolynomialRepresentation(mpfr_t y, polynomial_t p, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed) {
   sollya_mpfi_t v_Y, v_X;
   sollya_mpfi_t *Y, *X;
-  mp_prec_t prec;
+  mp_prec_t prec, pp;
   point_eval_t res;
   mpfr_t v_t;
   mpfr_t *t;
   int tern1, tern2;
-
+  int i;
+  
   prec = mpfr_get_prec(y) + 12;
   prec = prec + (prec >> 1);
   if (prec < minPrec) prec = minPrec;
@@ -5545,6 +5546,25 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPolynomialRepresentation
 
   sollya_mpfi_set_fr(*X, x);
   polynomialEvalMpfi(*Y, p, *X);
+
+  if ((!sollya_mpfi_has_nan(*Y)) &&
+      (!sollya_mpfi_has_infinity(*Y))) {
+    if (!sollya_mpfi_is_zero(*X)) {
+      if (sollya_mpfi_has_zero_inside(*Y)) {
+	pp = sollya_mpfi_get_prec(*Y);
+	for (i=0;i<4;i++) {
+	  pp <<= 1;
+	  sollya_mpfi_set_prec(*Y, pp);
+	  __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, pp);
+	  polynomialEvalMpfi(*Y, p, *X);
+	  if (sollya_mpfi_has_nan(*Y)) break;
+	  if (sollya_mpfi_has_infinity(*Y)) break;
+	  if (sollya_mpfi_has_nan(*Y)) break;
+	  if (!sollya_mpfi_has_zero_inside(*Y)) break;
+	}
+      }
+    }
+  }
 
   t = chooseAndInitMpfrPtr(&v_t, mpfr_get_prec(y));
   /* HACK ALERT: For performance reasons, we will access the internals
