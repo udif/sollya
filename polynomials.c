@@ -2945,6 +2945,7 @@ static inline int constantIsGreaterOrEqual(constant_t a, constant_t b, int defVa
   return constantIsEqual(a, b, defVal);
 }
 
+/* TODO: Add caching for this function so to preserve DAG structure */
 static inline node *constantToExpression(constant_t a) {
   mpfr_t num, den;
   mp_prec_t p;
