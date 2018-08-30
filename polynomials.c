@@ -99,7 +99,11 @@ struct __boolean_result_cache_struct_t {
 };
 typedef struct __boolean_result_cache_struct_t boolean_result_cache_t;
 
-
+struct __node_result_cache_struct_t {
+  node *res;
+  int cached;
+};
+typedef struct __node_result_cache_struct_t node_result_cache_t;
 
 /* Types for constants, sparse polynomials and polynomials */
 
@@ -119,8 +123,8 @@ struct __scaled_mpq_struct_t {
 
 typedef struct __constant_struct_t * constant_t;
 struct __constant_struct_t {
-  unsigned int refCount;
-  constant_type_t type;
+  unsigned int           refCount;
+  constant_type_t        type;
   boolean_result_cache_t isZero;
   boolean_result_cache_t isOne;
   boolean_result_cache_t isNonNegativeInteger;
@@ -128,7 +132,8 @@ struct __constant_struct_t {
   boolean_result_cache_t isPositive;
   boolean_result_cache_t isDyadic;
   boolean_result_cache_t isRational;
-  hash_result_t hash;
+  node_result_cache_t    expressionCache;
+  hash_result_t          hash;
   union {
     int integer;
     node *expr;
@@ -2037,6 +2042,8 @@ static inline constant_t constantFromInt(int c) {
   res->type = INTEGER;
   res->value.integer = c;
   res->hash.hasHash = 0;
+  res->expressionCache.cached = 0;
+  res->expressionCache.res = NULL;
   res = __constantAllocatePostTreatment(res);
 
   if ((CONSTANT_INTEGER_CACHE_MIN <= c) && (c <= CONSTANT_INTEGER_CACHE_MAX)) {
@@ -2077,6 +2084,8 @@ static inline constant_t constantFromMpfr(mpfr_t c) {
   res->isRational.cached = 0;
   res->isInteger.cached = 0;
   res->hash.hasHash = 0;
+  res->expressionCache.cached = 0;
+  res->expressionCache.res = NULL;
   res->type = MPFR;
   mpfr_init2(res->value.mpfr, mpfr_get_needed_prec(c));
   mpfr_set(res->value.mpfr, c, GMP_RNDN); /* exact, enough precision */
@@ -2162,6 +2171,8 @@ static inline constant_t constantFromScaledMpq(mp_exp_t e, mpq_t c) {
   res->type = SCALEDMPQ;
   res->value.scaledMpq.expo = expo;
   res->hash.hasHash = 0;
+  res->expressionCache.cached = 0;
+  res->expressionCache.res = NULL;
   mpq_init(res->value.scaledMpq.significand);
   mpq_set_num(res->value.scaledMpq.significand, num);
   mpq_set_den(res->value.scaledMpq.significand, den);
@@ -2346,6 +2357,8 @@ static inline constant_t constantFromExpression(node *c) {
   res->type = EXPRESSION;
   res->value.expr = simplified;
   res->hash.hasHash = 0;
+  res->expressionCache.cached = 0;
+  res->expressionCache.res = NULL;
 
   return __constantAllocatePostTreatment(res);
 }
@@ -2355,6 +2368,11 @@ static inline void constantFree(constant_t c) {
   if (c == NULL) return;
   c->refCount--;
   if (c->refCount > 0u) return;
+  if (c->expressionCache.cached) {
+    freeThing(c->expressionCache.res);
+    c->expressionCache.cached = 0;
+    c->expressionCache.res = NULL;
+  }
   switch (c->type) {
   case INTEGER:
     break;
@@ -2945,8 +2963,7 @@ static inline int constantIsGreaterOrEqual(constant_t a, constant_t b, int defVa
   return constantIsEqual(a, b, defVal);
 }
 
-/* TODO: Add caching for this function so to preserve DAG structure */
-static inline node *constantToExpression(constant_t a) {
+static inline node *__constantToExpressionImpl(constant_t a) {
   mpfr_t num, den;
   mp_prec_t p;
   node *res;
@@ -3038,6 +3055,30 @@ static inline node *constantToExpression(constant_t a) {
     break;
   }
   return NULL;
+}
+
+static inline node *constantToExpression(constant_t a) {
+  node *res;
+
+  /* Handle stupid case */
+  if (a == NULL)
+    return NULL;
+
+  /* Look up cache */
+  if (a->expressionCache.cached)
+    return copyThing(a->expressionCache.res);
+
+  /* Cache miss, compute information */
+  res = addMemRef(__constantToExpressionImpl(a));
+
+  /* Try to write information back to cache */
+  if ((!a->expressionCache.cached) &&
+      (res->nodeType == MEMREF)) {
+    a->expressionCache.res = copyThing(res);
+    a->expressionCache.cached = 1;
+  }
+
+  return res;
 }
 
 static inline int tryConstantToScaledMpq(mp_exp_t *E, mpq_t rop, constant_t a) {
@@ -4773,6 +4814,16 @@ static inline int constantReferencesExpression(constant_t c, node *expr) {
   /* Handle stupid input */
   if (c == NULL) return 0;
 
+  /* Handle funny circular dependency with caches */
+  if (c->expressionCache.cached) {
+    if ((c->expressionCache.res == expr) ||
+	(accessThruMemRef(c->expressionCache.res) == expr)) {
+      c->expressionCache.cached = 0;
+      freeThing(c->expressionCache.res);
+      c->expressionCache.res = NULL;
+    }
+  }
+  
   /* Evaluation depending on the representation type */
   switch (c->type) {
   case EXPRESSION:
