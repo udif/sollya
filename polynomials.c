@@ -8565,7 +8565,7 @@ static inline void sparsePolynomialEvalMpfr(mpfr_t y, sparse_polynomial_t p, mpf
   /* Here the global scratch space variable still is free; so start
      using it.
   */
-  __sparsePolynomialEvalMpfi_var_used = 1;
+  __sparsePolynomialEvalMpfr_var_used = 1;
 
   /* Initialize the global scratch variable */
   if (__sparsePolynomialEvalMpfr_scratch_initialized) {
@@ -8579,13 +8579,14 @@ static inline void sparsePolynomialEvalMpfr(mpfr_t y, sparse_polynomial_t p, mpf
   __sparsePolynomialEvalMpfr(y, p, x, __sparsePolynomialEvalMpfr_scratch);
 
   /* Free the access to the global scratch space variable again */
-  __sparsePolynomialEvalMpfi_var_used = 0;
+  __sparsePolynomialEvalMpfr_var_used = 0;
 }
 
 static inline void __sparsePolynomialEvalMpfi(sollya_mpfi_t y, sparse_polynomial_t p, sollya_mpfi_t x, sollya_mpfi_t scratch) {
   unsigned int i, a, b, d;
   mp_prec_t prec;
   constant_t dc;
+  constant_t c;
 
   /* Handle stupid inputs */
   if (p == NULL) {
@@ -8596,6 +8597,19 @@ static inline void __sparsePolynomialEvalMpfi(sollya_mpfi_t y, sparse_polynomial
   /* Handle the strange case when p has no monomials */
   if (p->monomialCount == 0u) {
     sollya_mpfi_set_si(y, 0);
+    return;
+  }
+
+  /* Handle the special case when x is a point and zero interval.
+
+     The special case happens sufficiently often that it makes sense
+     to handle it apart, for performance reasons.
+
+  */
+  if (sollya_mpfi_is_zero(x)) {
+    c = sparsePolynomialGetIthCoefficientAsConstantIntIndex(p, 0);
+    constantEvalMpfi(y, c);
+    constantFree(c);
     return;
   }
 
