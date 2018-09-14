@@ -339,7 +339,7 @@ for iks in X do {
     "abs((p - f)(x)) < 1b-2000 at x = ", iks, ": ", ((-1b-2000 < inf((p - f)([iks]))) && (sup((p - f)([iks])) < 1b-2000));
 };
 "degree(p) = ", degree(p);
-prec = default;
+prec = default!;
 delta = dirtyinfnorm(p-f,[a;b]);
 "abs(delta) < 1b-475: ", abs(delta) < 1b-475;
 
@@ -435,6 +435,70 @@ delta = dirtyinfnorm(d, [a;b]);
 log2(delta);
 "abs(delta) < ", maxDelta,": ", abs(delta) < maxDelta;
 
+/* Test #16*/
+restart;
+suppressmessage(171,457,57,61);
+write("Test #16\n");
 
+f = erf(x);
+a = -0.25;
+b = 0.25;
+n = 75;
+
+X = [||];
+for i from 0 to n do {
+  iks := 1/2 * (a + b) + 1/2 * (b - a) * cos(pi * ((2 * i + 1)/(2 * (n + 1))));
+  X = iks .: X;
+};
+X = revert(X);
+
+p = interpolate(X, f, 1b-400);
+
+"p = ", p;
+
+prec = 4000!;
+for iks in X do {
+    "abs((p - f)(x)) < 1b-400 at x = ", iks, ": ", ((-1b-400 < inf((p - f)([iks]))) && (sup((p - f)([iks])) < 1b-400));
+};
+"degree(p) = ", degree(p);
+prec = default!;
+delta = dirtyinfnorm(p-f,[a;b]);
+"abs(delta) < 1b-382: ", abs(delta) < 1b-382;
+
+/* Test #17*/
+restart;
+suppressmessage(171,457,57,61);
+write("Test #17\n");
+
+f = erfc(x);
+a = -1/16;
+b = 1/16;
+n = 15;
+
+X = [||];
+for i from 0 to n do {
+  iks := 1/2 * (a + b) + 1/2 * (b - a) * cos(pi * ((2 * i + 1)/(2 * (n + 1))));
+  X = iks .: X;
+};
+X = revert(X);
+
+p = interpolate(X, f, 1b-122);
+q = interpolate(X, f, 1b-132);
+r = p - q;
+
+"p = ", p;
+"q = ", q;
+
+prec = 4000!;
+for iks in X do {
+    "abs((p - f)(x)) < 1b-122 at x = ", iks, ": ", ((-1b-122 < inf((p - f)([iks]))) && (sup((p - f)([iks])) < 1b-122));
+};
+"degree(p) = ", degree(p);
+prec = default!;
+delta = dirtyinfnorm(p-f,[a;b]);
+"abs(delta) < 1b-101: ", abs(delta) < 1b-101;
+Delta = supnorm(p, q, [a;b], absolute, 2^(-20));
+d = sup(Delta);
+"abs(d) <= (1b-122 + 1b-132) * (1 + 2^(-20)): ", abs(d) < (1b-122 + 1b-132) * (1 + 2^(-20));
 
 
