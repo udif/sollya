@@ -502,3 +502,67 @@ d = sup(Delta);
 "abs(d) <= (1b-122 + 1b-132) * (1 + 2^(-20)): ", abs(d) < (1b-122 + 1b-132) * (1 + 2^(-20));
 
 
+/* Test #18 */
+restart;
+suppressmessage(171,457,57,61);
+write("Test #18\n");
+
+q = (x + 1/7 * 1b-10) * (x + (1 + 1/13)) * (x - (1 + 1/17)) * (x - 2 * (1 + 1/19));
+
+X = [|100b-50, 101b-50, 102b-50, 103b-50, 104b-50|];
+
+ps = [||];
+DeltasOkay = [||];
+for i from 0 to 30 do {
+    I = [-2^(i-10);2^(i-10)];
+    p = interpolate(X, q, 1b-500, I);
+    if (p == q) then {
+      delta = 0;
+    } else {
+      delta = dirtyinfnorm(p - q, I);
+    };
+    deltaOkay = (abs(delta) < 1b-500 * (1 + 2^(-prec+1)));
+    ps = p .: ps;
+    DeltasOkay = deltaOkay .: DeltasOkay;
+};
+ps = revert(ps);
+DeltasOkay = revert(DeltasOkay);
+
+display = hexadecimal!;
+"ps = ", ps;
+display = default!;
+
+"Deltas okay: ", DeltasOkay;
+
+
+/* Test #19 */
+restart;
+suppressmessage(171,457,57,61);
+write("Test #19\n");
+
+a = (2^100000 + 1) * 2^-100000;
+b = (2^100000 + 2) * 2^-100000;
+
+X = [| a, b |];
+
+q = 17/42 * x;
+
+prec = 12!;
+p = interpolate(X, q);
+r = interpolate(X, q, 1b-20000, [-1;1]);
+prec = default!;
+
+if (r == q) then {
+  delta = 0;
+} else {
+  delta = max((r-q)(-1),(r-q)(1));
+};
+
+display = hexadecimal!;
+write("q = ", q, "\n");
+write("p = ", p, "\n");
+write("r = ", r, "\n");
+display = default!;
+"p == q: ", p == q;
+"abs(delta) <= 1b-20000: ", abs(delta) <= 1b-20000;
+
