@@ -82,15 +82,6 @@
 
 /* Functions that handle non regular intervals */
 
-int sollya_mpfi_has_nan(sollya_mpfi_t op) {
-  /* HACK ALERT: For performance reasons, we will access the internals
-     of an mpfi_t !!!
-  */
-  return ( mpfr_nan_p(&(op->left))
-           || mpfr_nan_p(&(op->right))
-           );
-}
-
 static inline int sollya_mpfi_has_nan_opt(sollya_mpfi_t op) {
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
@@ -100,17 +91,12 @@ static inline int sollya_mpfi_has_nan_opt(sollya_mpfi_t op) {
            );
 }
 
-int sollya_mpfi_nan_p(sollya_mpfi_t op) {
+int sollya_mpfi_has_nan(sollya_mpfi_t op) {
   return sollya_mpfi_has_nan_opt(op);
 }
 
-int sollya_mpfi_set_nan(sollya_mpfi_t rop) {
-  /* HACK ALERT: For performance reasons, we will access the internals
-     of an mpfi_t !!!
-  */
-  mpfr_set_nan(&(rop->left));
-  mpfr_set_nan(&(rop->right));
-  return MPFI_FLAGS_BOTH_ENDPOINTS_INEXACT;
+int sollya_mpfi_nan_p(sollya_mpfi_t op) {
+  return sollya_mpfi_has_nan_opt(op);
 }
 
 static inline int sollya_mpfi_set_nan_opt(sollya_mpfi_t rop) {
@@ -122,12 +108,16 @@ static inline int sollya_mpfi_set_nan_opt(sollya_mpfi_t rop) {
   return MPFI_FLAGS_BOTH_ENDPOINTS_INEXACT;
 }
 
-void sollya_mpfi_nan_normalize(sollya_mpfi_t rop) {
-  if (sollya_mpfi_has_nan_opt(rop)) sollya_mpfi_set_nan_opt(rop);
+int sollya_mpfi_set_nan(sollya_mpfi_t rop) {
+  return sollya_mpfi_set_nan_opt(rop);
 }
 
 static inline void sollya_mpfi_nan_normalize_opt(sollya_mpfi_t rop) {
   if (sollya_mpfi_has_nan_opt(rop)) sollya_mpfi_set_nan_opt(rop);
+}
+
+void sollya_mpfi_nan_normalize(sollya_mpfi_t rop) {
+  sollya_mpfi_nan_normalize_opt(rop);
 }
 
 void sollya_mpfi_zero_sign_normalize(sollya_mpfi_t op) {
@@ -143,16 +133,6 @@ void sollya_mpfi_zero_sign_normalize(sollya_mpfi_t op) {
   }
 }
 
-int sollya_mpfi_is_empty(sollya_mpfi_t op) {
-  /* HACK ALERT: For performance reasons, we will access the internals
-     of an mpfi_t !!!
-  */
-  if (sollya_mpfi_has_nan_opt(op))
-    return 0;
-  else return mpfr_greater_p(&(op->left), &(op->right)); 
-
-}
-
 static inline int sollya_mpfi_is_empty_opt(sollya_mpfi_t op) {
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
@@ -163,13 +143,8 @@ static inline int sollya_mpfi_is_empty_opt(sollya_mpfi_t op) {
 
 }
 
-int sollya_mpfi_set_empty(sollya_mpfi_t rop) {
-  /* HACK ALERT: For performance reasons, we will access the internals
-     of an mpfi_t !!!
-  */
-  mpfr_set_inf(&(rop->left),1);
-  mpfr_set_inf(&(rop->right),-1);
-  return MPFI_FLAGS_BOTH_ENDPOINTS_EXACT;
+int sollya_mpfi_is_empty(sollya_mpfi_t op) {
+  return sollya_mpfi_is_empty_opt(op);
 }
 
 static inline int sollya_mpfi_set_empty_opt(sollya_mpfi_t rop) {
@@ -181,12 +156,16 @@ static inline int sollya_mpfi_set_empty_opt(sollya_mpfi_t rop) {
   return MPFI_FLAGS_BOTH_ENDPOINTS_EXACT;
 }
 
-void sollya_mpfi_empty_normalize(sollya_mpfi_t rop) {
-  if (sollya_mpfi_is_empty_opt(rop)) sollya_mpfi_set_empty_opt(rop);
+int sollya_mpfi_set_empty(sollya_mpfi_t rop) {
+  return sollya_mpfi_set_empty_opt(rop);
 }
 
 static inline void sollya_mpfi_empty_normalize_opt(sollya_mpfi_t rop) {
   if (sollya_mpfi_is_empty_opt(rop)) sollya_mpfi_set_empty_opt(rop);
+}
+
+void sollya_mpfi_empty_normalize(sollya_mpfi_t rop) {
+  sollya_mpfi_empty_normalize_opt(rop);
 }
 
 int sollya_mpfi_set_full_range(sollya_mpfi_t rop) {
@@ -680,7 +659,6 @@ int sollya_mpfi_div(sollya_mpfi_t rop, sollya_mpfi_t op1, sollya_mpfi_t op2) {
 
   if (sollya_mpfi_has_zero_inside(op1)) return sollya_mpfi_set_full_range(rop);
 
-
   /* Now one of the bounds of op2 (and only one) is zero. */
   /* If op1 contains 0, it is one of its bounds (and only one) */
 
@@ -689,37 +667,37 @@ int sollya_mpfi_div(sollya_mpfi_t rop, sollya_mpfi_t op1, sollya_mpfi_t op2) {
   */
   if (sollya_mpfi_has_positive_numbers(op2)) {
     if (mpfr_sgn(&(op1->left)) >= 0) { /* Case 0<=u and op2=[0,b] */
-      mpfr_set_inf(&(rop->right),1);
       if (mpfr_div(&(rop->left),&(op1->left),&(op2->right),GMP_RNDD) == 0)
         res = MPFI_FLAGS_BOTH_ENDPOINTS_EXACT;
       else
         res = MPFI_FLAGS_LEFT_ENDPOINT_INEXACT;
+      mpfr_set_inf(&(rop->right),1);
       sollya_mpfi_zero_sign_normalize(rop);
     }
     else { /* Case v<=0 and op2=[0,b] */
-      mpfr_set_inf(&(rop->left),-1);
       if (mpfr_div(&(rop->right),&(op1->right),&(op2->right),GMP_RNDU) == 0)
         res = MPFI_FLAGS_BOTH_ENDPOINTS_EXACT;
       else
         res = MPFI_FLAGS_RIGHT_ENDPOINT_INEXACT;
+      mpfr_set_inf(&(rop->left),-1);
       sollya_mpfi_zero_sign_normalize(rop);
     }
   }
   else { /* Case op2=[a,0]... */
     if (mpfr_sgn(&(op1->left)) >= 0) { /* ...and 0<=u */
-      mpfr_set_inf(&(rop->left),-1);
       if (mpfr_div(&(rop->right),&(op1->left),&(op2->left),GMP_RNDU) == 0)
         res = MPFI_FLAGS_BOTH_ENDPOINTS_EXACT;
       else
         res = MPFI_FLAGS_RIGHT_ENDPOINT_INEXACT;
+      mpfr_set_inf(&(rop->left),-1);
       sollya_mpfi_zero_sign_normalize(rop);
     }
     else { /* case v<=0 */
-      mpfr_set_inf(&(rop->right),1);
       if (mpfr_div(&(rop->left),&(op1->right),&(op2->left),GMP_RNDD) == 0)
         res = MPFI_FLAGS_BOTH_ENDPOINTS_EXACT;
       else
         res = MPFI_FLAGS_LEFT_ENDPOINT_INEXACT;
+      mpfr_set_inf(&(rop->right),1);
       sollya_mpfi_zero_sign_normalize(rop);
     }
   }
@@ -870,6 +848,9 @@ int sollya_mpfi_div_z(sollya_mpfi_t rop, sollya_mpfi_t op1, mpz_t op2) {
   /* Division by 0 */
   if (mpz_sgn(op2) == 0) return sollya_mpfi_div_ui(rop, op1, 0);
 
+  /* blyat */
+
+  
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
   */
@@ -1884,23 +1865,18 @@ int sollya_mpfi_erfc(sollya_mpfi_t rop, sollya_mpfi_t op) {
   sollya_mpfi_t scratch;
 
   if (sollya_mpfi_is_empty_opt(op)) return sollya_mpfi_set_empty_opt(rop);
-
-  /* We need this special handling as erfc is decreasing and
-     we would kill our own argument when rop == op.
-  */
-  if (rop == op) {
-    sollya_mpfi_init2(scratch, sollya_mpfi_get_prec(op));
-    sollya_mpfi_set(scratch, op);
-    res = sollya_mpfi_erfc(rop, scratch);
-    sollya_mpfi_clear(scratch);
-    return res;
-  }
   
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
+
+     CAUTION: this needs to be done this funny way with the swap in
+     the end so we can be sure it works even if rop and op are the
+     same pointer.
+
   */
-  resLeft = mpfr_erfc(&(rop->left), &(op->right), GMP_RNDD);
-  resRight = mpfr_erfc(&(rop->right), &(op->left), GMP_RNDU);
+  resLeft = mpfr_erfc(&(rop->right), &(op->right), GMP_RNDD);
+  resRight = mpfr_erfc(&(rop->left), &(op->left), GMP_RNDU);
+  mpfr_swap(&(rop->left), &(rop->right));
 
   if ((resLeft == 0) && (resRight == 0)) {
     /* both exact */
