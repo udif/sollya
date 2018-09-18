@@ -409,9 +409,9 @@ write("degree(r) = ", degree(r), "\n");
 delta = dirtyinfnorm(p-r,[1;50]);
 "abs(delta) < 1b-200: ", abs(delta) < 1b-200;
 
-/* Test #15*/
+/* Test #16*/
 restart;
-write("Test #15\n");
+write("Test #16\n");
 
 f = exp(x);
 a = -1;
@@ -432,13 +432,12 @@ d = dirtysimplify(horner(r - p));
 prec = default!;
 
 delta = dirtyinfnorm(d, [a;b]);
-log2(delta);
 "abs(delta) < ", maxDelta,": ", abs(delta) < maxDelta;
 
-/* Test #16*/
+/* Test #17*/
 restart;
 suppressmessage(171,457,57,61);
-write("Test #16\n");
+write("Test #17\n");
 
 f = erf(x);
 a = -0.25;
@@ -465,10 +464,10 @@ prec = default!;
 delta = dirtyinfnorm(p-f,[a;b]);
 "abs(delta) < 1b-382: ", abs(delta) < 1b-382;
 
-/* Test #17*/
+/* Test #18*/
 restart;
 suppressmessage(171,457,57,61);
-write("Test #17\n");
+write("Test #18\n");
 
 f = erfc(x);
 a = -1/16;
@@ -502,10 +501,10 @@ d = sup(Delta);
 "abs(d) <= (1b-122 + 1b-132) * (1 + 2^(-20)): ", abs(d) < (1b-122 + 1b-132) * (1 + 2^(-20));
 
 
-/* Test #18 */
+/* Test #19 */
 restart;
 suppressmessage(171,457,57,61);
-write("Test #18\n");
+write("Test #19\n");
 
 q = (x + 1/7 * 1b-10) * (x + (1 + 1/13)) * (x - (1 + 1/17)) * (x - 2 * (1 + 1/19));
 
@@ -535,10 +534,10 @@ display = default!;
 "Deltas okay: ", DeltasOkay;
 
 
-/* Test #19 */
+/* Test #20 */
 restart;
 suppressmessage(171,457,57,61);
-write("Test #19\n");
+write("Test #20\n");
 
 a = (2^100000 + 1) * 2^-100000;
 b = (2^100000 + 2) * 2^-100000;

@@ -10129,9 +10129,13 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
 																sollya_mpfi_t *a,
 																sollya_mpfi_t *t,
 																sollya_mpfi_t s1,
-																sollya_mpfi_t s2) {
+																sollya_mpfi_t s2,
+																int *precHintGiven,
+																mp_prec_t *precHint) {
   unsigned int i, j;
   constant_t t1;
+  mp_exp_t maxExpCurrent, maxExpSetpoint;
+  mp_prec_t newPrec;
 
   /* Handle case n = 0 to make compiler happy */
   if (n == 0u) {
@@ -10229,7 +10233,31 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
   if (sollya_mpfi_is_inside(s1, s2)) {
     return 1;
   }
+
+  /* Here, we fail but it makes sense to retry. We may even try to
+     compute a precision hint for the next try. 
+  */
   *retry = 1;
+  if ((!sollya_mpfi_has_nan(s1)) &&
+      (!sollya_mpfi_has_infinity(s1)) &&
+      (!sollya_mpfi_is_zero(s1)) &&
+      (!mpfr_nan_p(delta)) &&
+      (!mpfr_inf_p(delta)) &&
+      (!mpfr_zero_p(delta))) {
+    maxExpCurrent = sollya_mpfi_max_exp(s1);
+    maxExpSetpoint = mpfr_get_exp(delta);
+    if (maxExpCurrent > maxExpSetpoint) {
+      if ((prec << 10) > ((mp_prec_t) 0)) {
+	if (maxExpCurrent < (maxExpSetpoint + ((mp_exp_t) (prec << 10)))) {
+	  newPrec = prec + ((mp_prec_t) (maxExpCurrent - maxExpSetpoint)) + ((mp_prec_t) 10);
+	  if (newPrec > prec) {
+	    *precHint = newPrec;
+	    *precHintGiven = newPrec;
+	  }
+	}
+      }   
+    }
+  }
   return 0;
 }
 																
@@ -10246,6 +10274,8 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
   mp_prec_t prec;
   sollya_mpfi_t s1, s2;
   sollya_mpfi_t *scratch1, *scratch2;
+  int precHintGiven;
+  mp_prec_t p, precHint;
 
   /* Handle stupid input */
   if (X == NULL) return 0;
@@ -10300,6 +10330,8 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
 
     /* Check whether interpolation on abscissas X[i] and intervals YYDelta[i] over I depasses delta */
     retry = 1;
+    precHintGiven = 0;
+    precHint = (mp_prec_t) 0;
     if (__sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinatesInterpolate(X,
 														      YYDelta,
 														      n,
@@ -10309,7 +10341,8 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
 														      &retry,
 														      scratch1,
 														      scratch2,
-														      s1, s2)) {
+														      s1, s2,
+														      &precHintGiven, &precHint)) {
       /* Success */
       okay = 1;
       break;
@@ -10323,8 +10356,34 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
     */
     if (!retry) break;
 
-    /* Retry: double the precision */
-    prec <<= 1;
+    /* Retry: 
+
+       If we got a precision hint, we use the precision hint whenever
+       possible. Otherwise, we just double the precision.
+
+    */
+    if (precHintGiven) {
+      if (prec >= 16) {
+	p = prec + (prec >> 2);
+	if (p > precHint) {
+	  prec = p;
+	} else {
+	  if (precHint < 1024) {
+	    prec = precHint;
+	  } else {
+	    if ((precHint >> 10) > prec) {
+	      prec <<= 10;
+	    } else {
+	      prec = precHint;
+	    }
+	  }
+	}
+      } else {
+	prec <<= 1;
+      }
+    } else {
+      prec <<= 1;
+    }
     for (i=0u;i<=n-1u;i++) {
       mpfr_set_prec(YY[i], prec);
       sollya_mpfi_set_prec(YYDelta[i], prec);
