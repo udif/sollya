@@ -1881,9 +1881,21 @@ int sollya_mpfi_erf(sollya_mpfi_t rop, sollya_mpfi_t op) {
 
 int sollya_mpfi_erfc(sollya_mpfi_t rop, sollya_mpfi_t op) {
   int res, resLeft, resRight;
+  sollya_mpfi_t scratch;
 
   if (sollya_mpfi_is_empty_opt(op)) return sollya_mpfi_set_empty_opt(rop);
 
+  /* We need this special handling as erfc is decreasing and
+     we would kill our own argument when rop == op.
+  */
+  if (rop == op) {
+    sollya_mpfi_init2(scratch, sollya_mpfi_get_prec(op));
+    sollya_mpfi_set(scratch, op);
+    res = sollya_mpfi_erfc(rop, scratch);
+    sollya_mpfi_clear(scratch);
+    return res;
+  }
+  
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
   */
