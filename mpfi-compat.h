@@ -198,6 +198,7 @@ int sollya_mpfi_erfc(sollya_mpfi_t rop, sollya_mpfi_t op);
 int sollya_mpfi_ceil(sollya_mpfi_t rop, sollya_mpfi_t op);
 int sollya_mpfi_floor(sollya_mpfi_t rop, sollya_mpfi_t op);
 int sollya_mpfi_nearestint(sollya_mpfi_t rop, sollya_mpfi_t op);
+void sollya_mpfi_swap(sollya_mpfi_t op1, sollya_mpfi_t op2);
 
 int sollya_mpfr_max(mpfr_t z, mpfr_t x, mpfr_t y, mp_rnd_t rnd);
 int sollya_mpfr_min(mpfr_t z, mpfr_t x, mpfr_t y, mp_rnd_t rnd);

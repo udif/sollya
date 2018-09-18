@@ -1996,4 +1996,7 @@ int sollya_mpfi_nearestint(sollya_mpfi_t rop, sollya_mpfi_t op) {
   return res;
 }
 
+void sollya_mpfi_swap(sollya_mpfi_t op1, sollya_mpfi_t op2) {
+  mpfi_swap(op1, op2);
+}
 
