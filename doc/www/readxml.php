@@ -38,7 +38,7 @@ that can be parsed by <?php linkTo("command","parse","parse");?>, <?php linkTo("
 <div class="divExample"> 
 <h2 class="category">Example 1: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; readxml("readxmlexample.xml");<br> 
-&nbsp;&nbsp;&nbsp;2 + _x_ + exp(sin(_x_))<br> 
+&nbsp;&nbsp;&nbsp;2 + x + exp(sin(x))<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

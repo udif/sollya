@@ -1,3 +1,4 @@
+
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 # Skeleton initially generated with autoscan
@@ -27,7 +28,8 @@ AC_LANG_PUSH([C++])
 AC_MSG_CHECKING([whether C++ compiler works])
 AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]], [[exit(0);]])],
                [AC_MSG_RESULT(yes)],
-               [AC_MSG_ERROR(no)])
+               [AC_MSG_RESULT(no)
+                AC_MSG_ERROR([C++ compiler does not work])])
 AC_LANG_POP([C++])
 AC_PROG_LEX
 if test "$missing_dir" = ""; then
@@ -48,6 +50,20 @@ AC_SUBST(LIBTOOL_DEPS)
 AC_SUBST(AR_FLAGS, "cr")   # To prevent a warning on some Ubuntu. See fbb8016beff7b45734e53ef8b80d2c306334c248
 AC_PATH_PROG([HELP2MAN],[help2man],[no])
 AM_CONDITIONAL([HAVE_HELP2MAN], [test "x$HELP2MAN" != "xno"])
+
+if test "x$HELP2MAN" != "xno"
+then
+  AC_MSG_CHECKING([whether help2man supports the --locale option])
+  if help2man --locale=C.UTF-8 -o .tmp_help2man help2man 2> /dev/null
+  then
+    HELP2MAN_SUPPORTS_LOCALE="yes"
+  else
+    HELP2MAN_SUPPORTS_LOCALE="no"
+  fi
+  AC_MSG_RESULT($HELP2MAN_SUPPORTS_LOCALE)
+  rm -rf .tmp_help2man
+fi
+AM_CONDITIONAL([HAVE_HELP2MAN_LOCALE], [test "x$HELP2MAN_SUPPORTS_LOCALE" == "xyes"])
 
 #Checking for pdflatex with the required packages
 AC_PATH_PROG([PDFLATEX],[pdflatex],[no])
@@ -102,7 +118,8 @@ else
   then
     AC_MSG_RESULT([flex version unable to compile the lexer from the grammar files])
   else
-    AC_MSG_ERROR(no)
+    AC_MSG_RESULT(no)
+    AC_MSG_ERROR([flex does not support interactive and pure lexers])
   fi
 fi
 
@@ -114,7 +131,8 @@ else
   if test "x$STRICTFLEXBISONTESTING" = "x"; then
     AC_MSG_RESULT([bison version unable to compile the parser from the grammar files])
   else
-    AC_MSG_ERROR(no)
+    AC_MSG_RESULT(no)
+    AC_MSG_ERROR([bison does not support interactive and pure parsers])
   fi
 fi
 
@@ -366,28 +384,32 @@ AC_MSG_CHECKING([if libgmp is found at runtime])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <gmp.h>]],
                                [[mpz_t a; mpz_init(a); mpz_clear(a); return 0;]])],
 	      [AC_MSG_RESULT(yes)],
-              [AC_MSG_WARN([libgmp is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
+              [AC_MSG_RESULT(no)
+               AC_MSG_WARN([libgmp is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
 
 
 AC_MSG_CHECKING([if libmpfr is found at runtime])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <mpfr.h>]],
                                [[mpfr_t a; mpfr_init2(a, 53); mpfr_clear(a); return 0;]])],
 	      [AC_MSG_RESULT(yes)],
-              [AC_MSG_WARN([libmpfr is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
+              [AC_MSG_RESULT(no)
+               AC_MSG_WARN([libmpfr is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
 
 
 AC_MSG_CHECKING([if libmpfi is found at runtime])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <mpfi.h>]],
                                [[mpfi_t a; mpfi_init(a); mpfi_clear(a); return 0;]])],
 	      [AC_MSG_RESULT(yes)],
-              [AC_MSG_WARN([libmpfi is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
+              [AC_MSG_RESULT(no)
+               AC_MSG_WARN([libmpfi is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
 
 
 AC_MSG_CHECKING([if libxml2 is found at runtime])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <libxml/xmlreader.h>]],
                                [[xmlCleanupParser(); return 0;]])],
 	      [AC_MSG_RESULT(yes)],
-              [AC_MSG_WARN([libxml2 is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
+              [AC_MSG_RESULT(no)
+               AC_MSG_WARN([libxml2 is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
 
 
 
@@ -533,7 +555,8 @@ AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER]], [[$FPLLL_PROG]])],
                                                 FPLLLMODERNAPI="no"
                                                 AC_MSG_RESULT(yes)
                                              ],
-                                             [AC_MSG_RESULT(no)]
+                                             [AC_MSG_RESULT(no)
+                                              AC_MSG_ERROR([libfplll not found])]
             )]
           )]
         )]
@@ -612,7 +635,8 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[ #undef malloc
                                [[$FPLLL_GOOD_PROG]])
               ],
               [AC_MSG_RESULT(yes)],
-              [AC_MSG_WARN([libfplll is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
+              [AC_MSG_RESULT(no)
+               AC_MSG_WARN([libfplll is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])])
 
 AC_LANG_POP([C++])
 

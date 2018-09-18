@@ -2536,7 +2536,7 @@ static int general(int argc, char *argv[]) {
 	  sollyaPrintf("  --warninfile[append] <file>  print warning messages into a file instead on the standard output\n");
 	  sollyaPrintf("  --warnonstderr               print warning messages on error output instead on the standard output\n");
 	  sollyaPrintf("\nFor help on %s commands type \"help;\" on the %s prompt.\n",PACKAGE_NAME,PACKAGE_NAME);
-	  sollyaPrintf("A complete documentation on %s is available on the %s website <http://sollya.gforge.inria.fr/>.\n",PACKAGE_NAME,PACKAGE_NAME);
+	  sollyaPrintf("A complete documentation on %s is available on the %s website <http://sollya.org/>.\n",PACKAGE_NAME,PACKAGE_NAME);
           sollyaPrintf("\nReport bugs to <%s>\n",PACKAGE_BUGREPORT);
 	} else { /* argv[i] is "--version" */
           if (!printBanner) sollyaPrintf("%s\n\n",PACKAGE_STRING); /* For help2man to recognize the name of the tool */
