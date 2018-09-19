@@ -1189,3 +1189,78 @@ f=atan(1/x); f(0);
 evaluate(1/sin(x),[0]);
 evaluate(erf(1/sin(x)),[0]);
 
+restart;
+print("=============== Test number 23 ================");
+/* Non-regression test for bug [#21716] */
+/* We check the internal consistency of solly wrt. interval evaluation of monotonic base functions, i.e., f([a,b]) ~= [f(a), f(b)] (or the reverse for non-increasing f). */
+
+check_increasing_func = proc(f, I) {
+  var res, a, b, c, d, eps, test;
+  res = evaluate(f, I);
+  a = inf(I);
+  b = sup(I);
+  c = inf(res);
+  d = sup(res);
+  eps = 2^(-prec+5);
+  test = true;
+  if ! (c <= f(a)) then { print("check_increasing_func(",f,",",I,": c <= f(a) is not satisfied") ; test = false; };
+  if ! (f(a) <= c+abs(c)*eps) then { print("check_increasing_func(",f,",",I,": f(a) <= c+abs(c)*eps is not satisfied") ; test = false; };
+  if ! (d-abs(d)*eps <= f(b)) then { print("check_increasing_func(",f,",",I,": d-abs(d)*eps <= f(b) is not satisfied") ; test = false; };
+    if ! (f(b) <= d) then { print("check_increasing_func(",f,",",I,": f(b) <= d is not satisfied") ; test = false; };
+    if test then { print("check_increasing_func(",f,",",I,": success"); };
+};
+
+check_decreasing_func = proc(f, I) {
+  var res, a, b, c, d, eps, test;
+  res = evaluate(f, I);
+  a = inf(I);
+  b = sup(I);
+  c = inf(res);
+  d = sup(res);
+  eps = 2^(-prec+5);
+  test = true;
+  if ! (d-abs(d)*eps <= f(a)) then { print("check_decreasing_func(",f,",",I,": d-abs(d)*eps <= f(a) is not satisfied") ; test = false; };
+  if ! (f(a) <= d) then { print("check_decreasing_func(",f,",",I,": f(a) <= d is not satisfied") ; test = false; };
+  if ! (c <= f(b)) then { print("check_decreasing_func(",f,",",I,": c <= f(b) is not satisfied") ; test = false; };
+    if ! (f(b) <= c+abs(c)*eps) then { print("check_decreasing_func(",f,",",I,": f(b) <= c+abs(c)*eps is not satisfied") ; test = false; };
+    if test then { print("check_decreasing_func(",f,",",I,": success"); };
+};
+
+check_increasing_func(sqrt(x), [1/4, 1/2]);
+check_increasing_func(sqrt(x), [2, 3]);
+check_increasing_func(exp(x), [1, 2]);
+check_increasing_func(log(x), [2, 3]);
+check_increasing_func(log2(x), [3, 5]);
+check_increasing_func(log10(x), [3, 5]);
+check_increasing_func(tan(x), [2, 3]);
+check_increasing_func(tan(x), [4.5, 4.625]);
+check_increasing_func(asin(x), [-0.75, -0.5]);
+check_increasing_func(asin(x), [0.25, 0.375]);
+check_increasing_func(atan(x), [-0.75, -0.5]);
+check_increasing_func(atan(x), [0.25, 0.375]);
+check_increasing_func(sinh(x), [-0.75, -0.5]);
+check_increasing_func(sinh(x), [0.25, 0.375]);
+check_increasing_func(cosh(x), [0.25, 0.375]);
+check_increasing_func(tanh(x), [-0.75, -0.5]);
+check_increasing_func(tanh(x), [0.25, 0.375]);
+check_increasing_func(asinh(x), [-0.75, -0.5]);
+check_increasing_func(asinh(x), [0.25, 0.375]);
+check_increasing_func(acosh(x), [2, 3]);
+check_increasing_func(atanh(x), [-0.75, -0.5]);
+check_increasing_func(atanh(x), [0.25, 0.375]);
+check_increasing_func(abs(x), [pi, 2*pi]);
+check_increasing_func(erf(x), [-2, -1]);
+check_increasing_func(erf(x), [-0.5, -0.25]);
+check_increasing_func(erf(x), [0.25, 0.5]);
+check_increasing_func(erf(x), [1, 2]);
+check_increasing_func(log1p(x), [-0.5, -0.25]);
+check_increasing_func(log1p(x), [1, 2]);
+check_increasing_func(expm1(x), [-0.5, -0.25]);
+check_increasing_func(expm1(x), [1, 2]);
+
+check_decreasing_func(acos(x), [-0.5, 0.25]);
+check_decreasing_func(acos(x), [0.75, 0.875]);
+check_decreasing_func(cosh(x), [-2, -1]);
+check_decreasing_func(abs(x), [-2*pi, -pi]);
+check_decreasing_func(erfc(x), [-2, -1]);
+check_decreasing_func(erfc(x), [1, 2]);
