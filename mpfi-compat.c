@@ -866,9 +866,6 @@ int sollya_mpfi_div_z(sollya_mpfi_t rop, sollya_mpfi_t op1, mpz_t op2) {
   /* Division by 0 */
   if (mpz_sgn(op2) == 0) return sollya_mpfi_div_ui(rop, op1, 0);
 
-  /* blyat */
-
-  
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
   */
@@ -878,8 +875,13 @@ int sollya_mpfi_div_z(sollya_mpfi_t rop, sollya_mpfi_t op1, mpz_t op2) {
     ra = mpfr_div_z(&(rop->left),&(op1->left),op2,GMP_RNDD);  
     rb = mpfr_div_z(&(rop->right),&(op1->right),op2,GMP_RNDU);  
   } else {
-    ra = mpfr_div_z(&(rop->left),&(op1->right),op2,GMP_RNDD);  
-    rb = mpfr_div_z(&(rop->right),&(op1->left),op2,GMP_RNDU);  
+    /* CAUTION: this needs to be done this funny way with the swap in
+       the end so we can be sure it works even if rop and op are the
+       same pointer.
+    */
+    ra = mpfr_div_z(&(rop->right),&(op1->right),op2,GMP_RNDD);  
+    rb = mpfr_div_z(&(rop->left),&(op1->left),op2,GMP_RNDU);
+    mpfr_swap(&(rop->left),&(rop->right));
   }
   if ((ra == 0) && (rb == 0)) {
     res = MPFI_FLAGS_BOTH_ENDPOINTS_EXACT;
