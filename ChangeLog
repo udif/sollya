@@ -1,3 +1,45 @@
+2018-09-20  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/bashevaluate.tex, doc/bashexecute.tex,
+	doc/implementconstant.tex, doc/remez.tex, doc/sollya.pdf,
+	doc/time.tex, doc/timing.tex, doc/www/bashevaluate.php,
+	doc/www/bashexecute.php, doc/www/implementconstant.php,
+	doc/www/remez.php, doc/www/time.php, doc/www/timing.php, help.h: 
+	Recompiled the documentation
+
+2018-09-20  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/sollya.pdf, doc/sollya.tex, doc/www/sollya.php, implement.c,
+	mpfi-compat.c, polynomials.c, sollya.1,
+	tests-lib/timplementpoly.reference,
+	tests-lib/tv_implementpoly.reference, tests-tool/libraryexample.c,
+	version.h: Updated copyrights
+
+2018-09-19  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-tool/check029.sollya, tests-tool/check029.sollya.reference: 
+	Adding non regression tests for bug #21716
+
+2018-09-19  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* mpfi-compat.c: Patching a small bug in sollya_mpfi_div_z.
+
+2018-09-18  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* mpfi-compat.c: Still trying to patch '#21716 evaluate returns
+	incoherent results'  And some clean-up for the MPFI compat
+	functions.
+
+2018-09-17  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* mpfi-compat.c, polynomials.c: Trying to patch '#21716 evaluate
+	returns incoherent results'  Non-regression tests still need to be
+	added.
+
+2018-08-24  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* ChangeLog: Regenerated ChangeLog
+
 2018-08-24  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
 
 	* doc/bashevaluate.tex, doc/bashexecute.tex,
