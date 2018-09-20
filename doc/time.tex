@@ -27,7 +27,7 @@ Parameters:
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
 > t = time(p=remez(sin(x),10,[-1;1]));
 > write(t,"s were spent computing p = ",p,"\n");
-3.1243944999999999999999999999999999998590482591443e-2s were spent computing p =
+4.8366210999999999999999999999999999998902343311586e-2s were spent computing p =
  9.0486898749977990986908851357759191711354777014602e-17 * x^10 + 2.687625951151
 23596299959320959141640012683406736586e-6 * x^9 + -2.424797849252131334907323228
 9246205727856268698001e-16 * x^8 + -1.983448630209659297012456065035864612261309
@@ -44,14 +44,14 @@ Parameters:
 > write(time({ p=remez(sin(x),10,[-1;1]); write("The error is 2^(", log2(dirtyin
 fnorm(p-sin(x),[-1;1])), ")\n"); }), " s were spent\n");
 The error is 2^(log2(2.39601979446524486606649528289933482070294808074097e-11))
-5.6561966999999999999999999999999999999931545227539e-2 s were spent
+7.9472044000000000000000000000000000004018615329303e-2 s were spent
 \end{Verbatim}
 \end{minipage}\end{center}
 \noindent Example 3: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
 > t = time(bashexecute("sleep 10"));
 > write(~(t-10),"s of execution overhead.\n");
-2.3792099999999999999999999999999995345682140597143e-3s of execution overhead.
+3.9814599999999999999999999999999994616717656646574e-3s of execution overhead.
 \end{Verbatim}
 \end{minipage}\end{center}
 \noindent Example 4: 
@@ -59,7 +59,7 @@ The error is 2^(log2(2.39601979446524486606649528289933482070294808074097e-11))
 > ratio := time(p=remez(sin(x),10,[-1;1]))/time(nop(10));
 > write("This ratio = ", ratio, " should somehow be independent of the type of m
 achine.\n");
-This ratio = 1.46014873530879914983877125478157767769836820162754 should somehow
+This ratio = 1.41568033301580390523445374661654986884071966148744 should somehow
  be independent of the type of machine.
 \end{Verbatim}
 \end{minipage}\end{center}
