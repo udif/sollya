@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2007-2017 by
+  Copyright 2007-2018 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -16,6 +16,8 @@
   4, place Jussieu
   F-75252 Paris Cedex 05
   France,
+
+  University of Alaska Anchorage, College of Engineering,
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
 

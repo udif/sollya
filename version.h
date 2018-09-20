@@ -100,7 +100,9 @@
   "\n"                                                                  \
   "   CNRS, LIP6, UPMC\n"                                               \
   "   Sorbonne Universités, UPMC Univ Paris 06,\n"                      \
-  "   CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris\n"               \
+  "   CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris,\n"               \
+  "\n"                                                                  \
+  "   University of Alaska Anchorage, College of Engineering\n"               \
   "\n"                                                                  \
   "and by\n"                                                            \
   "\n"                                                                  \
