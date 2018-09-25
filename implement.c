@@ -123,7 +123,9 @@ void emitLegalNoticeAndDisclaimer(FILE *fd) {
   sollyaFprintf(fd, "    \n");
   sollyaFprintf(fd, "    CNRS, LIP6, UPMC\n");
   sollyaFprintf(fd, "    Sorbonne Universités, UPMC Univ Paris 06,\n");
-  sollyaFprintf(fd, "    CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris\n");
+  sollyaFprintf(fd, "    CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris,\n");
+  sollyaFprintf(fd, "    \n");
+  sollyaFprintf(fd, "    University of Alaska Anchorage, College of Engineering\n");
   sollyaFprintf(fd, "    \n");
   sollyaFprintf(fd, "    and by\n");
   sollyaFprintf(fd, "    \n");

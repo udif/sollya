@@ -92,6 +92,8 @@ code on one machine whilst it has been produced on another.
 <h2 class="category">Example 1: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; implementconstant(exp(1)+log(2)/sqrt(1/10)); <br> 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="specialcomment">[ The first 100 lines of the output have been removed ]</span><br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;modify or redistribute this generated code itself, or its skeleton,<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;you may (at your option) remove this special exception, which will<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cause this generated code and its skeleton and the resulting Sollya<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;output files to be licensed under the CeCILL-C licence without this<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;special exception.<br> 
@@ -196,6 +198,8 @@ code on one machine whilst it has been produced on another.
 <h2 class="category">Example 3: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; implementconstant(asin(1/3 * pi),default,"arcsin_of_one_third_pi"); <br> 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="specialcomment">[ The first 100 lines of the output have been removed ]</span><br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;modify or redistribute this generated code itself, or its skeleton,<br> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;you may (at your option) remove this special exception, which will<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cause this generated code and its skeleton and the resulting Sollya<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;output files to be licensed under the CeCILL-C licence without this<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;special exception.<br> 

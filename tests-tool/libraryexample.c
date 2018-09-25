@@ -13,7 +13,7 @@ int foo(mpfi_t rop, mpfi_t op, int n) {
 /* Externalproc designed to test non-regression of bug #21283 */
 int takeyourtime() {
   if (fork() == 0) {
-    sleep(3);
+    sleep(5);
     printf("After\n");
     exit(0);
   }

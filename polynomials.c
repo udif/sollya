@@ -12,14 +12,16 @@
   Boîte Courrier 169
   4, place Jussieu
   F-75252 Paris Cedex 05
-  France
-
-  and by
+  France,
 
   Sorbonne Université
   CNRS, Laboratoire d'Informatique de Paris 6, LIP6
   F - 75005 Paris
-  France.
+  France
+
+  and by
+
+  University of Alaska Anchorage, College of Engineering.
 
   Contributor Ch. Lauter
 

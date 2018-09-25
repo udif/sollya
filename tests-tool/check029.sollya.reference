@@ -961,3 +961,42 @@ The tool has been restarted.
 0
 [-infty;infty]
 [-1;1]
+The tool has been restarted.
+=============== Test number 23 ================
+check_increasing_func( sqrt(x) , [0.25;0.5] : success
+check_increasing_func( sqrt(x) , [2;3] : success
+check_increasing_func( exp(x) , [1;2] : success
+check_increasing_func( log(x) , [2;3] : success
+check_increasing_func( log2(x) , [3;5] : success
+check_increasing_func( log10(x) , [3;5] : success
+check_increasing_func( tan(x) , [2;3] : success
+check_increasing_func( tan(x) , [4.5;4.625] : success
+check_increasing_func( asin(x) , [-0.75;-0.5] : success
+check_increasing_func( asin(x) , [0.25;0.375] : success
+check_increasing_func( atan(x) , [-0.75;-0.5] : success
+check_increasing_func( atan(x) , [0.25;0.375] : success
+check_increasing_func( sinh(x) , [-0.75;-0.5] : success
+check_increasing_func( sinh(x) , [0.25;0.375] : success
+check_increasing_func( cosh(x) , [0.25;0.375] : success
+check_increasing_func( tanh(x) , [-0.75;-0.5] : success
+check_increasing_func( tanh(x) , [0.25;0.375] : success
+check_increasing_func( asinh(x) , [-0.75;-0.5] : success
+check_increasing_func( asinh(x) , [0.25;0.375] : success
+check_increasing_func( acosh(x) , [2;3] : success
+check_increasing_func( atanh(x) , [-0.75;-0.5] : success
+check_increasing_func( atanh(x) , [0.25;0.375] : success
+check_increasing_func( abs(x) , [3.1415926535897932384626433832795028841971693993751;6.2831853071795864769252867665590057683943387987503] : success
+check_increasing_func( erf(x) , [-2;-1] : success
+check_increasing_func( erf(x) , [-0.5;-0.25] : success
+check_increasing_func( erf(x) , [0.25;0.5] : success
+check_increasing_func( erf(x) , [1;2] : success
+check_increasing_func( log1p(x) , [-0.5;-0.25] : success
+check_increasing_func( log1p(x) , [1;2] : success
+check_increasing_func( expm1(x) , [-0.5;-0.25] : success
+check_increasing_func( expm1(x) , [1;2] : success
+check_decreasing_func( acos(x) , [-0.5;0.25] : success
+check_decreasing_func( acos(x) , [0.75;0.875] : success
+check_decreasing_func( cosh(x) , [-2;-1] : success
+check_decreasing_func( abs(x) , [-6.2831853071795864769252867665590057683943387987503;-3.1415926535897932384626433832795028841971693993751] : success
+check_decreasing_func( erfc(x) , [-2;-1] : success
+check_decreasing_func( erfc(x) , [1;2] : success
