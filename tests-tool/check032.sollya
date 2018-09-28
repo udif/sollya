@@ -565,3 +565,19 @@ display = default!;
 "p == q: ", p == q;
 "abs(delta) <= 1b-20000: ", abs(delta) <= 1b-20000;
 
+/* Test #21 */
+restart;
+suppressmessage(171,457,57,61,128,158);
+write("Test #21\n");
+
+p = interpolate([| 1, 1 |], 17 * x);
+"p is error? ", ((!(p == p)) && (!(p != p)));
+
+/* Test #22 */
+restart;
+suppressmessage(171,457,57,61,128,158);
+write("Test #22\n");
+
+p = interpolate([| 1, 2, 1 |], 17 * x);
+"p is error? ", ((!(p == p)) && (!(p != p)));
+
