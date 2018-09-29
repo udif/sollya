@@ -22491,6 +22491,7 @@ static inline node *__evaluateThingInnerstInterpolateGlueAdmitError(node *arg1, 
     sollya_mpfi_clear(deltaI);
     sollya_mpfi_clear(I);
     mpfr_clear(delta);
+    return NULL;
   }
   if (deltaNode != NULL) {
     evaluateConstantExpressionToSharpInterval(deltaI, deltaNode);
@@ -22518,6 +22519,7 @@ static inline node *__evaluateThingInnerstInterpolateGlueAdmitError(node *arg1, 
     sollya_mpfi_clear(deltaI);
     sollya_mpfi_clear(I);
     mpfr_clear(delta);
+    return NULL;
   }
   sollya_mpfi_clear(deltaI);
   
@@ -22545,7 +22547,8 @@ static inline node *__evaluateThingInnerstInterpolateGlueAdmitError(node *arg1, 
 	freeThing(func);
       }
       sollya_mpfi_clear(I);
-      mpfr_clear(delta);      
+      mpfr_clear(delta);
+      return NULL;
     }
     sollya_mpfi_set_prec(I, ((mpfr_get_prec(a) > mpfr_get_prec(b)) ? (mpfr_get_prec(a)) : (mpfr_get_prec(b))));
     sollya_mpfi_interv_fr(I, a, b);
