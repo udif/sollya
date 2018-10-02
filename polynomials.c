@@ -2339,19 +2339,21 @@ static inline void constantFreeCaches() {
     __sollyaRecycleFreeCaches();
     return;
   }
+  __constantCheckEmptyLinkedList();
   for (i=0;i<CONSTANT_INTEGER_CACHE_SIZE;i++) {
     if (__constant_integer_cache[i].initialized) {
       constantFree(__constant_integer_cache[i].constant);
       __constant_integer_cache[i].initialized = 0;
     }
   }
+  __constantCheckEmptyLinkedList();
   for (i=0;i<__constant_malloc_cache_index;i++) {
     safeFree(__constant_malloc_cache[i]);
   }
   __constant_malloc_cache_index = 0;
   __constant_cache_initialized = 0;
-  __constantCheckEmptyLinkedList();
   __sollyaRecycleFreeCaches();
+  __constant_linked_list = NULL;
 }
 
 static inline constant_t __constantAllocate() {
