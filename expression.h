@@ -292,6 +292,7 @@ static inline node* addMemRef(node *tree) {
 }
 
 static inline node* getMemRefChild(node *tree) {
+  if (tree == NULL) return NULL;
   if (tree->nodeType != MEMREF) return tree->child1;
   if (tree->child1 != NULL) return tree->child1;
   if (tree->cache->polynomialRepresentation == NULL) return NULL;

@@ -15000,9 +15000,12 @@ void freeThingOnVoid(void *tree) {
 }
 
 void freeThing(node *tree) {
+  polynomial_t tmppoly;
+  
   if (tree == NULL) return;
 
   if (tree->nodeType == MEMREF) {
+    if (tree->libFunDeriv < 1) return;
     tree->libFunDeriv--;
     if (tree->libFunDeriv < 1) {
       if (tree->cache->simplifyCache != NULL) {
@@ -15023,7 +15026,11 @@ void freeThing(node *tree) {
       }
       freeEvaluationHook(&(tree->cache->evaluationHook));
       if (tree->child1 != NULL) freeThing(tree->child1);
-      if (tree->cache->polynomialRepresentation != NULL) polynomialFree(tree->cache->polynomialRepresentation);
+      if (tree->cache->polynomialRepresentation != NULL) {
+	tmppoly = tree->cache->polynomialRepresentation;
+	tree->cache->polynomialRepresentation = NULL;
+	polynomialFree(tmppoly);
+      }
       if (tree->arguments != NULL) {
 	sollya_mpfi_clear(*((sollya_mpfi_t *) tree->arguments->next->value));
 	safeFree(tree->arguments->next->value);

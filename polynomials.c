@@ -136,6 +136,8 @@ struct __constant_struct_t {
   boolean_result_cache_t isRational;
   node_result_cache_t    expressionCache;
   hash_result_t          hash;
+  constant_t             prev;
+  constant_t             next;
   union {
     int integer;
     node *expr;
@@ -226,6 +228,7 @@ static __cached_constant_t __constant_integer_cache[CONSTANT_INTEGER_CACHE_SIZE]
 static constant_t __constant_malloc_cache[CONSTANT_MALLOC_CACHE_SIZE];
 static int __constant_malloc_cache_index = 0;
 
+static constant_t __constant_linked_list = NULL;
 
 /* MPZ, MPQ, MPFR and MPFI recycling functions */
 
@@ -2269,6 +2272,52 @@ static inline int tryConstantToUnsignedInt(unsigned int *, constant_t);
 static inline int tryConstantToMpz(mpz_t, constant_t);
 static inline int constantIsGreater(constant_t, constant_t, int);
 
+static inline void __constantLink(constant_t c) {
+  if (c == NULL) return;
+  c->next = __constant_linked_list;
+  __constant_linked_list = c;
+  c->prev = NULL;
+  if (c->next != NULL) {
+    c->next->prev = c;
+  }
+}
+
+static inline void __constantUnlink(constant_t c) {
+  if (c == NULL) return;
+  if (c == __constant_linked_list) {
+    __constant_linked_list = c->next;
+  }
+  if (c->prev != NULL) {
+    c->prev->next = c->next;
+  }
+  if (c->next != NULL) {
+    c->next->prev = c->prev;
+  }
+}
+
+static inline void __constantCheckEmptyLinkedList() {
+  constant_t curr;
+  node *tmp;
+  
+  if (__constant_linked_list == NULL) return;
+  while (__constant_linked_list != NULL) {
+    for (curr=__constant_linked_list;curr!=NULL;curr=curr->next) {
+      if (curr->expressionCache.cached && (curr->expressionCache.res != NULL)) 
+	break;
+    }
+    if (curr == NULL)
+      break;
+    if (!(curr->expressionCache.cached))
+      break;
+    if (curr->expressionCache.res == NULL)
+      break;
+    tmp = curr->expressionCache.res;
+    curr->expressionCache.res = NULL;
+    curr->expressionCache.cached = 0;
+    freeThing(tmp);
+  }
+}
+
 static inline void constantInitializeCaches() {
   int i;
 
@@ -2301,22 +2350,30 @@ static inline void constantFreeCaches() {
   }
   __constant_malloc_cache_index = 0;
   __constant_cache_initialized = 0;
+  __constantCheckEmptyLinkedList();
   __sollyaRecycleFreeCaches();
 }
 
 static inline constant_t __constantAllocate() {
+  constant_t res;
+  
   constantInitializeCaches();
   if (__constant_cache_initialized) {
     if ((0 < __constant_malloc_cache_index) && (__constant_malloc_cache_index <= CONSTANT_MALLOC_CACHE_SIZE)) {
       __constant_malloc_cache_index--;
-      return __constant_malloc_cache[__constant_malloc_cache_index];
+      res = __constant_malloc_cache[__constant_malloc_cache_index];
+      __constantLink(res);
+      return res;
     }
   }
-  return (constant_t) safeMalloc(sizeof(struct __constant_struct_t));
+  res = (constant_t) safeMalloc(sizeof(struct __constant_struct_t));
+  __constantLink(res);
+  return res;
 }
 
 static inline void __constantFreeMem(constant_t c) {
   constantInitializeCaches();
+  __constantUnlink(c);
   if (__constant_cache_initialized) {
     if ((0 <= __constant_malloc_cache_index) && (__constant_malloc_cache_index < CONSTANT_MALLOC_CACHE_SIZE)) {
       __constant_malloc_cache[__constant_malloc_cache_index] = c;
@@ -3383,7 +3440,7 @@ static inline node *constantToExpression(constant_t a) {
   res = addMemRef(__constantToExpressionImpl(a));
 
   /* Try to write information back to cache */
-  if ((!a->expressionCache.cached) &&
+  if ((!(a->expressionCache.cached)) &&
       (res->nodeType == MEMREF)) {
     a->expressionCache.res = copyThing(res);
     a->expressionCache.cached = 1;
@@ -5130,8 +5187,8 @@ static inline int constantReferencesExpression(constant_t c, node *expr) {
   if (c->expressionCache.cached) {
     if ((c->expressionCache.res == expr) ||
 	(accessThruMemRef(c->expressionCache.res) == expr)) {
-      c->expressionCache.cached = 0;
       freeThing(c->expressionCache.res);
+      c->expressionCache.cached = 0;
       c->expressionCache.res = NULL;
     }
   }
