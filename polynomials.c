@@ -2316,6 +2316,7 @@ static inline constant_t __constantAllocate() {
 }
 
 static inline void __constantFreeMem(constant_t c) {
+  constantInitializeCaches();
   if (__constant_cache_initialized) {
     if ((0 <= __constant_malloc_cache_index) && (__constant_malloc_cache_index < CONSTANT_MALLOC_CACHE_SIZE)) {
       __constant_malloc_cache[__constant_malloc_cache_index] = c;
