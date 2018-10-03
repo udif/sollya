@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2007-2017 by
+  Copyright 2007-2018 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -19,11 +19,15 @@
   F-75252 Paris Cedex 05
   France
 
-  and by
-
   CNRS, LIP6, UPMC
   Sorbonne Universités, UPMC Univ Paris 06,
-  CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris.
+  CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris
+
+  and by
+
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributors Ch. Lauter, S. Chevillard, M. Joldes, M. Mezzarobba
 

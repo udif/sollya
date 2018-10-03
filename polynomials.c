@@ -21,7 +21,9 @@
 
   and by
 
-  University of Alaska Anchorage, College of Engineering.
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributor Ch. Lauter
 

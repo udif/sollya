@@ -22,7 +22,13 @@ UMR 7606, LIP6
 Boîte Courrier 169
 4, place Jussieu
 F-75252 Paris Cedex 05
-France.
+France
+
+and by
+
+Department of Computer Science & Engineering
+UAA College of Engineering
+University of Alaska Anchorage.
 
 Contributors Ch. Lauter, S. Chevillard
 
