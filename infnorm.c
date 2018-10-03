@@ -24,10 +24,14 @@
   F - 75005 Paris
   France
 
+  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
+  Sophia Antipolis, France
+
   and by
 
-  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
-  Sophia Antipolis, France.
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributors Ch. Lauter, S. Chevillard
 
@@ -5529,12 +5533,13 @@ static inline int __tryFaithEvaluationOptimizedFuncSupported(node *f) {
 static inline point_eval_t __tryFaithEvaluationOptimizedPolynomialRepresentation(mpfr_t y, polynomial_t p, mpfr_t x, mp_exp_t cutoff, mp_prec_t minPrec, mp_prec_t *maxPrecUsed) {
   sollya_mpfi_t v_Y, v_X;
   sollya_mpfi_t *Y, *X;
-  mp_prec_t prec;
+  mp_prec_t prec, pp;
   point_eval_t res;
   mpfr_t v_t;
   mpfr_t *t;
   int tern1, tern2;
-
+  int i;
+  
   prec = mpfr_get_prec(y) + 12;
   prec = prec + (prec >> 1);
   if (prec < minPrec) prec = minPrec;
@@ -5545,6 +5550,25 @@ static inline point_eval_t __tryFaithEvaluationOptimizedPolynomialRepresentation
 
   sollya_mpfi_set_fr(*X, x);
   polynomialEvalMpfi(*Y, p, *X);
+
+  if ((!sollya_mpfi_has_nan(*Y)) &&
+      (!sollya_mpfi_has_infinity(*Y))) {
+    if (!sollya_mpfi_is_zero(*X)) {
+      if (sollya_mpfi_has_zero_inside(*Y)) {
+	pp = sollya_mpfi_get_prec(*Y);
+	for (i=0;i<4;i++) {
+	  pp <<= 1;
+	  sollya_mpfi_set_prec(*Y, pp);
+	  __tryFaithEvaluationOptimizedUpdateMaxPrec(maxPrecUsed, pp);
+	  polynomialEvalMpfi(*Y, p, *X);
+	  if (sollya_mpfi_has_nan(*Y)) break;
+	  if (sollya_mpfi_has_infinity(*Y)) break;
+	  if (sollya_mpfi_has_nan(*Y)) break;
+	  if (!sollya_mpfi_has_zero_inside(*Y)) break;
+	}
+      }
+    }
+  }
 
   t = chooseAndInitMpfrPtr(&v_t, mpfr_get_prec(y));
   /* HACK ALERT: For performance reasons, we will access the internals
@@ -5960,8 +5984,16 @@ static inline point_eval_t __tryFaithEvaluationOptimizedDoIt(mpfr_t y, node *f, 
 	if (res != POINT_EVAL_FAILURE) return res;
       }
     }
-    if ((f->cache->polynomialRepresentation != NULL) && (f->child1 == NULL)) {
+    if (f->cache->polynomialRepresentation != NULL) {
       res = __tryFaithEvaluationOptimizedPolynomialRepresentation(y, f->cache->polynomialRepresentation, x, cutoff, minPrec, maxPrecUsed);
+      if ((res == POINT_EVAL_FAILURE) && (f->child1 != NULL)) {
+	hookGivesSomeAccuracy = 0;
+	res = __tryFaithEvaluationOptimizedHooks(y, f->cache->evaluationHook, x, cutoff, minPrec, maxPrecUsed, &hookGivesSomeAccuracy);
+	if (hookGivesSomeAccuracy) return res;
+	if (res == POINT_EVAL_FAILURE) {
+	  res = __tryFaithEvaluationOptimizedDoIt(y, getMemRefChild(f), x, cutoff, minPrec, maxPrecUsed, f);
+	}
+      }
     } else {
       hookGivesSomeAccuracy = 0;
       res = __tryFaithEvaluationOptimizedHooks(y, f->cache->evaluationHook, x, cutoff, minPrec, maxPrecUsed, &hookGivesSomeAccuracy);

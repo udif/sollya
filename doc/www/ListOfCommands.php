@@ -94,6 +94,7 @@ $listOfCommands=array(
 "in","in",
 "integer","integer",
 "integral","integral",
+"interpolate","interpolate",
 "isbound","isbound",
 "isevaluable","isevaluable",
 "le","<=",

@@ -1,6 +1,6 @@
 /*
 
-Copyright 2007-2017 by
+Copyright 2007-2018 by
 
 Laboratoire de l'Informatique du Parallelisme,
 UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -10,8 +10,6 @@ LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2),
 Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
 UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
 
-and by
-
 Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
 Sorbonne Universités
 UPMC Univ Paris 06
@@ -19,7 +17,13 @@ UMR 7606, LIP6
 Boîte Courrier 169
 4, place Jussieu
 F-75252 Paris Cedex 05
-France.
+France
+
+and by
+
+Department of Computer Science & Engineering
+UAA College of Engineering
+University of Alaska Anchorage.
 
 Contributors Ch. Lauter, S. Chevillard
 
@@ -346,6 +350,7 @@ extern FILE *internyyget_in(void *scanner);
 %token  WORSTCASETOKEN "worstcase"
 %token  IMPLEMENTPOLYTOKEN "implementpoly"
 %token  IMPLEMENTCONSTTOKEN "implementconst"
+%token  INTERPOLATETOKEN "interpolate"
 %token  CHECKINFNORMTOKEN "checkinfnorm"
 %token  ZERODENOMINATORSTOKEN "zerodenominators"
 %token  ISEVALUABLETOKEN "isevaluable"
@@ -1817,6 +1822,10 @@ headfunction:           DIFFTOKEN LPARTOKEN thing RPARTOKEN
                       | IMPLEMENTCONSTTOKEN LPARTOKEN thinglist RPARTOKEN
                           {
 			    $$ = makeImplementConst($3);
+			  }
+                      | INTERPOLATETOKEN LPARTOKEN thing COMMATOKEN thinglist RPARTOKEN
+                          {
+			    $$ = makeInterpolate(addElement($5, $3));
 			  }
                       | CHECKINFNORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
                           {

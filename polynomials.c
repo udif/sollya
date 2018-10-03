@@ -21,7 +21,9 @@
 
   and by
 
-  University of Alaska Anchorage, College of Engineering.
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributor Ch. Lauter
 
@@ -101,7 +103,11 @@ struct __boolean_result_cache_struct_t {
 };
 typedef struct __boolean_result_cache_struct_t boolean_result_cache_t;
 
-
+struct __node_result_cache_struct_t {
+  node *res;
+  int cached;
+};
+typedef struct __node_result_cache_struct_t node_result_cache_t;
 
 /* Types for constants, sparse polynomials and polynomials */
 
@@ -121,8 +127,8 @@ struct __scaled_mpq_struct_t {
 
 typedef struct __constant_struct_t * constant_t;
 struct __constant_struct_t {
-  unsigned int refCount;
-  constant_type_t type;
+  unsigned int           refCount;
+  constant_type_t        type;
   boolean_result_cache_t isZero;
   boolean_result_cache_t isOne;
   boolean_result_cache_t isNonNegativeInteger;
@@ -130,7 +136,10 @@ struct __constant_struct_t {
   boolean_result_cache_t isPositive;
   boolean_result_cache_t isDyadic;
   boolean_result_cache_t isRational;
-  hash_result_t hash;
+  node_result_cache_t    expressionCache;
+  hash_result_t          hash;
+  constant_t             prev;
+  constant_t             next;
   union {
     int integer;
     node *expr;
@@ -161,6 +170,7 @@ struct __sparse_polynomial_struct_t {
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_RATIONAL_MIN_DEGREE             ((unsigned int) 64)
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_INTEGER_MIN_DEGREE              ((unsigned int) 1024)
 
+#define SPARSE_POLYNOMIAL_INTERPOLATION_DOUBLE_PRECISION_ITERATIONS     (17)
 
 typedef enum __polynomial_type_enum_t polynomial_type_t;
 enum __polynomial_type_enum_t {
@@ -206,7 +216,7 @@ struct __polynomial_struct_t {
 #define CONSTANT_INTEGER_CACHE_MAX (16383)
 #define CONSTANT_INTEGER_CACHE_SIZE ((CONSTANT_INTEGER_CACHE_MAX) - (CONSTANT_INTEGER_CACHE_MIN) + 1)
 
-#define CONSTANT_MALLOC_CACHE_SIZE (4096)
+#define CONSTANT_MALLOC_CACHE_SIZE (65536)
 
 typedef struct __cached_constant_struct_t __cached_constant_t;
 struct __cached_constant_struct_t {
@@ -219,6 +229,309 @@ static __cached_constant_t __constant_integer_cache[CONSTANT_INTEGER_CACHE_SIZE]
 
 static constant_t __constant_malloc_cache[CONSTANT_MALLOC_CACHE_SIZE];
 static int __constant_malloc_cache_index = 0;
+
+static constant_t __constant_linked_list = NULL;
+
+/* MPZ, MPQ, MPFR and MPFI recycling functions */
+
+#define SOLLYA_RECYCLE_CACHE_MIN_SIZE  ((size_t) (((uint64_t) 1) << 16))
+#define SOLLYA_RECYCLE_CACHE_MAX_SIZE  ((size_t) (((uint64_t) 1) << 27))
+
+static int __sollya_recycle_caches_initialized = 0;
+static uint64_t __sollya_recycle_mpz_used = ((uint64_t) 0);
+static uint64_t __sollya_recycle_mpq_used = ((uint64_t) 0);
+static uint64_t __sollya_recycle_mpfr_used = ((uint64_t) 0);
+static uint64_t __sollya_recycle_mpfi_used = ((uint64_t) 0);
+static mpz_t *__sollya_recycle_mpz_cache = NULL;
+static mpq_t *__sollya_recycle_mpq_cache = NULL;
+static mpfr_t *__sollya_recycle_mpfr_cache = NULL;
+static sollya_mpfi_t *__sollya_recycle_mpfi_cache = NULL;
+static size_t __sollya_recycle_mpz_allocated = ((size_t) 0);
+static size_t __sollya_recycle_mpq_allocated = ((size_t) 0);
+static size_t __sollya_recycle_mpfr_allocated = ((size_t) 0);
+static size_t __sollya_recycle_mpfi_allocated = ((size_t) 0);
+static size_t __sollya_recycle_mpz_cached = ((size_t) 0);
+static size_t __sollya_recycle_mpq_cached = ((size_t) 0);
+static size_t __sollya_recycle_mpfr_cached = ((size_t) 0);
+static size_t __sollya_recycle_mpfi_cached = ((size_t) 0);
+
+static inline void __sollyaRecycleInitializeCaches() {
+  if (__sollya_recycle_caches_initialized) return;
+  __sollya_recycle_mpz_cache = (mpz_t *) safeCalloc(SOLLYA_RECYCLE_CACHE_MIN_SIZE, sizeof(mpz_t));
+  __sollya_recycle_mpq_cache = (mpq_t *) safeCalloc(SOLLYA_RECYCLE_CACHE_MIN_SIZE, sizeof(mpq_t));
+  __sollya_recycle_mpfr_cache = (mpfr_t *) safeCalloc(SOLLYA_RECYCLE_CACHE_MIN_SIZE, sizeof(mpfr_t));
+  __sollya_recycle_mpfi_cache = (sollya_mpfi_t *) safeCalloc(SOLLYA_RECYCLE_CACHE_MIN_SIZE, sizeof(sollya_mpfi_t));
+  __sollya_recycle_mpz_allocated = SOLLYA_RECYCLE_CACHE_MIN_SIZE;
+  __sollya_recycle_mpq_allocated = SOLLYA_RECYCLE_CACHE_MIN_SIZE;
+  __sollya_recycle_mpfr_allocated = SOLLYA_RECYCLE_CACHE_MIN_SIZE;
+  __sollya_recycle_mpfi_allocated = SOLLYA_RECYCLE_CACHE_MIN_SIZE;
+  __sollya_recycle_mpz_cached = ((size_t) 0);
+  __sollya_recycle_mpq_cached = ((size_t) 0);
+  __sollya_recycle_mpfr_cached = ((size_t) 0);
+  __sollya_recycle_mpfi_cached = ((size_t) 0);
+  __sollya_recycle_mpz_used = ((uint64_t) 0);
+  __sollya_recycle_mpq_used = ((uint64_t) 0);
+  __sollya_recycle_mpfr_used = ((uint64_t) 0);
+  __sollya_recycle_mpfi_used = ((uint64_t) 0);
+  __sollya_recycle_caches_initialized = 1;
+}
+
+static inline void __sollyaRecycleFreeCaches() {
+  size_t i;
+  
+  if (!__sollya_recycle_caches_initialized) return;
+  for (i=((size_t) 0);i<__sollya_recycle_mpz_cached;i++) {
+    mpz_clear(__sollya_recycle_mpz_cache[i]);
+  }
+  for (i=((size_t) 0);i<__sollya_recycle_mpq_cached;i++) {
+    mpq_clear(__sollya_recycle_mpq_cache[i]);
+  }
+  for (i=((size_t) 0);i<__sollya_recycle_mpfr_cached;i++) {
+    mpfr_clear(__sollya_recycle_mpfr_cache[i]);
+  }
+  for (i=((size_t) 0);i<__sollya_recycle_mpfi_cached;i++) {
+    sollya_mpfi_clear(__sollya_recycle_mpfi_cache[i]);
+  }
+  __sollya_recycle_mpz_cached = ((size_t) 0);
+  __sollya_recycle_mpq_cached = ((size_t) 0);
+  __sollya_recycle_mpfr_cached = ((size_t) 0);
+  __sollya_recycle_mpfi_cached = ((size_t) 0);
+  safeFree(__sollya_recycle_mpz_cache);
+  safeFree(__sollya_recycle_mpq_cache);
+  safeFree(__sollya_recycle_mpfr_cache);
+  safeFree(__sollya_recycle_mpfi_cache);
+  __sollya_recycle_mpz_cache = NULL;
+  __sollya_recycle_mpq_cache = NULL;
+  __sollya_recycle_mpfr_cache = NULL;
+  __sollya_recycle_mpfi_cache = NULL;
+  __sollya_recycle_mpz_allocated = ((size_t) 0);
+  __sollya_recycle_mpq_allocated = ((size_t) 0);
+  __sollya_recycle_mpfr_allocated = ((size_t) 0);
+  __sollya_recycle_mpfi_allocated = ((size_t) 0);
+  __sollya_recycle_mpz_used = ((uint64_t) 0);
+  __sollya_recycle_mpq_used = ((uint64_t) 0);
+  __sollya_recycle_mpfr_used = ((uint64_t) 0);
+  __sollya_recycle_mpfi_used = ((uint64_t) 0);
+  __sollya_recycle_caches_initialized = 0;  
+}
+
+static inline void __sollyaRecycleAdaptMpzCacheSize() {
+  size_t predictedSize, newSize;
+  uint64_t t1, t2;
+
+  __sollyaRecycleInitializeCaches();
+  t1 = __sollya_recycle_mpz_used;
+  t1 >>= 1;
+  predictedSize = (size_t) t1;
+  t2 = (uint64_t) predictedSize;
+  if (t1 != t2) {
+    predictedSize = __sollya_recycle_mpz_allocated;
+  }
+  if (predictedSize < SOLLYA_RECYCLE_CACHE_MIN_SIZE) {
+    predictedSize = SOLLYA_RECYCLE_CACHE_MIN_SIZE;
+  }
+  if (predictedSize > SOLLYA_RECYCLE_CACHE_MAX_SIZE) {
+    predictedSize = SOLLYA_RECYCLE_CACHE_MAX_SIZE;
+  }
+  if (predictedSize < __sollya_recycle_mpz_allocated) return;
+  newSize = __sollya_recycle_mpz_allocated;
+  newSize <<= 1;
+  if (newSize > SOLLYA_RECYCLE_CACHE_MAX_SIZE) {
+    newSize = SOLLYA_RECYCLE_CACHE_MAX_SIZE;
+  }
+  if (newSize <= __sollya_recycle_mpz_allocated) return;
+  __sollya_recycle_mpz_cache = (mpz_t *) safeRealloc(((void *) __sollya_recycle_mpz_cache),
+						     (newSize * sizeof(mpz_t)));
+  __sollya_recycle_mpz_allocated = newSize;
+}
+
+static inline void __sollyaRecycleAdaptMpqCacheSize() {
+  size_t predictedSize, newSize;
+  uint64_t t1, t2;
+
+  __sollyaRecycleInitializeCaches();
+  t1 = __sollya_recycle_mpq_used;
+  t1 >>= 1;
+  predictedSize = (size_t) t1;
+  t2 = (uint64_t) predictedSize;
+  if (t1 != t2) {
+    predictedSize = __sollya_recycle_mpq_allocated;
+  }
+  if (predictedSize < SOLLYA_RECYCLE_CACHE_MIN_SIZE) {
+    predictedSize = SOLLYA_RECYCLE_CACHE_MIN_SIZE;
+  }
+  if (predictedSize > SOLLYA_RECYCLE_CACHE_MAX_SIZE) {
+    predictedSize = SOLLYA_RECYCLE_CACHE_MAX_SIZE;
+  }
+  if (predictedSize < __sollya_recycle_mpq_allocated) return;
+  newSize = __sollya_recycle_mpq_allocated;
+  newSize <<= 1;
+  if (newSize > SOLLYA_RECYCLE_CACHE_MAX_SIZE) {
+    newSize = SOLLYA_RECYCLE_CACHE_MAX_SIZE;
+  }
+  if (newSize <= __sollya_recycle_mpq_allocated) return;
+  __sollya_recycle_mpq_cache = (mpq_t *) safeRealloc(((void *) __sollya_recycle_mpq_cache),
+						     (newSize * sizeof(mpq_t)));
+  __sollya_recycle_mpq_allocated = newSize;
+}
+
+static inline void __sollyaRecycleAdaptMpfrCacheSize() {
+  size_t predictedSize, newSize;
+  uint64_t t1, t2;
+
+  __sollyaRecycleInitializeCaches();
+  t1 = __sollya_recycle_mpfr_used;
+  t1 >>= 1;
+  predictedSize = (size_t) t1;
+  t2 = (uint64_t) predictedSize;
+  if (t1 != t2) {
+    predictedSize = __sollya_recycle_mpfr_allocated;
+  }
+  if (predictedSize < SOLLYA_RECYCLE_CACHE_MIN_SIZE) {
+    predictedSize = SOLLYA_RECYCLE_CACHE_MIN_SIZE;
+  }
+  if (predictedSize > SOLLYA_RECYCLE_CACHE_MAX_SIZE) {
+    predictedSize = SOLLYA_RECYCLE_CACHE_MAX_SIZE;
+  }
+  if (predictedSize < __sollya_recycle_mpfr_allocated) return;
+  newSize = __sollya_recycle_mpfr_allocated;
+  newSize <<= 1;
+  if (newSize > SOLLYA_RECYCLE_CACHE_MAX_SIZE) {
+    newSize = SOLLYA_RECYCLE_CACHE_MAX_SIZE;
+  }
+  if (newSize <= __sollya_recycle_mpfr_allocated) return;
+  __sollya_recycle_mpfr_cache = (mpfr_t *) safeRealloc(((void *) __sollya_recycle_mpfr_cache),
+						       (newSize * sizeof(mpfr_t)));
+  __sollya_recycle_mpfr_allocated = newSize;
+}
+
+static inline void __sollyaRecycleAdaptMpfiCacheSize() {
+  size_t predictedSize, newSize;
+  uint64_t t1, t2;
+
+  __sollyaRecycleInitializeCaches();
+  t1 = __sollya_recycle_mpfi_used;
+  t1 >>= 1;
+  predictedSize = (size_t) t1;
+  t2 = (uint64_t) predictedSize;
+  if (t1 != t2) {
+    predictedSize = __sollya_recycle_mpfi_allocated;
+  }
+  if (predictedSize < SOLLYA_RECYCLE_CACHE_MIN_SIZE) {
+    predictedSize = SOLLYA_RECYCLE_CACHE_MIN_SIZE;
+  }
+  if (predictedSize > SOLLYA_RECYCLE_CACHE_MAX_SIZE) {
+    predictedSize = SOLLYA_RECYCLE_CACHE_MAX_SIZE;
+  }
+  if (predictedSize < __sollya_recycle_mpfi_allocated) return;
+  newSize = __sollya_recycle_mpfi_allocated;
+  newSize <<= 1;
+  if (newSize > SOLLYA_RECYCLE_CACHE_MAX_SIZE) {
+    newSize = SOLLYA_RECYCLE_CACHE_MAX_SIZE;
+  }
+  if (newSize <= __sollya_recycle_mpfi_allocated) return;
+  __sollya_recycle_mpfi_cache = (sollya_mpfi_t *) safeRealloc(((void *) __sollya_recycle_mpfi_cache),
+							      (newSize * sizeof(sollya_mpfi_t)));
+  __sollya_recycle_mpfi_allocated = newSize;
+}
+
+static inline void __sollyaRecycleMpzInit(mpz_t op) {
+  __sollyaRecycleInitializeCaches();
+  if (__sollya_recycle_mpz_cached > ((size_t) 0)) {
+    __sollya_recycle_mpz_cached--;
+    mpz_swap(op, __sollya_recycle_mpz_cache[__sollya_recycle_mpz_cached]);
+    mpz_set_ui(op, 0u);
+  } else {
+    mpz_init(op);
+  }
+  __sollya_recycle_mpz_used++;
+}
+
+static inline void __sollyaRecycleMpqInit(mpq_t op) {
+  __sollyaRecycleInitializeCaches();
+  if (__sollya_recycle_mpq_cached > ((size_t) 0)) {
+    __sollya_recycle_mpq_cached--;
+    mpq_swap(op, __sollya_recycle_mpq_cache[__sollya_recycle_mpq_cached]);
+    mpq_set_ui(op, 0u, 1u);
+  } else {
+    mpq_init(op);
+  }
+  __sollya_recycle_mpq_used++;
+}
+
+static inline void __sollyaRecycleMpfrInit2(mpfr_t op, mp_prec_t prec) {
+  __sollyaRecycleInitializeCaches();
+  if (__sollya_recycle_mpfr_cached > ((size_t) 0)) {
+    __sollya_recycle_mpfr_cached--;
+    mpfr_swap(op, __sollya_recycle_mpfr_cache[__sollya_recycle_mpfr_cached]);
+    mpfr_set_prec(op, prec);
+  } else {
+    mpfr_init2(op, prec);
+  }
+  __sollya_recycle_mpfr_used++;
+}
+
+static inline void __sollyaRecycleMpfiInit2(sollya_mpfi_t op, mp_prec_t prec) {
+  __sollyaRecycleInitializeCaches();
+  if (__sollya_recycle_mpfi_cached > ((size_t) 0)) {
+    __sollya_recycle_mpfi_cached--;
+    sollya_mpfi_swap(op, __sollya_recycle_mpfi_cache[__sollya_recycle_mpfi_cached]);
+    sollya_mpfi_set_prec(op, prec);
+  } else {
+    sollya_mpfi_init2(op, prec);
+  }
+  __sollya_recycle_mpfi_used++;
+}
+
+static inline void __sollyaRecycleMpzClear(mpz_t op) {
+  __sollyaRecycleInitializeCaches();
+  __sollyaRecycleAdaptMpzCacheSize();
+  if (__sollya_recycle_mpz_cached < __sollya_recycle_mpz_allocated) {
+    mpz_swap(__sollya_recycle_mpz_cache[__sollya_recycle_mpz_cached], op);
+    __sollya_recycle_mpz_cached++;
+  } else {
+    mpz_clear(op);
+  }
+  __sollya_recycle_mpz_used--;
+}
+
+static inline void __sollyaRecycleMpqClear(mpq_t op) {
+  __sollyaRecycleInitializeCaches();
+  __sollyaRecycleAdaptMpqCacheSize();
+  if (__sollya_recycle_mpq_cached < __sollya_recycle_mpq_allocated) {
+    mpq_swap(__sollya_recycle_mpq_cache[__sollya_recycle_mpq_cached], op);
+    __sollya_recycle_mpq_cached++;
+  } else {
+    mpq_clear(op);
+  }
+  __sollya_recycle_mpq_used--;
+}
+
+static inline void __sollyaRecycleMpfrClear(mpfr_t op) {
+  __sollyaRecycleInitializeCaches();
+  __sollyaRecycleAdaptMpfrCacheSize();
+  if (__sollya_recycle_mpfr_cached < __sollya_recycle_mpfr_allocated) {
+    mpfr_swap(__sollya_recycle_mpfr_cache[__sollya_recycle_mpfr_cached], op);
+    __sollya_recycle_mpfr_cached++;
+  } else {
+    mpfr_clear(op);
+  }
+  __sollya_recycle_mpfr_used--;
+}
+
+static inline void __sollyaRecycleMpfiClear(sollya_mpfi_t op) {
+  __sollyaRecycleInitializeCaches();
+  __sollyaRecycleAdaptMpfiCacheSize();
+  if (__sollya_recycle_mpfi_cached < __sollya_recycle_mpfi_allocated) {
+    sollya_mpfi_swap(__sollya_recycle_mpfi_cache[__sollya_recycle_mpfi_cached], op);
+    __sollya_recycle_mpfi_cached++;
+  } else {
+    sollya_mpfi_clear(op);
+  }
+  __sollya_recycle_mpfi_used--;
+}
+
+/* End of recycling functions */
 
 /* Helper functions */
 
@@ -294,11 +607,11 @@ static inline void scaledMpqAddInt(mp_exp_t *EC, mpq_t c,
   mpq_t t;
 
   /* Can be optimized */
-  mpq_init(t);
+  __sollyaRecycleMpqInit(t);
   mpq_set_si(t, b, 1u);
   mpq_canonicalize(t);
   scaledMpqAdd(EC, c, EA, a, 0, t);
-  mpq_clear(t);
+  __sollyaRecycleMpqClear(t);
 }
 
 static inline void scaledMpqSub(mp_exp_t *EC, mpq_t c,
@@ -322,11 +635,11 @@ static inline void scaledMpqSubInt(mp_exp_t *EC, mpq_t c,
   mpq_t t;
 
   /* Can be optimized */
-  mpq_init(t);
+  __sollyaRecycleMpqInit(t);
   mpq_set_si(t, b, 1u);
   mpq_canonicalize(t);
   scaledMpqSub(EC, c, EA, a, 0, t);
-  mpq_clear(t);
+  __sollyaRecycleMpqClear(t);
 }
 
 static inline void scaledMpqIntSub(mp_exp_t *EC, mpq_t c,
@@ -335,11 +648,11 @@ static inline void scaledMpqIntSub(mp_exp_t *EC, mpq_t c,
   mpq_t t;
 
   /* Can be optimized */
-  mpq_init(t);
+  __sollyaRecycleMpqInit(t);
   mpq_set_si(t, a, 1u);
   mpq_canonicalize(t);
   scaledMpqSub(EC, c, 0, t, EB, b);
-  mpq_clear(t);
+  __sollyaRecycleMpqClear(t);
 }
 
 static inline void scaledMpqMul(mp_exp_t *EC, mpq_t c,
@@ -356,11 +669,11 @@ static inline void scaledMpqMulInt(mp_exp_t *EC, mpq_t c,
   mpq_t t;
 
   /* Can be optimized */
-  mpq_init(t);
+  __sollyaRecycleMpqInit(t);
   mpq_set_si(t, b, 1u);
   mpq_canonicalize(t);
   scaledMpqMul(EC, c, EA, a, 0, t);
-  mpq_clear(t);
+  __sollyaRecycleMpqClear(t);
 }
 
 static inline int sollya_mpz_pow(mpz_t z, mpz_t x, mpz_t y) {
@@ -388,8 +701,8 @@ static inline int sollya_mpz_pow(mpz_t z, mpz_t x, mpz_t y) {
   }
 
   /* Decompose y into y = yhi * 2^14 + ylo */
-  mpz_init(yhi);
-  mpz_init(ylo);
+  __sollyaRecycleMpzInit(yhi);
+  __sollyaRecycleMpzInit(ylo);
   mpz_fdiv_qr_ui(yhi, ylo, y, (1u << 14));
 
   /* Compute x^y as
@@ -397,9 +710,9 @@ static inline int sollya_mpz_pow(mpz_t z, mpz_t x, mpz_t y) {
      x^y = x^(2^14 * yhi + ylo) = (x^(2^14))^yhi * x^ylo.
 
   */
-  mpz_init(xylo);
-  mpz_init(xyhi);
-  mpz_init(xt14);
+  __sollyaRecycleMpzInit(xylo);
+  __sollyaRecycleMpzInit(xyhi);
+  __sollyaRecycleMpzInit(xt14);
   if (sollya_mpz_pow(xylo, x, ylo)) {
     mpz_pow_ui(xt14, x, (1u << 14));
     res = sollya_mpz_pow(xyhi, xt14, yhi);
@@ -409,11 +722,11 @@ static inline int sollya_mpz_pow(mpz_t z, mpz_t x, mpz_t y) {
   }
 
   /* Clear temporaries */
-  mpz_clear(xt14);
-  mpz_clear(xyhi);
-  mpz_clear(xylo);
-  mpz_clear(ylo);
-  mpz_clear(yhi);
+  __sollyaRecycleMpzClear(xt14);
+  __sollyaRecycleMpzClear(xyhi);
+  __sollyaRecycleMpzClear(xylo);
+  __sollyaRecycleMpzClear(ylo);
+  __sollyaRecycleMpzClear(yhi);
 
   /* Return success indicator */
   return res;
@@ -432,14 +745,14 @@ static inline int tryScaledMpqDiv(mp_exp_t *EC, mpq_t c,
 static inline void sollya_mpq_gcd(mpq_t c, mpq_t a, mpq_t b) {
   mpz_t u, v;
 
-  mpz_init(u);
-  mpz_init(v);
+  __sollyaRecycleMpzInit(u);
+  __sollyaRecycleMpzInit(v);
   mpz_mul(mpq_denref(c), mpq_denref(a), mpq_denref(b));
   mpz_mul(u, mpq_numref(a), mpq_denref(b));
   mpz_mul(v, mpq_denref(a), mpq_numref(b));
   mpz_gcd(mpq_numref(c), u, v);
-  mpz_clear(v);
-  mpz_clear(u);
+  __sollyaRecycleMpzClear(v);
+  __sollyaRecycleMpzClear(u);
   mpq_canonicalize(c);
 }
 
@@ -479,7 +792,7 @@ static inline int scaledMpqIsInteger(mp_exp_t E, mpq_t a) {
   /* Here we know that at least one of the numerator and denominator
      has 2 as a prime factor.
   */
-  mpq_init(aa);
+  __sollyaRecycleMpqInit(aa);
   mpq_set(aa, a);
   EE = E;
 
@@ -490,12 +803,12 @@ static inline int scaledMpqIsInteger(mp_exp_t E, mpq_t a) {
      prime factors 2 taken out.
   */
   if (EE < 0) {
-    mpq_clear(aa);
+    __sollyaRecycleMpqClear(aa);
     return 0;
   }
 
   res = (mpz_cmpabs(mpq_numref(aa),mpq_denref(aa)) == 0);
-  mpq_clear(aa);
+  __sollyaRecycleMpqClear(aa);
 
   return res;
 }
@@ -526,7 +839,7 @@ static inline int scaledMpqIsDyadic(mp_exp_t E, mpq_t a) {
   /* Here we know that at least one of the numerator and denominator
      has 2 as a prime factor.
   */
-  mpq_init(aa);
+  __sollyaRecycleMpqInit(aa);
   mpq_set(aa, a);
   mpq_canonicalize(aa);
   mpq_remove_powers_of_two(aa);
@@ -538,7 +851,7 @@ static inline int scaledMpqIsDyadic(mp_exp_t E, mpq_t a) {
      dyadic iff qq is one in magnitude.
   */
   res = (mpz_cmpabs_ui(mpq_denref(a),1u) == 0);
-  mpq_clear(aa);
+  __sollyaRecycleMpqClear(aa);
   return res;
 }
 
@@ -655,14 +968,14 @@ static inline int scaledMpqIsGreaterThan(mp_exp_t EA, mpq_t a,
      Let D = EA - EB - F
 
   */
-  mpq_init(r);
+  __sollyaRecycleMpqInit(r);
   mpq_div(r, b, a);
   F = mpq_remove_powers_of_two(r);
-  mpz_init(p);
-  mpz_init(q);
+  __sollyaRecycleMpzInit(p);
+  __sollyaRecycleMpzInit(q);
   mpq_get_num(p, r);
   mpq_get_den(q, r);
-  mpq_clear(r);
+  __sollyaRecycleMpqClear(r);
 
   /* Compute D = EA - EB - F */
   D = EA - EB - F; /* Exponent overflow possible */
@@ -687,8 +1000,8 @@ static inline int scaledMpqIsGreaterThan(mp_exp_t EA, mpq_t a,
 
     */
     res = (mpz_cmp(q, p) > 0);
-    mpz_clear(p);
-    mpz_clear(q);
+    __sollyaRecycleMpzClear(p);
+    __sollyaRecycleMpzClear(q);
     return res;
   }
 
@@ -702,8 +1015,8 @@ static inline int scaledMpqIsGreaterThan(mp_exp_t EA, mpq_t a,
 
   */
   res = (mpz_cmp(q, p) < 0);
-  mpz_clear(p);
-  mpz_clear(q);
+  __sollyaRecycleMpzClear(p);
+  __sollyaRecycleMpzClear(q);
   return res;
 }
 
@@ -743,14 +1056,14 @@ static inline void scaledMpqFloor(mp_exp_t *EB, mpq_t b,
   if (precOut < 12) precOut = 12;
 
   /* Compute a first guess on the output */
-  mpfr_init2(t, precOut);
+  __sollyaRecycleMpfrInit2(t, precOut);
   mpfr_set_z_2exp(t, mpq_numref(a), EA, GMP_RNDD);
   mpfr_div_z(t, t, mpq_denref(a), GMP_RNDD);
   mpfr_floor(t, t);
 
   /* Represent the first guess as a scaled MPQ */
-  mpq_init(r);
-  mpz_init(z);
+  __sollyaRecycleMpqInit(r);
+  __sollyaRecycleMpzInit(z);
   if (mpfr_zero_p(t)) {
     ER = EA;
     mpq_set_si(r, 0, 1u);
@@ -758,8 +1071,8 @@ static inline void scaledMpqFloor(mp_exp_t *EB, mpq_t b,
     ER = mpfr_get_z_2exp(z, t);
     mpq_set_z(r,z);
   }
-  mpfr_clear(t);
-  mpz_clear(z);
+  __sollyaRecycleMpfrClear(t);
+  __sollyaRecycleMpzClear(z);
   mpq_canonicalize(r);
   ER += mpq_remove_powers_of_two(r); /* Exponent overflow possible */
 
@@ -781,20 +1094,20 @@ static inline void scaledMpqFloor(mp_exp_t *EB, mpq_t b,
      representing 2^ER * r.
 
   */
-  mpq_init(rPrime);
-  mpq_init(one);
+  __sollyaRecycleMpqInit(rPrime);
+  __sollyaRecycleMpqInit(one);
   mpq_set_si(one, 1, 1u);
   scaledMpqAdd(&ERP, rPrime, ER, r, 0, one);
-  mpq_clear(one);
+  __sollyaRecycleMpqClear(one);
 
   if (scaledMpqIsGreaterThan(ERP, rPrime, EA, a)) {
-    mpq_clear(rPrime);
+    __sollyaRecycleMpqClear(rPrime);
     *EB = ER;
     mpq_set(b,r);
-    mpq_clear(r);
+    __sollyaRecycleMpqClear(r);
     return;
   }
-  mpq_clear(rPrime);
+  __sollyaRecycleMpqClear(rPrime);
 
   /* The accuracy of the first guess was not enough.
      We compute the rest
@@ -804,13 +1117,13 @@ static inline void scaledMpqFloor(mp_exp_t *EB, mpq_t b,
      then we compute floor(2^Erest * rest) in MPQ/MPZ arithmetic.
 
   */
-  mpq_init(rest);
+  __sollyaRecycleMpqInit(rest);
   scaledMpqSub(&Erest, rest, EA, a, ER, r);
-  mpz_init(num);
-  mpz_init(den);
+  __sollyaRecycleMpzInit(num);
+  __sollyaRecycleMpzInit(den);
   mpq_get_num(num, rest);
   mpq_get_den(den, rest);
-  mpq_clear(rest);
+  __sollyaRecycleMpqClear(rest);
   if (Erest > 0) {
     mpz_mul_2exp(num, num, (mp_bitcnt_t) Erest);
   } else {
@@ -819,19 +1132,19 @@ static inline void scaledMpqFloor(mp_exp_t *EB, mpq_t b,
 
   /* Now compute floor(num/den). That's a Euclidean division. */
   mpz_fdiv_q(num,num,den);
-  mpz_clear(den);
+  __sollyaRecycleMpzClear(den);
 
   /* Represent the correction as a scaled MPQ */
-  mpq_init(delta);
+  __sollyaRecycleMpqInit(delta);
   mpq_set_z(delta, num);
   mpq_canonicalize(delta);
   Edelta = mpq_remove_powers_of_two(delta);
-  mpz_clear(num);
+  __sollyaRecycleMpzClear(num);
 
   /* The result is 2^ER * r + 2^Edelta * delta */
   scaledMpqAdd(EB, b, ER, r, Edelta, delta);
-  mpq_clear(r);
-  mpq_clear(delta);
+  __sollyaRecycleMpqClear(r);
+  __sollyaRecycleMpqClear(delta);
 }
 
 /* Checks if 2^E * a is an integer that can be represented as an unsigned int and
@@ -867,16 +1180,16 @@ static inline int scaledMpqIsUnsignedInt(unsigned int *n, mp_exp_t E, mpq_t a) {
      where l is the number of bits in an unsigned int.
 
   */
-  mpfr_init2(t, 2 * 8 * sizeof(unsigned int) + 7);
+  __sollyaRecycleMpfrInit2(t, 2 * 8 * sizeof(unsigned int) + 7);
   mpfr_set_z_2exp(t, mpq_numref(a), E, GMP_RNDD);
   mpfr_div_z(t, t, mpq_denref(a), GMP_RNDD);
   mpfr_floor(t, t);
   if (!mpfr_fits_ulong_p(t, GMP_RNDN)) {
-    mpfr_clear(t);
+    __sollyaRecycleMpfrClear(t);
     return 0;
   }
   tI = mpfr_get_ui(t, GMP_RNDN); /* exact */
-  mpfr_clear(t);
+  __sollyaRecycleMpfrClear(t);
 
   /* Now compute the "rest"
 
@@ -889,14 +1202,14 @@ static inline int scaledMpqIsUnsignedInt(unsigned int *n, mp_exp_t E, mpq_t a) {
      memory intensive because we know that t is bounded.
 
   */
-  mpz_init(r);
+  __sollyaRecycleMpzInit(r);
   if (E >= 0) {
     mpz_set(r, mpq_numref(a));
     mpz_mul_2exp(r, r, (mp_bitcnt_t) E);
-    mpz_init(tmp);
+    __sollyaRecycleMpzInit(tmp);
     mpz_mul_ui(tmp, mpq_denref(a), tI);
     mpz_sub(r, r, tmp);
-    mpz_clear(tmp);
+    __sollyaRecycleMpzClear(tmp);
   } else {
     mpz_set(r, mpq_denref(a));
     mpz_mul_2exp(r, r, (mp_bitcnt_t) (-E)); /* Exponent overflow possible */
@@ -910,7 +1223,7 @@ static inline int scaledMpqIsUnsignedInt(unsigned int *n, mp_exp_t E, mpq_t a) {
 
   */
   if (mpz_sgn(r) == 0) {
-    mpz_clear(r);
+    __sollyaRecycleMpzClear(r);
     tt = tI;
     ttI = tt;
     if (ttI != tI) return 0;
@@ -924,19 +1237,19 @@ static inline int scaledMpqIsUnsignedInt(unsigned int *n, mp_exp_t E, mpq_t a) {
      u = floor(r/q), q * u + v = r
 
   */
-  mpz_init(u);
-  mpz_init(v);
+  __sollyaRecycleMpzInit(u);
+  __sollyaRecycleMpzInit(v);
   mpz_tdiv_qr(u, v, r, mpq_denref(a));
 
   /* If v is non-zero, 2^E * a is no integer */
   if (mpz_sgn(v) != 0) {
-    mpz_clear(v);
-    mpz_clear(u);
-    mpz_clear(r);
+    __sollyaRecycleMpzClear(v);
+    __sollyaRecycleMpzClear(u);
+    __sollyaRecycleMpzClear(r);
     return 0;
   }
-  mpz_clear(v);
-  mpz_clear(r);
+  __sollyaRecycleMpzClear(v);
+  __sollyaRecycleMpzClear(r);
 
   /* Here we know that u + tI = 2^E * a
 
@@ -944,11 +1257,11 @@ static inline int scaledMpqIsUnsignedInt(unsigned int *n, mp_exp_t E, mpq_t a) {
 
   */
   if (!mpz_fits_slong_p(u)) {
-    mpz_clear(u);
+    __sollyaRecycleMpzClear(u);
     return 0;
   }
   uI = mpz_get_si(u);
-  mpz_clear(u);
+  __sollyaRecycleMpzClear(u);
 
   /* Here we know that uI + tI = 2^E * a
 
@@ -995,13 +1308,13 @@ static inline int scaledMpqIsInt(int *n, mp_exp_t E, mpq_t a) {
     return 1;
   }
 
-  mpq_init(aAbs);
+  __sollyaRecycleMpqInit(aAbs);
   mpq_neg(aAbs, a);
   if (!scaledMpqIsUnsignedInt(&nU, E, aAbs)) {
-    mpq_clear(aAbs);
+    __sollyaRecycleMpqClear(aAbs);
     return 0;
   }
-  mpq_clear(aAbs);
+  __sollyaRecycleMpqClear(aAbs);
   r = nU;
   if (r < 0) return 0;
   nUU = r;
@@ -1045,19 +1358,19 @@ static inline int tryScaledMpqPow(mp_exp_t *EC, mpq_t c,
   mpz_init_set_ui(nZ, n);
   mpz_mul(eaZ, eaZ, nZ);
   if (!mpz_fits_slong_p(eaZ)) {
-    mpz_clear(nZ);
-    mpz_clear(eaZ);
+    __sollyaRecycleMpzClear(nZ);
+    __sollyaRecycleMpzClear(eaZ);
     return 0;
   }
   ecI = mpz_get_si(eaZ);
-  mpz_clear(nZ);
-  mpz_clear(eaZ);
+  __sollyaRecycleMpzClear(nZ);
+  __sollyaRecycleMpzClear(eaZ);
   ecR = ecI;
   ecII = ecR;
   if (ecII != ecI) return 0;
 
-  mpz_init(num);
-  mpz_init(den);
+  __sollyaRecycleMpzInit(num);
+  __sollyaRecycleMpzInit(den);
 
   mpq_get_num(num, a);
   mpq_get_den(den, a);
@@ -1071,8 +1384,8 @@ static inline int tryScaledMpqPow(mp_exp_t *EC, mpq_t c,
   mpq_canonicalize(c);
   *EC += mpq_remove_powers_of_two(c); /* Exponent overflow possible */
 
-  mpz_clear(den);
-  mpz_clear(num);
+  __sollyaRecycleMpzClear(den);
+  __sollyaRecycleMpzClear(num);
 
   return 1;
 }
@@ -1114,19 +1427,19 @@ static inline int tryScaledMpqPowInt(mp_exp_t *EC, mpq_t c,
   mpz_init_set_ui(nZ, n);
   mpz_mul(eaZ, eaZ, nZ);
   if (!mpz_fits_slong_p(eaZ)) {
-    mpz_clear(nZ);
-    mpz_clear(eaZ);
+    __sollyaRecycleMpzClear(nZ);
+    __sollyaRecycleMpzClear(eaZ);
     return 0;
   }
   ecI = mpz_get_si(eaZ);
-  mpz_clear(nZ);
-  mpz_clear(eaZ);
+  __sollyaRecycleMpzClear(nZ);
+  __sollyaRecycleMpzClear(eaZ);
   ecR = ecI;
   ecII = ecR;
   if (ecII != ecI) return 0;
 
-  mpz_init(num);
-  mpz_init(den);
+  __sollyaRecycleMpzInit(num);
+  __sollyaRecycleMpzInit(den);
 
   mpq_get_num(num, a);
   mpq_get_den(den, a);
@@ -1140,8 +1453,8 @@ static inline int tryScaledMpqPowInt(mp_exp_t *EC, mpq_t c,
   mpq_canonicalize(c);
   *EC += mpq_remove_powers_of_two(c); /* Exponent overflow possible */
 
-  mpz_clear(den);
-  mpz_clear(num);
+  __sollyaRecycleMpzClear(den);
+  __sollyaRecycleMpzClear(num);
 
   return 1;
 }
@@ -1961,9 +2274,57 @@ static inline int tryConstantToUnsignedInt(unsigned int *, constant_t);
 static inline int tryConstantToMpz(mpz_t, constant_t);
 static inline int constantIsGreater(constant_t, constant_t, int);
 
+static inline void __constantLink(constant_t c) {
+  if (c == NULL) return;
+  c->next = __constant_linked_list;
+  __constant_linked_list = c;
+  c->prev = NULL;
+  if (c->next != NULL) {
+    c->next->prev = c;
+  }
+}
+
+static inline void __constantUnlink(constant_t c) {
+  if (c == NULL) return;
+  if (c == __constant_linked_list) {
+    __constant_linked_list = c->next;
+  }
+  if (c->prev != NULL) {
+    c->prev->next = c->next;
+  }
+  if (c->next != NULL) {
+    c->next->prev = c->prev;
+  }
+}
+
+static inline void __constantCheckEmptyLinkedList() {
+  constant_t curr;
+  node *tmp;
+  
+  if (__constant_linked_list == NULL) return;
+  while (__constant_linked_list != NULL) {
+    for (curr=__constant_linked_list;curr!=NULL;curr=curr->next) {
+      if (curr->expressionCache.cached && (curr->expressionCache.res != NULL)) 
+	break;
+    }
+    if (curr == NULL)
+      break;
+    if (!(curr->expressionCache.cached))
+      break;
+    if (curr->expressionCache.res == NULL)
+      break;
+    tmp = curr->expressionCache.res;
+    curr->expressionCache.res = NULL;
+    curr->expressionCache.cached = 0;
+    freeThing(tmp);
+  }
+}
+
 static inline void constantInitializeCaches() {
   int i;
 
+  __sollyaRecycleInitializeCaches();
+  
   if (__constant_cache_initialized) return;
   for (i=0;i<CONSTANT_INTEGER_CACHE_SIZE;i++) {
     __constant_integer_cache[i].constant = NULL;
@@ -1975,33 +2336,48 @@ static inline void constantInitializeCaches() {
 
 static inline void constantFreeCaches() {
   int i;
-
-  if (!__constant_cache_initialized) return;
+  
+  if (!__constant_cache_initialized) {
+    __sollyaRecycleFreeCaches();
+    return;
+  }
+  __constantCheckEmptyLinkedList();
   for (i=0;i<CONSTANT_INTEGER_CACHE_SIZE;i++) {
     if (__constant_integer_cache[i].initialized) {
       constantFree(__constant_integer_cache[i].constant);
       __constant_integer_cache[i].initialized = 0;
     }
   }
+  __constantCheckEmptyLinkedList();
   for (i=0;i<__constant_malloc_cache_index;i++) {
     safeFree(__constant_malloc_cache[i]);
   }
   __constant_malloc_cache_index = 0;
   __constant_cache_initialized = 0;
+  __sollyaRecycleFreeCaches();
+  __constant_linked_list = NULL;
 }
 
 static inline constant_t __constantAllocate() {
+  constant_t res;
+  
   constantInitializeCaches();
   if (__constant_cache_initialized) {
     if ((0 < __constant_malloc_cache_index) && (__constant_malloc_cache_index <= CONSTANT_MALLOC_CACHE_SIZE)) {
       __constant_malloc_cache_index--;
-      return __constant_malloc_cache[__constant_malloc_cache_index];
+      res = __constant_malloc_cache[__constant_malloc_cache_index];
+      __constantLink(res);
+      return res;
     }
   }
-  return (constant_t) safeMalloc(sizeof(struct __constant_struct_t));
+  res = (constant_t) safeMalloc(sizeof(struct __constant_struct_t));
+  __constantLink(res);
+  return res;
 }
 
 static inline void __constantFreeMem(constant_t c) {
+  constantInitializeCaches();
+  __constantUnlink(c);
   if (__constant_cache_initialized) {
     if ((0 <= __constant_malloc_cache_index) && (__constant_malloc_cache_index < CONSTANT_MALLOC_CACHE_SIZE)) {
       __constant_malloc_cache[__constant_malloc_cache_index] = c;
@@ -2038,6 +2414,8 @@ static inline constant_t constantFromInt(int c) {
   res->type = INTEGER;
   res->value.integer = c;
   res->hash.hasHash = 0;
+  res->expressionCache.cached = 0;
+  res->expressionCache.res = NULL;
   res = __constantAllocatePostTreatment(res);
 
   if ((CONSTANT_INTEGER_CACHE_MIN <= c) && (c <= CONSTANT_INTEGER_CACHE_MAX)) {
@@ -2078,8 +2456,10 @@ static inline constant_t constantFromMpfr(mpfr_t c) {
   res->isRational.cached = 0;
   res->isInteger.cached = 0;
   res->hash.hasHash = 0;
+  res->expressionCache.cached = 0;
+  res->expressionCache.res = NULL;
   res->type = MPFR;
-  mpfr_init2(res->value.mpfr, mpfr_get_needed_prec(c));
+  __sollyaRecycleMpfrInit2(res->value.mpfr, mpfr_get_needed_prec(c));
   mpfr_set(res->value.mpfr, c, GMP_RNDN); /* exact, enough precision */
 
   return __constantAllocatePostTreatment(res);
@@ -2094,10 +2474,10 @@ static inline constant_t constantFromUnsignedInt(unsigned int c) {
   cI = c;
   cc = cI;
   if ((cI < 0) || (cc != c)) {
-    mpfr_init2(t, 8 * sizeof(unsigned int) + 5);
+    __sollyaRecycleMpfrInit2(t, 8 * sizeof(unsigned int) + 5);
     mpfr_set_ui(t, c, GMP_RNDN); /* exact */
     res = constantFromMpfr(t);
-    mpfr_clear(t);
+    __sollyaRecycleMpfrClear(t);
     return res;
   }
 
@@ -2121,8 +2501,8 @@ static inline constant_t constantFromScaledMpq(mp_exp_t e, mpq_t c) {
     return constantFromInt(0);
   }
 
-  mpz_init(num);
-  mpz_init(den);
+  __sollyaRecycleMpzInit(num);
+  __sollyaRecycleMpzInit(den);
   mpq_get_num(num, c);
   mpq_get_den(den, c);
   dyadNum = mpz_scan1(num, 0);
@@ -2137,16 +2517,16 @@ static inline constant_t constantFromScaledMpq(mp_exp_t e, mpq_t c) {
     */
     p = mpz_sizeinbase(num, 2);
     if (p < 12) p = 12;
-    mpfr_init2(mpfrval, p);
+    __sollyaRecycleMpfrInit2(mpfrval, p);
     mpfr_set_z_2exp(mpfrval, num, expo, GMP_RNDN); /* exact as enough precision */
     if (mpfr_number_p(mpfrval)) {
       res = constantFromMpfr(mpfrval);
-      mpfr_clear(mpfrval);
-      mpz_clear(den);
-      mpz_clear(num);
+      __sollyaRecycleMpfrClear(mpfrval);
+      __sollyaRecycleMpzClear(den);
+      __sollyaRecycleMpzClear(num);
       return res;
     } else {
-      mpfr_clear(mpfrval);
+      __sollyaRecycleMpfrClear(mpfrval);
     }
   }
 
@@ -2163,11 +2543,13 @@ static inline constant_t constantFromScaledMpq(mp_exp_t e, mpq_t c) {
   res->type = SCALEDMPQ;
   res->value.scaledMpq.expo = expo;
   res->hash.hasHash = 0;
-  mpq_init(res->value.scaledMpq.significand);
+  res->expressionCache.cached = 0;
+  res->expressionCache.res = NULL;
+  __sollyaRecycleMpqInit(res->value.scaledMpq.significand);
   mpq_set_num(res->value.scaledMpq.significand, num);
   mpq_set_den(res->value.scaledMpq.significand, den);
-  mpz_clear(den);
-  mpz_clear(num);
+  __sollyaRecycleMpzClear(den);
+  __sollyaRecycleMpzClear(num);
 
   return __constantAllocatePostTreatment(res);
 }
@@ -2180,11 +2562,11 @@ static inline constant_t constantFromMpz(mpz_t c) {
   mpq_t q;
   constant_t res;
 
-  mpq_init(q);
+  __sollyaRecycleMpqInit(q);
   mpq_set_z(q, c);
   mpq_canonicalize(q);
   res = constantFromMpq(q);
-  mpq_clear(q);
+  __sollyaRecycleMpqClear(q);
 
   return res;
 }
@@ -2193,10 +2575,10 @@ static inline constant_t constantFromBinomialUnsignedInt(unsigned int n, unsigne
   mpz_t bin;
   constant_t res;
 
-  mpz_init(bin);
+  __sollyaRecycleMpzInit(bin);
   mpz_bin_uiui(bin, n, i);
   res = constantFromMpz(bin);
-  mpz_clear(bin);
+  __sollyaRecycleMpzClear(bin);
 
   return res;
 }
@@ -2204,17 +2586,17 @@ static inline constant_t constantFromBinomialUnsignedInt(unsigned int n, unsigne
 static inline int __constantFromBinomialConstantAndUnsignedIntUnsafe(constant_t *res, constant_t n, unsigned int k) {
   mpz_t nz, bin;
 
-  mpz_init(nz);
+  __sollyaRecycleMpzInit(nz);
   if (!tryConstantToMpz(nz, n)) {
-    mpz_clear(nz);
+    __sollyaRecycleMpzClear(nz);
     return 0;
   }
 
-  mpz_init(bin);
+  __sollyaRecycleMpzInit(bin);
   mpz_bin_ui(bin, nz, k);
   *res = constantFromMpz(bin);
-  mpz_clear(bin);
-  mpz_clear(nz);
+  __sollyaRecycleMpzClear(bin);
+  __sollyaRecycleMpzClear(nz);
   return 1;
 }
 
@@ -2314,14 +2696,14 @@ static inline constant_t constantFromExpression(node *c) {
   if (accessThruMemRef(c)->nodeType == CONSTANT) {
     return constantFromMpfr(*(accessThruMemRef(c)->value));
   }
-  mpq_init(rational);
+  __sollyaRecycleMpqInit(rational);
   if (tryEvaluateConstantTermToMpq(rational, c)) {
     mpq_canonicalize(rational);
     res = constantFromMpq(rational);
-    mpq_clear(rational);
+    __sollyaRecycleMpqClear(rational);
     return res;
   }
-  mpq_clear(rational);
+  __sollyaRecycleMpqClear(rational);
   simplified = simplifyRationalErrorfree(c);
   if (accessThruMemRef(simplified)->nodeType == CONSTANT) {
     res = constantFromMpfr(*(accessThruMemRef(simplified)->value));
@@ -2347,6 +2729,8 @@ static inline constant_t constantFromExpression(node *c) {
   res->type = EXPRESSION;
   res->value.expr = simplified;
   res->hash.hasHash = 0;
+  res->expressionCache.cached = 0;
+  res->expressionCache.res = NULL;
 
   return __constantAllocatePostTreatment(res);
 }
@@ -2356,6 +2740,11 @@ static inline void constantFree(constant_t c) {
   if (c == NULL) return;
   c->refCount--;
   if (c->refCount > 0u) return;
+  if (c->expressionCache.cached) {
+    freeThing(c->expressionCache.res);
+    c->expressionCache.cached = 0;
+    c->expressionCache.res = NULL;
+  }
   switch (c->type) {
   case INTEGER:
     break;
@@ -2363,10 +2752,10 @@ static inline void constantFree(constant_t c) {
     freeThing(c->value.expr);
     break;
   case MPFR:
-    mpfr_clear(c->value.mpfr);
+    __sollyaRecycleMpfrClear(c->value.mpfr);
     break;
   case SCALEDMPQ:
-    mpq_clear(c->value.scaledMpq.significand);
+    __sollyaRecycleMpqClear(c->value.scaledMpq.significand);
     break;
   }
   __constantFreeMem(c);
@@ -2524,7 +2913,7 @@ static inline int constantIsNonNegativeInteger(constant_t a, int defVal) {
       return a->isNonNegativeInteger.res;
     }
     t = addMemRef(makeSub(copyThing(a->value.expr),
-			  makeNearestInt(copyThing(a->value.expr))));
+			  addMemRef(makeNearestInt(copyThing(a->value.expr)))));
     d = simplifyRationalErrorfree(t);
     freeThing(t);
     if (!evaluateSignFast(&s, d)) {
@@ -2578,7 +2967,7 @@ static inline int constantIsInteger(constant_t a, int defVal) {
       return a->isInteger.res;
     }
     t = addMemRef(makeSub(copyThing(a->value.expr),
-			  makeNearestInt(copyThing(a->value.expr))));
+			  addMemRef(makeNearestInt(copyThing(a->value.expr)))));
     d = simplifyRationalErrorfree(t);
     freeThing(t);
     if (!evaluateSignFast(&s, d)) {
@@ -2691,7 +3080,7 @@ static inline int constantHoldsOnPrecBits(constant_t a, mp_prec_t prec, int defV
   if (a == NULL) return defVal;
   if (prec < 2) return defVal;
 
-  sollya_mpfi_init2(t, prec + 15);
+  __sollyaRecycleMpfiInit2(t, prec + 15);
   constantEvalMpfi(t, a);
   if (sollya_mpfi_has_nan(t) ||
       sollya_mpfi_has_infinity(t)) {
@@ -2699,7 +3088,7 @@ static inline int constantHoldsOnPrecBits(constant_t a, mp_prec_t prec, int defV
   } else {
     res = sollya_mpfi_is_point_and_real(t);
   }
-  sollya_mpfi_clear(t);
+  __sollyaRecycleMpfiClear(t);
 
   return res;
 }
@@ -2783,7 +3172,7 @@ static inline int constantIsEqual(constant_t a, constant_t b, int defVal) {
        2^(E - F) to (p/q) / (n/d).
 
     */
-    mpq_init(t);
+    __sollyaRecycleMpqInit(t);
     mpq_div(t, b->value.scaledMpq.significand, a->value.scaledMpq.significand);
     G = mpq_remove_powers_of_two(t);
 
@@ -2805,7 +3194,7 @@ static inline int constantIsEqual(constant_t a, constant_t b, int defVal) {
     } else {
       res = (mpq_cmp_si(t, 1, 1u) == 0);
     }
-    mpq_clear(t);
+    __sollyaRecycleMpqClear(t);
     return res;
     break;
   }
@@ -2946,7 +3335,7 @@ static inline int constantIsGreaterOrEqual(constant_t a, constant_t b, int defVa
   return constantIsEqual(a, b, defVal);
 }
 
-static inline node *constantToExpression(constant_t a) {
+static inline node *__constantToExpressionImpl(constant_t a) {
   mpfr_t num, den;
   mp_prec_t p;
   node *res;
@@ -2958,7 +3347,7 @@ static inline node *constantToExpression(constant_t a) {
     return addMemRef(makeConstantInt(a->value.integer));
     break;
   case EXPRESSION:
-    return copyThing(a->value.expr);
+    return addMemRef(copyThing(a->value.expr));
     break;
   case MPFR:
     return addMemRef(makeConstant(a->value.mpfr));
@@ -2970,7 +3359,7 @@ static inline node *constantToExpression(constant_t a) {
       /* The denominator is 1, so we do not have to take it into account */
       p = mpz_sizeinbase(mpq_numref(a->value.scaledMpq.significand), 2);
       if (p < 12) p = 12;
-      mpfr_init2(num, p);
+      __sollyaRecycleMpfrInit2(num, p);
       mpfr_set_z_2exp(num,
 		      mpq_numref(a->value.scaledMpq.significand),
 		      a->value.scaledMpq.expo,
@@ -2979,12 +3368,12 @@ static inline node *constantToExpression(constant_t a) {
 	res = addMemRef(makeConstant(num));
       } else {
 	mpfr_set_z(num, mpq_numref(a->value.scaledMpq.significand), GMP_RNDN); /* exact as enough precision */
-	res = addMemRef(makeMul(makePow(makeConstantInt(2),
-					makeConstantInt(a->value.scaledMpq.expo)),
-				makeConstant(num)));
+	res = addMemRef(makeMul(addMemRef(makePow(makeConstantInt(2),
+						  addMemRef(makeConstantInt(a->value.scaledMpq.expo)))),
+				addMemRef(makeConstant(num))));
       }
-      mpfr_clear(num);
-      return res;
+      __sollyaRecycleMpfrClear(num);
+      return addMemRef(res);
     }
     /* Here, we must take both the numerator and the denominator into
        account.
@@ -2998,7 +3387,7 @@ static inline node *constantToExpression(constant_t a) {
       ED = -a->value.scaledMpq.expo; /* Exponent overflow possible */
       EN = 0;
     }
-    mpfr_init2(num, p);
+    __sollyaRecycleMpfrInit2(num, p);
     mpfr_set_z_2exp(num,
 		    mpq_numref(a->value.scaledMpq.significand),
 		    EN,
@@ -3012,7 +3401,7 @@ static inline node *constantToExpression(constant_t a) {
     }
     p = mpz_sizeinbase(mpq_denref(a->value.scaledMpq.significand), 2);
     if (p < 12) p = 12;
-    mpfr_init2(den, p);
+    __sollyaRecycleMpfrInit2(den, p);
     mpfr_set_z_2exp(den,
 		    mpq_denref(a->value.scaledMpq.significand),
 		    ED,
@@ -3026,16 +3415,42 @@ static inline node *constantToExpression(constant_t a) {
     }
     EE = EN - ED; /* Exponent overflow possible */
     if (EE == 0) {
-      res = addMemRef(makeDiv(makeConstant(num),makeConstant(den)));
+      res = addMemRef(makeDiv(addMemRef(makeConstant(num)),addMemRef(makeConstant(den))));
     } else {
-      res = addMemRef(makeMul(makePow(makeConstantInt(2),makeConstantInt(EE)),makeDiv(makeConstant(num),makeConstant(den))));
+      res = addMemRef(makeMul(addMemRef(makePow(addMemRef(makeConstantInt(2)),
+						addMemRef(makeConstantInt(EE)))),
+			      addMemRef(makeDiv(makeConstant(num),makeConstant(den)))));
     }
-    mpfr_clear(num);
-    mpfr_clear(den);
-    return res;
+    __sollyaRecycleMpfrClear(num);
+    __sollyaRecycleMpfrClear(den);
+    return addMemRef(res);
     break;
   }
   return NULL;
+}
+
+static inline node *constantToExpression(constant_t a) {
+  node *res;
+
+  /* Handle stupid case */
+  if (a == NULL)
+    return NULL;
+
+  /* Look up cache */
+  if (a->expressionCache.cached)
+    return copyThing(a->expressionCache.res);
+
+  /* Cache miss, compute information */
+  res = addMemRef(__constantToExpressionImpl(a));
+
+  /* Try to write information back to cache */
+  if ((!(a->expressionCache.cached)) &&
+      (res->nodeType == MEMREF)) {
+    a->expressionCache.res = copyThing(res);
+    a->expressionCache.cached = 1;
+  }
+
+  return res;
 }
 
 static inline int tryConstantToScaledMpq(mp_exp_t *E, mpq_t rop, constant_t a) {
@@ -3052,15 +3467,15 @@ static inline int tryConstantToScaledMpq(mp_exp_t *E, mpq_t rop, constant_t a) {
     return 1;
     break;
   case EXPRESSION:
-    mpq_init(t);
+    __sollyaRecycleMpqInit(t);
     if (tryEvaluateConstantTermToMpq(t, a->value.expr)) {
       mpq_set(rop, t);
       mpq_canonicalize(rop);
       *E = mpq_remove_powers_of_two(rop);
-      mpq_clear(t);
+      __sollyaRecycleMpqClear(t);
       return 1;
     }
-    mpq_clear(t);
+    __sollyaRecycleMpqClear(t);
     return 0;
     break;
   case MPFR:
@@ -3071,12 +3486,12 @@ static inline int tryConstantToScaledMpq(mp_exp_t *E, mpq_t rop, constant_t a) {
       mpq_canonicalize(rop);
       return 1;
     }
-    mpz_init(mant);
+    __sollyaRecycleMpzInit(mant);
     expo = mpfr_get_z_2exp(mant, a->value.mpfr);
     mpq_set_z(rop, mant);
     mpq_canonicalize(rop);
     *E = expo + mpq_remove_powers_of_two(rop);  /* Exponent overflow possible */
-    mpz_clear(mant);
+    __sollyaRecycleMpzClear(mant);
     return 1;
     break;
   case SCALEDMPQ:
@@ -3093,9 +3508,9 @@ static inline int tryConstantToMpq(mpq_t rop, constant_t a) {
   mpq_t q;
   mp_exp_t E;
 
-  mpq_init(q);
+  __sollyaRecycleMpqInit(q);
   if (!tryConstantToScaledMpq(&E, q, a)) {
-    mpq_clear(q);
+    __sollyaRecycleMpqClear(q);
     return 0;
   }
 
@@ -3104,7 +3519,7 @@ static inline int tryConstantToMpq(mpq_t rop, constant_t a) {
   } else {
     mpq_div_2exp(rop, q, ((mp_bitcnt_t) (-E)));
   }
-  mpq_clear(q);
+  __sollyaRecycleMpqClear(q);
 
   return 1;
 }
@@ -3137,8 +3552,8 @@ static inline int tryConstantToMpz(mpz_t r, constant_t a) {
   case SCALEDMPQ:
     if (!scaledMpqIsInteger(a->value.scaledMpq.expo,
 			    a->value.scaledMpq.significand)) return 0;
-    mpz_init(num);
-    mpz_init(den);
+    __sollyaRecycleMpzInit(num);
+    __sollyaRecycleMpzInit(den);
     mpq_get_num(num, a->value.scaledMpq.significand);
     mpq_get_den(den, a->value.scaledMpq.significand);
     if (a->value.scaledMpq.expo >= 0) {
@@ -3147,23 +3562,23 @@ static inline int tryConstantToMpz(mpz_t r, constant_t a) {
       mpz_mul_2exp(den, den, (mp_bitcnt_t) (-a->value.scaledMpq.expo)); /* Exponent overflow possible */
     }
     mpz_fdiv_q(r, num, den);
-    mpz_clear(den);
-    mpz_clear(num);
+    __sollyaRecycleMpzClear(den);
+    __sollyaRecycleMpzClear(num);
     return 1;
     break;
   }
 
-  mpq_init(q);
+  __sollyaRecycleMpqInit(q);
   if (!tryConstantToScaledMpq(&EQ, q, a)) {
-    mpq_clear(q);
+    __sollyaRecycleMpqClear(q);
     return 0;
   }
   if (!scaledMpqIsInteger(EQ, q)) {
-    mpq_clear(q);
+    __sollyaRecycleMpqClear(q);
     return 0;
   }
-  mpz_init(num);
-  mpz_init(den);
+  __sollyaRecycleMpzInit(num);
+  __sollyaRecycleMpzInit(den);
   mpq_get_num(num, a->value.scaledMpq.significand);
   mpq_get_den(den, a->value.scaledMpq.significand);
   if (a->value.scaledMpq.expo >= 0) {
@@ -3172,22 +3587,22 @@ static inline int tryConstantToMpz(mpz_t r, constant_t a) {
     mpz_mul_2exp(den, den, (mp_bitcnt_t) (-a->value.scaledMpq.expo)); /* Exponent overflow possible */
   }
   mpz_fdiv_q(r, num, den);
-  mpz_clear(den);
-  mpz_clear(num);
+  __sollyaRecycleMpzClear(den);
+  __sollyaRecycleMpzClear(num);
   return 1;
 }
 
 static inline int tryConstantIntegerBound(mp_bitcnt_t *b, constant_t a) {
   mpz_t z;
 
-  mpz_init(z);
+  __sollyaRecycleMpzInit(z);
   if (!tryConstantToMpz(z, a)) {
-    mpz_clear(z);
+    __sollyaRecycleMpzClear(z);
     return 0;
   }
 
   *b = (mp_bitcnt_t) mpz_sizeinbase(z, 2) + 1;
-  mpz_clear(z);
+  __sollyaRecycleMpzClear(z);
   return 1;
 }
 
@@ -3196,20 +3611,20 @@ static inline int tryConstantDenominatorLcm(mpz_t lcm, constant_t a) {
   mp_exp_t E;
   mpz_t n;
 
-  mpq_init(q);
+  __sollyaRecycleMpqInit(q);
   if (!tryConstantToScaledMpq(&E, q, a)) {
-    mpq_clear(q);
+    __sollyaRecycleMpqClear(q);
     return 0;
   }
 
-  mpz_init(n);
+  __sollyaRecycleMpzInit(n);
   mpq_get_den(n, q);
   if (E < ((mp_exp_t) 0)) {
     mpz_mul_2exp(n, n, ((mp_bitcnt_t) (-E)));
   }
   mpz_lcm(lcm, lcm, n);
-  mpz_clear(n);
-  mpq_clear(q);
+  __sollyaRecycleMpzClear(n);
+  __sollyaRecycleMpqClear(q);
 
   return 1;
 }
@@ -3239,13 +3654,13 @@ static inline int tryConstantToInt(int *r, constant_t a) {
     break;
   }
 
-  mpq_init(q);
+  __sollyaRecycleMpqInit(q);
   if (!tryConstantToScaledMpq(&EQ, q, a)) {
-    mpq_clear(q);
+    __sollyaRecycleMpqClear(q);
     return 0;
   }
   if (!scaledMpqIsInt(&res, EQ, q)) {
-    mpq_clear(q);
+    __sollyaRecycleMpqClear(q);
     return 0;
   }
   *r = res;
@@ -3277,13 +3692,13 @@ static inline int tryConstantToUnsignedInt(unsigned int *r, constant_t a) {
     break;
   }
 
-  mpq_init(q);
+  __sollyaRecycleMpqInit(q);
   if (!tryConstantToScaledMpq(&EQ, q, a)) {
-    mpq_clear(q);
+    __sollyaRecycleMpqClear(q);
     return 0;
   }
   if (!scaledMpqIsUnsignedInt(&res, EQ, q)) {
-    mpq_clear(q);
+    __sollyaRecycleMpqClear(q);
     return 0;
   }
   *r = res;
@@ -3408,8 +3823,8 @@ static inline constant_t constantAdd(constant_t a, constant_t b) {
        construct the expression for the operation
        and build the result constant.
     */
-    aExpr = constantToExpression(a);
-    bExpr = constantToExpression(b);
+    aExpr = addMemRef(constantToExpression(a));
+    bExpr = addMemRef(constantToExpression(b));
     cExpr = addMemRef(makeAdd(aExpr, bExpr));
     res = constantFromExpression(cExpr);
     freeThing(cExpr);
@@ -3439,33 +3854,33 @@ static inline constant_t constantAdd(constant_t a, constant_t b) {
 	mpz_sub_ui(cZ, cZ, bAbs);
       }
       res = constantFromMpz(cZ);
-      mpz_clear(cZ);
+      __sollyaRecycleMpzClear(cZ);
       return res;
       break;
     case MPFR:
-      mpfr_init2(cM, 12);
+      __sollyaRecycleMpfrInit2(cM, 12);
       /* Next call may change the precision of cM */
       mpfr_add_exact(cM, a->value.mpfr, b->value.mpfr);
       if (mpfr_number_p(a->value.mpfr) &&
 	  mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeAdd(makeConstant(a->value.mpfr),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeAdd(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
 	res = constantFromMpfr(cM);
       }
-      mpfr_clear(cM);
+      __sollyaRecycleMpfrClear(cM);
       return res;
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       scaledMpqAdd(&EC, cS,
 		   a->value.scaledMpq.expo, a->value.scaledMpq.significand,
 		   b->value.scaledMpq.expo, b->value.scaledMpq.significand);
       res = constantFromScaledMpq(EC, cS);
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       return res;
       break;
     default:
@@ -3477,28 +3892,28 @@ static inline constant_t constantAdd(constant_t a, constant_t b) {
   if (a->type == INTEGER) {
     switch (b->type) {
     case MPFR:
-      mpfr_init2(cM, 12);
+      __sollyaRecycleMpfrInit2(cM, 12);
       /* Next call may change the precision of cM */
       mpfr_add_exact_int(cM, b->value.mpfr, a->value.integer);
       if (mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeAdd(makeConstantInt(a->value.integer),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeAdd(addMemRef(makeConstantInt(a->value.integer)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
 	res = constantFromMpfr(cM);
       }
-      mpfr_clear(cM);
+      __sollyaRecycleMpfrClear(cM);
       return res;
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       scaledMpqAddInt(&EC, cS,
 		      b->value.scaledMpq.expo, b->value.scaledMpq.significand,
 		      a->value.integer);
       res = constantFromScaledMpq(EC, cS);
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       return res;
       break;
     default:
@@ -3508,28 +3923,28 @@ static inline constant_t constantAdd(constant_t a, constant_t b) {
   if (b->type == INTEGER) {
     switch (a->type) {
     case MPFR:
-      mpfr_init2(cM, 12);
+      __sollyaRecycleMpfrInit2(cM, 12);
       /* Next call may change the precision of cM */
       mpfr_add_exact_int(cM, a->value.mpfr, b->value.integer);
       if (mpfr_number_p(a->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeAdd(makeConstant(a->value.mpfr),
-				  makeConstantInt(b->value.integer)));
+	cExpr = addMemRef(makeAdd(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstantInt(b->value.integer))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
 	res = constantFromMpfr(cM);
       }
-      mpfr_clear(cM);
+      __sollyaRecycleMpfrClear(cM);
       return res;
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       scaledMpqAddInt(&EC, cS,
 		      a->value.scaledMpq.expo, a->value.scaledMpq.significand,
 		      b->value.integer);
       res = constantFromScaledMpq(EC, cS);
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       return res;
       break;
     default:
@@ -3546,26 +3961,26 @@ static inline constant_t constantAdd(constant_t a, constant_t b) {
      If one of the conversions to scaled rational form fails, convert
      to expression form and work with expression form.
   */
-  mpq_init(aS);
-  mpq_init(bS);
+  __sollyaRecycleMpqInit(aS);
+  __sollyaRecycleMpqInit(bS);
   if (tryConstantToScaledMpq(&EA, aS, a) &&
       tryConstantToScaledMpq(&EB, bS, b)) {
-    mpq_init(cS);
+    __sollyaRecycleMpqInit(cS);
     scaledMpqAdd(&EC, cS, EA, aS, EB, bS);
     res = constantFromScaledMpq(EC, cS);
-    mpq_clear(aS);
-    mpq_clear(bS);
-    mpq_clear(cS);
+    __sollyaRecycleMpqClear(aS);
+    __sollyaRecycleMpqClear(bS);
+    __sollyaRecycleMpqClear(cS);
     return res;
   }
-  mpq_clear(aS);
-  mpq_clear(bS);
+  __sollyaRecycleMpqClear(aS);
+  __sollyaRecycleMpqClear(bS);
 
   /* Could not convert to scaled rational form. Convert to
      expressions.
   */
-  aExpr = constantToExpression(a);
-  bExpr = constantToExpression(b);
+  aExpr = addMemRef(constantToExpression(a));
+  bExpr = addMemRef(constantToExpression(b));
   cExpr = addMemRef(makeAdd(aExpr, bExpr));
   res = constantFromExpression(cExpr);
   freeThing(cExpr);
@@ -3598,8 +4013,8 @@ static inline constant_t constantSub(constant_t a, constant_t b) {
        construct the expression for the operation
        and build the result constant.
     */
-    aExpr = constantToExpression(a);
-    bExpr = constantToExpression(b);
+    aExpr = addMemRef(constantToExpression(a));
+    bExpr = addMemRef(constantToExpression(b));
     cExpr = addMemRef(makeSub(aExpr, bExpr));
     res = constantFromExpression(cExpr);
     freeThing(cExpr);
@@ -3629,33 +4044,33 @@ static inline constant_t constantSub(constant_t a, constant_t b) {
 	mpz_add_ui(cZ, cZ, bAbs);
       }
       res = constantFromMpz(cZ);
-      mpz_clear(cZ);
+      __sollyaRecycleMpzClear(cZ);
       return res;
       break;
     case MPFR:
-      mpfr_init2(cM, 12);
+      __sollyaRecycleMpfrInit2(cM, 12);
       /* Next call may change the precision of cM */
       mpfr_sub_exact(cM, a->value.mpfr, b->value.mpfr);
       if (mpfr_number_p(a->value.mpfr) &&
 	  mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeSub(makeConstant(a->value.mpfr),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeSub(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
 	res = constantFromMpfr(cM);
       }
-      mpfr_clear(cM);
+      __sollyaRecycleMpfrClear(cM);
       return res;
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       scaledMpqSub(&EC, cS,
 		   a->value.scaledMpq.expo, a->value.scaledMpq.significand,
 		   b->value.scaledMpq.expo, b->value.scaledMpq.significand);
       res = constantFromScaledMpq(EC, cS);
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       return res;
       break;
     default:
@@ -3667,28 +4082,28 @@ static inline constant_t constantSub(constant_t a, constant_t b) {
   if (a->type == INTEGER) {
     switch (b->type) {
     case MPFR:
-      mpfr_init2(cM, 12);
+      __sollyaRecycleMpfrInit2(cM, 12);
       /* Next call may change the precision of cM */
       mpfr_int_sub_exact(cM, a->value.integer, b->value.mpfr);
       if (mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeSub(makeConstantInt(a->value.integer),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeSub(addMemRef(makeConstantInt(a->value.integer)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
 	res = constantFromMpfr(cM);
       }
-      mpfr_clear(cM);
+      __sollyaRecycleMpfrClear(cM);
       return res;
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       scaledMpqIntSub(&EC, cS,
 		      a->value.integer,
 		      b->value.scaledMpq.expo, b->value.scaledMpq.significand);
       res = constantFromScaledMpq(EC, cS);
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       return res;
       break;
     default:
@@ -3698,28 +4113,28 @@ static inline constant_t constantSub(constant_t a, constant_t b) {
   if (b->type == INTEGER) {
     switch (a->type) {
     case MPFR:
-      mpfr_init2(cM, 12);
+      __sollyaRecycleMpfrInit2(cM, 12);
       /* Next call may change the precision of cM */
       mpfr_sub_exact_int(cM, a->value.mpfr, b->value.integer);
       if (mpfr_number_p(a->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeSub(makeConstant(a->value.mpfr),
-				  makeConstantInt(b->value.integer)));
+	cExpr = addMemRef(makeSub(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstantInt(b->value.integer))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
 	res = constantFromMpfr(cM);
       }
-      mpfr_clear(cM);
+      __sollyaRecycleMpfrClear(cM);
       return res;
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       scaledMpqSubInt(&EC, cS,
 		      a->value.scaledMpq.expo, a->value.scaledMpq.significand,
 		      b->value.integer);
       res = constantFromScaledMpq(EC, cS);
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       return res;
       break;
     default:
@@ -3736,26 +4151,26 @@ static inline constant_t constantSub(constant_t a, constant_t b) {
      If one of the conversions to scaled rational form fails, convert
      to expression form and work with expression form.
   */
-  mpq_init(aS);
-  mpq_init(bS);
+  __sollyaRecycleMpqInit(aS);
+  __sollyaRecycleMpqInit(bS);
   if (tryConstantToScaledMpq(&EA, aS, a) &&
       tryConstantToScaledMpq(&EB, bS, b)) {
-    mpq_init(cS);
+    __sollyaRecycleMpqInit(cS);
     scaledMpqSub(&EC, cS, EA, aS, EB, bS);
     res = constantFromScaledMpq(EC, cS);
-    mpq_clear(aS);
-    mpq_clear(bS);
-    mpq_clear(cS);
+    __sollyaRecycleMpqClear(aS);
+    __sollyaRecycleMpqClear(bS);
+    __sollyaRecycleMpqClear(cS);
     return res;
   }
-  mpq_clear(aS);
-  mpq_clear(bS);
+  __sollyaRecycleMpqClear(aS);
+  __sollyaRecycleMpqClear(bS);
 
   /* Could not convert to scaled rational form. Convert to
      expressions.
   */
-  aExpr = constantToExpression(a);
-  bExpr = constantToExpression(b);
+  aExpr = addMemRef(constantToExpression(a));
+  bExpr = addMemRef(constantToExpression(b));
   cExpr = addMemRef(makeSub(aExpr, bExpr));
   res = constantFromExpression(cExpr);
   freeThing(cExpr);
@@ -3787,8 +4202,8 @@ static inline constant_t constantMul(constant_t a, constant_t b) {
        construct the expression for the operation
        and build the result constant.
     */
-    aExpr = constantToExpression(a);
-    bExpr = constantToExpression(b);
+    aExpr = addMemRef(constantToExpression(a));
+    bExpr = addMemRef(constantToExpression(b));
     cExpr = addMemRef(makeMul(aExpr, bExpr));
     res = constantFromExpression(cExpr);
     freeThing(cExpr);
@@ -3812,33 +4227,33 @@ static inline constant_t constantMul(constant_t a, constant_t b) {
       mpz_init_set_si(cZ, a->value.integer);
       mpz_mul_si(cZ, cZ, b->value.integer);
       res = constantFromMpz(cZ);
-      mpz_clear(cZ);
+      __sollyaRecycleMpzClear(cZ);
       return res;
       break;
     case MPFR:
-      mpfr_init2(cM, 12);
+      __sollyaRecycleMpfrInit2(cM, 12);
       /* Next call may change the precision of cM */
       mpfr_mul_exact(cM, a->value.mpfr, b->value.mpfr);
       if (mpfr_number_p(a->value.mpfr) &&
 	  mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeMul(makeConstant(a->value.mpfr),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeMul(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
 	res = constantFromMpfr(cM);
       }
-      mpfr_clear(cM);
+      __sollyaRecycleMpfrClear(cM);
       return res;
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       scaledMpqMul(&EC, cS,
 		   a->value.scaledMpq.expo, a->value.scaledMpq.significand,
 		   b->value.scaledMpq.expo, b->value.scaledMpq.significand);
       res = constantFromScaledMpq(EC, cS);
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       return res;
       break;
     default:
@@ -3850,28 +4265,28 @@ static inline constant_t constantMul(constant_t a, constant_t b) {
   if (a->type == INTEGER) {
     switch (b->type) {
     case MPFR:
-      mpfr_init2(cM, 12);
+      __sollyaRecycleMpfrInit2(cM, 12);
       /* Next call may change the precision of cM */
       mpfr_mul_exact_int(cM, b->value.mpfr, a->value.integer);
       if (mpfr_number_p(b->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeMul(makeConstantInt(a->value.integer),
-				  makeConstant(b->value.mpfr)));
+	cExpr = addMemRef(makeMul(addMemRef(makeConstantInt(a->value.integer)),
+				  addMemRef(makeConstant(b->value.mpfr))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
 	res = constantFromMpfr(cM);
       }
-      mpfr_clear(cM);
+      __sollyaRecycleMpfrClear(cM);
       return res;
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       scaledMpqMulInt(&EC, cS,
 		      b->value.scaledMpq.expo, b->value.scaledMpq.significand,
 		      a->value.integer);
       res = constantFromScaledMpq(EC, cS);
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       return res;
       break;
     default:
@@ -3881,28 +4296,28 @@ static inline constant_t constantMul(constant_t a, constant_t b) {
   if (b->type == INTEGER) {
     switch (a->type) {
     case MPFR:
-      mpfr_init2(cM, 12);
+      __sollyaRecycleMpfrInit2(cM, 12);
       /* Next call may change the precision of cM */
       mpfr_mul_exact_int(cM, a->value.mpfr, b->value.integer);
       if (mpfr_number_p(a->value.mpfr) &&
 	  (!mpfr_number_p(cM))) {
-	cExpr = addMemRef(makeMul(makeConstant(a->value.mpfr),
-				  makeConstantInt(b->value.integer)));
+	cExpr = addMemRef(makeMul(addMemRef(makeConstant(a->value.mpfr)),
+				  addMemRef(makeConstantInt(b->value.integer))));
 	res = constantFromExpression(cExpr);
 	freeThing(cExpr);
       } else {
 	res = constantFromMpfr(cM);
       }
-      mpfr_clear(cM);
+      __sollyaRecycleMpfrClear(cM);
       return res;
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       scaledMpqMulInt(&EC, cS,
 		      a->value.scaledMpq.expo, a->value.scaledMpq.significand,
 		      b->value.integer);
       res = constantFromScaledMpq(EC, cS);
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       return res;
       break;
     default:
@@ -3919,26 +4334,26 @@ static inline constant_t constantMul(constant_t a, constant_t b) {
      If one of the conversions to scaled rational form fails, convert
      to expression form and work with expression form.
   */
-  mpq_init(aS);
-  mpq_init(bS);
+  __sollyaRecycleMpqInit(aS);
+  __sollyaRecycleMpqInit(bS);
   if (tryConstantToScaledMpq(&EA, aS, a) &&
       tryConstantToScaledMpq(&EB, bS, b)) {
-    mpq_init(cS);
+    __sollyaRecycleMpqInit(cS);
     scaledMpqMul(&EC, cS, EA, aS, EB, bS);
     res = constantFromScaledMpq(EC, cS);
-    mpq_clear(aS);
-    mpq_clear(bS);
-    mpq_clear(cS);
+    __sollyaRecycleMpqClear(aS);
+    __sollyaRecycleMpqClear(bS);
+    __sollyaRecycleMpqClear(cS);
     return res;
   }
-  mpq_clear(aS);
-  mpq_clear(bS);
+  __sollyaRecycleMpqClear(aS);
+  __sollyaRecycleMpqClear(bS);
 
   /* Could not convert to scaled rational form. Convert to
      expressions.
   */
-  aExpr = constantToExpression(a);
-  bExpr = constantToExpression(b);
+  aExpr = addMemRef(constantToExpression(a));
+  bExpr = addMemRef(constantToExpression(b));
   cExpr = addMemRef(makeMul(aExpr, bExpr));
   res = constantFromExpression(cExpr);
   freeThing(cExpr);
@@ -3968,8 +4383,8 @@ static inline constant_t constantDiv(constant_t a, constant_t b) {
        construct the expression for the operation
        and build the result constant.
     */
-    aExpr = constantToExpression(a);
-    bExpr = constantToExpression(b);
+    aExpr = addMemRef(constantToExpression(a));
+    bExpr = addMemRef(constantToExpression(b));
     cExpr = addMemRef(makeDiv(aExpr, bExpr));
     res = constantFromExpression(cExpr);
     freeThing(cExpr);
@@ -3991,7 +4406,7 @@ static inline constant_t constantDiv(constant_t a, constant_t b) {
 	  res = constantFromInt(cI);
 	  return res;
 	}
-	mpq_init(cQ);
+	__sollyaRecycleMpqInit(cQ);
 	if (b->value.integer >= 0) {
 	  bAbs = b->value.integer;
 	  mpq_set_si(cQ,a->value.integer,bAbs);
@@ -4003,7 +4418,7 @@ static inline constant_t constantDiv(constant_t a, constant_t b) {
 	  mpq_neg(cQ, cQ);
 	}
 	res = constantFromMpq(cQ);
-	mpq_clear(cQ);
+	__sollyaRecycleMpqClear(cQ);
 	return res;
       }
       break;
@@ -4014,15 +4429,15 @@ static inline constant_t constantDiv(constant_t a, constant_t b) {
       */
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       if (tryScaledMpqDiv(&EC, cS,
 			  a->value.scaledMpq.expo, a->value.scaledMpq.significand,
 			  b->value.scaledMpq.expo, b->value.scaledMpq.significand)) {
 	res = constantFromScaledMpq(EC, cS);
-	mpq_clear(cS);
+	__sollyaRecycleMpqClear(cS);
 	return res;
       }
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       break;
     default:
       break;
@@ -4039,28 +4454,28 @@ static inline constant_t constantDiv(constant_t a, constant_t b) {
      If one of the conversions to scaled rational form fails, convert
      to expression form and work with expression form.
   */
-  mpq_init(aS);
-  mpq_init(bS);
+  __sollyaRecycleMpqInit(aS);
+  __sollyaRecycleMpqInit(bS);
   if (tryConstantToScaledMpq(&EA, aS, a) &&
       tryConstantToScaledMpq(&EB, bS, b)) {
-    mpq_init(cS);
+    __sollyaRecycleMpqInit(cS);
     if (tryScaledMpqDiv(&EC, cS, EA, aS, EB, bS)) {
       res = constantFromScaledMpq(EC, cS);
-      mpq_clear(aS);
-      mpq_clear(bS);
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(aS);
+      __sollyaRecycleMpqClear(bS);
+      __sollyaRecycleMpqClear(cS);
       return res;
     }
-    mpq_clear(cS);
+    __sollyaRecycleMpqClear(cS);
   }
-  mpq_clear(aS);
-  mpq_clear(bS);
+  __sollyaRecycleMpqClear(aS);
+  __sollyaRecycleMpqClear(bS);
 
   /* Could not convert to scaled rational form or the division did not work.
      Convert to expressions.
   */
-  aExpr = constantToExpression(a);
-  bExpr = constantToExpression(b);
+  aExpr = addMemRef(constantToExpression(a));
+  bExpr = addMemRef(constantToExpression(b));
   cExpr = addMemRef(makeDiv(aExpr, bExpr));
   res = constantFromExpression(cExpr);
   freeThing(cExpr);
@@ -4095,8 +4510,8 @@ static inline constant_t constantPow(constant_t a, constant_t b) {
        construct the expression for the operation
        and build the result constant.
     */
-    aExpr = constantToExpression(a);
-    bExpr = constantToExpression(b);
+    aExpr = addMemRef(constantToExpression(a));
+    bExpr = addMemRef(constantToExpression(b));
     cExpr = addMemRef(makePow(aExpr, bExpr));
     res = constantFromExpression(cExpr);
     freeThing(cExpr);
@@ -4122,7 +4537,7 @@ static inline constant_t constantPow(constant_t a, constant_t b) {
 	mpz_init_set_si(cZ, a->value.integer);
 	mpz_pow_ui(cZ, cZ, bAbs);
 	res = constantFromMpz(cZ);
-	mpz_clear(cZ);
+	__sollyaRecycleMpzClear(cZ);
 	return res;
       }
       break;
@@ -4133,33 +4548,33 @@ static inline constant_t constantPow(constant_t a, constant_t b) {
 	  (mpfr_cmp_si(b->value.mpfr, 1) >= 0) &&
 	  mpfr_fits_ulong_p(b->value.mpfr, GMP_RNDN)) {
 	bAbs = mpfr_get_ui(b->value.mpfr, GMP_RNDN); /* exact */
-	mpfr_init2(cM, 12);
+	__sollyaRecycleMpfrInit2(cM, 12);
 	if (try_mpfr_pow_exact(cM, a->value.mpfr, bAbs)) {
 	  if (mpfr_number_p(a->value.mpfr) &&
 	      (!mpfr_number_p(cM))) {
-	    cExpr = addMemRef(makePow(makeConstant(a->value.mpfr),
-				      makeConstantUnsignedInt(bAbs)));
+	    cExpr = addMemRef(makePow(addMemRef(makeConstant(a->value.mpfr)),
+				      addMemRef(makeConstantUnsignedInt(bAbs))));
 	    res = constantFromExpression(cExpr);
 	    freeThing(cExpr);
 	  } else {
 	    res = constantFromMpfr(cM);
 	  }
-	  mpfr_clear(cM);
+	  __sollyaRecycleMpfrClear(cM);
 	  return res;
 	}
-	mpfr_clear(cM);
+	__sollyaRecycleMpfrClear(cM);
       }
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       if (tryScaledMpqPow(&EC, cS,
 			  a->value.scaledMpq.expo, a->value.scaledMpq.significand,
 			  b->value.scaledMpq.expo, b->value.scaledMpq.significand)) {
 	res = constantFromScaledMpq(EC, cS);
-	mpq_clear(cS);
+	__sollyaRecycleMpqClear(cS);
 	return res;
       }
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       break;
     default:
       break;
@@ -4174,34 +4589,34 @@ static inline constant_t constantPow(constant_t a, constant_t b) {
 	bAbs = b->value.integer;
 	bb = bAbs;
 	if ((bAbs >= 1) && (bb == b->value.integer)) {
-	  mpfr_init2(cM, 12);
+	  __sollyaRecycleMpfrInit2(cM, 12);
 	  if (try_mpfr_pow_exact(cM, a->value.mpfr, bAbs)) {
 	    if (mpfr_number_p(a->value.mpfr) &&
 		(!mpfr_number_p(cM))) {
-	      cExpr = addMemRef(makePow(makeConstant(a->value.mpfr),
-					makeConstantInt(b->value.integer)));
+	      cExpr = addMemRef(makePow(addMemRef(makeConstant(a->value.mpfr)),
+					addMemRef(makeConstantInt(b->value.integer))));
 	      res = constantFromExpression(cExpr);
 	      freeThing(cExpr);
 	    } else {
 	      res = constantFromMpfr(cM);
 	    }
-	    mpfr_clear(cM);
+	    __sollyaRecycleMpfrClear(cM);
 	    return res;
 	  }
-	  mpfr_clear(cM);
+	  __sollyaRecycleMpfrClear(cM);
 	}
       }
       break;
     case SCALEDMPQ:
-      mpq_init(cS);
+      __sollyaRecycleMpqInit(cS);
       if (tryScaledMpqPowInt(&EC, cS,
 			     a->value.scaledMpq.expo, a->value.scaledMpq.significand,
 			     b->value.integer)) {
 	res = constantFromScaledMpq(EC, cS);
-	mpq_clear(cS);
+	__sollyaRecycleMpqClear(cS);
 	return res;
       }
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(cS);
       break;
     default:
       break;
@@ -4218,28 +4633,28 @@ static inline constant_t constantPow(constant_t a, constant_t b) {
      If one of the conversions to scaled rational form fails, convert
      to expression form and work with expression form.
   */
-  mpq_init(aS);
-  mpq_init(bS);
+  __sollyaRecycleMpqInit(aS);
+  __sollyaRecycleMpqInit(bS);
   if (tryConstantToScaledMpq(&EA, aS, a) &&
       tryConstantToScaledMpq(&EB, bS, b)) {
-    mpq_init(cS);
+    __sollyaRecycleMpqInit(cS);
     if (tryScaledMpqPow(&EC, cS, EA, aS, EB, bS)) {
       res = constantFromScaledMpq(EC, cS);
-      mpq_clear(aS);
-      mpq_clear(bS);
-      mpq_clear(cS);
+      __sollyaRecycleMpqClear(aS);
+      __sollyaRecycleMpqClear(bS);
+      __sollyaRecycleMpqClear(cS);
       return res;
     }
-    mpq_clear(cS);
+    __sollyaRecycleMpqClear(cS);
   }
-  mpq_clear(aS);
-  mpq_clear(bS);
+  __sollyaRecycleMpqClear(aS);
+  __sollyaRecycleMpqClear(bS);
 
   /* Could not convert to scaled rational form or the powering did not work.
      Convert to expressions.
   */
-  aExpr = constantToExpression(a);
-  bExpr = constantToExpression(b);
+  aExpr = addMemRef(constantToExpression(a));
+  bExpr = addMemRef(constantToExpression(b));
   cExpr = addMemRef(makePow(aExpr, bExpr));
   res = constantFromExpression(cExpr);
   freeThing(cExpr);
@@ -4264,7 +4679,7 @@ static inline constant_t constantNeg(constant_t a) {
     mpz_init_set_si(cZ, a->value.integer);
     mpz_neg(cZ,cZ);
     res = constantFromMpz(cZ);
-    mpz_clear(cZ);
+    __sollyaRecycleMpzClear(cZ);
     return res;
     break;
   case EXPRESSION:
@@ -4274,17 +4689,17 @@ static inline constant_t constantNeg(constant_t a) {
     return res;
     break;
   case MPFR:
-    mpfr_init2(cM, mpfr_get_prec(a->value.mpfr));
+    __sollyaRecycleMpfrInit2(cM, mpfr_get_prec(a->value.mpfr));
     mpfr_neg(cM, a->value.mpfr, GMP_RNDN); /* exact */
     res = constantFromMpfr(cM);
-    mpfr_clear(cM);
+    __sollyaRecycleMpfrClear(cM);
     return res;
     break;
   case SCALEDMPQ:
-    mpq_init(cQ);
+    __sollyaRecycleMpqInit(cQ);
     mpq_neg(cQ, a->value.scaledMpq.significand);
     res = constantFromScaledMpq(a->value.scaledMpq.expo, cQ);
-    mpq_clear(cQ);
+    __sollyaRecycleMpqClear(cQ);
     return res;
     break;
   }
@@ -4320,39 +4735,39 @@ static inline void constantCutTwo14(constant_t *q, constant_t *r, constant_t a) 
     *r = constantFromInt(rI);
     break;
   case EXPRESSION:
-    qN = addMemRef(makeFloor(makeMul(copyThing(a->value.expr),
-				     makePow(makeConstantInt(2),
-					     makeConstantInt(-14)))));
+    qN = addMemRef(makeFloor(addMemRef(makeMul(copyThing(a->value.expr),
+					       addMemRef(makePow(addMemRef(makeConstantInt(2)),
+								 addMemRef(makeConstantInt(-14))))))));
     rN = addMemRef(makeSub(copyThing(a->value.expr),
-			   makeMul(makePow(makeConstantInt(2),
-					   makeConstantInt(14)),
-				   copyThing(qN))));
+			   addMemRef(makeMul(addMemRef(makePow(addMemRef(makeConstantInt(2)),
+							       addMemRef(makeConstantInt(14)))),
+					     copyThing(qN)))));
     *q = constantFromExpression(qN);
     *r = constantFromExpression(rN);
     freeThing(qN);
     freeThing(rN);
     break;
   case MPFR:
-    mpfr_init2(qM, mpfr_get_prec(a->value.mpfr));
-    mpfr_init2(rM, mpfr_get_prec(a->value.mpfr));
+    __sollyaRecycleMpfrInit2(qM, mpfr_get_prec(a->value.mpfr));
+    __sollyaRecycleMpfrInit2(rM, mpfr_get_prec(a->value.mpfr));
     mpfr_div_2si(qM, a->value.mpfr, 14, GMP_RNDN); /* exact */
     mpfr_floor(qM, qM); /* exact */
     mpfr_mul_2si(rM, qM, 14, GMP_RNDN); /* exact */
     mpfr_sub(rM, a->value.mpfr, rM, GMP_RNDN); /* exact, Sterbenz */
     *q = constantFromMpfr(qM);
     *r = constantFromMpfr(rM);
-    mpfr_clear(rM);
-    mpfr_clear(qM);
+    __sollyaRecycleMpfrClear(rM);
+    __sollyaRecycleMpfrClear(qM);
     break;
   case SCALEDMPQ:
-    mpq_init(qQ);
-    mpq_init(rQ);
+    __sollyaRecycleMpqInit(qQ);
+    __sollyaRecycleMpqInit(rQ);
     scaledMpqFloor(&qE, qQ, a->value.scaledMpq.expo - 14, a->value.scaledMpq.significand);
     scaledMpqSub(&rE, rQ, a->value.scaledMpq.expo, a->value.scaledMpq.significand, qE + 14, qQ);
     *q = constantFromScaledMpq(qE, qQ);
     *r = constantFromScaledMpq(rE, rQ);
-    mpq_clear(rQ);
-    mpq_clear(qQ);
+    __sollyaRecycleMpqClear(rQ);
+    __sollyaRecycleMpqClear(qQ);
     break;
   }
 }
@@ -4371,22 +4786,22 @@ static inline constant_t constantGcd(constant_t a, constant_t b) {
      gcd(a/b, c/d) = gcd(a*d, c*b)/(b*d).
 
   */
-  mpq_init(aq);
+  __sollyaRecycleMpqInit(aq);
   if (tryConstantToMpq(aq, a)) {
-    mpq_init(bq);
+    __sollyaRecycleMpqInit(bq);
     if (tryConstantToMpq(bq, b)) {
-      mpq_init(cq);
+      __sollyaRecycleMpqInit(cq);
       sollya_mpq_gcd(cq, aq, bq);
       c = constantFromMpq(cq);
-      mpq_clear(cq);
+      __sollyaRecycleMpqClear(cq);
     } else {
       c = constantFromInt(1);
     }
-    mpq_clear(bq);
+    __sollyaRecycleMpqClear(bq);
   } else {
     c = constantFromInt(1);
   }
-  mpq_clear(aq);
+  __sollyaRecycleMpqClear(aq);
 
   return c;
 }
@@ -4411,17 +4826,17 @@ static inline constant_t constantFloor(constant_t a) {
     return res;
     break;
   case MPFR:
-    mpfr_init2(cM, mpfr_get_prec(a->value.mpfr));
+    __sollyaRecycleMpfrInit2(cM, mpfr_get_prec(a->value.mpfr));
     mpfr_rint_floor(cM, a->value.mpfr, GMP_RNDN); /* no double rounding as precision enough */
     res = constantFromMpfr(cM);
-    mpfr_clear(cM);
+    __sollyaRecycleMpfrClear(cM);
     return res;
     break;
   case SCALEDMPQ:
-    mpq_init(cQ);
+    __sollyaRecycleMpqInit(cQ);
     scaledMpqFloor(&cE, cQ, a->value.scaledMpq.expo, a->value.scaledMpq.significand);
     res = constantFromScaledMpq(cE, cQ);
-    mpq_clear(cQ);
+    __sollyaRecycleMpqClear(cQ);
     return res;
     break;
   }
@@ -4470,19 +4885,19 @@ static inline void constantEvalMpfr(mpfr_t rop, constant_t c) {
     break;
   case EXPRESSION:
     mpfr_set_nan(rop);
-    mpfr_init2(cutoff, 12);
+    __sollyaRecycleMpfrInit2(cutoff, 12);
     mpfr_set_si(cutoff, 0, GMP_RNDN);
     res = evaluateFaithfulWithCutOffFast(rop, c->value.expr, NULL, rop, cutoff, mpfr_get_prec(rop) + 10);
     if (res == 0) {
-      sollya_mpfi_init2(y, mpfr_get_prec(rop) + 10);
+      __sollyaRecycleMpfiInit2(y, mpfr_get_prec(rop) + 10);
       evaluateConstantExpressionToInterval(y, c->value.expr);
       if (!(sollya_mpfi_has_infinity(y) ||
 	    sollya_mpfi_has_nan(y))) {
 	mpfr_set_si(rop, 0, GMP_RNDN);
       }
-      sollya_mpfi_clear(y);
+      __sollyaRecycleMpfiClear(y);
     }
-    mpfr_clear(cutoff);
+    __sollyaRecycleMpfrClear(cutoff);
     break;
   case MPFR:
     mpfr_set(rop, c->value.mpfr, GMP_RNDN);
@@ -4527,6 +4942,22 @@ static inline void constantEvalMpfi(sollya_mpfi_t rop, constant_t c) {
   }
 }
 
+static inline void constantEvalMpfrUp(mpfr_t rop, constant_t c) {
+  sollya_mpfi_t temp;
+
+  /* Handle stupid input */
+  if (c == NULL) {
+    mpfr_set_nan(rop);
+    return;
+  }
+
+  /* Handle general case thru interval arithmetic */
+  __sollyaRecycleMpfiInit2(temp, (mpfr_get_prec(rop) + ((mp_prec_t) 10)));
+  constantEvalMpfi(temp, c);
+  sollya_mpfi_get_right(rop, temp);
+  __sollyaRecycleMpfiClear(temp);
+}
+
 static inline constant_t constantRoundDyadic(constant_t c, mp_prec_t prec) {
   mpfr_t v;
   constant_t res;
@@ -4540,14 +4971,14 @@ static inline constant_t constantRoundDyadic(constant_t c, mp_prec_t prec) {
   /* Here, c is not dyadic. Allocate an MPFR variable with precision
      prec and evaluate c to that precision.
   */
-  mpfr_init2(v, prec);
+  __sollyaRecycleMpfrInit2(v, prec);
   constantEvalMpfr(v, c);
   if (mpfr_number_p(v)) {
     res = constantFromMpfr(v);
   } else {
     res = constantFromCopy(c);
   }
-  mpfr_clear(v);
+  __sollyaRecycleMpfrClear(v);
 
   return res;
 }
@@ -4565,14 +4996,14 @@ static inline constant_t constantRoundRational(constant_t c, mp_prec_t prec) {
   /* Here, c is not rational. Allocate an MPFR variable with precision
      prec and evaluate c to that precision.
   */
-  mpfr_init2(v, prec);
+  __sollyaRecycleMpfrInit2(v, prec);
   constantEvalMpfr(v, c);
   if (mpfr_number_p(v)) {
     res = constantFromMpfr(v);
   } else {
     res = constantFromCopy(c);
   }
-  mpfr_clear(v);
+  __sollyaRecycleMpfrClear(v);
 
   return res;
 }
@@ -4590,22 +5021,182 @@ static inline constant_t constantRound(constant_t c, mp_prec_t prec) {
   /* Here, c does not hold on prec bits. Allocate an MPFR variable
      with precision prec and evaluate c to that precision.
   */
-  mpfr_init2(v, prec);
+  __sollyaRecycleMpfrInit2(v, prec);
   constantEvalMpfr(v, c);
   if (mpfr_number_p(v)) {
     res = constantFromMpfr(v);
   } else {
     res = constantFromCopy(c);
   }
-  mpfr_clear(v);
+  __sollyaRecycleMpfrClear(v);
 
   return res;
+}
+
+static inline constant_t constantRoundWithErrorBound(constant_t c, sollya_mpfi_t I, mpfr_t delta) {
+  mp_prec_t prec, p;
+  long pl, pll;
+  sollya_mpfi_t tI;
+  mpfr_t t1, t2;
+
+  /* Handle stupid input */
+  if (c == NULL) return NULL;
+
+  /* Handle the cases when delta is NaN or zero
+
+     Just return an unrounded copy of the constant.
+
+  */
+  if (mpfr_nan_p(delta) || mpfr_zero_p(delta)) {
+    return constantFromCopy(c);
+  }
+
+  /* Handle the cases when I contains Inf or NaN 
+
+     Just return an unrounded copy of the constant.
+
+  */
+  if (sollya_mpfi_has_nan(I) || sollya_mpfi_has_infinity(I)) {
+    return constantFromCopy(c);
+  }
+
+  /* Handle the case when delta is Inf 
+
+     Just round the constant to 53 bits.
+
+  */
+  if (mpfr_inf_p(delta)) {
+    return constantRound(c, ((mp_prec_t) 53));
+  }
+  
+  /* Here delta is neither NaN, nor Inf nor zero and I is neither NaN
+     nor Inf
+
+     Perform the rounding with a precision p such that 
+
+     cTilde = c + c * eps
+
+     and 
+
+     abs(c * eps * I) <= abs(delta). 
+
+     As for a given precision p >= 2,
+
+     abs(eps) <= 2^(-p) 
+
+     we have to ensure that 
+
+     2^(-p) <= abs(delta)/max(abs(c * I)).
+
+     This requires us to have a first idea of c.
+     
+     We evaluate c using interval arithmetic with the precision
+     similar to the one of I (and at least 70 bits) and deduce 
+     an interval enclosure of abs(c * I).
+
+     If the maximum of that interval enclosure of abs(c * I) is 
+     zero, negative, Inf or NaN, we return the constant unrounded.
+
+     Otherwise we compute 
+
+     abs(delta) / max(abs(c * I)) 
+
+     with floating-point arithmetic, rounding in such a way 
+     that the value we obtain is certainly less or equal the 
+     exact value. 
+
+     If that value is negative, zero, Inf or NaN, we return the
+     constant unrounded.
+
+     Otherwise, we compute 
+
+     p = min(12, ceil(-log2(abs(delta) / max(c * I))))
+
+     rounded in such a way that the value we obtain is surely larger
+     or equal to the exact value.
+
+  */
+  prec = sollya_mpfi_get_prec(I);
+  if (prec < mpfr_get_prec(delta)) prec = mpfr_get_prec(delta);
+  if (prec < ((mp_prec_t) 70)) prec = (mp_prec_t) 70;
+  __sollyaRecycleMpfiInit2(tI, prec);
+  constantEvalMpfi(tI, c);
+  sollya_mpfi_mul(tI, tI, I);
+  sollya_mpfi_abs(tI, tI);
+  __sollyaRecycleMpfrInit2(t1, sollya_mpfi_get_prec(tI));
+  __sollyaRecycleMpfrInit2(t2, sollya_mpfi_get_prec(tI));
+  sollya_mpfi_get_right(t2, tI);
+  __sollyaRecycleMpfiClear(tI);
+  
+  if (mpfr_inf_p(t2) || (mpfr_nan_p(t2) || (mpfr_sgn(t2) <= 0))) {
+    __sollyaRecycleMpfrClear(t1);
+    __sollyaRecycleMpfrClear(t2);
+    return constantFromCopy(c);
+  }
+
+  mpfr_abs(t1, delta, GMP_RNDD);
+  mpfr_div(t1, t1, t2, GMP_RNDD);
+
+  if (mpfr_inf_p(t1) || (mpfr_nan_p(t1) || (mpfr_sgn(t1) <= 0))) {
+    __sollyaRecycleMpfrClear(t1);
+    __sollyaRecycleMpfrClear(t2);
+    return constantFromCopy(c);
+  }
+
+  mpfr_log2(t1, t1, GMP_RNDD);
+  mpfr_neg(t1, t1, GMP_RNDU);
+  mpfr_ceil(t1, t1);
+
+  if (mpfr_inf_p(t1) || mpfr_nan_p(t1)) {
+    __sollyaRecycleMpfrClear(t1);
+    __sollyaRecycleMpfrClear(t2);
+    return constantFromCopy(c);
+  }
+
+  if (mpfr_cmp_si(t1, 12) < 0) {
+    mpfr_set_si(t1, 12, GMP_RNDU);
+  }
+
+  if (!mpfr_fits_slong_p(t1, GMP_RNDU)) {
+    __sollyaRecycleMpfrClear(t1);
+    __sollyaRecycleMpfrClear(t2);
+    return constantFromCopy(c);
+  }
+
+  pl = mpfr_get_si(t1, GMP_RNDU);
+  p = (mp_prec_t) pl;
+  pll = (long) p;
+  if (!((pl == pll) && (pl >= ((long) 0)))) {
+    __sollyaRecycleMpfrClear(t1);
+    __sollyaRecycleMpfrClear(t2);
+    return constantFromCopy(c);
+  }
+  if (p < ((mp_prec_t) 12)) {
+    p = (mp_prec_t) 12;
+  }
+  __sollyaRecycleMpfrClear(t1);
+  __sollyaRecycleMpfrClear(t2);
+  
+  /* Round the constant to precision p, using the round-to-precision
+     function 
+  */
+  return constantRound(c, p);
 }
 
 static inline int constantReferencesExpression(constant_t c, node *expr) {
   /* Handle stupid input */
   if (c == NULL) return 0;
 
+  /* Handle funny circular dependency with caches */
+  if (c->expressionCache.cached) {
+    if ((c->expressionCache.res == expr) ||
+	(accessThruMemRef(c->expressionCache.res) == expr)) {
+      freeThing(c->expressionCache.res);
+      c->expressionCache.cached = 0;
+      c->expressionCache.res = NULL;
+    }
+  }
+  
   /* Evaluation depending on the representation type */
   switch (c->type) {
   case EXPRESSION:
@@ -5635,6 +6226,21 @@ static inline sparse_polynomial_t sparsePolynomialAddConstant(sparse_polynomial_
   return res;
 }
 
+static inline sparse_polynomial_t sparsePolynomialSubConstant(sparse_polynomial_t p, constant_t c) {
+  sparse_polynomial_t t, res;
+
+  /* Handle the stupid cases */
+  if (p == NULL) return NULL;
+  if (c == NULL) return NULL;
+
+  /* Can be optimized */
+  t = sparsePolynomialFromConstant(c);
+  res = sparsePolynomialSub(p, t);
+  sparsePolynomialFree(t);
+
+  return res;
+}
+
 static inline int __sparsePolynomialMulOptimizedKaratsubaCut(sparse_polynomial_t *rh, sparse_polynomial_t *rl, sparse_polynomial_t p, unsigned int d) {
   constant_t dd;
   sparse_polynomial_t resh, resl;
@@ -5924,16 +6530,16 @@ static inline int __sparsePolynomialMulOptimizedRational(sparse_polynomial_t *r,
   if (sparsePolynomialCoefficientsAreInteger(p, 1)) return 0;
 
   /* Try to compute the lcm of the denominators of both polynomials */
-  mpz_init(lcm);
+  __sollyaRecycleMpzInit(lcm);
   mpz_set_ui(lcm, 1u);
   if (!__sparsePolynomialCoefficientDenominatorLcm(lcm, p)) {
     /* Could not compute lcm */
-    mpz_clear(lcm);
+    __sollyaRecycleMpzClear(lcm);
     return 0;
   }
   if (!__sparsePolynomialCoefficientDenominatorLcm(lcm, q)) {
     /* Could not compute lcm */
-    mpz_clear(lcm);
+    __sollyaRecycleMpzClear(lcm);
     return 0;
   }
 
@@ -5941,14 +6547,14 @@ static inline int __sparsePolynomialMulOptimizedRational(sparse_polynomial_t *r,
      case should never happen.
   */
   if (mpz_cmpabs_ui(lcm, 1u) == 0) {
-    mpz_clear(lcm);
+    __sollyaRecycleMpzClear(lcm);
     return 0;
   }
 
   /* If lcm is, bail out as something very bad is happening.
    */
   if (mpz_cmpabs_ui(lcm, 0u) == 0) {
-    mpz_clear(lcm);
+    __sollyaRecycleMpzClear(lcm);
     return 0;
   }
 
@@ -5984,13 +6590,13 @@ static inline int __sparsePolynomialMulOptimizedRational(sparse_polynomial_t *r,
   sparsePolynomialFree(h);
 
   /* Now we have to multiply w = g * h by 1/(lcm^2) */
-  mpq_init(oneOverLcmSquared);
+  __sollyaRecycleMpqInit(oneOverLcmSquared);
   mpz_mul(lcm, lcm, lcm);
   mpq_set_z(oneOverLcmSquared, lcm);
   mpq_inv(oneOverLcmSquared, oneOverLcmSquared);
   oneOverLcmSquaredP = sparsePolynomialFromMpqConstant(oneOverLcmSquared);
-  mpq_clear(oneOverLcmSquared);
-  mpz_clear(lcm);
+  __sollyaRecycleMpqClear(oneOverLcmSquared);
+  __sollyaRecycleMpzClear(lcm);
 
   /* This multiplication will not recurse as the constant polynomial
      is of degree 1.
@@ -6028,7 +6634,7 @@ static inline int __sparsePolynomialMulOptimizedIntegerDecompose(mpz_t f, mpz_t 
   coeffs = (mpz_t *) safeCalloc((size_t) n, sizeof(mpz_t));
   degrees = (unsigned int *) safeCalloc((size_t) n, sizeof(mpz_t));
   for (i=0u;i<n;i++) {
-    mpz_init(coeffs[i]);
+    __sollyaRecycleMpzInit(coeffs[i]);
   }
 
   /* Get the raw coefficients of the polynomial. If there is a
@@ -6037,7 +6643,7 @@ static inline int __sparsePolynomialMulOptimizedIntegerDecompose(mpz_t f, mpz_t 
   for (i=0u;i<n;i++) {
     if (!tryConstantToMpz(coeffs[i],p->coeffs[i])) {
       for (k=0u;k<n;k++) {
-	mpz_clear(coeffs[k]);
+	__sollyaRecycleMpzClear(coeffs[k]);
       }
       safeFree(coeffs);
       safeFree(degrees);
@@ -6052,7 +6658,7 @@ static inline int __sparsePolynomialMulOptimizedIntegerDecompose(mpz_t f, mpz_t 
   for (i=0u;i<n;i++) {
     if (!tryConstantToUnsignedInt(&degrees[i],p->monomialDegrees[i])) {
       for (k=0u;k<n;k++) {
-	mpz_clear(coeffs[k]);
+	__sollyaRecycleMpzClear(coeffs[k]);
       }
       safeFree(coeffs);
       safeFree(degrees);
@@ -6065,7 +6671,7 @@ static inline int __sparsePolynomialMulOptimizedIntegerDecompose(mpz_t f, mpz_t 
      We are sure that we have at least one coefficient.
 
   */
-  mpz_init(g);
+  __sollyaRecycleMpzInit(g);
   mpz_set(g, coeffs[0]);
   for (i=1u;i<n;i++) {
     mpz_gcd(g, g, coeffs[i]);
@@ -6091,7 +6697,7 @@ static inline int __sparsePolynomialMulOptimizedIntegerDecompose(mpz_t f, mpz_t 
      indicate success.
   */
   mpz_set(f, g);
-  mpz_clear(g);
+  __sollyaRecycleMpzClear(g);
   *c = coeffs;
   *d = degrees;
   *m = n;
@@ -6222,7 +6828,7 @@ static inline int __sparsePolynomialMulOptimizedIntegerKronecker(mpz_t a, mpz_t 
      No need to perform the multiplication carefully. All d[i] <= d[k-1].
 
   */
-  mpz_init(t);
+  __sollyaRecycleMpzInit(t);
   for (i=0u;i<k;i++) {
     j = w * ((size_t) d[i]);
     mpz_abs(t, c[i]);
@@ -6237,7 +6843,7 @@ static inline int __sparsePolynomialMulOptimizedIntegerKronecker(mpz_t a, mpz_t 
       }
     }
   }
-  mpz_clear(t);
+  __sollyaRecycleMpzClear(t);
 
   /* Transform the arrays of 64 bit words into integers */
   mpz_set_ui(a, 0u);
@@ -6300,7 +6906,7 @@ static inline int __sparsePolynomialMulOptimizedIntegerLift(sparse_polynomial_t 
   p->monomialCount = 0u;
   p->coeffs = (constant_t *) safeCalloc((size_t) imc, sizeof(constant_t));
   p->monomialDegrees = (constant_t *) safeCalloc((size_t) imc, sizeof(constant_t));
-  mpz_init(t);
+  __sollyaRecycleMpzInit(t);
   for (i=((size_t) 0),d=0u;i<=n-w;i+=w,d++) {
     mpz_set_ui(t, 0u);
     mpz_import(t, w, -1, sizeof(uint64_t), 0, (size_t) 0, (void *) (&words[i]));
@@ -6311,7 +6917,7 @@ static inline int __sparsePolynomialMulOptimizedIntegerLift(sparse_polynomial_t 
       (p->monomialCount)++;
     }
   }
-  mpz_clear(t);
+  __sollyaRecycleMpzClear(t);
   if (p->monomialCount == 0u) {
     p->coeffs[p->monomialCount] = constantFromInt(0);
     p->monomialDegrees[p->monomialCount] = constantFromInt(0);
@@ -6383,20 +6989,20 @@ static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res
      Bail out if this decomposition is not possible.
 
   */
-  mpz_init(fp);
+  __sollyaRecycleMpzInit(fp);
   if (!__sparsePolynomialMulOptimizedIntegerDecompose(fp, &cp, &dp, &kp, &sp, p)) {
-    mpz_clear(fp);
+    __sollyaRecycleMpzClear(fp);
     return 0;
   }
-  mpz_init(fq);
+  __sollyaRecycleMpzInit(fq);
   if (!__sparsePolynomialMulOptimizedIntegerDecompose(fq, &cq, &dq, &kq, &sq, q)) {
-    mpz_clear(fp);
+    __sollyaRecycleMpzClear(fp);
     for (i=0u;i<kp;i++) {
-      mpz_clear(cp[i]);
+      __sollyaRecycleMpzClear(cp[i]);
     }
     safeFree(cp);
     safeFree(dp);
-    mpz_clear(fq);
+    __sollyaRecycleMpzClear(fq);
     return 0;
   }
 
@@ -6429,15 +7035,15 @@ static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res
 
   /* If w is not at least 1, bail out */
   if (w < ((size_t) 1)) {
-    mpz_clear(fp);
+    __sollyaRecycleMpzClear(fp);
     for (i=0u;i<kp;i++) {
-      mpz_clear(cp[i]);
+      __sollyaRecycleMpzClear(cp[i]);
     }
     safeFree(cp);
     safeFree(dp);
-    mpz_clear(fq);
+    __sollyaRecycleMpzClear(fq);
     for (i=0u;i<kq;i++) {
-      mpz_clear(cq[i]);
+      __sollyaRecycleMpzClear(cq[i]);
     }
     safeFree(cq);
     safeFree(dq);
@@ -6462,43 +7068,43 @@ static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res
      out.
 
   */
-  mpz_init(a);
-  mpz_init(b);
-  mpz_init(c);
-  mpz_init(d);
+  __sollyaRecycleMpzInit(a);
+  __sollyaRecycleMpzInit(b);
+  __sollyaRecycleMpzInit(c);
+  __sollyaRecycleMpzInit(d);
   if (!__sparsePolynomialMulOptimizedIntegerKronecker(a, b, cp, dp, kp, w)) {
-    mpz_clear(d);
-    mpz_clear(c);
-    mpz_clear(b);
-    mpz_clear(a);
-    mpz_clear(fq);
-    mpz_clear(fp);
+    __sollyaRecycleMpzClear(d);
+    __sollyaRecycleMpzClear(c);
+    __sollyaRecycleMpzClear(b);
+    __sollyaRecycleMpzClear(a);
+    __sollyaRecycleMpzClear(fq);
+    __sollyaRecycleMpzClear(fp);
     for (i=0u;i<kp;i++) {
-      mpz_clear(cp[i]);
+      __sollyaRecycleMpzClear(cp[i]);
     }
     safeFree(cp);
     safeFree(dp);
     for (i=0u;i<kq;i++) {
-      mpz_clear(cq[i]);
+      __sollyaRecycleMpzClear(cq[i]);
     }
     safeFree(cq);
     safeFree(dq);
     return 0;
   }
   if (!__sparsePolynomialMulOptimizedIntegerKronecker(c, d, cq, dq, kq, w)) {
-    mpz_clear(d);
-    mpz_clear(c);
-    mpz_clear(b);
-    mpz_clear(a);
-    mpz_clear(fq);
-    mpz_clear(fp);
+    __sollyaRecycleMpzClear(d);
+    __sollyaRecycleMpzClear(c);
+    __sollyaRecycleMpzClear(b);
+    __sollyaRecycleMpzClear(a);
+    __sollyaRecycleMpzClear(fq);
+    __sollyaRecycleMpzClear(fp);
     for (i=0u;i<kp;i++) {
-      mpz_clear(cp[i]);
+      __sollyaRecycleMpzClear(cp[i]);
     }
     safeFree(cp);
     safeFree(dp);
     for (i=0u;i<kq;i++) {
-      mpz_clear(cq[i]);
+      __sollyaRecycleMpzClear(cq[i]);
     }
     safeFree(cq);
     safeFree(dq);
@@ -6509,12 +7115,12 @@ static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res
      anymore.
   */
   for (i=0u;i<kp;i++) {
-    mpz_clear(cp[i]);
+    __sollyaRecycleMpzClear(cp[i]);
   }
   safeFree(cp);
   safeFree(dp);
   for (i=0u;i<kq;i++) {
-    mpz_clear(cq[i]);
+    __sollyaRecycleMpzClear(cq[i]);
   }
   safeFree(cq);
   safeFree(dq);
@@ -6530,24 +7136,24 @@ static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res
      These four multiplications do the real work.
 
   */
-  mpz_init(r);
-  mpz_init(s);
-  mpz_init(t1);
-  mpz_init(t2);
+  __sollyaRecycleMpzInit(r);
+  __sollyaRecycleMpzInit(s);
+  __sollyaRecycleMpzInit(t1);
+  __sollyaRecycleMpzInit(t2);
   mpz_mul(t1, a, c);
   mpz_mul(t2, b, d);
   mpz_add(r, t1, t2);
   mpz_mul(t1, a, d);
   mpz_mul(t2, b, c);
   mpz_add(s, t1, t2);
-  mpz_clear(t1);
-  mpz_clear(t2);
+  __sollyaRecycleMpzClear(t1);
+  __sollyaRecycleMpzClear(t2);
 
   /* Clear a,b,c and d, as we don't need them anymore */
-  mpz_clear(d);
-  mpz_clear(c);
-  mpz_clear(b);
-  mpz_clear(a);
+  __sollyaRecycleMpzClear(d);
+  __sollyaRecycleMpzClear(c);
+  __sollyaRecycleMpzClear(b);
+  __sollyaRecycleMpzClear(a);
 
   /* Now perform a lifting from the integers r and s
      to two polynomials g and h such that
@@ -6561,18 +7167,18 @@ static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res
      If one of these operations does not work, just bail out.
   */
   if (!__sparsePolynomialMulOptimizedIntegerLift(&g, r, w)) {
-    mpz_clear(fp);
-    mpz_clear(fq);
-    mpz_clear(r);
-    mpz_clear(s);
+    __sollyaRecycleMpzClear(fp);
+    __sollyaRecycleMpzClear(fq);
+    __sollyaRecycleMpzClear(r);
+    __sollyaRecycleMpzClear(s);
     return 0;
   }
   if (!__sparsePolynomialMulOptimizedIntegerLift(&h, s, w)) {
     sparsePolynomialFree(g);
-    mpz_clear(fp);
-    mpz_clear(fq);
-    mpz_clear(r);
-    mpz_clear(s);
+    __sollyaRecycleMpzClear(fp);
+    __sollyaRecycleMpzClear(fq);
+    __sollyaRecycleMpzClear(r);
+    __sollyaRecycleMpzClear(s);
     return 0;
   }
 
@@ -6587,10 +7193,10 @@ static inline int __sparsePolynomialMulOptimizedInteger(sparse_polynomial_t *res
   /* Now multiply z by fp * fq */
   mpz_mul(fp, fp, fq);
   fpfqp = sparsePolynomialFromMpzConstant(fp);
-  mpz_clear(fp);
-  mpz_clear(fq);
-  mpz_clear(r);
-  mpz_clear(s);
+  __sollyaRecycleMpzClear(fp);
+  __sollyaRecycleMpzClear(fq);
+  __sollyaRecycleMpzClear(r);
+  __sollyaRecycleMpzClear(s);
   rr = sparsePolynomialMul(fpfqp, z);
   sparsePolynomialFree(z);
   sparsePolynomialFree(fpfqp);
@@ -7458,16 +8064,16 @@ static inline int __sparsePolynomialCoefficientDenominatorLcm(mpz_t lcm, sparse_
   if (p->monomialCount == 0u) return 1;
 
   /* Go over the coefficients and compute the denominator lcm */
-  mpz_init(t);
+  __sollyaRecycleMpzInit(t);
   mpz_set(t, lcm);
   for (i=0u;i<p->monomialCount;i++) {
     if (!tryConstantDenominatorLcm(t, p->coeffs[i])) {
-      mpz_clear(t);
+      __sollyaRecycleMpzClear(t);
       return 0;
     }
   }
   mpz_set(lcm, t);
-  mpz_clear(t);
+  __sollyaRecycleMpzClear(t);
   return 1;
 }
 
@@ -7512,11 +8118,11 @@ static inline sparse_polynomial_t __sparsePolynomialGcdHeuristicGenPoly(mpz_t ga
 
   p = sparsePolynomialFromIntConstant(0);
   i = 0;
-  mpz_init(g);
+  __sollyaRecycleMpzInit(g);
   mpz_set(g, gamma);
-  mpz_init(c);
-  mpz_init(scratch);
-  mpz_init(scratch2);
+  __sollyaRecycleMpzInit(c);
+  __sollyaRecycleMpzInit(scratch);
+  __sollyaRecycleMpzInit(scratch2);
   while (mpz_sgn(g) != 0) {
     __sparsePolynomialGcdHeuristicGenPolyModsDiv(c, g, zeta, scratch, scratch2);
     cc = constantFromMpz(c);
@@ -7530,10 +8136,10 @@ static inline sparse_polynomial_t __sparsePolynomialGcdHeuristicGenPoly(mpz_t ga
     p = q;
     i++;
   }
-  mpz_clear(g);
-  mpz_clear(c);
-  mpz_clear(scratch);
-  mpz_clear(scratch2);
+  __sollyaRecycleMpzClear(g);
+  __sollyaRecycleMpzClear(c);
+  __sollyaRecycleMpzClear(scratch);
+  __sollyaRecycleMpzClear(scratch2);
 
   return p;
 }
@@ -7578,16 +8184,16 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
   if (!sparsePolynomialCoefficientsAreRational(q, 0)) return 0;
 
   /* Compute the lcm of the denominators of all coefficients of both polynomials */
-  mpz_init(lcm);
+  __sollyaRecycleMpzInit(lcm);
   mpz_set_ui(lcm, 1u);
   if (!__sparsePolynomialCoefficientDenominatorLcm(lcm, p)) {
     /* Could not compute lcm */
-    mpz_clear(lcm);
+    __sollyaRecycleMpzClear(lcm);
     return 0;
   }
   if (!__sparsePolynomialCoefficientDenominatorLcm(lcm, q)) {
     /* Could not compute lcm */
-    mpz_clear(lcm);
+    __sollyaRecycleMpzClear(lcm);
     return 0;
   }
 
@@ -7595,7 +8201,7 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
      with integer coefficients
   */
   lcmp = sparsePolynomialFromMpzConstant(lcm);
-  mpz_clear(lcm);
+  __sollyaRecycleMpzClear(lcm);
   g = sparsePolynomialMul(p, lcmp);
   h = sparsePolynomialMul(q, lcmp);
   sparsePolynomialFree(lcmp);
@@ -7638,14 +8244,14 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
      to understand why this is important.
 
   */
-  mpz_init(zeta);
+  __sollyaRecycleMpzInit(zeta);
   mpz_ui_pow_ui(zeta, 2u, (unsigned int) (b + 5u));
   mpz_add_ui(zeta, zeta, 1u);
 
   /* Initialize alpha, beta and gamma */
-  mpz_init(alpha);
-  mpz_init(beta);
-  mpz_init(gamma);
+  __sollyaRecycleMpzInit(alpha);
+  __sollyaRecycleMpzInit(beta);
+  __sollyaRecycleMpzInit(gamma);
 
   /* Loop for the heuristic */
   for (i=0;i<SPARSE_POLYNOMIAL_GCD_HEURISTIC_TRIALS;i++) {
@@ -7657,20 +8263,20 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
     */
     if (!sparsePolynomialEvalMpz(alpha, g, zeta)) {
       /* Evaluation did not work */
-      mpz_clear(zeta);
-      mpz_clear(alpha);
-      mpz_clear(beta);
-      mpz_clear(gamma);
+      __sollyaRecycleMpzClear(zeta);
+      __sollyaRecycleMpzClear(alpha);
+      __sollyaRecycleMpzClear(beta);
+      __sollyaRecycleMpzClear(gamma);
       sparsePolynomialFree(g);
       sparsePolynomialFree(h);
       return 0;
     }
     if (!sparsePolynomialEvalMpz(beta, h, zeta)) {
       /* Evaluation did not work */
-      mpz_clear(zeta);
-      mpz_clear(alpha);
-      mpz_clear(beta);
-      mpz_clear(gamma);
+      __sollyaRecycleMpzClear(zeta);
+      __sollyaRecycleMpzClear(alpha);
+      __sollyaRecycleMpzClear(beta);
+      __sollyaRecycleMpzClear(gamma);
       sparsePolynomialFree(g);
       sparsePolynomialFree(h);
       return 0;
@@ -7694,10 +8300,10 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
 	*u = G;
 
 	/* Clear the variables */
-	mpz_clear(zeta);
-	mpz_clear(alpha);
-	mpz_clear(beta);
-	mpz_clear(gamma);
+	__sollyaRecycleMpzClear(zeta);
+	__sollyaRecycleMpzClear(alpha);
+	__sollyaRecycleMpzClear(beta);
+	__sollyaRecycleMpzClear(gamma);
 	sparsePolynomialFree(g);
 	sparsePolynomialFree(h);
 
@@ -7714,10 +8320,10 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
   }
 
   /* Clear variables */
-  mpz_clear(zeta);
-  mpz_clear(alpha);
-  mpz_clear(beta);
-  mpz_clear(gamma);
+  __sollyaRecycleMpzClear(zeta);
+  __sollyaRecycleMpzClear(alpha);
+  __sollyaRecycleMpzClear(beta);
+  __sollyaRecycleMpzClear(gamma);
   sparsePolynomialFree(g);
   sparsePolynomialFree(h);
 
@@ -8182,9 +8788,9 @@ static inline int sparsePolynomialGetCoefficients(node ***coeffs, unsigned int *
       i = j;
     }
     if (coefficients[d] == NULL) {
-      coefficients[d] = constantToExpression(c);
+      coefficients[d] = addMemRef(constantToExpression(c));
     } else {
-      coefficients[d] = addMemRef(makeAdd(coefficients[d], constantToExpression(c)));
+      coefficients[d] = addMemRef(makeAdd(coefficients[d], addMemRef(constantToExpression(c))));
     }
     constantFree(c);
   }
@@ -8306,10 +8912,10 @@ static inline void sparsePolynomialEvalMpfr(mpfr_t y, sparse_polynomial_t p, mpf
 
   /* Cover the case when x and y are the same MPFR variable */
   if (x == y) {
-    mpfr_init2(Y, mpfr_get_prec(y));
+    __sollyaRecycleMpfrInit2(Y, mpfr_get_prec(y));
     sparsePolynomialEvalMpfr(Y, p, x);
     mpfr_set(y, Y, GMP_RNDN); /* exact */
-    mpfr_clear(Y);
+    __sollyaRecycleMpfrClear(Y);
     return;
   }
 
@@ -8318,13 +8924,13 @@ static inline void sparsePolynomialEvalMpfr(mpfr_t y, sparse_polynomial_t p, mpf
     /* The global scratch space is taken; use new scratch space on the
        stack
     */
-    mpfr_init2(scratch, mpfr_get_prec(y) + 25);
+    __sollyaRecycleMpfrInit2(scratch, mpfr_get_prec(y) + 25);
 
     /* Use inner evaluation function */
     __sparsePolynomialEvalMpfr(y, p, x, scratch);
 
     /* Clear the scratch variable */
-    mpfr_clear(scratch);
+    __sollyaRecycleMpfrClear(scratch);
 
     return;
   }
@@ -8338,7 +8944,7 @@ static inline void sparsePolynomialEvalMpfr(mpfr_t y, sparse_polynomial_t p, mpf
   if (__sparsePolynomialEvalMpfr_scratch_initialized) {
     mpfr_set_prec(__sparsePolynomialEvalMpfr_scratch, mpfr_get_prec(y) + 25);
   } else {
-    mpfr_init2(__sparsePolynomialEvalMpfr_scratch, mpfr_get_prec(y) + 25);
+    __sollyaRecycleMpfrInit2(__sparsePolynomialEvalMpfr_scratch, mpfr_get_prec(y) + 25);
     __sparsePolynomialEvalMpfr_scratch_initialized = 1;
   }
 
@@ -8379,7 +8985,7 @@ static inline void __sparsePolynomialEvalMpfi(sollya_mpfi_t y, sparse_polynomial
     constantFree(c);
     return;
   }
-  
+
   /* Save precision of y and increase it for a moment */
   prec = sollya_mpfi_get_prec(y);
   sollya_mpfi_set_prec(y, prec + 25);
@@ -8456,10 +9062,10 @@ static inline void sparsePolynomialEvalMpfi(sollya_mpfi_t y, sparse_polynomial_t
 
   /* Cover the case when x and y are the same MPFI variable */
   if (x == y) {
-    sollya_mpfi_init2(Y, sollya_mpfi_get_prec(y));
+    __sollyaRecycleMpfiInit2(Y, sollya_mpfi_get_prec(y));
     sparsePolynomialEvalMpfi(Y, p, x);
     sollya_mpfi_set(y, Y);
-    sollya_mpfi_clear(Y);
+    __sollyaRecycleMpfiClear(Y);
     return;
   }
 
@@ -8468,13 +9074,13 @@ static inline void sparsePolynomialEvalMpfi(sollya_mpfi_t y, sparse_polynomial_t
     /* The global scratch space is taken; use new scratch space on the
        stack
     */
-    sollya_mpfi_init2(scratch, sollya_mpfi_get_prec(y) + 25);
+    __sollyaRecycleMpfiInit2(scratch, sollya_mpfi_get_prec(y) + 25);
 
     /* Use inner evaluation function */
     __sparsePolynomialEvalMpfi(y, p, x, scratch);
 
     /* Clear the scratch variable */
-    sollya_mpfi_clear(scratch);
+    __sollyaRecycleMpfiClear(scratch);
 
     return;
   }
@@ -8488,7 +9094,7 @@ static inline void sparsePolynomialEvalMpfi(sollya_mpfi_t y, sparse_polynomial_t
   if (__sparsePolynomialEvalMpfi_scratch_initialized) {
     sollya_mpfi_set_prec(__sparsePolynomialEvalMpfi_scratch, sollya_mpfi_get_prec(y) + 25);
   } else {
-    sollya_mpfi_init2(__sparsePolynomialEvalMpfi_scratch, sollya_mpfi_get_prec(y) + 25);
+    __sollyaRecycleMpfiInit2(__sparsePolynomialEvalMpfi_scratch, sollya_mpfi_get_prec(y) + 25);
     __sparsePolynomialEvalMpfi_scratch_initialized = 1;
   }
 
@@ -8584,21 +9190,21 @@ static inline int sparsePolynomialEvalMpz(mpz_t y, sparse_polynomial_t p, mpz_t 
 
   /* Cover the case when x and y are the same MPFI variable */
   if (x == y) {
-    mpz_init(Y);
+    __sollyaRecycleMpzInit(Y);
     res = sparsePolynomialEvalMpz(Y, p, x);
     mpz_set(y, Y);
-    mpz_clear(Y);
+    __sollyaRecycleMpzClear(Y);
     return res;
   }
 
   /* Initialize a scratch variable */
-  mpz_init(scratch);
+  __sollyaRecycleMpzInit(scratch);
 
   /* Use inner evaluation function */
   res = __sparsePolynomialEvalMpz(y, p, x, scratch);
 
   /* Clear the scratch variable */
-  mpz_clear(scratch);
+  __sollyaRecycleMpzClear(scratch);
 
   /* Return success flag */
   return res;
@@ -8633,8 +9239,8 @@ static inline node *__sparsePolynomialGetExpressionCanonical(sparse_polynomial_t
 			       constantToExpression(p->monomialDegrees[0])));
     }
     return addMemRef(makeMul(constantToExpression(p->coeffs[0]),
-			     makePow(makeVariable(),
-				     constantToExpression(p->monomialDegrees[0]))));
+			     addMemRef(makePow(makeVariable(),
+					       constantToExpression(p->monomialDegrees[0])))));
   }
 
   /* Here, p has at least two monomials */
@@ -8645,17 +9251,17 @@ static inline node *__sparsePolynomialGetExpressionCanonical(sparse_polynomial_t
       if (constantIsOne(p->coeffs[0], 0)) {
 	res = makeVariable();
       } else {
-	res = makeMul(constantToExpression(p->coeffs[0]),
-		      makeVariable());
+	res = addMemRef(makeMul(constantToExpression(p->coeffs[0]),
+				makeVariable()));
       }
     } else {
       if (constantIsOne(p->coeffs[0], 0)) {
-	res = makePow(makeVariable(),
-		      constantToExpression(p->monomialDegrees[0]));
+	res = addMemRef(makePow(makeVariable(),
+				constantToExpression(p->monomialDegrees[0])));
       } else {
-	res = makeMul(constantToExpression(p->coeffs[0]),
-		      makePow(makeVariable(),
-			      constantToExpression(p->monomialDegrees[0])));
+	res = addMemRef(makeMul(constantToExpression(p->coeffs[0]),
+				addMemRef(makePow(makeVariable(),
+						  constantToExpression(p->monomialDegrees[0])))));
       }
     }
   }
@@ -8667,21 +9273,21 @@ static inline node *__sparsePolynomialGetExpressionCanonical(sparse_polynomial_t
 	if (constantIsOne(p->coeffs[i], 0)) {
 	  temp = makeVariable();
 	} else {
-	  temp = makeMul(constantToExpression(p->coeffs[i]),
-			 makeVariable());
+	  temp = addMemRef(makeMul(constantToExpression(p->coeffs[i]),
+				   makeVariable()));
 	}
       } else {
 	if (constantIsOne(p->coeffs[i], 0)) {
-	  temp = makePow(makeVariable(),
-			 constantToExpression(p->monomialDegrees[i]));
+	  temp = addMemRef(makePow(makeVariable(),
+				   constantToExpression(p->monomialDegrees[i])));
 	} else {
-	  temp = makeMul(constantToExpression(p->coeffs[i]),
-			 makePow(makeVariable(),
-				 constantToExpression(p->monomialDegrees[i])));
+	  temp = addMemRef(makeMul(constantToExpression(p->coeffs[i]),
+				   addMemRef(makePow(makeVariable(),
+						     constantToExpression(p->monomialDegrees[i])))));
 	}
       }
     }
-    res = makeAdd(res, temp);
+    res = addMemRef(makeAdd(addMemRef(res), addMemRef(temp)));
   }
 
   return addMemRef(res);
@@ -8715,8 +9321,8 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
 	  return addMemRef(makePow(makeVariable(),
 				   constantToExpression(p->monomialDegrees[0u])));
 	} else {
-	  return addMemRef(makeMul(makePow(makeVariable(),
-					   constantToExpression(p->monomialDegrees[0u])),
+	  return addMemRef(makeMul(addMemRef(makePow(makeVariable(),
+						     constantToExpression(p->monomialDegrees[0u]))),
 				   constantToExpression(p->coeffs[0u])));
 	}
       }
@@ -8748,13 +9354,13 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
 	  if (res == NULL) {
 	    res = makeVariable();
 	  } else {
-	    res = makeMul(makeVariable(), res);
+	    res = addMemRef(makeMul(makeVariable(), addMemRef(res)));
 	  }
 	} else {
 	  if (res == NULL) {
-	    res = makePow(makeVariable(),makeConstantInt(d));
+	    res = addMemRef(makePow(makeVariable(),addMemRef(makeConstantInt(d))));
 	  } else {
-	    res = makeMul(makePow(makeVariable(),makeConstantInt(d)),res);
+	    res = addMemRef(makeMul(addMemRef(makePow(makeVariable(),addMemRef(makeConstantInt(d)))),addMemRef(res)));
 	  }
 	}
       }
@@ -8765,13 +9371,13 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
 	  if (res == NULL) {
 	    res = makeVariable();
 	  } else {
-	    res = makeMul(makeVariable(), res);
+	    res = addMemRef(makeMul(makeVariable(), addMemRef(res)));
 	  }
 	} else {
 	  if (res == NULL) {
-	    res = makePow(makeVariable(),constantToExpression(dc));
+	    res = addMemRef(makePow(makeVariable(),constantToExpression(dc)));
 	  } else {
-	    res = makeMul(makePow(makeVariable(),constantToExpression(dc)),res);
+	    res = addMemRef(makeMul(addMemRef(makePow(makeVariable(),constantToExpression(dc))),res));
 	  }
 	}
       }
@@ -8779,9 +9385,9 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
     }
     /* y <- p->coeffs[i-1u] + y */
     if (res == NULL) {
-      res = makeAdd(constantToExpression(p->coeffs[i-1u]), makeConstantInt(1));
+      res = addMemRef(makeAdd(constantToExpression(p->coeffs[i-1u]), addMemRef(makeConstantInt(1))));
     } else {
-      res = makeAdd(constantToExpression(p->coeffs[i-1u]), res);
+      res = addMemRef(makeAdd(constantToExpression(p->coeffs[i-1u]), addMemRef(res)));
     }
   }
   /* y <- x^(p->monomialDegrees[0u]) * y */
@@ -8791,16 +9397,16 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
 	if (res == NULL) {
 	  res = makeVariable();
 	} else {
-	  res = makeMul(makeVariable(), res);
+	  res = addMemRef(makeMul(makeVariable(), addMemRef(res)));
 	}
       } else {
 	if (res == NULL) {
-	  res = makePow(makeVariable(),
-			makeConstantInt(a));
+	  res = addMemRef(makePow(makeVariable(),
+				  addMemRef(makeConstantInt(a))));
 	} else {
-	  res = makeMul(makePow(makeVariable(),
-				makeConstantInt(a)),
-			res);
+	  res = addMemRef(makeMul(addMemRef(makePow(makeVariable(),
+						    addMemRef(makeConstantInt(a)))),
+				  addMemRef(res)));
 	}
       }
     }
@@ -8810,23 +9416,23 @@ static inline node *__sparsePolynomialGetExpressionHorner(sparse_polynomial_t p)
 	if (res == NULL) {
 	  res = makeVariable();
 	} else {
-	  res = makeMul(makeVariable(), res);
+	  res = addMemRef(makeMul(makeVariable(), addMemRef(res)));
 	}
       } else {
 	if (res == NULL) {
-	  res = makePow(makeVariable(),
-			constantToExpression(p->monomialDegrees[0u]));
+	  res = addMemRef(makePow(makeVariable(),
+				  constantToExpression(p->monomialDegrees[0u])));
 	} else {
-	  res = makeMul(makePow(makeVariable(),
-				constantToExpression(p->monomialDegrees[0u])),
-			res);
+	  res = addMemRef(makeMul(addMemRef(makePow(makeVariable(),
+						    constantToExpression(p->monomialDegrees[0u]))),
+				  addMemRef(res)));
 	}
       }
     }
   }
 
   if (res == NULL) {
-    res = makeConstantInt(1);
+    res = addMemRef(makeConstantInt(1));
   }
 
   /* Return the result */
@@ -9152,7 +9758,7 @@ static inline sparse_polynomial_t sparsePolynomialRound(sparse_polynomial_t p, m
   }
 
   /* If res->monomialCount still is zero, we never added anything
-     because the two polynomials multiplied gave zero. We add a zero
+     because the rounded polynomial became zero. We add a zero
      coefficient in this case.
   */
   if (res->monomialCount == 0u) {
@@ -9172,6 +9778,145 @@ static inline sparse_polynomial_t sparsePolynomialRound(sparse_polynomial_t p, m
   /* Adjust the degree for zero leading coefficients */
   __sparsePolynomialAdjustDegree(res);
 
+  /* Return the polynomial */
+  return res;
+}
+
+static inline sparse_polynomial_t sparsePolynomialRoundWithErrorBound(sparse_polynomial_t p, sollya_mpfi_t I, mpfr_t delta) {
+  mp_prec_t prec;
+  mpfr_t deltaCoeff, deg;
+  sparse_polynomial_t res;
+  unsigned int startSize, i;
+  constant_t c;
+  sollya_mpfi_t IpowDeg, degI;
+  
+  /* Handle stupid input */
+  if (p == NULL) return NULL;
+
+  /* Handle the cases when delta is NaN or zero
+
+     Just return an unrounded copy of the polynomial.
+
+  */
+  if (mpfr_nan_p(delta) || mpfr_zero_p(delta)) {
+    return sparsePolynomialFromCopy(p);
+  }
+
+  /* Handle the cases when I contains Inf or NaN 
+
+     Just return an unrounded copy of the polynomial
+
+  */
+  if (sollya_mpfi_has_nan(I) || sollya_mpfi_has_infinity(I)) {
+    return sparsePolynomialFromCopy(p);
+  }
+
+  /* Handle the case when delta is Inf 
+
+     Just round each of the polynomial's coefficients to 53 bits.
+
+  */
+  if (mpfr_inf_p(delta)) {
+    return sparsePolynomialRound(p, ((mp_prec_t) 53));
+  }
+
+  /* Handle the stupid case when p has no monomials
+
+     Just return an unrounded copy of p.
+
+  */
+  if (p->monomialCount == 0u) {
+    return sparsePolynomialFromCopy(p);
+  }
+  
+  /* Here delta is neither NaN, nor Inf nor zero and I is neither NaN
+     nor Inf
+
+     Perform the rounding with an error bounded by abs(delta).
+
+  */
+  prec = mpfr_get_prec(delta);
+  if (prec < ((mp_prec_t) (8 * sizeof(unsigned int) + 10))) {
+    prec = (mp_prec_t) (8 * sizeof(unsigned int) + 10);
+  }
+  __sollyaRecycleMpfrInit2(deltaCoeff, prec);
+  mpfr_abs(deltaCoeff, delta, GMP_RNDD);
+  mpfr_div_ui(deltaCoeff, deltaCoeff, p->monomialCount, GMP_RNDD);
+
+  /* Handle the strange (and rare) case when deltaCoeff is zero.
+
+     Just return an unrounded copy of p.
+
+     Subsume the cases when deltaCoeff is negative, Inf or NaN in the case
+     special case code.
+
+  */
+  if (mpfr_inf_p(deltaCoeff) || (mpfr_nan_p(deltaCoeff) || (mpfr_sgn(deltaCoeff) <= 0))) {
+    __sollyaRecycleMpfrClear(deltaCoeff);
+    return sparsePolynomialFromCopy(p);
+  }
+
+  /* Initialize an interval variable to hold I^deg for the different
+     degrees 
+  */
+  __sollyaRecycleMpfiInit2(IpowDeg, (sollya_mpfi_get_prec(I) + ((mp_prec_t) 64)));
+
+  /* Initialize an FP variable to hold an upper rounding of the
+     different degrees and a temporary interval variable of same
+     precision
+  */
+  __sollyaRecycleMpfrInit2(deg, (sollya_mpfi_get_prec(I) + ((mp_prec_t) 64)));
+  __sollyaRecycleMpfiInit2(degI, mpfr_get_prec(deg));
+  
+  /* Handle coefficient by coefficient */
+  res = __sparsePolynomialAllocate();
+  res->refCount = 1;
+  res->hash.hasHash = 0;
+  res->monomialCount = 0u;
+  startSize = p->monomialCount;
+  res->coeffs = (constant_t *) safeCalloc(startSize, sizeof(constant_t));
+  res->monomialDegrees = (constant_t *) safeCalloc(startSize, sizeof(constant_t));
+  for (i=0u;i<p->monomialCount;i++) {
+    constantEvalMpfrUp(deg, p->monomialDegrees[i]);
+    sollya_mpfi_set_fr(degI, deg);
+    sollya_mpfi_pow(IpowDeg, I, degI);
+    c = constantRoundWithErrorBound(p->coeffs[i], IpowDeg, deltaCoeff);
+    if (!constantIsZero(c, 0)) {
+      res->coeffs[res->monomialCount] = c;
+      res->monomialDegrees[res->monomialCount] = constantFromCopy(p->monomialDegrees[i]);
+      (res->monomialCount)++;
+    } else {
+      constantFree(c);
+    }
+  }
+
+    /* If res->monomialCount still is zero, we never added anything
+     because the rounded polynomial became zero. We add a zero
+     coefficient in this case.
+  */
+  if (res->monomialCount == 0u) {
+    res->coeffs[res->monomialCount] = constantFromInt(0);
+    res->monomialDegrees[res->monomialCount] = constantFromInt(0);
+    (res->monomialCount)++;
+  }
+  /* Set the degree of the polynomial */
+  res->deg = constantFromCopy(res->monomialDegrees[res->monomialCount - 1u]);
+  /* Adjust memory to the real amount of monomials */
+  if (res->monomialCount != startSize) {
+    res->coeffs = (constant_t *) safeRealloc(res->coeffs,
+					     ((size_t) (res->monomialCount)) * sizeof(constant_t));
+    res->monomialDegrees = (constant_t *) safeRealloc(res->monomialDegrees,
+						      ((size_t) (res->monomialCount)) * sizeof(constant_t));
+  }
+  /* Adjust the degree for zero leading coefficients */
+  __sparsePolynomialAdjustDegree(res);
+
+  /* Clear temporaries */
+  __sollyaRecycleMpfrClear(deltaCoeff);
+  __sollyaRecycleMpfiClear(IpowDeg);
+  __sollyaRecycleMpfrClear(deg);
+  __sollyaRecycleMpfiClear(degI);
+  
   /* Return the polynomial */
   return res;
 }
@@ -9254,6 +9999,1193 @@ static inline uint64_t sparsePolynomialHash(sparse_polynomial_t p) {
 
   /* Return the hash */
   return hash;
+}
+
+static inline int __sparsePolynomialInterpolateWithConstantsDividedDifferences(constant_t *dividedDifferences, constant_t *X, constant_t *Y, unsigned int n) {
+  unsigned int i, j, k, l;
+  constant_t *dd, *t;
+  constant_t t1, t2, t3;
+
+  /* Allocate a vector for the divided differences */
+  dd = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    dd[i] = NULL;
+  }
+  
+  /* Allocate a temporary vector of size n */
+  t = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    t[i] = NULL;
+  }
+  
+  /* Compute the divided differences and write back the diagonal
+     results of the divided differences matrix.
+
+     The temporary vector t only holds one column of the matrix at a
+     time and it only starts at the diagonal.
+  */
+  for (i=0u;i<=n-1u;i++) {
+    if (t[i] != NULL) {
+      constantFree(t[i]);
+      t[i] = NULL;
+    }
+    t[i] = constantFromCopy(Y[i]);
+    if (i > 0u) {
+      for (j=i-1u,k=i;k>0u;j--,k--) {
+	t1 = constantSub(X[i], X[j]);
+	if (constantIsZero(t1, 1)) {
+	  /* Two entries in the X vector are equal, not as they should be. 
+
+	     Deallocate the temporary vector and the vector holding the
+	     divided differences 
+	  */
+	  for (l=0u;l<=n-1u;l++) {
+	    if (t[l] != NULL) {
+	      constantFree(t[l]);
+	    }
+	    if (dd[l] != NULL) {
+	      constantFree(dd[l]);
+	    }
+	  }
+	  safeFree(t);
+	  safeFree(dd);
+
+	  /* Free t1 */
+	  constantFree(t1);
+	  
+	  /* Signal failure */
+	  return 0;
+	}
+	/* Here, t1 is surely non-zero and we can hence divide by it */
+	t2 = constantSub(t[j+1u], t[j]);
+	t3 = constantDiv(t2, t1);
+	if (t[j] != NULL) {
+	  constantFree(t[j]);
+	  t[j] = NULL;
+	}
+	t[j] = t3;
+	constantFree(t1);
+	constantFree(t2);
+      }
+    }
+    if (dd[i] != NULL) {
+      constantFree(dd[i]);
+      dd[i] = NULL;
+    }
+    dd[i] = constantFromCopy(t[0]);
+  }
+
+  /* Check if we filled in all dd slots */
+  for (i=0u;i<=n-1u;i++) {
+    if (dd[i] == NULL) {
+      /* Deallocate the temporary vector and the vector holding the
+	 divided differences 
+      */
+      for (l=0u;l<=n-1u;l++) {
+	if (t[l] != NULL) {
+	  constantFree(t[l]);
+	}
+	if (dd[l] != NULL) {
+	  constantFree(dd[l]);
+	}
+      }
+      safeFree(t);
+      safeFree(dd);
+      
+      /* Signal failure */
+      return 0;
+    }
+  }
+
+  /* Write back the result */
+  for (i=0u;i<=n-1u;i++) {
+    dividedDifferences[i] = constantFromCopy(dd[i]);
+  }
+  
+  /* Deallocate the temporary vector and the vector holding the
+     divided differences 
+  */
+  for (i=0u;i<=n-1u;i++) {
+    if (t[i] != NULL) {
+      constantFree(t[i]);
+    }
+    if (dd[i] != NULL) {
+      constantFree(dd[i]);
+    }
+  }
+  safeFree(t);
+  safeFree(dd);
+
+  /* Signal success */
+  return 1;
+}
+
+static inline int sparsePolynomialInterpolateWithConstants(sparse_polynomial_t *poly, constant_t *X, constant_t *Y, unsigned int n) {
+  unsigned int i;
+  constant_t *dd;
+  sparse_polynomial_t p, id, t1, t2, t3;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (Y[i] == NULL) return 0;
+  }
+
+  /* Allocate vector of constants to hold diagonal of divided differences */
+  dd = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    dd[i] = NULL;
+  }
+
+  /* Try to compute the divided differences */
+  if (!__sparsePolynomialInterpolateWithConstantsDividedDifferences(dd, X, Y, n)) {
+    /* Something went wrong with the computation of the divided
+       differences. In most cases this just means that there was a
+       repeated (non-distinct) entry in the X vector. 
+
+       We deallocate our stuff and signal failure.
+
+    */
+    for (i=0u;i<=n-1u;i++) {
+      if (dd[i] != NULL) constantFree(dd[i]);
+    }
+    safeFree(dd);
+    return 0;
+  }
+
+  /* We must form the polynomial 
+
+     p(x) = dd[0] + (x-X[0]) * (dd[1] + (x-X[1]) * (dd[2] + ...))
+     
+     thru Horner evaluation.
+  */
+  id = sparsePolynomialFromIdentity();
+  p = sparsePolynomialFromIntConstant(0);
+  for (i=n-1u;(i+1u)>0u;i--) {
+    t1 = sparsePolynomialSubConstant(id, X[i]);
+    t2 = sparsePolynomialMul(t1, p);
+    t3 = sparsePolynomialAddConstant(t2, dd[i]);
+    sparsePolynomialFree(p);
+    p = t3;
+    sparsePolynomialFree(t1);
+    sparsePolynomialFree(t2);
+  }
+  sparsePolynomialFree(id);
+
+  /* Deallocate the divided differences */
+  for (i=0u;i<=n-1u;i++) {
+    if (dd[i] != NULL) constantFree(dd[i]);
+  }
+  safeFree(dd);
+  
+  /* Write back the result and signal success */
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    sparsePolynomialFree(p);
+  }
+  return 1;
+}
+
+static inline int sparsePolynomialInterpolateWithExpressions(sparse_polynomial_t *poly, node **X, node **Y, unsigned int n) {
+  unsigned int i;
+  constant_t *XX, *YY;
+  sparse_polynomial_t p;
+  int res;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (Y[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+    if (!isConstant(Y[i])) return 0;
+  }
+
+  /* Allocate two vectors of constants XX and YY and convert the
+     expressions to constants.
+  */
+  XX = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  YY = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    XX[i] = constantFromExpression(X[i]);
+    YY[i] = constantFromExpression(Y[i]);
+  }
+
+  /* Interpolate with the vectors of constants */
+  res = sparsePolynomialInterpolateWithConstants(&p, XX, YY, n);
+
+  /* Deallocate the vectors of constants */
+  for (i=0u;i<=n-1u;i++) {
+    constantFree(XX[i]);
+    constantFree(YY[i]);
+  }
+  safeFree(XX);
+  safeFree(YY);
+
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
+}
+
+static inline int sparsePolynomialInterpolateFunctionWithExpressions(sparse_polynomial_t *poly, node **X, node *f, unsigned int n) {
+  unsigned int i;
+  node **Y;
+  sparse_polynomial_t p;
+  int res;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+  }
+
+  /* Allocate a vector Y of size n to hold the f(X[i]) and form the
+     f(X[i]) 
+  */
+  Y = (node **) safeCalloc(n,sizeof(node *));
+  for (i=0u;i<=n-1u;i++) {
+    Y[i] = substitute(f,X[i]);
+  }
+
+  /* Call the interpolation routine on vectors X/Y */
+  res = sparsePolynomialInterpolateWithExpressions(&p, X, Y, n);
+
+  /* Deallocate the temporary vector */
+  for (i=0u;i<=n-1u;i++) {
+    freeThing(Y[i]);
+  }
+  safeFree(Y);
+  
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
+}
+
+static inline int sparsePolynomialInterpolateWithPoints(sparse_polynomial_t *poly, mpfr_t *X, mpfr_t *Y, unsigned int n) {
+  unsigned int i;
+  constant_t *XX, *YY;
+  sparse_polynomial_t p;
+  int res;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (mpfr_inf_p(X[i])) return 0;
+    if (mpfr_nan_p(X[i])) return 0;
+    if (mpfr_inf_p(Y[i])) return 0;
+    if (mpfr_inf_p(Y[i])) return 0;
+  }
+
+  /* Allocate two vectors of constants XX and YY and convert the
+     numbers to constants.
+  */
+  XX = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  YY = (constant_t *) safeCalloc(n,sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    XX[i] = constantFromMpfr(X[i]);
+    YY[i] = constantFromMpfr(Y[i]);
+  }
+
+  /* Interpolate with the vectors of constants */
+  res = sparsePolynomialInterpolateWithConstants(&p, XX, YY, n);
+
+  /* Deallocate the vectors of constants */
+  for (i=0u;i<=n-1u;i++) {
+    constantFree(XX[i]);
+    constantFree(YY[i]);
+  }
+  safeFree(XX);
+  safeFree(YY);
+
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
+}
+
+static inline int sparsePolynomialInterpolateFunctionWithPoints(sparse_polynomial_t *poly, mpfr_t *X, node *f, unsigned int n) {
+  unsigned int i;
+  node **XX, **YY;
+  sparse_polynomial_t p;
+  int res;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (mpfr_inf_p(X[i])) return 0;
+    if (mpfr_nan_p(X[i])) return 0;
+  }
+
+  /* Allocate two vectors XX and YY of size n to hold 
+     
+     * expressions XX[i] corresponding to the numbers X[i]
+     * expressions YY[i] corresponding to f(XX[i]) 
+
+     Form all these expressions.
+
+  */
+  XX = (node **) safeCalloc(n,sizeof(node *));
+  YY = (node **) safeCalloc(n,sizeof(node *));
+  for (i=0u;i<=n-1u;i++) {
+    XX[i] = addMemRef(makeConstant(X[i]));
+    YY[i] = substitute(f,XX[i]);
+  }
+
+  /* Call the interpolation routine on vectors XX/YY */
+  res = sparsePolynomialInterpolateWithExpressions(&p, XX, YY, n);
+
+  /* Deallocate the temporary vectors */
+  for (i=0u;i<=n-1u;i++) {
+    freeThing(XX[i]);
+    freeThing(YY[i]);
+  }
+  safeFree(XX);
+  safeFree(YY);
+  
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
+}
+
+static inline int sparsePolynomialInterpolateWithExpressionsPermitError(sparse_polynomial_t *poly, node **X, node **Y, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i;
+  int res;
+  sparse_polynomial_t p;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (Y[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+    if (!isConstant(Y[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+
+  /* Handle the case when the bound delta is zero or the interval I
+     contains infinity 
+  */
+  if (mpfr_zero_p(delta) || sollya_mpfi_has_infinity(I)) {
+    return sparsePolynomialInterpolateWithExpressions(poly, X, Y, n);
+  }
+
+  /* Handle the case when delta is non-zero and not NaN and I does
+     not contain NaNs nor infinities.
+
+     We compute an exact interpolation polynomial and round its
+     coefficients in such a way that the absolute error due to this
+     rounding, over I, stays bounded in magnitude by abs(delta).
+
+  */
+  res = sparsePolynomialInterpolateWithExpressions(&p, X, Y, n);
+
+  /* If we got no result, we just return failure */
+  if (!res) return 0;
+
+  /* Here, p got computed and is valid 
+
+     If poly is NULL, the caller is just interested whether the
+     polynomial could be computed not in the polynomial itself.
+     
+     We just free the polynomial p and return success.
+
+  */
+  if (poly == NULL) {
+    sparsePolynomialFree(p);
+    return 1;
+  }
+
+  /* Here, poly is valid, p is valid 
+
+     We round according to the interval and the error bound.
+
+  */
+  *poly = sparsePolynomialRoundWithErrorBound(p, I, delta);
+
+  /* Free the intermediate polynomial p */
+  sparsePolynomialFree(p);
+
+  /* Signal success */
+  return 1;
+}
+
+static inline void __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinatesEvaluate(mpfr_t y,
+															      sollya_mpfi_t delta,
+															      node *f,
+															      constant_t x,
+															      mp_prec_t prec,
+															      sollya_mpfi_t scratch) {
+  sollya_mpfi_set_prec(scratch, prec + 15);
+  constantEvalMpfi(scratch, x);
+  evaluateIntervalPlain(delta, f, scratch);
+  sollya_mpfi_mid(y, delta);
+  sollya_mpfi_sub_fr(delta, delta, y);
+}
+
+static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinatesInterpolate(constant_t *X,
+																sollya_mpfi_t *Y,
+																unsigned int n,
+																sollya_mpfi_t I,
+																mpfr_t delta,
+																mp_prec_t prec,
+																int *retry,
+																sollya_mpfi_t *a,
+																sollya_mpfi_t *t,
+																sollya_mpfi_t s1,
+																sollya_mpfi_t s2,
+																int *precHintGiven,
+																mp_prec_t *precHint) {
+  unsigned int i, j;
+  constant_t t1;
+  mp_exp_t maxExpCurrent, maxExpSetpoint;
+  mp_prec_t newPrec;
+
+  /* Handle case n = 0 to make compiler happy */
+  if (n == 0u) {
+    *retry = 0;
+    return 0;
+  }
+  
+  /* Set precision for all interval variables */
+  for (i=0;i<=n-1u;i++) {
+    sollya_mpfi_set_prec(a[i], prec + 10);
+    sollya_mpfi_set_prec(t[i], prec + 10);
+  }
+  sollya_mpfi_set_prec(s1, prec + 10);
+  sollya_mpfi_set_prec(s2, prec + 10);
+
+  /* Compute interval divided differences in a for
+
+     * constant_t abscissas    and
+     * interval   ordinates.
+
+     Use t to hold one column of the divided differences
+     matrix, put the top row in a.
+
+     If one of the differences X[i] - X[j] ends
+     up being zero, return failure without indicating 
+     that a retry makes sense.
+
+  */
+  for (i=0;i<=n-1u;i++) {
+    sollya_mpfi_set(t[i], Y[i]);
+    if (i != 0u) {
+      for (j=i-1u;(j+1u)>0u;j--) {
+	t1 = constantSub(X[i], X[j]);
+	if (constantIsZero(t1, 1)) {
+	  constantFree(t1);
+	  *retry = 0;
+	  return 0;
+	}
+	constantEvalMpfi(s1, t1);
+	constantFree(t1);
+	sollya_mpfi_sub(s2, t[j+1u], t[j]);
+	sollya_mpfi_div(t[j], s2, s1);
+      }
+    }
+    sollya_mpfi_set(a[i], t[0]);
+  }
+
+  /* We must evaluate the polynomial
+
+     p(x) = a[0] + (x-X[0]) * (a[1] + (x-X[1]) * (a[2] + ...))
+     
+     over the whole interval I thru Horner evaluation. This means
+     we compute "the" interval:
+
+     p(I) = a[0] + (I-X[0]) * (a[1] + (I-X[1]) * (a[2] + ...)).
+
+     In this expression, everything is already an interval but the
+     X[i]. We have to evaluate them to intervals first.
+
+     The value of p(I) will be held in s1.
+
+  */
+  sollya_mpfi_set_si(s1, 0);
+  for (i=n-1u;(i+1u)>0u;i--) {
+    constantEvalMpfi(s2, X[i]);
+    sollya_mpfi_sub(s2, I, s2);
+    sollya_mpfi_mul(s2, s2, s1);
+    sollya_mpfi_add(s1, a[i], s2);
+  }
+
+  /* Here, s1 contains an interval enclosing p(I).
+
+     We start by checking for erroneous cases, like s1 containing an
+     infinity or a NaN. In these cases, we bail out, setting "retry"
+     to false and returning failure.
+
+  */
+  if (sollya_mpfi_has_infinity(s1) ||
+      sollya_mpfi_has_nan(s1)) {
+    *retry = 0;
+    return 0;
+  }
+
+  /* Here s1 contains a finite enclosure of p(I), where p is
+     a family of polynomials containing all polynomials interpolating
+     at abscissas X[i] and ordinates taken out of Y[i]. 
+
+     We check whether the interval s1 is contained in [-delta; delta].
+
+     If it is, we return success. Otherwise, we return failure, indicating
+     that a retry is worth getting done.
+
+  */
+  sollya_mpfi_interv_symmetrical_fr(s2, delta);
+  if (sollya_mpfi_is_inside(s1, s2)) {
+    return 1;
+  }
+
+  /* Here, we fail but it makes sense to retry. We may even try to
+     compute a precision hint for the next try. 
+  */
+  *retry = 1;
+  if ((!sollya_mpfi_has_nan(s1)) &&
+      (!sollya_mpfi_has_infinity(s1)) &&
+      (!sollya_mpfi_is_zero(s1)) &&
+      (!mpfr_nan_p(delta)) &&
+      (!mpfr_inf_p(delta)) &&
+      (!mpfr_zero_p(delta))) {
+    maxExpCurrent = sollya_mpfi_max_exp(s1);
+    maxExpSetpoint = mpfr_get_exp(delta);
+    if (maxExpCurrent > maxExpSetpoint) {
+      if ((prec << 10) > ((mp_prec_t) 0)) {
+	if (maxExpCurrent < (maxExpSetpoint + ((mp_exp_t) (prec << 10)))) {
+	  newPrec = prec + ((mp_prec_t) (maxExpCurrent - maxExpSetpoint)) + ((mp_prec_t) 10);
+	  if (newPrec > prec) {
+	    *precHint = newPrec;
+	    *precHintGiven = newPrec;
+	  }
+	}
+      }   
+    }
+  }
+  return 0;
+}
+																
+static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinates(constant_t *Y,
+														     constant_t *X,
+														     node *f,
+														     unsigned int n,
+														     sollya_mpfi_t I,
+														     mpfr_t delta) {
+  unsigned int i;
+  mpfr_t *YY;
+  sollya_mpfi_t *YYDelta;
+  int iter, okay, retry;
+  mp_prec_t prec;
+  sollya_mpfi_t s1, s2;
+  sollya_mpfi_t *scratch1, *scratch2;
+  int precHintGiven;
+  mp_prec_t p, precHint;
+
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (Y[i] != NULL) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+  if (mpfr_zero_p(delta)) return 0;
+  if (sollya_mpfi_has_infinity(I)) return 0;
+  
+  /* Set a starting precision */
+  prec = 12;
+
+  /* Initialize scratch variables */
+  __sollyaRecycleMpfiInit2(s1, prec);
+  __sollyaRecycleMpfiInit2(s2, prec);
+  scratch1 = (sollya_mpfi_t *) safeCalloc(n, sizeof(sollya_mpfi_t));
+  scratch2 = (sollya_mpfi_t *) safeCalloc(n, sizeof(sollya_mpfi_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfiInit2(scratch1[i], prec);
+    __sollyaRecycleMpfiInit2(scratch2[i], prec);
+  }
+  
+  /* Initialize a vector of n MPFR numbers and n intervals and
+     initialize them to prec bits of precision.
+  */
+  YY = (mpfr_t *) safeCalloc(n, sizeof(mpfr_t));
+  YYDelta = (sollya_mpfi_t *) safeCalloc(n, sizeof(sollya_mpfi_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfrInit2(YY[i], prec);
+    __sollyaRecycleMpfiInit2(YYDelta[i], prec);
+  }
+
+  /* Loop to determine an appropriate precision */
+  iter = 0;
+  okay = 0;
+  do {
+    /* Evaluate f(X[i]) as YY[i] + YYDelta[i] */
+    for (i=0u;i<=n-1u;i++) {
+      __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinatesEvaluate(YY[i],
+														 YYDelta[i],
+														 f,
+														 X[i],
+														 prec,
+														 s1);
+    }
+
+    /* Check whether interpolation on abscissas X[i] and intervals YYDelta[i] over I depasses delta */
+    retry = 1;
+    precHintGiven = 0;
+    precHint = (mp_prec_t) 0;
+    if (__sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinatesInterpolate(X,
+														      YYDelta,
+														      n,
+														      I,
+														      delta,
+														      prec,
+														      &retry,
+														      scratch1,
+														      scratch2,
+														      s1, s2,
+														      &precHintGiven, &precHint)) {
+      /* Success */
+      okay = 1;
+      break;
+    }
+
+    /* Here, we have a failure. 
+
+       If retry has been set to zero, there is no hope we can find
+       an appropriate precision. We just bail out.
+
+    */
+    if (!retry) break;
+
+    /* Retry: 
+
+       If we got a precision hint, we use the precision hint whenever
+       possible. Otherwise, we just double the precision.
+
+    */
+    if (precHintGiven) {
+      if (prec >= 16) {
+	p = prec + (prec >> 2);
+	if (p > precHint) {
+	  prec = p;
+	} else {
+	  if (precHint < 1024) {
+	    prec = precHint;
+	  } else {
+	    if ((precHint >> 10) > prec) {
+	      prec <<= 10;
+	    } else {
+	      prec = precHint;
+	    }
+	  }
+	}
+      } else {
+	prec <<= 1;
+      }
+    } else {
+      prec <<= 1;
+    }
+    for (i=0u;i<=n-1u;i++) {
+      mpfr_set_prec(YY[i], prec);
+      sollya_mpfi_set_prec(YYDelta[i], prec);
+    }
+    iter++;
+  } while (iter < SPARSE_POLYNOMIAL_INTERPOLATION_DOUBLE_PRECISION_ITERATIONS);
+
+  /* If we have the impression we've found the right precision,
+     we double-check not to have any NaNs or infinities.
+  */
+  if (okay) {
+    for (i=0u;i<=n-1u;i++) {
+      if (!(mpfr_number_p(YY[i]) || mpfr_zero_p(YY[i]))) {
+	okay = 0;
+	break;
+      }
+    }
+  }
+  
+  /* If we could not find a correct precision, we just deallocate
+     all intermediate variables and vectors and signal failure.
+  */
+  if (!okay) {
+    for (i=0u;i<=n-1u;i++) {
+      __sollyaRecycleMpfrClear(YY[i]);
+      __sollyaRecycleMpfiClear(YYDelta[i]);
+    }
+    safeFree(YY);
+    safeFree(YYDelta);
+    __sollyaRecycleMpfiClear(s1);
+    __sollyaRecycleMpfiClear(s2);
+    for (i=0u;i<=n-1u;i++) {
+      __sollyaRecycleMpfiClear(scratch1[i]);
+      __sollyaRecycleMpfiClear(scratch2[i]);
+    }
+    safeFree(scratch1);
+    safeFree(scratch2);
+    return 0;
+  }
+
+  /* Here, we have appropriate ordinates in the YY vector.
+
+     We convert them to constants, deallocate the intermediates and
+     return success.
+
+  */
+  for (i=0u;i<=n-1u;i++) {
+    Y[i] = constantFromMpfr(YY[i]);
+    __sollyaRecycleMpfrClear(YY[i]);
+    __sollyaRecycleMpfiClear(YYDelta[i]);
+  }
+  safeFree(YY);
+  safeFree(YYDelta);
+  __sollyaRecycleMpfiClear(s1);
+  __sollyaRecycleMpfiClear(s2);
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfiClear(scratch1[i]);
+    __sollyaRecycleMpfiClear(scratch2[i]);
+  }
+  safeFree(scratch1);
+  safeFree(scratch2);
+  return 1;
+}
+
+static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRational(sparse_polynomial_t *poly,
+												     node **X, node *f,
+												     unsigned int n,
+												     sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i, k;
+  mpq_t *XX;
+  constant_t *XXX, *YYY;
+  mpfr_t deltaHalf;
+  sparse_polynomial_t p;
+
+  /* Make compiler happy */
+  p = NULL;
+
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+
+  /* Handle input we can't do anything about in this special
+     function.
+  */
+  if (mpfr_zero_p(delta) || sollya_mpfi_has_infinity(I)) return 0;
+
+  /* Check whether all expressions X[i] can be simplified to rational
+     numbers. Store these rational numbers in a vector XX of mpq_t.
+
+     If one of the expressions cannot be evaluated to a rational
+     number, deallocate the allocated rational numbers and return
+     failure. The general function will handle this case at higher
+     cost.
+
+  */
+  XX = (mpq_t *) safeCalloc(n, sizeof(mpq_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpqInit(XX[i]);
+    if (!tryEvaluateConstantTermToMpq(XX[i], X[i])) {
+      for (k=0u;k<=i;k++) {
+	__sollyaRecycleMpqClear(XX[i]);
+      }
+      safeFree(XX);
+      return 0;
+    }
+  }
+
+  /* Here, we have a vector XX of rational numbers XX[i] corresponding
+     exactly to the expressions X[i]. 
+
+     We convert these rational numbers XX[i] into constants XXX[i].
+
+  */
+  XXX = (constant_t *) safeCalloc(n, sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    XXX[i] = constantFromMpq(XX[i]);
+    __sollyaRecycleMpqClear(XX[i]);
+  }
+  safeFree(XX);
+
+  /* Now we cut the maximum allowed error into two halves:
+
+     * we keep one half for the final rounding of the coefficients
+       of the interpolation polynomial,
+
+     * we use the other half to approximate the function f 
+       on the XXX in such a way that when evaluating f
+       to dyadic numbers YYY in an approximate manner
+       does not affect the interpolation polynomial
+       with an absolute error greater than abs(delta/2), 
+       when evaluating it over I.
+
+  */
+  __sollyaRecycleMpfrInit2(deltaHalf, mpfr_get_prec(delta));
+  mpfr_div_2ui(deltaHalf, delta, 1u, GMP_RNDN); /* exact */
+
+  /* Compute the YYY according to their specification above */
+  YYY = (constant_t *) safeCalloc(n, sizeof(constant_t));
+  for (i=0u;i<=n-1u;i++) {
+    YYY[i] = NULL;
+  }
+  if (!__sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinates(YYY, XXX, f, n, I, deltaHalf)) {
+    /* Something went wrong. 
+
+       Deallocate everything, signal failure and let the general
+       function take over.
+
+    */
+    for (i=0u;i<=n-1u;i++) {
+      constantFree(XXX[i]);
+      constantFree(YYY[i]);
+    }
+    safeFree(XXX);
+    safeFree(YYY);
+    __sollyaRecycleMpfrClear(deltaHalf);
+    return 0;
+  }
+
+  /* Here we have two vectors of rational constants XXX and YYY the
+     interpolation polynomial of which is no farer away from the
+     interpolation polynomial of f in X than abs(delta), in magnitude
+     over I.
+
+     We try to compute an interpolation polynomial for XXX/YYY.
+
+  */
+  if (!sparsePolynomialInterpolateWithConstants(&p, XXX, YYY, n)) {
+    /* Something went wrong.
+
+       Deallocate everything, signal failure and let the general
+       function take over.
+
+    */
+    for (i=0u;i<=n-1u;i++) {
+      constantFree(XXX[i]);
+      constantFree(YYY[i]);
+    }
+    safeFree(XXX);
+    safeFree(YYY);
+    __sollyaRecycleMpfrClear(deltaHalf);
+    return 0;
+  }
+
+  /* Here p is an interpolation polynomial for XXX/YYY. 
+
+     Deallocate XXX and YYY, as they are no longer needed.
+
+  */
+  for (i=0u;i<=n-1u;i++) {
+    constantFree(XXX[i]);
+    constantFree(YYY[i]);
+  }
+  safeFree(XXX);
+  safeFree(YYY);
+
+  /* Here, p got computed and is valid 
+
+     If poly is NULL, the caller is just interested whether the
+     polynomial could be computed not in the polynomial itself.
+     
+     We just free the polynomial p and the intermediate variables and
+     return success.
+
+  */
+  if (poly == NULL) {
+    __sollyaRecycleMpfrClear(deltaHalf);
+    sparsePolynomialFree(p);
+    return 1;
+  }
+
+  /* Here, poly is valid, p is valid 
+
+     We round according to the interval and the error bound deltaHalf.
+
+  */
+  *poly = sparsePolynomialRoundWithErrorBound(p, I, deltaHalf);
+
+  /* Free the intermediate polynomial p */
+  sparsePolynomialFree(p);
+
+  /* Deallocate the intermediate variables */
+  __sollyaRecycleMpfrClear(deltaHalf);
+
+  /* Signal success */
+  return 1;
+}
+
+static inline int sparsePolynomialInterpolateFunctionWithExpressionsPermitError(sparse_polynomial_t *poly, node **X, node *f, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i;
+  int res;
+  sparse_polynomial_t p, q;
+
+  /* Make compiler happy */
+  p = NULL;
+  q = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+
+  /* Handle the case when the bound delta is zero or the interval I
+     contains infinity 
+  */
+  if (mpfr_zero_p(delta) || sollya_mpfi_has_infinity(I)) {
+    return sparsePolynomialInterpolateFunctionWithExpressions(poly, X, f, n);
+  }
+
+  /* Try to handle the case when the values X are all rational numbers
+     with some special code.
+  */
+  if (__sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRational(&q, X, f, n, I, delta)) {
+    /* The special code did the work. 
+
+       Write back the result (if possible) and return success.
+
+    */
+    if (poly != NULL) {
+      *poly = q;
+    } else {
+      sparsePolynomialFree(q);
+    }
+    return 1;
+  }
+  
+  /* Handle the case when delta is non-zero and not NaN and I does
+     not contain NaNs nor infinities.
+
+     We compute an exact interpolation polynomial and round its
+     coefficients in such a way that the absolute error due to this
+     rounding, over I, stays bounded in magnitude by abs(delta).
+
+  */
+  res = sparsePolynomialInterpolateFunctionWithExpressions(&p, X, f, n);
+
+  /* If we got no result, we just return failure */
+  if (!res) return 0;
+
+  /* Here, p got computed and is valid 
+
+     If poly is NULL, the caller is just interested whether the
+     polynomial could be computed not in the polynomial itself.
+     
+     We just free the polynomial p and return success.
+
+  */
+  if (poly == NULL) {
+    sparsePolynomialFree(p);
+    return 1;
+  }
+
+  /* Here, poly is valid, p is valid 
+
+     We round according to the interval and the error bound.
+
+  */
+  *poly = sparsePolynomialRoundWithErrorBound(p, I, delta);
+
+  /* Free the intermediate polynomial p */
+  sparsePolynomialFree(p);
+
+  /* Signal success */
+  return 1;
+}
+
+static inline int sparsePolynomialInterpolateWithPointsPermitError(sparse_polynomial_t *poly, mpfr_t *X, mpfr_t *Y, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i;
+  node **XX, **YY;
+  int res;
+  sparse_polynomial_t p;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (mpfr_inf_p(X[i])) return 0;
+    if (mpfr_nan_p(X[i])) return 0;
+    if (mpfr_inf_p(Y[i])) return 0;
+    if (mpfr_inf_p(Y[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+
+  /* Allocate and fill two vectors of expressions XX and YY
+     corresponding to X and Y.
+  */
+  XX = (node **) safeCalloc(n,sizeof(node *));
+  YY = (node **) safeCalloc(n,sizeof(node *));
+  for (i=0u;i<=n-1u;i++) {
+    XX[i] = addMemRef(makeConstant(X[i]));
+    YY[i] = addMemRef(makeConstant(Y[i]));
+  }
+
+  /* Call the interpolation routine on vectors XX/YY */
+  res = sparsePolynomialInterpolateWithExpressionsPermitError(&p, XX, YY, n, I, delta);
+
+  /* Deallocate the temporary vectors */
+  for (i=0u;i<=n-1u;i++) {
+    freeThing(XX[i]);
+    freeThing(YY[i]);
+  }
+  safeFree(XX);
+  safeFree(YY);
+  
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
+}
+
+static inline int sparsePolynomialInterpolateFunctionWithPointsPermitError(sparse_polynomial_t *poly, mpfr_t *X, node *f, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i;
+  node **XX;
+  sparse_polynomial_t p;
+  int res;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (mpfr_inf_p(X[i])) return 0;
+    if (mpfr_nan_p(X[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+  
+  /* Allocate a vector XX of size n to hold expressions XX[i]
+     corresponding to the numbers X[i]
+
+     Form the expressions.
+
+  */
+  XX = (node **) safeCalloc(n,sizeof(node *));
+  for (i=0u;i<=n-1u;i++) {
+    XX[i] = addMemRef(makeConstant(X[i]));
+  }
+
+  /* Call the interpolation routine on vector XX and function f */
+  res = sparsePolynomialInterpolateFunctionWithExpressionsPermitError(&p, XX, f, n, I, delta);
+
+  /* Deallocate the temporary vector */
+  for (i=0u;i<=n-1u;i++) {
+    freeThing(XX[i]);
+  }
+  safeFree(XX);
+  
+  /* If the interpolation was successful, write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      if (p != NULL) {
+	sparsePolynomialFree(p);
+      }
+    }
+  }
+
+  /* Return the success or failure indication */
+  return res;
 }
 
 /* End of part for sparse polynomials */
@@ -10022,10 +11954,10 @@ int polynomialStructurallyEqual(polynomial_t p, polynomial_t q, int defVal) {
     */
     c0 = __polynomialGetIthCoefficientAsConstantIntIndex(p, 0);
     if (!constantIsZero(c0, 1)) {
-      mpz_init(deg);
+      __sollyaRecycleMpzInit(deg);
       polynomialGetDegree(deg, p);
       cd = __polynomialGetIthCoefficientAsConstant(p, deg);
-      mpz_clear(deg);
+      __sollyaRecycleMpzClear(deg);
       if (constantIsOne(cd, 0)) {
 	nzc = polynomialGetNumberOfNonZeroCoefficients(p);
 	if (nzc == 2u) {
@@ -10449,14 +12381,14 @@ void polynomialGetDegree(mpz_t deg, polynomial_t p) {
     break;
   case ADDITION:
   case SUBTRACTION:
-    mpz_init(gd);
-    mpz_init(hd);
+    __sollyaRecycleMpzInit(gd);
+    __sollyaRecycleMpzInit(hd);
     polynomialGetDegree(gd, p->value.pair.g);
     polynomialGetDegree(hd, p->value.pair.h);
     if ((mpz_sgn(gd) < 0) ||
 	(mpz_sgn(hd) < 0)) {
-      mpz_clear(gd);
-      mpz_clear(hd);
+      __sollyaRecycleMpzClear(gd);
+      __sollyaRecycleMpzClear(hd);
       mpz_set_si(deg,-1);
       return;
     }
@@ -10466,22 +12398,22 @@ void polynomialGetDegree(mpz_t deg, polynomial_t p) {
       } else {
 	mpz_set(deg, hd);
       }
-      mpz_clear(gd);
-      mpz_clear(hd);
+      __sollyaRecycleMpzClear(gd);
+      __sollyaRecycleMpzClear(hd);
       return;
     }
-    mpz_clear(gd);
-    mpz_clear(hd);
+    __sollyaRecycleMpzClear(gd);
+    __sollyaRecycleMpzClear(hd);
     break;
   case MULTIPLICATION:
-    mpz_init(gd);
-    mpz_init(hd);
+    __sollyaRecycleMpzInit(gd);
+    __sollyaRecycleMpzInit(hd);
     polynomialGetDegree(gd, p->value.pair.g);
     polynomialGetDegree(hd, p->value.pair.h);
     if ((mpz_sgn(gd) < 0) ||
 	(mpz_sgn(hd) < 0)) {
-      mpz_clear(gd);
-      mpz_clear(hd);
+      __sollyaRecycleMpzClear(gd);
+      __sollyaRecycleMpzClear(hd);
       mpz_set_si(deg,-1);
       return;
     }
@@ -10490,8 +12422,8 @@ void polynomialGetDegree(mpz_t deg, polynomial_t p) {
       zero = polynomialFromIntConstant(0);
       if (!polynomialEqual(p->value.pair.g, zero, 1)) {
 	mpz_set(deg, hd);
-	mpz_clear(gd);
-	mpz_clear(hd);
+	__sollyaRecycleMpzClear(gd);
+	__sollyaRecycleMpzClear(hd);
 	polynomialFree(zero);
 	return;
       }
@@ -10502,8 +12434,8 @@ void polynomialGetDegree(mpz_t deg, polynomial_t p) {
       zero = polynomialFromIntConstant(0);
       if (!polynomialEqual(p->value.pair.h, zero, 1)) {
 	mpz_set(deg, gd);
-	mpz_clear(gd);
-	mpz_clear(hd);
+	__sollyaRecycleMpzClear(gd);
+	__sollyaRecycleMpzClear(hd);
 	polynomialFree(zero);
 	return;
       }
@@ -10512,28 +12444,28 @@ void polynomialGetDegree(mpz_t deg, polynomial_t p) {
     if ((mpz_sgn(gd) > 0) &&
 	(mpz_sgn(hd) > 0)) {
       mpz_add(deg, gd, hd);
-      mpz_clear(gd);
-      mpz_clear(hd);
+      __sollyaRecycleMpzClear(gd);
+      __sollyaRecycleMpzClear(hd);
       return;
     }
-    mpz_clear(gd);
-    mpz_clear(hd);
+    __sollyaRecycleMpzClear(gd);
+    __sollyaRecycleMpzClear(hd);
     break;
   case COMPOSITION:
-    mpz_init(gd);
-    mpz_init(hd);
+    __sollyaRecycleMpzInit(gd);
+    __sollyaRecycleMpzInit(hd);
     polynomialGetDegree(gd, p->value.pair.g);
     polynomialGetDegree(hd, p->value.pair.h);
     if ((mpz_sgn(gd) < 0) ||
 	(mpz_sgn(hd) < 0)) {
-      mpz_clear(gd);
-      mpz_clear(hd);
+      __sollyaRecycleMpzClear(gd);
+      __sollyaRecycleMpzClear(hd);
       mpz_set_si(deg,-1);
       return;
     }
     mpz_mul(deg, hd, gd);
-    mpz_clear(gd);
-    mpz_clear(hd);
+    __sollyaRecycleMpzClear(gd);
+    __sollyaRecycleMpzClear(hd);
     return;
     break;
   case NEGATE:
@@ -10541,34 +12473,34 @@ void polynomialGetDegree(mpz_t deg, polynomial_t p) {
     return;
     break;
   case POWER:
-    mpz_init(gd);
+    __sollyaRecycleMpzInit(gd);
     polynomialGetDegree(gd, p->value.powering.g);
     if (mpz_sgn(gd) < 0) {
-      mpz_clear(gd);
+      __sollyaRecycleMpzClear(gd);
       mpz_set_si(deg,-1);
       return;
     }
     if (mpz_sgn(gd) == 0) {
-      mpz_clear(gd);
+      __sollyaRecycleMpzClear(gd);
       mpz_set_si(deg,0);
       return;
     }
-    mpz_init(hd);
+    __sollyaRecycleMpzInit(hd);
     if (!tryConstantToMpz(hd, p->value.powering.c)) {
-      mpz_clear(gd);
-      mpz_clear(hd);
+      __sollyaRecycleMpzClear(gd);
+      __sollyaRecycleMpzClear(hd);
       mpz_set_si(deg,-1);
       return;
     }
     if (mpz_sgn(hd) < 0) {
-      mpz_clear(hd);
-      mpz_clear(gd);
+      __sollyaRecycleMpzClear(hd);
+      __sollyaRecycleMpzClear(gd);
       mpz_set_si(deg,-1);
       return;
     }
     mpz_mul(deg, gd, hd);
-    mpz_clear(gd);
-    mpz_clear(hd);
+    __sollyaRecycleMpzClear(gd);
+    __sollyaRecycleMpzClear(hd);
     return;
     break;
   }
@@ -10652,7 +12584,7 @@ int polynomialGetDegreeAsInt(polynomial_t p) {
   }
 
   /* Fall-back case */
-  mpz_init(degz);
+  __sollyaRecycleMpzInit(degz);
   polynomialGetDegree(degz, p);
   if (!mpz_fits_slong_p(degz)) {
     res = -1;
@@ -10664,7 +12596,7 @@ int polynomialGetDegreeAsInt(polynomial_t p) {
       res = -1;
     }
   }
-  mpz_clear(degz);
+  __sollyaRecycleMpzClear(degz);
   return res;
 }
 
@@ -10903,11 +12835,11 @@ static inline constant_t __polynomialGetIthCoefficientAsConstant(polynomial_t p,
   }
 
   /* Handle case when i > degree */
-  mpz_init(deg);
+  __sollyaRecycleMpzInit(deg);
   polynomialGetDegree(deg, p);
   if ((mpz_sgn(deg) >= 0) &&
       (mpz_cmp(i,deg) > 0)) {
-    mpz_clear(deg);
+    __sollyaRecycleMpzClear(deg);
     return constantFromInt(0);
   }
 
@@ -10988,7 +12920,7 @@ static inline node *__polynomialGetExpressionAnyForm(polynomial_t p) {
   /* General case */
   switch (p->type) {
   case SPARSE:
-    return sparsePolynomialGetExpression(p->value.sparse, 0); /* This must be Horner form */
+    return addMemRef(sparsePolynomialGetExpression(p->value.sparse, 0)); /* This must be Horner form */
     break;
   case ADDITION:
     return addMemRef(makeAdd(__polynomialGetExpressionAnyForm(p->value.pair.g),
@@ -11025,15 +12957,15 @@ node *polynomialGetExpressionExplicit(polynomial_t p) {
   /* If we can output the polynomial in any form, we do so. */
   if ((p->outputType == ANY_FORM) ||
       __polynomialIsConstantCheap(p)) {
-    return __polynomialGetExpressionAnyForm(p);
+    return addMemRef(__polynomialGetExpressionAnyForm(p));
   }
 
   /* Here, we have to output a "hornerized" or "canonicalized"
      form.
   */
   __polynomialSparsify(p);
-  return sparsePolynomialGetExpression(p->value.sparse,
-				       (p->outputType == CANONICAL_FORM));
+  return addMemRef(sparsePolynomialGetExpression(p->value.sparse,
+						 (p->outputType == CANONICAL_FORM)));
 }
 
 node *polynomialGetExpression(polynomial_t p) {
@@ -11136,10 +13068,10 @@ void polynomialEvalMpfr(mpfr_t y, polynomial_t p, mpfr_t x) {
   /* Check if we can use y as a scratch space for recursion */
   if (x == y) {
     /* We can't. Call ourselves recursively. */
-    mpfr_init2(Y, mpfr_get_prec(y));
+    __sollyaRecycleMpfrInit2(Y, mpfr_get_prec(y));
     polynomialEvalMpfr(Y, p, x);
     mpfr_set(y, Y, GMP_RNDN);
-    mpfr_clear(Y);
+    __sollyaRecycleMpfrClear(Y);
     return;
   }
 
@@ -11150,7 +13082,7 @@ void polynomialEvalMpfr(mpfr_t y, polynomial_t p, mpfr_t x) {
      We need another scratch variable.
 
   */
-  mpfr_init2(scratch, mpfr_get_prec(y));
+  __sollyaRecycleMpfrInit2(scratch, mpfr_get_prec(y));
   /* Handle composition apart */
   if (p->type == COMPOSITION) {
     polynomialEvalMpfr(scratch, p->value.pair.h, x);
@@ -11188,10 +13120,10 @@ void polynomialEvalMpfr(mpfr_t y, polynomial_t p, mpfr_t x) {
       break;
     }
   }
-  mpfr_clear(scratch);
+  __sollyaRecycleMpfrClear(scratch);
 }
 
-void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
+static inline void __polynomialEvalMpfiImpl(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
   mp_prec_t prec;
   sollya_mpfi_t scr, Y;
   sollya_mpfi_t *scratch;
@@ -11211,12 +13143,12 @@ void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
     sparsePolynomialEvalMpfi(y, p->value.sparse, x);
     return;
   }
-
+  
   /* If the polynomial is in negation form, call ourselves recursively
      and negate y.
   */
   if (p->type == NEGATE) {
-    polynomialEvalMpfi(y, p->value.g, x);
+    __polynomialEvalMpfiImpl(y, p->value.g, x);
     sollya_mpfi_neg(y, y);
     return;
   }
@@ -11224,10 +13156,10 @@ void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
   /* Check if we can use y as a scratch space for recursion */
   if (x == y) {
     /* We can't. Call ourselves recursively. */
-    sollya_mpfi_init2(Y, sollya_mpfi_get_prec(y));
-    polynomialEvalMpfi(Y, p, x);
+    __sollyaRecycleMpfiInit2(Y, sollya_mpfi_get_prec(y));
+    __polynomialEvalMpfiImpl(Y, p, x);
     sollya_mpfi_set(y, Y);
-    sollya_mpfi_clear(Y);
+    __sollyaRecycleMpfiClear(Y);
     return;
   }
 
@@ -11240,10 +13172,11 @@ void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
 
   */
   prec = sollya_mpfi_get_prec(y);
-  reusedVars = getReusedGlobalMPFIVars(1, prec);
+  sollya_mpfi_set_prec(y, prec + 4);
+  reusedVars = getReusedGlobalMPFIVars(1, prec + 4);
   if (reusedVars == NULL) {
     usingReused = 0;
-    mpfi_init2(scr, prec);
+    __sollyaRecycleMpfiInit2(scr, prec + 4);
     scratch = &scr;
   } else {
     usingReused = 1;
@@ -11252,19 +13185,19 @@ void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
 
   /* Handle composition apart */
   if (p->type == COMPOSITION) {
-    polynomialEvalMpfi(*scratch, p->value.pair.h, x);
-    polynomialEvalMpfi(y, p->value.pair.g, *scratch);
+    __polynomialEvalMpfiImpl(*scratch, p->value.pair.h, x);
+    __polynomialEvalMpfiImpl(y, p->value.pair.g, *scratch);
   } else {
     /* Everything else but composition */
     switch (p->type) {
     case ADDITION:
     case SUBTRACTION:
     case MULTIPLICATION:
-      polynomialEvalMpfi(y, p->value.pair.g, x);
-      polynomialEvalMpfi(*scratch, p->value.pair.h, x);
+      __polynomialEvalMpfiImpl(y, p->value.pair.g, x);
+      __polynomialEvalMpfiImpl(*scratch, p->value.pair.h, x);
       break;
     case POWER:
-      polynomialEvalMpfi(y, p->value.powering.g, x);
+      __polynomialEvalMpfiImpl(y, p->value.powering.g, x);
       constantEvalMpfi(*scratch, p->value.powering.c);
       break;
     default:
@@ -11291,8 +13224,14 @@ void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
   if (usingReused) {
     returnReusedGlobalMPIVars(1);
   } else {
-    sollya_mpfi_clear(scr);
+    __sollyaRecycleMpfiClear(scr);
   }
+  sollya_mpfi_prec_round(y, prec);
+}
+
+void polynomialEvalMpfi(sollya_mpfi_t y, polynomial_t p, sollya_mpfi_t x) {
+  /* This is just a wrapper for debugging purposes */
+  __polynomialEvalMpfiImpl(y, p, x);
 }
 
 static inline int __polynomialCheapCheckConstantInteger(polynomial_t p, int k) {
@@ -11344,24 +13283,24 @@ static inline int __polynomialCheapCheckConstantInteger(polynomial_t p, int k) {
      Start by evaluating the polynomial at [1;1].
 
   */
-  sollya_mpfi_init2(X, 12);
-  sollya_mpfi_init2(Y, 8 * sizeof(int) + 10);
+  __sollyaRecycleMpfiInit2(X, 12);
+  __sollyaRecycleMpfiInit2(Y, 8 * sizeof(int) + 10);
   sollya_mpfi_set_si(X, 1);
   polynomialEvalMpfi(Y, p, X);
   if (!sollya_mpfi_has_nan(Y)) {
-    mpfr_init2(temp, 8 * sizeof(int) + 10);
+    __sollyaRecycleMpfrInit2(temp, 8 * sizeof(int) + 10);
     mpfr_set_si(temp, k, GMP_RNDN); /* exact, enough precision */
     if (!sollya_mpfi_fr_in_interval(temp, Y)) {
       /* k is not in the non-NaN image interval */
-      mpfr_clear(temp);
-      sollya_mpfi_clear(Y);
-      sollya_mpfi_clear(X);
+      __sollyaRecycleMpfrClear(temp);
+      __sollyaRecycleMpfiClear(Y);
+      __sollyaRecycleMpfiClear(X);
       return 0;
     }
-    mpfr_clear(temp);
+    __sollyaRecycleMpfrClear(temp);
   }
-  sollya_mpfi_clear(Y);
-  sollya_mpfi_clear(X);
+  __sollyaRecycleMpfiClear(Y);
+  __sollyaRecycleMpfiClear(X);
 
   /* Get the coefficient of degree zero and compare it to k */
   c = __polynomialGetIthCoefficientAsConstantIntIndex(p, 0);
@@ -12494,6 +14433,15 @@ polynomial_t polynomialRound(polynomial_t p, mp_prec_t prec) {
   return __polynomialBuildFromSparse(sparsePolynomialRound(p->value.sparse, prec));
 }
 
+polynomial_t polynomialRoundWithErrorBound(polynomial_t p, sollya_mpfi_t I, mpfr_t delta) {
+  /* Handle stupid input */
+  if (p == NULL) return NULL;
+
+  /* General case: sparsify the polynomial and round */
+  __polynomialSparsify(p);
+  return __polynomialBuildFromSparse(sparsePolynomialRoundWithErrorBound(p->value.sparse, I, delta));
+}
+
 int polynomialIsHornerized(polynomial_t p) {
   if (p == NULL) return 0;
   return (p->outputType == HORNER_FORM);
@@ -12624,4 +14572,172 @@ uint64_t polynomialHash(polynomial_t p) {
 
   /* Return the hash */
   return hash;
+}
+
+int polynomialInterpolateWithExpressions(polynomial_t *poly, node **X, node **Y, unsigned int n) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateWithExpressions(&sp, X, Y, n)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateFunctionWithExpressions(polynomial_t *poly, node **X, node *f, unsigned int n) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateFunctionWithExpressions(&sp, X, f, n)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateWithPoints(polynomial_t *poly, mpfr_t *X, mpfr_t *Y, unsigned int n) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateWithPoints(&sp, X, Y, n)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateFunctionWithPoints(polynomial_t *poly, mpfr_t *X, node *f, unsigned int n) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateFunctionWithPoints(&sp, X, f, n)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateWithExpressionsPermitError(polynomial_t *poly, node **X, node **Y, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateWithExpressionsPermitError(&sp, X, Y, n, I, delta)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateFunctionWithExpressionsPermitError(polynomial_t *poly, node **X, node *f, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateFunctionWithExpressionsPermitError(&sp, X, f, n, I, delta)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateWithPointsPermitError(polynomial_t *poly, mpfr_t *X, mpfr_t *Y, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateWithPointsPermitError(&sp, X, Y, n, I, delta)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
+}
+
+int polynomialInterpolateFunctionWithPointsPermitError(polynomial_t *poly, mpfr_t *X, node *f, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  sparse_polynomial_t sp;
+  polynomial_t p;
+
+  /* Everything gets delegated to the sparse polynomial interpolation
+     routine 
+  */
+  sp = NULL;
+  if (!sparsePolynomialInterpolateFunctionWithPointsPermitError(&sp, X, f, n, I, delta)) return 0;
+  if (sp == NULL) return 0;
+
+  /* Form the polynomial, write it back and return a success indication */
+  p = __polynomialBuildFromSparse(sp);
+  if (poly != NULL) {
+    *poly = p;
+  } else {
+    polynomialFree(p);
+  }
+  return 1;
 }

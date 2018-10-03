@@ -17,14 +17,16 @@
   F-75252 Paris Cedex 05
   France,
 
-  University of Alaska Anchorage, College of Engineering,
-
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
+
+  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
+  Sophia Antipolis, France
 
   and by
 
-  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
-  Sophia Antipolis, France.
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributors Ch. Lauter, S. Chevillard, M. Joldes
 
@@ -430,6 +432,24 @@ int sollya_mpfi_interv_fr(sollya_mpfi_t rop, mpfr_t op1, mpfr_t op2) {
   res = mpfi_interv_fr(rop,op1,op2);
   sollya_mpfi_nan_normalize_opt(rop);
   sollya_mpfi_empty_normalize_opt(rop);
+  return res;
+}
+
+int sollya_mpfi_interv_symmetrical_fr(sollya_mpfi_t rop, mpfr_t op1) {
+  int res;
+  mpfr_t tmp;
+
+  /* This code can be optimized by avoiding the use of a temporary
+     variable.
+  */
+  mpfr_init2(tmp, mpfr_get_prec(op1));
+  mpfr_neg(tmp, op1, GMP_RNDN); /* exact */
+  if (mpfr_less_p(op1, tmp)) {
+    res = sollya_mpfi_interv_fr(rop, op1, tmp);
+  } else {
+    res = sollya_mpfi_interv_fr(rop, tmp, op1);
+  }
+  mpfr_clear(tmp);
   return res;
 }
 
@@ -1866,10 +1886,9 @@ int sollya_mpfi_erf(sollya_mpfi_t rop, sollya_mpfi_t op) {
 
 int sollya_mpfi_erfc(sollya_mpfi_t rop, sollya_mpfi_t op) {
   int res, resLeft, resRight;
-  sollya_mpfi_t scratch;
 
   if (sollya_mpfi_is_empty_opt(op)) return sollya_mpfi_set_empty_opt(rop);
-  
+
   /* HACK ALERT: For performance reasons, we will access the internals
      of an mpfi_t !!!
 
@@ -1982,4 +2001,7 @@ int sollya_mpfi_nearestint(sollya_mpfi_t rop, sollya_mpfi_t op) {
   return res;
 }
 
+void sollya_mpfi_swap(sollya_mpfi_t op1, sollya_mpfi_t op2) {
+  mpfi_swap(op1, op2);
+}
 

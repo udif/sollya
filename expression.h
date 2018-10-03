@@ -24,10 +24,14 @@
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
 
+  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
+  Sophia Antipolis, France
+
   and by
 
-  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
-  Sophia Antipolis, France.
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributors Ch. Lauter, S. Chevillard
 
@@ -292,6 +296,7 @@ static inline node* addMemRef(node *tree) {
 }
 
 static inline node* getMemRefChild(node *tree) {
+  if (tree == NULL) return NULL;
   if (tree->nodeType != MEMREF) return tree->child1;
   if (tree->child1 != NULL) return tree->child1;
   if (tree->cache->polynomialRepresentation == NULL) return NULL;

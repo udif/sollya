@@ -5,7 +5,7 @@ REGULAR_TESTFILES = \
 	check016.sollya check017.sollya check018.sollya check019.sollya check020.sollya \
 	check021.sollya check022.sollya check023.sollya check024.sollya check025.sollya \
 	check026.sollya check027.sollya check028.sollya check029.sollya check030.sollya \
-	check031.sollya
+	check031.sollya check032.sollya
 MAYFAIL_TESTFILES = timecheck.sollya
 TESTFILES = $(REGULAR_TESTFILES) $(MAYFAIL_TESTFILES)
 

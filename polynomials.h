@@ -1,11 +1,9 @@
 /*
 
-  Copyright 2014-2017 by
+  Copyright 2014-2018 by
 
   Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
   UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
-
-  and by
 
   Laboratoire d'Informatique de Paris 6 - Équipe PEQUAN
   Sorbonne Universités
@@ -14,7 +12,13 @@
   Boîte Courrier 169
   4, place Jussieu
   F-75252 Paris Cedex 05
-  France.
+  France
+
+  and by
+
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributor Ch. Lauter
 
@@ -146,6 +150,17 @@ int polynomialCoefficientsAreRational(polynomial_t, int);
 polynomial_t polynomialRoundDyadic(polynomial_t, mp_prec_t);
 polynomial_t polynomialRoundRational(polynomial_t, mp_prec_t);
 polynomial_t polynomialRound(polynomial_t, mp_prec_t);
+polynomial_t polynomialRoundWithErrorBound(polynomial_t, sollya_mpfi_t, mpfr_t);
+
+/* Interpolation routines */
+int polynomialInterpolateWithExpressions(polynomial_t *, struct nodeStruct **, struct nodeStruct **, unsigned int);
+int polynomialInterpolateFunctionWithExpressions(polynomial_t *, struct nodeStruct **, struct nodeStruct *, unsigned int);
+int polynomialInterpolateWithPoints(polynomial_t *, mpfr_t *, mpfr_t *, unsigned int);
+int polynomialInterpolateFunctionWithPoints(polynomial_t *, mpfr_t *, struct nodeStruct *, unsigned int);
+int polynomialInterpolateWithExpressionsPermitError(polynomial_t *, struct nodeStruct **, struct nodeStruct **, unsigned int, sollya_mpfi_t, mpfr_t);
+int polynomialInterpolateFunctionWithExpressionsPermitError(polynomial_t *, struct nodeStruct **, struct nodeStruct *, unsigned int, sollya_mpfi_t, mpfr_t);
+int polynomialInterpolateWithPointsPermitError(polynomial_t *, mpfr_t *, mpfr_t *, unsigned int, sollya_mpfi_t, mpfr_t);
+int polynomialInterpolateFunctionWithPointsPermitError(polynomial_t *, mpfr_t *, struct nodeStruct *, unsigned int, sollya_mpfi_t, mpfr_t);
 
 /* A function to prevent memory reference loops */
 int polynomialReferencesExpression(polynomial_t, struct nodeStruct *);
@@ -154,4 +169,4 @@ int polynomialReferencesExpression(polynomial_t, struct nodeStruct *);
 uint64_t polynomialHash(polynomial_t);
 
 
-#endif /* ifdef POLYNOMIALS_H*/
+#endif /* ifdef POLYNOMIALS_H */

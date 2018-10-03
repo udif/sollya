@@ -1,0 +1,583 @@
+
+/* Tests for interpolate */
+
+/* Test #1 */
+restart;
+write("Test #1\n");
+
+X = [|1,2,3,4,5|];
+Y = [|2,3,7,17,42|];
+
+p = interpolate(X, Y);
+
+write("p = ", p, "\n");
+YY = [||];
+for iks in X do {
+    YY = p(iks) .: YY;
+};
+YY = revert(YY);
+
+write("Y  = ", Y, "\n");
+write("YY = ", YY, "\n");
+write("Y == YY: ", Y == YY, "\n");
+write("degree(p) = ", degree(p), "\n");
+
+/* Test #2 */
+restart;
+write("Test #2\n");
+
+X = [|1,...,17|];
+
+q = 1 + x + x^2 + 3 * x^3 + 19 * x^4 + 42 * x^5 + 17 * x^6 + x^7 + 1664 * x^8 + 1789 * x^9 +
+    24 * x^10 + 4 * x^11 + 2 * x^12 + 6 * x^13 + 6 * x^14 + 7 * x^15 + x^16 + 23 * x^17;
+
+Y = [||];
+for iks in X do {
+    Y = q(iks) .: Y;
+};
+Y = revert(Y);
+
+p = interpolate(X, Y);
+
+write("p = ", p, "\n");
+YY = [||];
+for iks in X do {
+    YY = p(iks) .: YY;
+};
+YY = revert(YY);
+
+write("Y  = ", Y, "\n");
+write("YY = ", YY, "\n");
+write("Y == YY: ", Y == YY, "\n");
+write("degree(p) = ", degree(p), "\n");
+
+/* Test #3 */
+restart;
+write("Test #3\n");
+
+X = [|1,...,17|];
+
+q = 1 + x + x^2 + 3 * x^3 + 19 * x^4 + 42 * x^5 + 17 * x^6 + x^7 + 1664 * x^8 + 1789 * x^9 +
+    24 * x^10 + 4 * x^11 + 2 * x^12 + 6 * x^13 + 6 * x^14 + 7 * x^15 + 23 * x^16;
+
+Y = [||];
+for iks in X do {
+    Y = q(iks) .: Y;
+};
+Y = revert(Y);
+
+p = interpolate(X, Y);
+
+write("p = ", p, "\n");
+YY = [||];
+for iks in X do {
+    YY = p(iks) .: YY;
+};
+YY = revert(YY);
+
+write("Y  = ", Y, "\n");
+write("YY = ", YY, "\n");
+write("Y == YY: ", Y == YY, "\n");
+write("degree(p) = ", degree(p), "\n");
+write("degree(q) = ", degree(q), "\n");
+write("q = ", q, "\n");
+write("p == q: ", p == q, "\n");
+
+/* Test #4 */
+restart;
+suppressmessage(171,61);
+write("Test #4\n");
+
+X = [|1,...,50|];
+Y = X;
+
+p = interpolate(X, Y);
+
+write("p = ", p, "\n");
+YY = [||];
+for iks in X do {
+    YY = p(iks) .: YY;
+};
+YY = revert(YY);
+
+write("Y  = ", Y, "\n");
+write("YY = ", YY, "\n");
+write("Y == YY: ", Y == YY, "\n");
+write("degree(p) = ", degree(p), "\n");
+
+/* Test #5 */
+restart;
+suppressmessage(171,61);
+write("Test #5\n");
+
+X = [|1,...,2000|];
+Y = X;
+
+p = interpolate(X, Y);
+
+write("p = ", p, "\n");
+YY = [||];
+for iks in X do {
+    YY = p(iks) .: YY;
+};
+YY = revert(YY);
+
+write("Y  = ", Y, "\n");
+write("YY = ", YY, "\n");
+write("Y == YY: ", Y == YY, "\n");
+write("degree(p) = ", degree(p), "\n");
+
+/* Test #6 */
+restart;
+suppressmessage(171,61);
+write("Test #6\n");
+
+X = [|1,...,50|];
+Y = [||];
+for iks in X do {
+    Y = simplify((-1)^mod(iks,2)) .: Y;
+};
+Y = revert(Y);
+
+p = interpolate(X, Y);
+
+write("p = ", p, "\n");
+YY = [||];
+for iks in X do {
+    YY = p(iks) .: YY;
+};
+YY = revert(YY);
+
+write("Y  = ", Y, "\n");
+write("YY = ", YY, "\n");
+write("Y == YY: ", Y == YY, "\n");
+write("degree(p) = ", degree(p), "\n");
+
+/* Test #7 */
+restart;
+suppressmessage(171,61);
+write("Test #7\n");
+
+X = [|1,...,501|];
+Y = [||];
+for iks in X do {
+    Y = simplify((-1)^mod(iks,2)) .: Y;
+};
+Y = revert(Y);
+
+p = interpolate(X, Y);
+
+write("p = ", p, "\n");
+YY = [||];
+for iks in X do {
+    YY = p(iks) .: YY;
+};
+YY = revert(YY);
+
+write("Y  = ", Y, "\n");
+write("YY = ", YY, "\n");
+write("Y == YY: ", Y == YY, "\n");
+write("degree(p) = ", degree(p), "\n");
+
+/* Test #8 */
+restart;
+suppressmessage(171,61);
+write("Test #8\n");
+
+X = [||];
+for iks from -1 to 1 by 1/10 do {
+    X = iks .: X;
+};
+X = revert(X);
+
+f = exp(x);
+
+p = interpolate(X, f);
+
+"p = ", p;
+maxDelta = sup(evaluate(p - f, [X[0]]));
+for iks in X do {
+    maxDelta = max(maxDelta, sup(evaluate(p - f, [iks])));
+};
+"abs(maxDelta) < 1b-20000: ", abs(maxDelta) < 1b-20000;
+"degree(p) = ", degree(p);
+
+/* Test #9 */
+restart;
+suppressmessage(171,61);
+write("Test #9\n");
+
+X = [||];
+for iks from -1 to 1 by 1/16 do {
+    X = iks .: X;
+};
+X = revert(X);
+
+f = sin(x);
+
+p = interpolate(X, f);
+
+"p = ", p;
+
+prec = 4000!;
+for iks in X do {
+    "abs((p - f)(x)) < 1b-2000 at x = ", iks, ": ", ((-1b-2000 < inf((p - f)([iks]))) && (sup((p - f)([iks])) < 1b-2000));
+};
+"degree(p) = ", degree(p);
+
+/* Test #10 */
+restart;
+suppressmessage(171,457,57,61);
+write("Test #10\n");
+
+f = exp(x);
+a = -1;
+b = 1;
+n = 15;
+
+X = [||];
+for i from 0 to n do {
+  iks = 1/2 * (a + b) + 1/2 * (b - a) * cos(pi * ((2 * i + 1)/(2 * (n + 1))));
+  X = iks .: X;
+};
+X = revert(X);
+
+p = interpolate(X, f);
+
+"p = ", p;
+
+prec = 4000!;
+for iks in X do {
+    "abs((p - f)(x)) < 1b-2000 at x = ", iks, ": ", ((-1b-2000 < inf((p - f)([iks]))) && (sup((p - f)([iks])) < 1b-2000));
+};
+"degree(p) = ", degree(p);
+delta = dirtyinfnorm(p-f,[a;b]);
+"abs(delta) < 1b-58: ", abs(delta) < 1b-58;
+
+/* Test #11 */
+restart;
+suppressmessage(171,457,57,61);
+write("Test #11\n");
+
+f = exp(x);
+a = -1;
+b = 1;
+n = 15;
+
+X = [||];
+for i from 0 to n do {
+  iks := 1/2 * (a + b) + 1/2 * (b - a) * cos(pi * ((2 * i + 1)/(2 * (n + 1))));
+  X = iks .: X;
+};
+X = revert(X);
+
+p = interpolate(X, f);
+
+"p = ", p;
+
+prec = 4000!;
+for iks in X do {
+    "abs((p - f)(x)) < 1b-2000 at x = ", iks, ": ", ((-1b-2000 < inf((p - f)([iks]))) && (sup((p - f)([iks])) < 1b-2000));
+};
+"degree(p) = ", degree(p);
+delta = dirtyinfnorm(p-f,[a;b]);
+"abs(delta) < 1b-58: ", abs(delta) < 1b-58;
+
+/* Test #12 */
+restart;
+suppressmessage(171,457,57,61);
+write("Test #12\n");
+
+f = exp(x);
+a = -1;
+b = 1;
+n = 75;
+
+X = [||];
+for i from 0 to n do {
+  iks = 1/2 * (a + b) + 1/2 * (b - a) * cos(pi * ((2 * i + 1)/(2 * (n + 1))));
+  X = iks .: X;
+};
+X = revert(X);
+
+p = interpolate(X, f);
+
+"p = ", p;
+
+prec = 4000!;
+for iks in X do {
+    "abs((p - f)(x)) < 1b-2000 at x = ", iks, ": ", ((-1b-2000 < inf((p - f)([iks]))) && (sup((p - f)([iks])) < 1b-2000));
+};
+"degree(p) = ", degree(p);
+delta = dirtyinfnorm(p-f,[a;b]);
+"abs(delta) < 1b-443: ", abs(delta) < 1b-443;
+
+
+/* Test #13 */
+restart;
+suppressmessage(171,457,57,61);
+write("Test #13\n");
+
+f = cos(x);
+a = -0.5;
+b = 1;
+n = 75;
+
+X = [||];
+for i from 0 to n do {
+  iks = 1/2 * (a + b) + 1/2 * (b - a) * cos(pi * ((2 * i + 1)/(2 * (n + 1))));
+  X = iks .: X;
+};
+X = revert(X);
+
+p = interpolate(X, f);
+
+"p = ", p;
+
+prec = 4000!;
+for iks in X do {
+    "abs((p - f)(x)) < 1b-2000 at x = ", iks, ": ", ((-1b-2000 < inf((p - f)([iks]))) && (sup((p - f)([iks])) < 1b-2000));
+};
+"degree(p) = ", degree(p);
+prec = default!;
+delta = dirtyinfnorm(p-f,[a;b]);
+"abs(delta) < 1b-475: ", abs(delta) < 1b-475;
+
+
+/* Test #14*/
+restart;
+write("Test #14\n");
+
+X = [|1,2,3,4,5|];
+Y = [|27/10,3/28,7/19,17/23,42/101|];
+
+p = interpolate(X, Y);
+r = interpolate(X, Y, 1b-20);
+
+write("p = ", p, "\n");
+write("r = ", r, "\n");
+
+write("p == r: ", p == r, "\n");
+write("p - r = ", horner(p - r), "\n");
+
+YY = [||];
+for iks in X do {
+    YY = p(iks) .: YY;
+};
+YY = revert(YY);
+
+write("Y  = ", Y, "\n");
+write("YY = ", YY, "\n");
+write("Y == YY: ", Y == YY, "\n");
+write("degree(p) = ", degree(p), "\n");
+write("degree(r) = ", degree(r), "\n");
+delta = dirtyinfnorm(p-r,[1;5]);
+"abs(delta) < 1b-20: ", abs(delta) < 1b-20;
+
+
+/* Test #15*/
+restart;
+write("Test #15\n");
+
+X = [|1,...,50|];
+Y = [||];
+for iks in X do {
+    Y = (iks/3) .: Y;
+};
+Y = revert(Y);
+
+p = interpolate(X, Y);
+r = interpolate(X, Y, 1b-200);
+
+write("p = ", p, "\n");
+write("r = ", r, "\n");
+
+write("p == r: ", p == r, "\n");
+write("p - r = ", horner(p - r), "\n");
+
+YY = [||];
+for iks in X do {
+    YY = p(iks) .: YY;
+};
+YY = revert(YY);
+
+write("Y  = ", Y, "\n");
+write("YY = ", YY, "\n");
+write("Y == YY: ", Y == YY, "\n");
+write("degree(p) = ", degree(p), "\n");
+write("degree(r) = ", degree(r), "\n");
+delta = dirtyinfnorm(p-r,[1;50]);
+"abs(delta) < 1b-200: ", abs(delta) < 1b-200;
+
+/* Test #16*/
+restart;
+write("Test #16\n");
+
+f = exp(x);
+a = -1;
+b = 1;
+maxDelta = 1b-63;
+
+X = [||];
+for iks from a to b by 1/32 do {
+    X = iks .: X;
+};
+X = revert(X);
+
+p = interpolate(X,f);
+r = interpolate(X,f,maxDelta);
+
+prec = 4000!;
+d = dirtysimplify(horner(r - p));
+prec = default!;
+
+delta = dirtyinfnorm(d, [a;b]);
+"abs(delta) < ", maxDelta,": ", abs(delta) < maxDelta;
+
+/* Test #17*/
+restart;
+suppressmessage(171,457,57,61);
+write("Test #17\n");
+
+f = erf(x);
+a = -0.25;
+b = 0.25;
+n = 75;
+
+X = [||];
+for i from 0 to n do {
+  iks := 1/2 * (a + b) + 1/2 * (b - a) * cos(pi * ((2 * i + 1)/(2 * (n + 1))));
+  X = iks .: X;
+};
+X = revert(X);
+
+p = interpolate(X, f, 1b-400);
+
+"p = ", p;
+
+prec = 4000!;
+for iks in X do {
+    "abs((p - f)(x)) < 1b-400 at x = ", iks, ": ", ((-1b-400 < inf((p - f)([iks]))) && (sup((p - f)([iks])) < 1b-400));
+};
+"degree(p) = ", degree(p);
+prec = default!;
+delta = dirtyinfnorm(p-f,[a;b]);
+"abs(delta) < 1b-382: ", abs(delta) < 1b-382;
+
+/* Test #18*/
+restart;
+suppressmessage(171,457,57,61);
+write("Test #18\n");
+
+f = erfc(x);
+a = -1/16;
+b = 1/16;
+n = 15;
+
+X = [||];
+for i from 0 to n do {
+  iks := 1/2 * (a + b) + 1/2 * (b - a) * cos(pi * ((2 * i + 1)/(2 * (n + 1))));
+  X = iks .: X;
+};
+X = revert(X);
+
+p = interpolate(X, f, 1b-122);
+q = interpolate(X, f, 1b-132);
+r = p - q;
+
+"p = ", p;
+"q = ", q;
+
+prec = 4000!;
+for iks in X do {
+    "abs((p - f)(x)) < 1b-122 at x = ", iks, ": ", ((-1b-122 < inf((p - f)([iks]))) && (sup((p - f)([iks])) < 1b-122));
+};
+"degree(p) = ", degree(p);
+prec = default!;
+delta = dirtyinfnorm(p-f,[a;b]);
+"abs(delta) < 1b-101: ", abs(delta) < 1b-101;
+Delta = supnorm(p, q, [a;b], absolute, 2^(-20));
+d = sup(Delta);
+"abs(d) <= (1b-122 + 1b-132) * (1 + 2^(-20)): ", abs(d) < (1b-122 + 1b-132) * (1 + 2^(-20));
+
+
+/* Test #19 */
+restart;
+suppressmessage(171,457,57,61);
+write("Test #19\n");
+
+q = (x + 1/7 * 1b-10) * (x + (1 + 1/13)) * (x - (1 + 1/17)) * (x - 2 * (1 + 1/19));
+
+X = [|100b-50, 101b-50, 102b-50, 103b-50, 104b-50|];
+
+ps = [||];
+DeltasOkay = [||];
+for i from 0 to 30 do {
+    I = [-2^(i-10);2^(i-10)];
+    p = interpolate(X, q, 1b-500, I);
+    if (p == q) then {
+      delta = 0;
+    } else {
+      delta = dirtyinfnorm(p - q, I);
+    };
+    deltaOkay = (abs(delta) < 1b-500 * (1 + 2^(-prec+1)));
+    ps = p .: ps;
+    DeltasOkay = deltaOkay .: DeltasOkay;
+};
+ps = revert(ps);
+DeltasOkay = revert(DeltasOkay);
+
+display = hexadecimal!;
+"ps = ", ps;
+display = default!;
+
+"Deltas okay: ", DeltasOkay;
+
+
+/* Test #20 */
+restart;
+suppressmessage(171,457,57,61);
+write("Test #20\n");
+
+a = (2^100000 + 1) * 2^-100000;
+b = (2^100000 + 2) * 2^-100000;
+
+X = [| a, b |];
+
+q = 17/42 * x;
+
+prec = 12!;
+p = interpolate(X, q);
+r = interpolate(X, q, 1b-20000, [-1;1]);
+prec = default!;
+
+if (r == q) then {
+  delta = 0;
+} else {
+  delta = max((r-q)(-1),(r-q)(1));
+};
+
+display = hexadecimal!;
+write("q = ", q, "\n");
+write("p = ", p, "\n");
+write("r = ", r, "\n");
+display = default!;
+"p == q: ", p == q;
+"abs(delta) <= 1b-20000: ", abs(delta) <= 1b-20000;
+
+/* Test #21 */
+restart;
+suppressmessage(171,457,57,61,128,158);
+write("Test #21\n");
+
+p = interpolate([| 1, 1 |], 17 * x);
+"p is error? ", ((!(p == p)) && (!(p != p)));
+
+/* Test #22 */
+restart;
+suppressmessage(171,457,57,61,128,158);
+write("Test #22\n");
+
+p = interpolate([| 1, 2, 1 |], 17 * x);
+"p is error? ", ((!(p == p)) && (!(p != p)));
+

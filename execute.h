@@ -1,5 +1,5 @@
 /*
-  Copyright 2007-2017 by
+  Copyright 2007-2018 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -15,10 +15,14 @@
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
 
+  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
+  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
+
   and by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France.
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributors Ch. Lauter, S. Chevillard
 
@@ -310,6 +314,7 @@ extern void endBuffer(void);
 #define GCD 282
 #define EUCLDIV 283
 #define EUCLMOD 284
+#define INTERPOLATE 285
 
 int executeCommand(node *);
 
@@ -505,6 +510,7 @@ node *makeIntegral(node *thing1, node *thing2);
 node *makeDirtyIntegral(node *thing1, node *thing2);
 node *makeImplementPoly(chain *thinglist);
 node *makeImplementConst(chain *thinglist);
+node *makeInterpolate(chain *thinglist);
 node *makeNewCommand(node *thing1);
 node *makeCheckInfnorm(node *thing1, node *thing2, node *thing3);
 node *makeZeroDenominators(node *thing1, node *thing2);

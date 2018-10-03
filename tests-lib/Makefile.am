@@ -181,6 +181,7 @@ tinf.c \
 tinit_with_custom_memory_functions.c \
 tint_list_ops.c \
 tintegral.c \
+tinterpolate.c \
 tinterval_list_ops.c \
 tis_absolute.c \
 tis_binary.c \
@@ -335,6 +336,7 @@ tv_execute_procedure.c \
 tv_fpminimax.c \
 tv_get_subfunctions.c \
 tv_implementpoly.c \
+tv_interpolate.c \
 tv_max.c \
 tv_min.c \
 tv_remez.c \

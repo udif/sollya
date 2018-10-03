@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2007-2017 by
+  Copyright 2007-2018 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -19,11 +19,15 @@
   F-75252 Paris Cedex 05
   France
 
-  and by
-
   CNRS, LIP6, UPMC
   Sorbonne Universités, UPMC Univ Paris 06,
-  CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris.
+  CNRS, LIP6 UMR 7606, 4 place Jussieu 75005 Paris
+
+  and by
+
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributors Ch. Lauter, S. Chevillard, M. Joldes, M. Mezzarobba
 
@@ -497,6 +501,8 @@ extern "C" {
   sollya_obj_t sollya_lib_dirtyintegral(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_implementpoly(sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, ...);
   sollya_obj_t sollya_lib_v_implementpoly(sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, va_list);
+  sollya_obj_t sollya_lib_interpolate(sollya_obj_t, sollya_obj_t, ...);
+  sollya_obj_t sollya_lib_v_interpolate(sollya_obj_t, sollya_obj_t, va_list);
   sollya_obj_t sollya_lib_checkinfnorm(sollya_obj_t, sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_searchgal(sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_guessdegree(sollya_obj_t, sollya_obj_t, sollya_obj_t, ...);

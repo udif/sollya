@@ -17,10 +17,14 @@
   F-75252 Paris Cedex 05
   France
 
+  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
+  Sophia Antipolis, France
+
   and by
 
-  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
-  Sophia Antipolis, France.
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributors Ch. Lauter, S. Chevillard, M. Joldes
 
@@ -117,6 +121,7 @@ int sollya_mpfi_set_ui(sollya_mpfi_t rop, unsigned long op);
 int sollya_mpfi_set_z_2exp(sollya_mpfi_t rop, mpz_t op1, mp_exp_t op2);
 int sollya_mpfi_interv_d(sollya_mpfi_t rop, double op1, double op2);
 int sollya_mpfi_interv_fr(sollya_mpfi_t rop, mpfr_t op1, mpfr_t op2);
+int sollya_mpfi_interv_symmetrical_fr(sollya_mpfi_t rop, mpfr_t op1);
 int sollya_mpfi_interv_si(sollya_mpfi_t rop, long op1, long op2);
 int sollya_mpfi_interv_d_safe(sollya_mpfi_t rop, double op1, double op2);
 int sollya_mpfi_interv_fr_safe(sollya_mpfi_t rop, mpfr_t op1, mpfr_t op2);
@@ -197,6 +202,7 @@ int sollya_mpfi_erfc(sollya_mpfi_t rop, sollya_mpfi_t op);
 int sollya_mpfi_ceil(sollya_mpfi_t rop, sollya_mpfi_t op);
 int sollya_mpfi_floor(sollya_mpfi_t rop, sollya_mpfi_t op);
 int sollya_mpfi_nearestint(sollya_mpfi_t rop, sollya_mpfi_t op);
+void sollya_mpfi_swap(sollya_mpfi_t op1, sollya_mpfi_t op2);
 
 int sollya_mpfr_max(mpfr_t z, mpfr_t x, mpfr_t y, mp_rnd_t rnd);
 int sollya_mpfr_min(mpfr_t z, mpfr_t x, mpfr_t y, mp_rnd_t rnd);

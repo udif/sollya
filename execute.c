@@ -24,10 +24,14 @@
   F - 75005 Paris
   France
 
+  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
+  Sophia Antipolis, France 
+
   and by
 
-  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
-  Sophia Antipolis, France.
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributors Ch. Lauter, S. Chevillard, M. Joldes
 
@@ -694,6 +698,7 @@ uint64_t hashThingInnerst(node *tree) {
   case SUPNORM:
   case IMPLEMENTPOLY:
   case IMPLEMENTCONST:
+  case INTERPOLATE:
   case CHECKINFNORM:
   case SEARCHGAL:
   case GUESSDEGREE:
@@ -1127,6 +1132,7 @@ uint64_t hashThingNoPolynomialHandling(node *tree) {
   case SUPNORM:
   case IMPLEMENTPOLY:
   case IMPLEMENTCONST:
+  case INTERPOLATE:
   case CHECKINFNORM:
   case SEARCHGAL:
   case GUESSDEGREE:
@@ -1949,6 +1955,9 @@ node *copyThingInner(node *tree) {
   case IMPLEMENTPOLY:
     copy->arguments = copyChainWithoutReversal(tree->arguments, copyThingOnVoid);
     break;
+  case INTERPOLATE:
+    copy->arguments = copyChainWithoutReversal(tree->arguments, copyThingOnVoid);
+    break;    
   case IMPLEMENTCONST:
     copy->arguments = copyChainWithoutReversal(tree->arguments, copyThingOnVoid);
     break;
@@ -2761,6 +2770,9 @@ node *deepCopyThing(node *tree) {
   case IMPLEMENTPOLY:
     copy->arguments = copyChainWithoutReversal(tree->arguments, deepCopyThingOnVoid);
     break;
+  case INTERPOLATE:
+    copy->arguments = copyChainWithoutReversal(tree->arguments, deepCopyThingOnVoid);
+    break;
   case IMPLEMENTCONST:
     copy->arguments = copyChainWithoutReversal(tree->arguments, deepCopyThingOnVoid);
     break;
@@ -3238,6 +3250,7 @@ node *tryFindMemRefOccurrence(node *subtree, node *tree) {
   case SUPNORM:
   case IMPLEMENTPOLY:
   case IMPLEMENTCONST:
+  case INTERPOLATE:
   case CHECKINFNORM:
   case SEARCHGAL:
   case GUESSDEGREE:
@@ -3976,6 +3989,9 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
     copy->child2 = copyThingWithMemRefReuseInner(tree->child2,reuse, didReuse);
     break;
   case IMPLEMENTPOLY:
+    copy->arguments = copyChainAndMap(tree->arguments, &argStruct, copyThingWithMemRefReuseInnerOnVoid);
+    break;
+  case INTERPOLATE:
     copy->arguments = copyChainAndMap(tree->arguments, &argStruct, copyThingWithMemRefReuseInnerOnVoid);
     break;
   case IMPLEMENTCONST:
@@ -4758,6 +4774,9 @@ char *getTimingStringForThing(node *tree) {
   case IMPLEMENTPOLY:
     constString = "implementing a polynomial";
     break;
+  case INTERPOLATE:
+    constString = "computing an interpolation polynomial";
+    break;    
   case IMPLEMENTCONST:
     constString = "implementing a constant";
     break;
@@ -5405,6 +5424,22 @@ int evaluateThingToPureTree(node **result, node *tree) {
   if (isPureTree(evaluatedResult)) {
     *result = evaluatedResult;
     return 1;
+  }
+
+  freeThing(evaluatedResult);
+  return 0;
+}
+
+int evaluateThingToConstantTree(node **result, node *tree) {
+  node *evaluatedResult;
+
+  evaluatedResult = evaluateThing(tree);
+
+  if (isPureTree(evaluatedResult)) {
+    if (isConstant(evaluatedResult)) {
+      *result = evaluatedResult;
+      return 1;
+    }
   }
 
   freeThing(evaluatedResult);
@@ -6323,6 +6358,34 @@ int evaluateThingToPureListOfPureTrees(chain **ch, node *tree) {
   return 0;
 }
 
+int evaluateThingToPureListOfPureConstantTrees(chain **ch, node *tree) {
+  node *evaluatedResult;
+  chain *curr;
+
+  evaluatedResult = evaluateThing(tree);
+
+  if (isPureList(evaluatedResult)) {
+    setupRandomAccessOnLists(evaluatedResult);
+    *ch = copyChainWithoutReversal(accessThruMemRef(evaluatedResult)->arguments, copyThingOnVoid);
+    freeThing(evaluatedResult);
+    curr = *ch;
+    while (curr != NULL) {
+      if (!isPureTree((node *) (curr->value))) {
+	freeChain(*ch,freeThingOnVoid);
+	return 0;
+      }
+      if (!isConstant((node *) (curr->value))) {
+	freeChain(*ch,freeThingOnVoid);
+	return 0;
+      }      
+      curr = curr->next;
+    }
+    return 1;
+  }
+
+  freeThing(evaluatedResult);
+  return 0;
+}
 
 int evaluateThingToIntegerList(chain **ch, int *finalelliptic, node *tree) {
   node *evaluatedResult;
@@ -8107,6 +8170,16 @@ char *sRawPrintThingInner(node *tree, int forceDyadic) {
     break;
   case IMPLEMENTPOLY:
     res = newString("implementpoly(");
+    curr = tree->arguments;
+    while (curr != NULL) {
+      res = concatAndFree(res, sRawPrintThingInner((node *) (curr->value), forceDyadic));
+      if (curr->next != NULL) res = concatAndFree(res, newString(", "));
+      curr = curr->next;
+    }
+    res = concatAndFree(res, newString(")"));
+    break;
+  case INTERPOLATE:
+    res = newString("interpolate(");
     curr = tree->arguments;
     while (curr != NULL) {
       res = concatAndFree(res, sRawPrintThingInner((node *) (curr->value), forceDyadic));
@@ -14399,6 +14472,17 @@ node *makeImplementPoly(chain *thinglist) {
 
 }
 
+node *makeInterpolate(chain *thinglist) {
+  node *res;
+
+  res = allocateNode();
+  res->nodeType = INTERPOLATE;
+  res->arguments = thinglist;
+
+  return res;
+
+}
+
 node *makeImplementConst(chain *thinglist) {
   node *res;
 
@@ -14920,9 +15004,12 @@ void freeThingOnVoid(void *tree) {
 }
 
 void freeThing(node *tree) {
+  polynomial_t tmppoly;
+  
   if (tree == NULL) return;
 
   if (tree->nodeType == MEMREF) {
+    if (tree->libFunDeriv < 1) return;
     tree->libFunDeriv--;
     if (tree->libFunDeriv < 1) {
       if (tree->cache->simplifyCache != NULL) {
@@ -14943,7 +15030,11 @@ void freeThing(node *tree) {
       }
       freeEvaluationHook(&(tree->cache->evaluationHook));
       if (tree->child1 != NULL) freeThing(tree->child1);
-      if (tree->cache->polynomialRepresentation != NULL) polynomialFree(tree->cache->polynomialRepresentation);
+      if (tree->cache->polynomialRepresentation != NULL) {
+	tmppoly = tree->cache->polynomialRepresentation;
+	tree->cache->polynomialRepresentation = NULL;
+	polynomialFree(tmppoly);
+      }
       if (tree->arguments != NULL) {
 	sollya_mpfi_clear(*((sollya_mpfi_t *) tree->arguments->next->value));
 	safeFree(tree->arguments->next->value);
@@ -15824,6 +15915,10 @@ void freeThing(node *tree) {
     freeChain(tree->arguments, freeThingOnVoid);
     freeNode(tree);
     break;
+  case INTERPOLATE:
+    freeChain(tree->arguments, freeThingOnVoid);
+    freeNode(tree);
+    break;    
   case CHECKINFNORM:
     freeChain(tree->arguments, freeThingOnVoid);
     freeNode(tree);
@@ -16808,6 +16903,9 @@ static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
   case IMPLEMENTPOLY:
     if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
     break;
+  case INTERPOLATE:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
+    break;    
   case IMPLEMENTCONST:
     if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingLibraryInnerOnVoid)) return 0;
     break;
@@ -17629,6 +17727,9 @@ int isEqualThing(node *tree, node *tree2) {
   case IMPLEMENTPOLY:
     if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingOnVoid)) return 0;
     break;
+  case INTERPOLATE:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingOnVoid)) return 0;
+    break;
   case IMPLEMENTCONST:
     if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingOnVoid)) return 0;
     break;
@@ -18427,6 +18528,9 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
     if (!isEqualThingNoPoly(tree->child2,tree2->child2)) return 0;
     break;
   case IMPLEMENTPOLY:
+    if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingNoPolyOnVoid)) return 0;
+    break;
+  case INTERPOLATE:
     if (!isEqualChain(tree->arguments,tree2->arguments,isEqualThingNoPolyOnVoid)) return 0;
     break;
   case IMPLEMENTCONST:
@@ -20567,6 +20671,7 @@ int variableUsePreventsPreevaluation(node *tree) {
   case SUPNORM:
   case IMPLEMENTPOLY:
   case IMPLEMENTCONST:
+  case INTERPOLATE:
   case CHECKINFNORM:
   case SEARCHGAL:
   case GUESSDEGREE:
@@ -21427,6 +21532,9 @@ node *preevaluateMatcher(node *tree) {
   case IMPLEMENTPOLY:
     copy->arguments = copyChainWithoutReversal(tree->arguments, preevaluateMatcherOnVoid);
     break;
+  case INTERPOLATE:
+    copy->arguments = copyChainWithoutReversal(tree->arguments, preevaluateMatcherOnVoid);
+    break;
   case IMPLEMENTCONST:
     copy->arguments = copyChainWithoutReversal(tree->arguments, preevaluateMatcherOnVoid);
     break;
@@ -22146,6 +22254,378 @@ node *evaluateThingInner(node *tree) {
   }
 
   return res;
+}
+
+static inline node *__evaluateThingInnerstInterpolateGlueExactPoints(node **X, node **Y, unsigned int n, char *timingString) {
+  polynomial_t poly;
+  node *res;
+  int okay;
+
+  poly = NULL;
+  if (timingString != NULL) pushTimeCounter();
+  okay = polynomialInterpolateWithExpressions(&poly, X, Y, n);
+  if (timingString != NULL) popTimeCounter(timingString);
+  if (!okay) return NULL;
+  if (poly == NULL) return NULL;
+  res = addMemRef(polynomialGetExpression(poly));
+  polynomialFree(poly);
+  return res;
+}
+
+static inline node *__evaluateThingInnerstInterpolateGlueExactFunc(node **X, node *func, unsigned int n, char *timingString) {
+  polynomial_t poly;
+  node *res;
+  int okay;
+
+  poly = NULL;
+  if (timingString != NULL) pushTimeCounter();
+  okay = polynomialInterpolateFunctionWithExpressions(&poly, X, func, n);
+  if (timingString != NULL) popTimeCounter(timingString);
+  if (!okay) return NULL;
+  if (poly == NULL) return NULL;
+  res = addMemRef(polynomialGetExpression(poly));
+  polynomialFree(poly);
+  return res;
+}
+
+static inline node *__evaluateThingInnerstInterpolateGlueAdmitErrorPoints(node **X, node **Y, unsigned int n, mpfr_t delta, sollya_mpfi_t I, char *timingString) {
+  polynomial_t poly;
+  node *res;
+  int okay;
+
+  poly = NULL;
+  if (timingString != NULL) pushTimeCounter();
+  okay = polynomialInterpolateWithExpressionsPermitError(&poly, X, Y, n, I, delta);
+  if (timingString != NULL) popTimeCounter(timingString);
+  if (!okay) return NULL;
+  if (poly == NULL) return NULL;
+  res = addMemRef(polynomialGetExpression(poly));
+  polynomialFree(poly);
+  return res;
+}
+
+static inline node *__evaluateThingInnerstInterpolateGlueAdmitErrorFunc(node **X, node *func, unsigned int n, mpfr_t delta, sollya_mpfi_t I, char *timingString) {
+  polynomial_t poly;
+  node *res;
+  int okay;
+
+  poly = NULL;
+  if (timingString != NULL) pushTimeCounter();
+  okay = polynomialInterpolateFunctionWithExpressionsPermitError(&poly, X, func, n, I, delta);
+  if (timingString != NULL) popTimeCounter(timingString);
+  if (!okay) return NULL;
+  if (poly == NULL) return NULL;
+  res = addMemRef(polynomialGetExpression(poly));
+  polynomialFree(poly);
+  return res;
+}
+
+static inline node *__evaluateThingInnerstInterpolateGlueExact(node *arg1, node *arg2, char *timingString) {
+  chain *XList, *YList;
+  node *func;
+  int xn, yn;
+  unsigned int n;
+  node *res;
+  node **X, **Y;
+  chain *curr;
+  unsigned int i;
+  
+  if (!isList(arg1)) return NULL;
+  if (!(isList(arg2) || isPureTree(arg2))) return NULL;
+
+  if (!evaluateThingToPureListOfPureConstantTrees(&XList, arg1)) return NULL;
+  if (isList(arg2)) {
+    if (!evaluateThingToPureListOfPureConstantTrees(&YList, arg2)) {
+      freeChain(XList, freeThingOnVoid);
+      return NULL;
+    }
+    func = NULL;
+    xn = lengthChain(XList);
+    yn = lengthChain(YList);
+    if ((xn < 1) || (yn < 1) || (xn != yn)) {
+      freeChain(XList, freeThingOnVoid);
+      freeChain(YList, freeThingOnVoid);
+      return NULL;
+    }
+    n = (unsigned int) xn;
+    X = (node **) safeCalloc(n, sizeof(node *));
+    for (curr=XList,i=0u;curr!=NULL;curr=curr->next,i++) {
+      X[i] = copyThing(((node *) (curr->value)));
+    }
+    Y = (node **) safeCalloc(n, sizeof(node *));
+    for (curr=YList,i=0u;curr!=NULL;curr=curr->next,i++) {
+      Y[i] = copyThing(((node *) (curr->value)));
+    }
+    freeChain(XList, freeThingOnVoid);
+    freeChain(YList, freeThingOnVoid);
+  } else {
+    if (!evaluateThingToPureTree(&func, arg2)) {
+      freeChain(XList, freeThingOnVoid);
+      return NULL;      
+    }
+    YList = NULL;
+    xn = lengthChain(XList);
+    if (xn < 1) {
+      freeChain(XList, freeThingOnVoid);
+      freeThing(func);
+      return NULL;      
+    }
+    n = (unsigned int) xn;
+    X = (node **) safeCalloc(n, sizeof(node *));
+    for (curr=XList,i=0u;curr!=NULL;curr=curr->next,i++) {
+      X[i] = copyThing(((node *) (curr->value)));
+    }
+    Y = NULL;
+    freeChain(XList, freeThingOnVoid);
+  }
+
+  if (Y != NULL) {
+    res = __evaluateThingInnerstInterpolateGlueExactPoints(X, Y, n, timingString);
+    if (n != 0u) {
+      for (i=0u;i<=n-1u;i++) {
+	freeThing(X[i]);
+	freeThing(Y[i]);
+      }
+    }
+    safeFree(X);
+    safeFree(Y);
+    if (func != NULL) {
+      freeThing(func);
+    }
+    return res;
+  }
+  if (func != NULL) {
+    res = __evaluateThingInnerstInterpolateGlueExactFunc(X, func, n, timingString);
+    if (n != 0u) {
+      for (i=0u;i<=n-1u;i++) {
+	freeThing(X[i]);
+      }
+    }
+    safeFree(X);
+    freeThing(func);
+    return res;
+  }
+
+  return NULL;
+}
+
+static inline node *__evaluateThingInnerstInterpolateGlueAdmitError(node *arg1, node *arg2, node *arg3, node *arg4, char *timingString) {
+  chain *XList, *YList;
+  node *func;
+  int xn, yn;
+  unsigned int n;
+  node *res;
+  node **X, **Y;
+  chain *curr;
+  unsigned int i;
+  mpfr_t delta;
+  sollya_mpfi_t deltaI, I;
+  node *deltaNode;
+  mpfr_t a, b;
+  sollya_mpfi_t tempIA, tempIB;
+  
+  if (!isList(arg1)) return NULL;
+  if (!(isList(arg2) || isPureTree(arg2))) return NULL;
+  if (!(isPureTree(arg3))) return NULL;
+  if (arg4 != NULL) {
+    if (!isRange(arg4)) return NULL;
+  }
+
+  if (!evaluateThingToPureListOfPureConstantTrees(&XList, arg1)) return NULL;
+  if (isList(arg2)) {
+    if (!evaluateThingToPureListOfPureConstantTrees(&YList, arg2)) {
+      freeChain(XList, freeThingOnVoid);
+      return NULL;
+    }
+    func = NULL;
+    xn = lengthChain(XList);
+    yn = lengthChain(YList);
+    if ((xn < 1) || (yn < 1) || (xn != yn)) {
+      freeChain(XList, freeThingOnVoid);
+      freeChain(YList, freeThingOnVoid);
+      return NULL;
+    }
+    n = (unsigned int) xn;
+    X = (node **) safeCalloc(n, sizeof(node *));
+    for (curr=XList,i=0u;curr!=NULL;curr=curr->next,i++) {
+      X[i] = copyThing(((node *) (curr->value)));
+    }
+    Y = (node **) safeCalloc(n, sizeof(node *));
+    for (curr=YList,i=0u;curr!=NULL;curr=curr->next,i++) {
+      Y[i] = copyThing(((node *) (curr->value)));
+    }
+    freeChain(XList, freeThingOnVoid);
+    freeChain(YList, freeThingOnVoid);
+  } else {
+    if (!evaluateThingToPureTree(&func, arg2)) {
+      freeChain(XList, freeThingOnVoid);
+      return NULL;      
+    }
+    YList = NULL;
+    xn = lengthChain(XList);
+    if (xn < 1) {
+      freeChain(XList, freeThingOnVoid);
+      freeThing(func);
+      return NULL;      
+    }
+    n = (unsigned int) xn;
+    X = (node **) safeCalloc(n, sizeof(node *));
+    for (curr=XList,i=0u;curr!=NULL;curr=curr->next,i++) {
+      X[i] = copyThing(((node *) (curr->value)));
+    }
+    Y = NULL;
+    freeChain(XList, freeThingOnVoid);
+  }
+
+  mpfr_init2(delta, tools_precision);
+  sollya_mpfi_init2(I, tools_precision);
+  sollya_mpfi_init2(deltaI, tools_precision + 10);
+  deltaNode = NULL;
+  if (!evaluateThingToConstantTree(&deltaNode, arg3)) {
+    if (n != 0u) {
+      for (i=0u;i<=n-1u;i++) {
+	freeThing(X[i]);
+      }
+    }
+    safeFree(X);
+    if (Y != NULL) {
+      if (n != 0u) {
+	for (i=0u;i<=n-1u;i++) {
+	  freeThing(Y[i]);
+	}
+      }
+      safeFree(Y);
+    }
+    if (func != NULL) {
+      freeThing(func);
+    }
+    sollya_mpfi_clear(deltaI);
+    sollya_mpfi_clear(I);
+    mpfr_clear(delta);
+    return NULL;
+  }
+  if (deltaNode != NULL) {
+    evaluateConstantExpressionToSharpInterval(deltaI, deltaNode);
+    freeThing(deltaNode);
+    sollya_mpfi_abs(deltaI, deltaI);
+    sollya_mpfi_get_left(delta, deltaI);
+  } else {
+    if (n != 0u) {
+      for (i=0u;i<=n-1u;i++) {
+	freeThing(X[i]);
+      }
+    }
+    safeFree(X);
+    if (Y != NULL) {
+      if (n != 0u) {
+	for (i=0u;i<=n-1u;i++) {
+	  freeThing(Y[i]);
+	}
+      }
+      safeFree(Y);
+    }
+    if (func != NULL) {
+      freeThing(func);
+    }
+    sollya_mpfi_clear(deltaI);
+    sollya_mpfi_clear(I);
+    mpfr_clear(delta);
+    return NULL;
+  }
+  sollya_mpfi_clear(deltaI);
+  
+  if (arg4 != NULL) {
+    mpfr_init2(a, tools_precision);
+    mpfr_init2(b, tools_precision);
+    if (!evaluateThingToRange(a, b, arg4)) {
+      mpfr_clear(b);
+      mpfr_clear(a);
+      if (n != 0u) {
+	for (i=0u;i<=n-1u;i++) {
+	  freeThing(X[i]);
+	}
+      }
+      safeFree(X);
+      if (Y != NULL) {
+	if (n != 0u) {
+	  for (i=0u;i<=n-1u;i++) {
+	    freeThing(Y[i]);
+	  }
+	}
+	safeFree(Y);
+      }
+      if (func != NULL) {
+	freeThing(func);
+      }
+      sollya_mpfi_clear(I);
+      mpfr_clear(delta);
+      return NULL;
+    }
+    sollya_mpfi_set_prec(I, ((mpfr_get_prec(a) > mpfr_get_prec(b)) ? (mpfr_get_prec(a)) : (mpfr_get_prec(b))));
+    sollya_mpfi_interv_fr(I, a, b);
+    mpfr_clear(b);
+    mpfr_clear(a);    
+  } else {
+    if (n == 0u) {
+      sollya_mpfi_set_full_range(I);
+    } else {
+      sollya_mpfi_init2(tempIA, tools_precision + 20);
+      sollya_mpfi_init2(tempIB, tools_precision + 20);
+      evaluateConstantExpressionToSharpInterval(tempIA, X[0]);
+      sollya_mpfi_set(tempIB, tempIA);
+      for (i=1u;i<n-1u;i++) {
+	evaluateConstantExpressionToSharpInterval(tempIA, X[i]);
+	sollya_mpfi_union(tempIB, tempIB, tempIA);			   
+      }
+      sollya_mpfi_set(I, tempIB);
+      sollya_mpfi_clear(tempIA);
+      sollya_mpfi_clear(tempIB);
+    }
+  }
+  
+  if (Y != NULL) {
+    res = __evaluateThingInnerstInterpolateGlueAdmitErrorPoints(X, Y, n, delta, I, timingString);
+    if (n != 0u) {
+      for (i=0u;i<=n-1u;i++) {
+	freeThing(X[i]);
+	freeThing(Y[i]);
+      }
+    }
+    safeFree(X);
+    safeFree(Y);
+    mpfr_clear(delta);
+    sollya_mpfi_clear(I);
+    if (func != NULL) {
+      freeThing(func);
+    }
+    return res;
+  }
+  if (func != NULL) {
+    res = __evaluateThingInnerstInterpolateGlueAdmitErrorFunc(X, func, n, delta, I, timingString);
+    if (n != 0u) {
+      for (i=0u;i<=n-1u;i++) {
+	freeThing(X[i]);
+      }
+    }
+    mpfr_clear(delta);
+    sollya_mpfi_clear(I);
+    safeFree(X);
+    freeThing(func);
+    return res;
+  }
+  mpfr_clear(delta);
+  sollya_mpfi_clear(I);
+
+  return NULL;
+}
+
+static inline node *__evaluateThingInnerstInterpolateGlue(node *arg1, node *arg2, node *arg3, node *arg4, char *timingString) {
+
+  if (arg3 != NULL) {
+    return __evaluateThingInnerstInterpolateGlueAdmitError(arg1, arg2, arg3, arg4, timingString);
+  }
+  
+  return __evaluateThingInnerstInterpolateGlueExact(arg1, arg2, timingString);
 }
 
 node *evaluateThingInnerst(node *tree) {
@@ -27295,6 +27775,31 @@ node *evaluateThingInnerst(node *tree) {
       mpfr_clear(c);
     }
     if (fd != NULL) fclose(fd);
+    break;
+  case INTERPOLATE:
+    copy->arguments = copyChainWithoutReversal(tree->arguments, evaluateThingInnerOnVoid);
+    curr = copy->arguments;
+    firstArg = (node *) (curr->value);
+    curr = curr->next;
+    secondArg = (node *) (curr->value);
+    curr = curr->next;
+    if (curr != NULL) {
+      thirdArg = (node *) (curr->value);
+      curr = curr->next;
+      if (curr != NULL) {
+	fourthArg = (node *) (curr->value);
+      } else {
+	fourthArg = NULL;
+      }
+    } else {
+      thirdArg = NULL;
+      fourthArg = NULL;
+    }
+    tempNode = __evaluateThingInnerstInterpolateGlue(firstArg, secondArg, thirdArg, fourthArg, timingString);
+    if (tempNode != NULL) {
+      freeThing(copy);
+      copy = tempNode;
+    }
     break;
   case CHECKINFNORM:
     copy->arguments = copyChainWithoutReversal(tree->arguments, evaluateThingInnerOnVoid);

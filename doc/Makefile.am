@@ -262,7 +262,8 @@ write.tex \
 xfreevariable.tex \
 gcd.tex \
 diveucl.tex \
-modeucl.tex
+modeucl.tex \
+interpolate.tex
 
 EXTRA_DIST = $(TEXSOURCES)
 
