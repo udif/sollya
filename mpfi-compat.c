@@ -1886,7 +1886,6 @@ int sollya_mpfi_erf(sollya_mpfi_t rop, sollya_mpfi_t op) {
 
 int sollya_mpfi_erfc(sollya_mpfi_t rop, sollya_mpfi_t op) {
   int res, resLeft, resRight;
-  sollya_mpfi_t scratch;
 
   if (sollya_mpfi_is_empty_opt(op)) return sollya_mpfi_set_empty_opt(rop);
 
