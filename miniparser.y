@@ -1453,6 +1453,11 @@ basicthing:             ONTOKEN
 			    $$ = makeStructAccess($1,$3);
 			    safeFree($3);
 			  }
+                      | basicthing DOTTOKEN IDENTIFIERTOKEN LPARTOKEN RPARTOKEN
+		          {
+			    $$ = makeApply(makeStructAccess($1,$3),addElement(NULL, makeUnit()));
+			    safeFree($3);
+			  }
                       | basicthing DOTTOKEN IDENTIFIERTOKEN LPARTOKEN thinglist RPARTOKEN
 		          {
 			    $$ = makeApply(makeStructAccess($1,$3),$5);
