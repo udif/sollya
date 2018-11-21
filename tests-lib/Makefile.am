@@ -88,6 +88,7 @@ tcos.c \
 tcosh.c \
 tcreate_structure.c \
 tdecimal.c \
+tdecompose_externaldata.c \
 tdecompose_externalprocedure.c \
 tdecompose_externalprocedure_with_data.c \
 tdecompose_function.c \
@@ -121,6 +122,7 @@ tevaluate_function_at_constant_expression.c \
 tevaluate_function_at_point.c \
 texecute.c \
 texecute_procedure.c \
+texternaldata.c \
 texternalprocedure.c \
 texternalprocedure_with_data.c \
 texp.c \

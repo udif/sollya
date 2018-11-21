@@ -101,5 +101,5 @@ functions is to return a zero value, upon error a non-zero value.
 </div> 
 </div> 
 <div class="divSeeAlso"> 
-<span class="category">See also: </span><?php linkTo("command","function","function");?>, <?php linkTo("command","bashexecute","bashexecute");?>, <?php linkTo("command","externalproc","externalproc");?>, <?php linkTo("command","externalplot","externalplot");?>, <?php linkTo("command","diff","diff");?>, <?php linkTo("command","evaluate","evaluate");?>, <?php linkTo("command","libraryconstant","libraryconstant");?> 
+<span class="category">See also: </span><?php linkTo("command","function","function");?>, <?php linkTo("command","bashexecute","bashexecute");?>, <?php linkTo("command","externalproc","externalproc");?>, <?php linkTo("command","externaldata","externaldata");?>, <?php linkTo("command","externalplot","externalplot");?>, <?php linkTo("command","diff","diff");?>, <?php linkTo("command","evaluate","evaluate");?>, <?php linkTo("command","libraryconstant","libraryconstant");?> 
 </div> 

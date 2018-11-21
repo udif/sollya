@@ -1,16 +1,20 @@
 /*
 
-  Copyright 2007-2015 by
+  Copyright 2007-2018 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
 
+  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
+  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France
+
   and by
 
-  Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
-  UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France.
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage.
 
   Contributor Ch. Lauter
 
@@ -93,6 +97,14 @@ struct libraryProcedureStruct
   void *dealloc;
 };
 
+typedef struct libraryDataStruct libraryData;
+struct libraryDataStruct
+{
+  char *dataName;
+  void *data;
+  void *dealloc;
+};
+
 #define VOID_TYPE 0
 #define CONSTANT_TYPE 1
 #define FUNCTION_TYPE 2
@@ -112,18 +124,22 @@ struct libraryProcedureStruct
 libraryFunction *bindFunction(char* libraryName, char *functionName);
 libraryFunction *bindConstantFunction(char* libraryName, char *functionName);
 libraryProcedure *bindProcedure(char* libraryName, char *procedureName, chain *signature);
+libraryData *bindData(char *libraryName, char *symbolName);
 libraryFunction *getFunction(char *functionName);
 libraryFunction *getConstantFunction(char *functionName);
 libraryProcedure *getProcedure(char *procedureName);
+libraryData *getData(char *symbolName);
 void freeFunctionLibraries();
 void freeConstantLibraries();
 void freeProcLibraries();
+void freeDataLibraries();
 libraryFunction *bindFunctionByPtr(char *suggestedName, int (*func)(mpfi_t, mpfi_t, int));
 libraryFunction *bindConstantFunctionByPtr(char *suggestedName, void (*func)(mpfr_t, mp_prec_t));
 libraryProcedure *bindProcedureByPtr(int resType, int *argTypes, int arity, char *suggestedName, void *func);
 libraryFunction *bindFunctionByPtrWithData(char *suggestedName, int (*func)(mpfi_t, mpfi_t, int, void *), void *data, void (*dealloc)(void *));
 libraryFunction *bindConstantFunctionByPtrWithData(char *suggestedName, void (*func)(mpfr_t, mp_prec_t, void *), void *data, void (*dealloc)(void *));
 libraryProcedure *bindProcedureByPtrWithData(int resType, int *argTypes, int arity, char *suggestedName, void *func, void *data, void (*dealloc)(void *));
+libraryData *bindDataByPtr(char *suggestedName, void *data, void (*dealloc)(void *));
 int isValidIdentifier(char *name);
 
 

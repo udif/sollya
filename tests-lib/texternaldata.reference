@@ -1,0 +1,69 @@
+External object m[0] prints okay.
+External object m[1] prints okay.
+External object m[2] prints okay.
+External object m[3] prints okay.
+External object m[4] prints okay.
+External object m[5] prints okay.
+0th run:
+Printing and incrementing the external data object m[0]:
+The magic is 17
+Done with m[0]
+Printing and incrementing the external data object m[1]:
+The magic is 42
+Done with m[1]
+Printing and incrementing the external data object m[2]:
+The magic is 1664
+Done with m[2]
+Printing and incrementing the external data object m[3]:
+The magic is 9999
+Done with m[3]
+Printing and incrementing the external data object m[4]:
+The magic is 23
+Done with m[4]
+Printing and incrementing the external data object m[5]:
+The magic is 1001
+Done with m[5]
+1th run:
+Printing and incrementing the external data object m[0]:
+The magic is 18
+Done with m[0]
+Printing and incrementing the external data object m[1]:
+The magic is 43
+Done with m[1]
+Printing and incrementing the external data object m[2]:
+The magic is 1665
+Done with m[2]
+Printing and incrementing the external data object m[3]:
+The magic is 10000
+Done with m[3]
+Printing and incrementing the external data object m[4]:
+The magic is 24
+Done with m[4]
+Printing and incrementing the external data object m[5]:
+The magic is 1002
+Done with m[5]
+2th run:
+Printing and incrementing the external data object m[0]:
+The magic is 19
+Done with m[0]
+Printing and incrementing the external data object m[1]:
+The magic is 44
+Done with m[1]
+Printing and incrementing the external data object m[2]:
+The magic is 1666
+Done with m[2]
+Printing and incrementing the external data object m[3]:
+The magic is 10001
+Done with m[3]
+Printing and incrementing the external data object m[4]:
+The magic is 25
+Done with m[4]
+Printing and incrementing the external data object m[5]:
+The magic is 1003
+Done with m[5]
+The Sollya object containing the magic with value 1004 is getting deallocated
+The Sollya object containing the magic with value 26 is getting deallocated
+The Sollya object containing the magic with value 10002 is getting deallocated
+The Sollya object containing the magic with value 1667 is getting deallocated
+The Sollya object containing the magic with value 45 is getting deallocated
+The Sollya object containing the magic with value 20 is getting deallocated

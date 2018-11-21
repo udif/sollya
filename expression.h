@@ -191,6 +191,7 @@ struct nodeStruct
   char *string;
   chain *arguments;
   libraryProcedure *libProc;
+  libraryData *libData;
   node **argArray;
   int argArraySize;
   size_t argArrayAllocSize;

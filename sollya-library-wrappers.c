@@ -4609,6 +4609,24 @@ int sollya_lib_decompose_libraryconstant_with_data(void (**func)(mpfr_t, mp_prec
   return 1;
 }
 
+int sollya_lib_decompose_externaldata(void **data, void (**dealloc)(void *), sollya_obj_t obj) {
+
+  if (obj == NULL) return 0;
+  
+  if (obj->nodeType == MEMREF) return sollya_lib_decompose_externaldata(data, dealloc, getMemRefChild(obj));
+
+  if (obj->nodeType != EXTERNALDATAUSAGE) return 0;
+
+  if (data != NULL) {
+    *data = obj->libData->data;
+  }
+  if (dealloc != NULL) {
+    *dealloc = obj->libData->dealloc;
+  }
+
+  return 1;
+}
+
 int sollya_lib_decompose_externalprocedure(sollya_externalprocedure_type_t *resType, sollya_externalprocedure_type_t **argTypes, int *arity, void **func, sollya_obj_t obj) {
   sollya_externalprocedure_type_t myResType;
   sollya_externalprocedure_type_t *myArgTypes;
@@ -5107,6 +5125,11 @@ int sollya_lib_obj_is_procedure(sollya_obj_t obj1) {
 int sollya_lib_obj_is_externalprocedure(sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return isExternalProcedureUsage(obj1);
+}
+
+int sollya_lib_obj_is_externaldata(sollya_obj_t obj1) {
+  if (obj1 == NULL) return 0;
+  return isExternalDataUsage(obj1);
 }
 
 uint64_t sollya_lib_hash(sollya_obj_t obj1) {
@@ -5984,6 +6007,20 @@ sollya_obj_t sollya_lib_externalprocedure_with_data(sollya_externalprocedure_typ
   return evaluatedExternalProcedure;
 }
 
+sollya_obj_t sollya_lib_externaldata(char *name, void *data, void (*dealloc)(void *)) {
+  libraryData *libData;
+  sollya_obj_t unevaluatedExternalData, evaluatedExternalData;
+
+  libData = bindDataByPtr(name, data, dealloc);
+  if (libData == NULL) return sollya_lib_error();
+
+  unevaluatedExternalData = addMemRef(makeExternalDataUsage(libData));
+  evaluatedExternalData = addMemRef(evaluateThing(unevaluatedExternalData));
+  freeThing(unevaluatedExternalData);
+  
+  return evaluatedExternalData;
+}
+
 sollya_obj_t sollya_lib_get_object_list_head(sollya_obj_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_obj_t) (list->value);
@@ -6544,5 +6581,4 @@ sollya_obj_t sollya_lib_build_function_procedurefunction(sollya_obj_t obj1, soll
   res->child2 = obj2;
   return addMemRef(res);
 }
-
 

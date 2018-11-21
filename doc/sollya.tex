@@ -1624,7 +1624,7 @@ representing a \sollya procedure is to use
 
 \end{itemize}
 
-\subsubsection{External procedures}
+\subsubsection{External procedures and external data symbols}
 
 Similarly to library functions or library constants, the binding of
 which is discussed in Section~\ref{library_functions}, \sollya allows
@@ -1742,6 +1742,55 @@ Section~\ref{labexternalproc}. The same mechanism is available in the \sollya li
   \end{center}
 \end{table}
 
+In addition to binding external procedures to \sollya and letting
+\sollya know the signature of these external procedures, \sollya
+supports the binding of opaque external symbols. The external symbol
+gets wrapped into a \sollya object which \sollya can assign to
+variables, print, compare for equality, transmit as parameters to
+procedures and external procedures and, in some limited manner,
+match. This is provided in the interactive tool with the
+\com{externaldata} command, described in
+Section~\ref{labexternaldata}. The same mechanism is available in the
+\sollya library thanks to the following function: to bind an external
+object referenced by the pointer \verb|data| as a \sollya object with
+\verb|name| as a name, the function \\
+\verb|sollya_obj_t sollya_lib_externaldata(char *name,|\\
+\verb|                                     void *data,|\\
+\verb|                                     void (*dealloc)(void *));|\\
+may be used.
+
+When called, the function \verb|sollya_lib_externaldata| will return a
+\sollya object that wraps the external objected referenced by
+\verb|data|. When the \sollya object is printed, \verb|name| will be
+used for the displaying inside \sollya. As with library functions,
+library constants and external procedures, the \verb|name| argument of
+the function is only taken as a suggestion and may be \verb|NULL|, in
+which \sollya determines a name for the object. If \verb|dealloc| is
+not \verb|NULL|, it must point to a function that \sollya calls when
+the object encapsulating \verb|data| is deallocated, typically because
+\verb|sollya_lib_clear_obj| is called. Writers of external bindings
+for the \sollya library may use this function pointer argument to have
+their \verb|data| object's reference counter decremented when
+appropriate. They may also use the value of this function pointer to
+ensure that they can distinguish between their \sollya external data
+objects and \sollya external data objects bound to \sollya by other
+means, such as other libraries using the \sollya library or the
+interactive command \com{externaldata}.
+  
+The external-data-functionnality seems to be disappointing at first
+sight, as \sollya stays agnostic to the type and meaning of the
+external symbol. The \sollya tool cannot perform any reasonable
+manipulation of the object contained behind the external symbol on its
+own, besides trivial printing, equality comparison and
+assignment. Together with the functionnality that allows external
+procedures to be bound to \sollya, it however becomes possible to have
+external objects passed to \sollya code and passed back into external
+code for manipulation. Bindings of the \sollya library may use this
+external-data-functionnality to wrap their own objects as \sollya
+objects in cases when translation of these objects to native \sollya
+objects is not possible as \sollya does not allow objects of these
+types to be represented natively.
+
 \subsection{Getting the type of an object}
 Functions are provided that allow the user to test the type of a \sollya object. They are listed in Table~\ref{type_of_an_object}. They all return an \verb|int| interpreted as the boolean result of the test. Please note that from a typing point of view, a mathematical constant and a non-constant functional expression are both functions.
 
@@ -1759,6 +1808,7 @@ Functions are provided that allow the user to test the type of a \sollya object.
       \verb|sollya_lib_obj_is_structure(obj)| \\
       \verb|sollya_lib_obj_is_procedure(obj)| \\
       \verb|sollya_lib_obj_is_externalprocedure(obj)| \\
+      \verb|sollya_lib_obj_is_externaldata(obj)| \\
       \verb|sollya_lib_obj_is_error(obj)|\\[0.1cm]
       \hline
       \verb|sollya_lib_is_on(obj)|\phantom{\Large{$A^A$}} \\
@@ -2025,7 +2075,7 @@ int is_made_of_constants(sollya_obj_t f) {
 \end{Verbatim}
 \end{minipage}\end{center}
 
-Functions are provided to allow the user to retrieve further information from library function, library constant, procedure function and external procedure objects:
+Functions are provided to allow the user to retrieve further information from library function, library constant, procedure function, external procedure and external data objects:
 \begin{itemize}
 \item \verb|int sollya_lib_decompose_libraryfunction(int (**f)(mpfi_t, mpfi_t, int),|\\
 \phantom{\texttt{int sollya\_lib\_decompose\_libraryfunction( }}\verb|int *deriv, sollya_obj_t *e,|\\
@@ -2061,6 +2111,13 @@ an array of its argument types is allocated, filled and stored at the address po
 \phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|void **data, void (**dealloc)(void *),|\\
 \phantom{\texttt{mmmmmmmmmmmmmmmmmmmmmm}}\verb|sollya_obj_t p)|:\\
 works exactly as the previous function but additionally returns a pointer to the \verb|void *| data field and the pointer to the deallocation function that had been provided when the external procedure was created. The same remark as with \verb|sollya_lib_decompose_libraryfunction_with_data| and  \verb|sollya_lib_decompose_libraryconstant_with_data| also applies: this function fails when used on an external procedure that has been constructed without the \verb|_with_data| variant of the constructor.
+\item \verb|int sollya_lib_decompose_externaldata(void **data,|\\
+\phantom{\texttt{int sollya\_lib\_decompose\_externaldata(}}\verb|void (**dealloc)(void *),|\\
+\phantom{\texttt{int sollya\_lib\_decompose\_externaldata(}}\verb|sollya_obj_t obj)|:\\
+assume that \verb|obj| is an external data object provided as a data pointer bound to \sollya by one of the means provided for that purpose. As a result of a call to \verb|sollya_lib_decompose_externaldata|, the data pointer is stored at the address pointed to by \verb|data| and true is returned. If \verb|obj| is no external procedure object, nothing happens and false is returned. In addition, if \verb|dealloc| is not \verb|NULL|, the pointer to the deallocation function that had been provided when the external data object was created
+is stored at the memory location pointed to by \verb|dealloc|. If no deallocation function was provided but \verb|dealloc| is non-\verb|NULL|, which is the case for instance when
+the external data object was created in the interactive tool with the \com{externaldata} command, the \verb|NULL| pointer will be
+stored at the location pointed to by \verb|dealloc|.
 \end{itemize}
 \subsection{Faithfully evaluate a functional expression}
 Let us suppose that \verb|f| is a functional expression and \verb|a| is a numerical value or a constant expression. One of the very convenient features of the interactive tool is that the user can simply write \verb|f(a)| at the prompt: the tool automatically adapts its internal precision in order to compute a value that is a faithful rounding (at the current tool precision) of the true value $f(a)$. Sometimes it does not achieve to find a faithful rounding, but in any case, if the result is not proved to be exact, a warning is displayed explaining how confident one should be with respect to the returned value. The object \verb|a| can also be an interval, in which case \sollya automatically performs the evaluation using an enhanced interval arithmetic, \emph{e.g.}, using L'Hopital's rule to produce finite (yet valid of course) enclosures even in cases when $f$ exhibits removable singularities (for instance $\sin(x)/x$ over an interval containing $0$). This behavior is reproduced in the library with the \verb|sollya_lib_apply| function (this function is in fact to be used to reproduce any construction of the form \verb|obj1(obj2, obj3, ...)| within the library; for instance \verb|obj1| might also be a procedure. See Section~\ref{library_commands_and_functions} for a more detailed description of this function). More precisely if \verb|f| and \verb|a| are two \verb|sollya_obj_t| representing respectively a univariate function and a constant or an interval, the following call returns a new \verb|sollya_obj_t| representing the object that would be produced as a result of typing \verb|f(a);| at the interactive prompt:

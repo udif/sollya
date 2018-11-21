@@ -97,5 +97,5 @@ functions is to return a zero value, upon error a non-zero value.
 </div> 
 </div> 
 <div class="divSeeAlso"> 
-<span class="category">See also: </span><?php linkTo("command","bashexecute","bashexecute");?>, <?php linkTo("command","externalproc","externalproc");?>, <?php linkTo("command","externalplot","externalplot");?>, <?php linkTo("command","pi","pi");?>, <?php linkTo("command","library","library");?>, <?php linkTo("command","evaluate","evaluate");?> 
+<span class="category">See also: </span><?php linkTo("command","bashexecute","bashexecute");?>, <?php linkTo("command","externalproc","externalproc");?>, <?php linkTo("command","externaldata","externaldata");?>, <?php linkTo("command","externalplot","externalplot");?>, <?php linkTo("command","pi","pi");?>, <?php linkTo("command","library","library");?>, <?php linkTo("command","evaluate","evaluate");?> 
 </div> 

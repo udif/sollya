@@ -608,6 +608,7 @@ extern "C" {
   sollya_obj_t sollya_lib_libraryconstant_with_data(char *, void (*)(mpfr_t, mp_prec_t, void *), void *, void (*)(void *));
   sollya_obj_t sollya_lib_libraryfunction_with_data(sollya_obj_t, char *, int (*)(mpfi_t, mpfi_t, int, void *), void *, void (*)(void *));
   sollya_obj_t sollya_lib_externalprocedure_with_data(sollya_externalprocedure_type_t, sollya_externalprocedure_type_t *, int, char *, void *, void *, void (*)(void *));
+  sollya_obj_t sollya_lib_externaldata(char *, void *, void (*)(void *));
   sollya_obj_t sollya_lib_procedurefunction(sollya_obj_t, sollya_obj_t);
 
 
@@ -680,6 +681,7 @@ extern "C" {
   int sollya_lib_obj_is_structure(sollya_obj_t);
   int sollya_lib_obj_is_procedure(sollya_obj_t);
   int sollya_lib_obj_is_externalprocedure(sollya_obj_t);
+  int sollya_lib_obj_is_externaldata(sollya_obj_t);
 
   /* Functions to decompose Sollya objects that represent mathematical
      functions.
@@ -724,6 +726,7 @@ extern "C" {
   int sollya_lib_decompose_libraryfunction_with_data(int (**)(mpfi_t, mpfi_t, int, void *), int *, sollya_obj_t *, void **, void (**)(void *), sollya_obj_t);
   int sollya_lib_decompose_libraryconstant_with_data(void (**)(mpfr_t, mp_prec_t, void *), void **, void (**)(void *), sollya_obj_t);
   int sollya_lib_decompose_externalprocedure_with_data(sollya_externalprocedure_type_t *, sollya_externalprocedure_type_t **, int *, void **, void **, void (**)(void *), sollya_obj_t);
+  int sollya_lib_decompose_externaldata(void **, void (**)(void *), sollya_obj_t);
   int sollya_lib_decompose_procedurefunction(sollya_obj_t *, int *, sollya_obj_t *, sollya_obj_t);
   
   /* A function to compute a hash value on Sollya objects 

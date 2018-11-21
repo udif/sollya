@@ -2,6 +2,7 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sollya.h>
 
 int foo(mpfi_t rop, mpfi_t op, int n) {
   (void) n;
@@ -18,4 +19,25 @@ int takeyourtime() {
     exit(0);
   }
   return 1;
+}
+
+/* Symbols and a function to test externaldata */
+
+int magic = 17;
+
+static int __printMagicDoit(sollya_obj_t obj) {
+  void *data;
+  int *magic;
+  
+  if (sollya_lib_decompose_externaldata(&data, NULL, obj)) {
+    magic = (int *) data;
+    printf("The magic is %d\n", *magic);
+    *magic = *magic + 1;
+  }
+
+  return 1;
+}
+
+int printMagic(void **args) {
+  return __printMagicDoit((sollya_obj_t) (args[0]));
 }

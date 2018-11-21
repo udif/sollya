@@ -1264,3 +1264,44 @@ check_decreasing_func(cosh(x), [-2, -1]);
 check_decreasing_func(abs(x), [-2*pi, -pi]);
 check_decreasing_func(erfc(x), [-2, -1]);
 check_decreasing_func(erfc(x), [1, 2]);
+
+restart;
+print("=============== Test number 24 ================");
+/* Tests for externaldata from the tool perspective of things */
+verbosity = 1!;
+
+externaldata(magic, "./libraryexample.a");
+magic;
+print(magic);
+magic == magic;
+magic == 17;
+zauberei = magic;
+magic();
+magic(17);
+zauberei;
+zauberei == magic;
+externalproc(printMagic, "./libraryexample.a", object -> void);
+printMagic;
+printMagic(magic);
+printMagic(magic);
+printMagic(magic);
+printMagic(magic);
+printMagic(zauberei);
+printMagic(zauberei);
+printMagic(magic);
+magic == magic;
+magic == zauberei;
+
+procedure magicAsParameter(m) {
+	  m;
+	  printMagic(m);
+	  m;
+};
+
+magicAsParameter(magic);
+magicAsParameter(magic);
+
+match (zauberei) with
+      m       : { var res; if (m == magic) then res = "volshebstvo!" else res = "chert!"; return res; }
+      default : ("chego?");
+

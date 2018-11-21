@@ -315,6 +315,8 @@ extern void endBuffer(void);
 #define EUCLDIV 283
 #define EUCLMOD 284
 #define INTERPOLATE 285
+#define EXTERNALDATA 286
+#define EXTERNALDATAUSAGE 287
 
 int executeCommand(node *);
 
@@ -558,6 +560,7 @@ node *makePrintXmlAppendFile(node *, node *);
 node *makeReadXml(node *);
 node *makeExecute(node *);
 node *makeExternalProc(char *, node *, chain *);
+node *makeExternalData(char *, node *);
 node *makeUnit();
 node *makeVariableDeclaration(chain *stringlist);
 node *makeProc(chain *stringlist, node *body, node *returnVal);
@@ -565,6 +568,7 @@ node *makeMatchElement(node *, node *, node *);
 node *makeProcIllim(char *arg, node *body, node *returnVal);
 node *makeApply(node *thing, chain *thinglist);
 node *makeExternalProcedureUsage(libraryProcedure *proc);
+node *makeExternalDataUsage(libraryData *data);
 
 node *parseString(char *str);
 
@@ -589,6 +593,7 @@ int isEmptyList(node *);
 int isStructure(node *tree);
 int isProcedure(node *tree);
 int isExternalProcedureUsage(node *tree);
+int isExternalDataUsage(node *tree);
 int isLibraryConstant(node *tree);
 int isError(node *);
 int evaluateThingToConstant(mpfr_t result, node *tree, mpfr_t *defaultVal, int silent, int superSilent);

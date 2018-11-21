@@ -1000,3 +1000,34 @@ check_decreasing_func( cosh(x) , [-2;-1] : success
 check_decreasing_func( abs(x) , [-6.2831853071795864769252867665590057683943387987503;-3.1415926535897932384626433832795028841971693993751] : success
 check_decreasing_func( erfc(x) , [-2;-1] : success
 check_decreasing_func( erfc(x) , [1;2] : success
+The tool has been restarted.
+=============== Test number 24 ================
+magic
+magic
+true
+false
+Warning: at least one of the given expressions or a subexpression is not correctly typed
+or its evaluation has failed because of some error on a side-effect.
+error
+Warning: at least one of the given expressions or a subexpression is not correctly typed
+or its evaluation has failed because of some error on a side-effect.
+error
+magic
+true
+printMagic
+The magic is 17
+The magic is 18
+The magic is 19
+The magic is 20
+The magic is 21
+The magic is 22
+The magic is 23
+true
+true
+magic
+The magic is 24
+magic
+magic
+The magic is 25
+magic
+volshebstvo!

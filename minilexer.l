@@ -478,6 +478,7 @@ EXECUTE         "execute"
 ISBOUND         "isbound"
 
 EXTERNALPROC    "externalproc"
+EXTERNALDATA    "externaldata"
 VOID            "void"
 CONSTANTTYPE    "constant"
 FUNCTION        "function"
@@ -811,6 +812,7 @@ NOP             "nop"
 {WHILEDEF}				    {  miniparserCharactersRead += yyleng; return WHILETOKEN; }
 
 {EXTERNALPROC}                              {  miniparserCharactersRead += yyleng; return EXTERNALPROCTOKEN; }
+{EXTERNALDATA}                              {  miniparserCharactersRead += yyleng; return EXTERNALDATATOKEN; }
 {VOID}                                      {  miniparserCharactersRead += yyleng; return VOIDTOKEN; }
 {CONSTANTTYPE}                              {  miniparserCharactersRead += yyleng; return CONSTANTTYPETOKEN; }
 {FUNCTION}                                  {  miniparserCharactersRead += yyleng; return FUNCTIONTOKEN; }

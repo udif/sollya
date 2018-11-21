@@ -99,6 +99,7 @@
 #define LIBRARYFUNCTION_CASE 0
 #define LIBRARYCONSTANT_CASE 1
 #define LIBRARYPROC_CASE 2
+#define LIBRARYDATA_CASE 3
 
 /* List of Sollya keywords we must not bind dynamic objects to.
 
@@ -172,6 +173,7 @@ static const char* sollyaKeywords[] = { "D",
 					"expand",
 					"expm1",
 					"exponent",
+					"externaldata",
 					"externalplot",
 					"externalproc",
 					"false",
@@ -315,10 +317,12 @@ static const char* sollyaKeywords[] = { "D",
 chain *openedFunctionLibraries = NULL;
 chain *openedConstantLibraries = NULL;
 chain *openedProcLibraries = NULL;
+chain *openedDataLibraries = NULL;
 
 chain *globalLibraryFunctions = NULL;
 chain *globalLibraryConstants = NULL;
 chain *globalLibraryProcedures = NULL;
+chain *globalLibraryData = NULL;
 
 void copyIdentifierSymbols(char *ptr, const char *src) {
   char *currPtr;
@@ -476,7 +480,7 @@ libraryHandle *getLibraryHandle(char *libraryName, int type) {
   libraryHandle *currHandle;
   void *dlfcnHandle, *otherDlfcnHandle;
   int shallowCopy, foundElsewhere, i;
-  chain *otherLibraries[2];
+  chain *otherLibraries[3];
   
   openedLibraries = NULL;
 
@@ -484,6 +488,7 @@ libraryHandle *getLibraryHandle(char *libraryName, int type) {
   case LIBRARYFUNCTION_CASE: openedLibraries = openedFunctionLibraries; break;
   case LIBRARYCONSTANT_CASE: openedLibraries = openedConstantLibraries; break;
   case LIBRARYPROC_CASE: openedLibraries = openedProcLibraries; break;
+  case LIBRARYDATA_CASE: openedLibraries = openedDataLibraries; break;
   }
 
   curr = openedLibraries;
@@ -498,21 +503,29 @@ libraryHandle *getLibraryHandle(char *libraryName, int type) {
   case LIBRARYFUNCTION_CASE:
     otherLibraries[0] = openedConstantLibraries;
     otherLibraries[1] = openedProcLibraries;
+    otherLibraries[2] = openedDataLibraries;
     break;
   case LIBRARYCONSTANT_CASE:
     otherLibraries[0] = openedFunctionLibraries;
     otherLibraries[1] = openedProcLibraries;
+    otherLibraries[2] = openedDataLibraries;
     break;
   case LIBRARYPROC_CASE:
     otherLibraries[0] = openedConstantLibraries;
     otherLibraries[1] = openedFunctionLibraries;
+    otherLibraries[2] = openedDataLibraries;
+    break;
+  case LIBRARYDATA_CASE:
+    otherLibraries[0] = openedConstantLibraries;
+    otherLibraries[1] = openedFunctionLibraries;
+    otherLibraries[2] = openedProcLibraries;
     break;
   default:
     sollyaFprintf(stderr,"Error: getLibraryHandle: unknown type (%d)\n", type);
     exit(1);
   }
   otherDlfcnHandle = NULL;
-  for (i=0,foundElsewhere=0;(i<2)&&(!foundElsewhere);i++) {
+  for (i=0,foundElsewhere=0;(i<3)&&(!foundElsewhere);i++) {
     curr = otherLibraries[i];
     while (curr != NULL) {
       currHandle = (libraryHandle *) curr->value;
@@ -549,6 +562,7 @@ libraryHandle *getLibraryHandle(char *libraryName, int type) {
   case LIBRARYFUNCTION_CASE: openedFunctionLibraries = openedLibraries; break;
   case LIBRARYCONSTANT_CASE: openedConstantLibraries = openedLibraries; break;
   case LIBRARYPROC_CASE: openedProcLibraries = openedLibraries; break;
+  case LIBRARYDATA_CASE: openedDataLibraries = openedLibraries; break;
   }
 
   return currHandle;
@@ -566,6 +580,9 @@ libraryHandle *getProcLibraryHandle(char *libraryName) {
   return getLibraryHandle(libraryName, LIBRARYPROC_CASE);
 }
 
+libraryHandle *getDataLibraryHandle(char *libraryName) {
+  return getLibraryHandle(libraryName, LIBRARYDATA_CASE);
+}
 
 /* Functions related to library functions */
 libraryFunction *bindFunction(char* libraryName, char *functionName) {
@@ -1322,5 +1339,210 @@ void freeProcLibraries() {
     safeFree(prevLibList);
   }
   openedProcLibraries = NULL;
+}
+
+/* Functions related to external data */
+libraryData *bindData(char* libraryName, char *symbolName) {
+  libraryHandle *libHandle;
+  libraryData *currData;
+  char *error;
+  void *myFunction;
+
+  currData = getData(symbolName);
+  if (currData != NULL) {
+    printMessage(1,SOLLYA_MSG_EXTERNAL_FUNC_OR_PROC_ALREADY_BOUND,"Warning: a data symbol named \"%s\" has already been bound.\n",symbolName);
+    return currData;
+  }
+
+  libHandle = getDataLibraryHandle(libraryName);
+  if (libHandle == NULL) {
+    printMessage(1,SOLLYA_MSG_COULD_NOT_OPEN_LIBRARY_WITH_EXTERN_FUNC_OR_PROC,"Error: could not open library \"%s\" for binding \"%s\": %s\n",libraryName,symbolName,dlerror());
+    return NULL;
+  }
+
+  dlerror();
+  myFunction = dlsym(libHandle->libraryDescriptor, symbolName);
+  if ((error = dlerror()) != NULL) {
+    printMessage(1, SOLLYA_MSG_EXTERNAL_FUNC_OR_PROC_NOT_FOUND_IN_LIBRARY, "Error: could not find symbol \"%s\" in library \"%s\" for binding: %s\n",symbolName,libraryName,error);
+    return NULL;
+  }
+
+  currData = (libraryData *) safeMalloc(sizeof(libraryData));
+  currData->dataName = (char *) safeCalloc(strlen(symbolName)+1,sizeof(char));
+  strcpy(currData->dataName,symbolName);
+  currData->data = myFunction;
+  currData->dealloc = NULL;
+
+
+  libHandle->functionList = addElement(libHandle->functionList,currData);
+
+  return currData;
+}
+
+libraryData *getData(char *symbolName) {
+  chain *currLibList, *currDataList;
+  libraryData *currData;
+  libraryHandle *currLibHandle;
+
+  for (currDataList=globalLibraryData;currDataList!=NULL;currDataList=currDataList->next) {
+    currData = (libraryData *) currDataList->value;
+    if (strcmp(currData->dataName,symbolName) == 0)
+      return currData;
+  }
+
+  currLibList = openedDataLibraries;
+  while (currLibList != NULL) {
+    currLibHandle = (libraryHandle *) currLibList->value;
+    currDataList = currLibHandle->functionList;
+    while (currDataList != NULL) {
+      currData = (libraryData *) currDataList->value;
+      if (strcmp(currData->dataName,symbolName) == 0)
+	return currData;
+      currDataList = currDataList->next;
+    }
+    currLibList = currLibList->next;
+  }
+
+  return NULL;
+}
+
+libraryData *getDataByPtr(void *ptr) {
+  chain *currLibList, *currDataList;
+  libraryData *currData;
+  libraryHandle *currLibHandle;
+
+  for (currDataList=globalLibraryData;currDataList!=NULL;currDataList=currDataList->next) {
+    currData = (libraryData *) currDataList->value;
+    if (currData->data == ptr)
+      return currData;
+  }
+
+  currLibList = openedDataLibraries;
+  while (currLibList != NULL) {
+    currLibHandle = (libraryHandle *) currLibList->value;
+    currDataList = currLibHandle->functionList;
+    while (currDataList != NULL) {
+      currData = (libraryData *) currDataList->value;
+      if (currData->data == ptr)
+	return currData;
+      currDataList = currDataList->next;
+    }
+    currLibList = currLibList->next;
+  }
+
+  return NULL;
+}
+
+libraryData *bindDataByPtr(char *suggestedName, void *data, void (*dealloc)(void *)) {
+  libraryData *res;
+  char *unifiedName, *basename, *filteredSuggestedName, *filteredBaseName;
+
+  res = getDataByPtr(data);
+  if (res != NULL) {
+    if (res->dealloc != dealloc) {
+      res->dealloc = dealloc;
+    }
+    return res;
+  }
+    
+  if (suggestedName != NULL) {
+    filteredSuggestedName = filterSymbolName(suggestedName);
+    if (filteredSuggestedName[0] == '\0') {
+      basename = getBaseFunctionName(data, "data", 0, NULL);
+      filteredBaseName = filterSymbolName(basename);
+      safeFree(basename);
+      if (filteredBaseName[0] == '\0') {
+	unifiedName = unifySymbolName("data");
+      } else {
+	unifiedName = unifySymbolName(filteredBaseName);
+      }
+      safeFree(filteredBaseName);
+    } else {
+      unifiedName = unifySymbolName(filteredSuggestedName);
+    }
+    safeFree(filteredSuggestedName);
+  } else {
+    basename = getBaseFunctionName(data, "data", 0, NULL);
+    filteredBaseName = filterSymbolName(basename);
+    safeFree(basename);
+    if (filteredBaseName[0] == '\0') {
+      unifiedName = unifySymbolName("data");
+    } else {
+      unifiedName = unifySymbolName(filteredBaseName);
+    }
+    safeFree(filteredBaseName);
+  }
+
+  res = (libraryData *) safeMalloc(sizeof(libraryData));
+  res->dataName = unifiedName;
+  res->data = data;
+  res->dealloc = dealloc;
+
+  globalLibraryData = addElement(globalLibraryData, res);
+
+  return res;
+}
+
+void freeDataLibraries() {
+  chain *currLibList, *currDataList, *prevDataList, *prevLibList;
+  libraryData *currData;
+  libraryHandle *currLibHandle;
+  int res;
+  int (*myFunction)(void);
+
+  currDataList = globalLibraryData;
+  while (currDataList != NULL) {
+    currData = (libraryData *) currDataList->value;
+    if (currData->dealloc != NULL) {
+      enterExternalCode();
+      ((void (*)(void *)) currData->dealloc)(currData->data);
+      leaveExternalCode();
+    }
+    safeFree(currData->dataName);
+    safeFree(currDataList->value);
+    prevDataList = currDataList;
+    currDataList = currDataList->next;
+    safeFree(prevDataList);
+  }
+  
+  currLibList = openedDataLibraries;
+  while (currLibList != NULL) {
+    currLibHandle = (libraryHandle *) currLibList->value;
+    if (!(currLibHandle->shallowCopy)) {
+      dlerror();
+      myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
+      if (dlerror() == NULL) {
+	enterExternalCode();
+	res = myFunction();
+	leaveExternalCode();
+	if (res) {
+	  printMessage(1,SOLLYA_MSG_LIBRARY_CLOSER_ERROR,"Warning: while closing library \"%s\", the function \"sollya_external_lib_close\" was found and called but it signaled the error %d\n",currLibHandle->libraryName,res);
+	}
+      }
+    }
+    currDataList = currLibHandle->functionList;
+    while (currDataList != NULL) {
+      currData = (libraryData *) currDataList->value;
+      if (currData->dealloc != NULL) {
+	((void (*)(void *)) currData->dealloc)(currData->data);
+      }
+      safeFree(currData->dataName);
+      safeFree(currDataList->value);
+      prevDataList = currDataList;
+      currDataList = currDataList->next;
+      safeFree(prevDataList);
+    }
+    if (!(currLibHandle->shallowCopy)) {
+      dlerror();
+      if (dlclose(currLibHandle->libraryDescriptor) != 0)
+	printMessage(1,SOLLYA_MSG_COULD_NOT_CLOSE_LIBRARY,"Warning: could not close library \"%s\": %s\n",currLibHandle->libraryName,dlerror());
+    }
+    safeFree(currLibHandle->libraryName);
+    safeFree(currLibHandle);
+    prevLibList = currLibList;
+    currLibList = currLibList->next;
+    safeFree(prevLibList);
+  }
+  openedDataLibraries = NULL;
 }
 

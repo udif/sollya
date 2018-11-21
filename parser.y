@@ -400,6 +400,7 @@ int parserCheckEof() {
 %token  EXECUTETOKEN "execute"
 
 %token  EXTERNALPROCTOKEN "externalproc"
+%token  EXTERNALDATATOKEN "externaldata"
 %token  VOIDTOKEN "void"
 %token  CONSTANTTYPETOKEN "constant"
 %token  FUNCTIONTOKEN "function"
@@ -871,6 +872,11 @@ simplecommand:          QUITTOKEN
                       | EXTERNALPROCTOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN thing COMMATOKEN externalproctypelist MINUSTOKEN RIGHTANGLETOKEN extendedexternalproctype RPARTOKEN
                           {
 			    $$ = makeExternalProc($3, $5, addElement($7, $10));
+			    safeFree($3);
+			  }
+                      | EXTERNALDATATOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN thing RPARTOKEN
+                          {
+			    $$ = makeExternalData($3, $5);
 			    safeFree($3);
 			  }
                       | assignment
@@ -4510,6 +4516,16 @@ help:                   CONSTANTTOKEN
 #endif
 #endif
                           }
+                      | EXTERNALDATATOKEN                          {
+#ifdef HELP_EXTERNALDATA_TEXT
+			    outputMode(); sollyaPrintf(HELP_EXTERNALDATA_TEXT);
+#else
+			    outputMode(); sollyaPrintf("externaldata(identifier, file): looks up identifier in a dynamic library and binds it.\n");
+#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
+#warning "No help text for EXTERNALDATA"
+#endif
+#endif
+                          }
                       | VOIDTOKEN                          {
 #ifdef HELP_VOID_TEXT
 			    outputMode(); sollyaPrintf(HELP_VOID_TEXT);
@@ -4765,6 +4781,7 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- expand\n");
 			    sollyaPrintf("- expm1\n");
 			    sollyaPrintf("- exponent\n");
+			    sollyaPrintf("- externaldata\n");
 			    sollyaPrintf("- externalplot\n");
 			    sollyaPrintf("- externalproc\n");
 			    sollyaPrintf("- false\n");

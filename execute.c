@@ -137,6 +137,7 @@ extern void initSignalHandlerCounted();
 extern void blockSignalsCounted();
 
 node *makeExternalProcedureUsage(libraryProcedure *);
+node *makeExternalDataUsage(libraryData *);
 node *copyThing(node *);
 node *evaluateThingInner(node *);
 node *evaluateThing(node *);
@@ -815,6 +816,12 @@ uint64_t hashThingInnerst(node *tree) {
     break;
   case EXTERNALPROCEDUREUSAGE:
     hash = hashCombine(hash, hashPointer(tree->libProc->code));
+    if (tree->libProc->hasData) {
+      hash = hashCombine(hash, hashPointer(tree->libProc->data));
+    }
+    break;
+  case EXTERNALDATAUSAGE:
+    hash = hashCombine(hash, hashPointer(tree->libData->data));
     break;
   case PROCEDUREFUNCTION:
     hash = hashCombine(hash, hashThing(tree->child1));
@@ -827,6 +834,10 @@ uint64_t hashThingInnerst(node *tree) {
     for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
       hash = hashCombine(hash, hashInt(*((int *) (curr->value))));
     }
+    break;
+  case EXTERNALDATA:
+    hash = hashCombine(hash, hashThing(tree->child1));
+    hash = hashCombine(hash, hashString(tree->string));
     break;
   case LIST:
   case FINALELLIPTICLIST:
@@ -1249,6 +1260,12 @@ uint64_t hashThingNoPolynomialHandling(node *tree) {
     break;
   case EXTERNALPROCEDUREUSAGE:
     hash = hashCombine(hash, hashPointer(tree->libProc->code));
+    if (tree->libProc->hasData) {
+      hash = hashCombine(hash, hashPointer(tree->libProc->data));
+    }    
+    break;
+  case EXTERNALDATAUSAGE:
+    hash = hashCombine(hash, hashPointer(tree->libData->data));
     break;
   case PROCEDUREFUNCTION:
     hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
@@ -1261,6 +1278,10 @@ uint64_t hashThingNoPolynomialHandling(node *tree) {
     for (curr=tree->arguments;curr!=NULL;curr=curr->next) {
       hash = hashCombine(hash, hashInt(*((int *) (curr->value))));
     }
+    break;
+  case EXTERNALDATA:
+    hash = hashCombine(hash, hashThingNoPolynomialHandling(tree->child1));
+    hash = hashCombine(hash, hashString(tree->string));
     break;
   case LIST:
   case FINALELLIPTICLIST:
@@ -1469,6 +1490,11 @@ node *copyThingInner(node *tree) {
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
     strcpy(copy->string,tree->string);
     copy->arguments = copyChainWithoutReversal(tree->arguments, copyIntPtrOnVoid);
+    break;
+  case EXTERNALDATA:
+    copy->child1 = copyThingInner(tree->child1);
+    copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
+    strcpy(copy->string,tree->string);
     break;
   case ASSIGNMENT:
     copy->child1 = copyThingInner(tree->child1);
@@ -2040,6 +2066,9 @@ node *copyThingInner(node *tree) {
   case EXTERNALPROCEDUREUSAGE:
     copy->libProc = tree->libProc;
     break;
+  case EXTERNALDATAUSAGE:
+    copy->libData = tree->libData;
+    break;
   case PROC:
     copy->child1 = copyThingInner(tree->child1);
     copy->child2 = copyThingInner(tree->child2);
@@ -2284,6 +2313,11 @@ node *deepCopyThing(node *tree) {
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
     strcpy(copy->string,tree->string);
     copy->arguments = copyChainWithoutReversal(tree->arguments, copyIntPtrOnVoid);
+    break;
+  case EXTERNALDATA:
+    copy->child1 = deepCopyThing(tree->child1);
+    copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
+    strcpy(copy->string,tree->string);
     break;
   case ASSIGNMENT:
     copy->child1 = deepCopyThing(tree->child1);
@@ -2855,6 +2889,9 @@ node *deepCopyThing(node *tree) {
   case EXTERNALPROCEDUREUSAGE:
     copy->libProc = tree->libProc;
     break;
+  case EXTERNALDATAUSAGE:
+    copy->libData = tree->libData;
+    break;
   case PROC:
     copy->child1 = deepCopyThing(tree->child1);
     copy->child2 = deepCopyThing(tree->child2);
@@ -3049,6 +3086,7 @@ node *tryFindMemRefOccurrence(node *subtree, node *tree) {
   case GETSUPPRESSEDMESSAGES:
   case GETBACKTRACE:
   case EXTERNALPROCEDUREUSAGE:
+  case EXTERNALDATAUSAGE:
   case PRECDEREF:
   case POINTSDEREF:
   case DIAMDEREF:
@@ -3133,6 +3171,7 @@ node *tryFindMemRefOccurrence(node *subtree, node *tree) {
   case BASHEXECUTE:
   case PRINTXML:
   case EXTERNALPROC:
+  case EXTERNALDATA:
   case ASSIGNMENT:
   case FLOATASSIGNMENT:
   case LIBRARYBINDING:
@@ -3505,6 +3544,11 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
     strcpy(copy->string,tree->string);
     copy->arguments = copyChainWithoutReversal(tree->arguments, copyIntPtrOnVoid);
+    break;
+  case EXTERNALDATA:
+    copy->child1 = copyThingWithMemRefReuseInner(tree->child1,reuse, didReuse);
+    copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
+    strcpy(copy->string,tree->string);
     break;
   case ASSIGNMENT:
     copy->child1 = copyThingWithMemRefReuseInner(tree->child1,reuse, didReuse);
@@ -4076,6 +4120,9 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
   case EXTERNALPROCEDUREUSAGE:
     copy->libProc = tree->libProc;
     break;
+  case EXTERNALDATAUSAGE:
+    copy->libData = tree->libData;
+    break;
   case PROC:
     copy->child1 = copyThingWithMemRefReuseInner(tree->child1,reuse, didReuse);
     copy->child2 = copyThingWithMemRefReuseInner(tree->child2,reuse, didReuse);
@@ -4320,6 +4367,9 @@ char *getTimingStringForThing(node *tree) {
     break;
   case EXTERNALPROC:
     constString = "binding of an external procedure";
+    break;
+  case EXTERNALDATA:
+    constString = "binding of an external data blob";
     break;
   case LIBRARYBINDING:
     constString = "binding of a library function";
@@ -4852,6 +4902,9 @@ char *getTimingStringForThing(node *tree) {
   case EXTERNALPROCEDUREUSAGE:
     constString = "executing an external procedure";
     break;
+  case EXTERNALDATAUSAGE:
+    constString = "using an external data symbol";
+    break;
   case PROC:
     constString = "executing a procedure";
     break;
@@ -5311,6 +5364,15 @@ int isExternalProcedureUsage(node *tree) {
     return isExternalProcedureUsage(getMemRefChild(tree));
   }
   if (tree->nodeType == EXTERNALPROCEDUREUSAGE) return 1;
+  return 0;
+}
+
+int isExternalDataUsage(node *tree) {
+  if (tree->nodeType == MEMREF) {
+    if (tree->cache->polynomialRepresentation != NULL) return 0;
+    return isExternalDataUsage(getMemRefChild(tree));
+  }
+  if (tree->nodeType == EXTERNALDATAUSAGE) return 1;
   return 0;
 }
 
@@ -7354,6 +7416,13 @@ char *sRawPrintThingInner(node *tree, int forceDyadic) {
     }
     res = concatAndFree(res, newString(")"));
     break;
+  case EXTERNALDATA:
+    res = newString("externaldata(");
+    res = concatAndFree(res, newString(tree->string));
+    res = concatAndFree(res, newString(", "));
+    res = concatAndFree(res, sRawPrintThingInner(tree->child1, forceDyadic));
+    res = concatAndFree(res, newString(")"));
+    break;
   case LIBRARYBINDING:
     res = newString(tree->string);
     res = concatAndFree(res, newString(" = library("));
@@ -8359,6 +8428,9 @@ char *sRawPrintThingInner(node *tree, int forceDyadic) {
   case EXTERNALPROCEDUREUSAGE:
     res = newString(tree->libProc->procedureName);
     break;
+  case EXTERNALDATAUSAGE:
+    res = newString(tree->libData->dataName);
+    break;
   case PROC:
     res = newString("proc(");
     curr = tree->arguments;
@@ -8806,8 +8878,9 @@ int assignThingToTable(char *identifier, node *thing) {
   if (((variablename != NULL) && (strcmp(variablename,identifier) == 0)) ||
       (getFunction(identifier) != NULL) ||
       (getConstantFunction(identifier) != NULL) ||
-      (getProcedure(identifier) != NULL)) {
-    printMessage(1,SOLLYA_MSG_IDENTIFIER_ALREADY_BOUND,"Warning: the identifier \"%s\" is already bound to the free variable, to a library function, library constant or to an external procedure.\nThe command will have no effect.\n", identifier);
+      (getProcedure(identifier) != NULL) ||
+      (getData(identifier) != NULL)) {
+    printMessage(1,SOLLYA_MSG_IDENTIFIER_ALREADY_BOUND,"Warning: the identifier \"%s\" is already bound to the free variable, to a library function, library constant, external procedure or an external data symbol.\nThe command will have no effect.\n", identifier);
     considerDyingOnError();
     return 0;
   }
@@ -8861,6 +8934,7 @@ int performListTailInTable(char *ident) {
 node *getThingFromTable(char *identifier, int doCopy, int *didCopy) {
   libraryFunction *tempLibraryFunction;
   libraryProcedure *tempLibraryProcedure;
+  libraryData *tempLibraryData;
   node *temp_node;
   int myDoCopy;
 
@@ -8895,6 +8969,11 @@ node *getThingFromTable(char *identifier, int doCopy, int *didCopy) {
     return addMemRef(makeExternalProcedureUsage(tempLibraryProcedure));
   }
 
+  if ((tempLibraryData = getData(identifier)) != NULL) {
+    if (didCopy != NULL) *didCopy = 1;
+    return addMemRef(makeExternalDataUsage(tempLibraryData));
+  }
+  
   if (containsDeclaredEntry(declaredSymbolTable, identifier)) {
     if (myDoCopy) {
       if (didCopy != NULL) *didCopy = 1;
@@ -9901,6 +9980,7 @@ int symbolNameAlreadyUsed(char *basename) {
   if ((variablename != NULL) && (strcmp(variablename,basename) == 0)) return 1;
   if (containsEntry(symbolTable, basename) || containsDeclaredEntry(declaredSymbolTable, basename)) return 1;
   if (getProcedure(basename) != NULL) return 1;
+  if (getData(basename) != NULL) return 1;
   if (getFunction(basename) != NULL) return 1;
   if (getConstantFunction(basename) != NULL) return 1;
 
@@ -9914,6 +9994,7 @@ int executeCommandInner(node *tree) {
   node *tempNode, *tempNode2, *tempNode3, *tempNode4, *tempNode5, *tempNode6, *tempNode7;
   libraryFunction *tempLibraryFunction;
   libraryProcedure *tempLibraryProcedure;
+  libraryData *tempLibraryData;
   char *tempString, *tempString2, *timingString;
   FILE *fd;
   node **array;
@@ -10158,16 +10239,22 @@ int executeCommandInner(node *tree) {
                            (char *) (curr->value),(char *) (curr->value));
               considerDyingOnError();
             } else {
-              if (declaredSymbolTable != NULL) {
-                tempNode = makeError();
-                declaredSymbolTable = declareNewEntry(declaredSymbolTable, (char *) (curr->value), tempNode, copyThingOnVoid);
-                freeThing(tempNode);
-              } else {
-                printMessage(1,SOLLYA_MSG_FRAME_SYSTEM_CORRUPTED_LOCAL_VAR_NOT_DECLARED,"Warning: previous command interruptions have corrupted the frame system.\n");
-                printMessage(1,SOLLYA_MSG_CONTINUATION,"Local variable \"%s\" cannot be declared.\n",(char *) (curr->value));
-                considerDyingOnError();
-              }
-            }
+	      if (getData((char *) (curr->value)) != NULL) {
+		printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_DATA_CANNOT_BE_LOCAL_VAR,"Warning: the identifier \"%s\" is already bound to an external data symbol.\nIt cannot be declared as a local variable. The declaration of \"%s\" will have no effect.\n",
+			     (char *) (curr->value),(char *) (curr->value));
+		considerDyingOnError();
+	      } else {
+		if (declaredSymbolTable != NULL) {
+		  tempNode = makeError();
+		  declaredSymbolTable = declareNewEntry(declaredSymbolTable, (char *) (curr->value), tempNode, copyThingOnVoid);
+		  freeThing(tempNode);
+		} else {
+		  printMessage(1,SOLLYA_MSG_FRAME_SYSTEM_CORRUPTED_LOCAL_VAR_NOT_DECLARED,"Warning: previous command interruptions have corrupted the frame system.\n");
+		  printMessage(1,SOLLYA_MSG_CONTINUATION,"Local variable \"%s\" cannot be declared.\n",(char *) (curr->value));
+		  considerDyingOnError();
+		}
+	      }
+	    }
           }
         }
       }
@@ -11059,19 +11146,75 @@ int executeCommandInner(node *tree) {
               printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to an external procedure. This command will have no effect.\n");
               considerDyingOnError();
             } else {
-              if (evaluateThingToString(&tempString, tree->child1)) {
-                tempLibraryProcedure = bindProcedure(tempString, tree->string, tree->arguments);
-                if(tempLibraryProcedure == NULL) {
-                  printMessage(1,SOLLYA_MSG_ERROR_OCCURRED_COMMAND_NOT_EXECUTED,"Warning: an error occurred. The last command will have no effect.\n");
-                  considerDyingOnError();
-                }
-                safeFree(tempString);
-              } else {
-                printMessage(1,SOLLYA_MSG_EXPR_DOES_NOT_EVALUATE_TO_STRING,"Warning: the expression given does not evaluate to a string.\n");
-                printMessage(1,SOLLYA_MSG_CONTINUATION,"This command will have no effect.\n");
-                considerDyingOnError();
-              }
-            }
+	      if (getData(tree->string) != NULL) {
+		printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_DATA_CANNOT_BE_EXTERNAL,"Warning: the identifier \"%s\" is already bound to an external data symbol.\n",tree->string);
+		printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to an external procedure. This command will have no effect.\n");
+		considerDyingOnError();
+	      } else {
+		if (evaluateThingToString(&tempString, tree->child1)) {
+		  tempLibraryProcedure = bindProcedure(tempString, tree->string, tree->arguments);
+		  if(tempLibraryProcedure == NULL) {
+		    printMessage(1,SOLLYA_MSG_ERROR_OCCURRED_COMMAND_NOT_EXECUTED,"Warning: an error occurred. The last command will have no effect.\n");
+		    considerDyingOnError();
+		  }
+		  safeFree(tempString);
+		} else {
+		  printMessage(1,SOLLYA_MSG_EXPR_DOES_NOT_EVALUATE_TO_STRING,"Warning: the expression given does not evaluate to a string.\n");
+		  printMessage(1,SOLLYA_MSG_CONTINUATION,"This command will have no effect.\n");
+		  considerDyingOnError();
+		}
+	      }
+	    }
+	  }
+	}
+      }
+    }
+    break;
+  case EXTERNALDATA:
+    if ((variablename != NULL) && (strcmp(variablename,tree->string) == 0)) {
+      printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_FREE_VAR_CANNOT_BE_EXT_DATA,"Warning: the identifier \"%s\" is already be bound as the current free variable.\n",variablename);
+      printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to an external data symbol. This command will have no effect.\n");
+      considerDyingOnError();
+    } else {
+      if (containsEntry(symbolTable, tree->string) || containsDeclaredEntry(declaredSymbolTable, tree->string)) {
+	printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_BOUND_TO_VAR_CANNOT_BE_EXT_DATA,"Warning: the identifier \"%s\" is already assigned to.\n",tree->string);
+	printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to an external data symbol. This command will have no effect.\n");
+        considerDyingOnError();
+      } else {
+	if (getFunction(tree->string) != NULL) {
+	  printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_FUNC_CANNOT_BE_EXT_DATA,"Warning: the identifier \"%s\" is already bound to a library function.\n",tree->string);
+	  printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to an external data symbol. This command will have no effect.\n");
+          considerDyingOnError();
+	} else {
+          if (getConstantFunction(tree->string) != NULL) {
+            printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_CONST_CANNOT_BE_EXT_DATA,"Warning: the identifier \"%s\" is already bound to a library constant.\n",tree->string);
+            printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to an external data symbol. This command will have no effect.\n");
+            considerDyingOnError();
+          } else {
+            if (getProcedure(tree->string) != NULL) {
+              printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_PROC_CANNOT_BE_EXT_DATA,"Warning: the identifier \"%s\" is already bound to an external procedure.\n",tree->string);
+              printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to an external data symbol. This command will have no effect.\n");
+              considerDyingOnError();
+            } else {
+	      if (getData(tree->string) != NULL) {
+		printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_DATA_CANNOT_BE_EXT_DATA,"Warning: the identifier \"%s\" is already bound to an external data symbol.\n",tree->string);
+		printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to an external data symbol. This command will have no effect.\n");
+		considerDyingOnError();
+	      } else {
+		if (evaluateThingToString(&tempString, tree->child1)) {
+		  tempLibraryData = bindData(tempString, tree->string);
+		  if(tempLibraryData == NULL) {
+		    printMessage(1,SOLLYA_MSG_ERROR_OCCURRED_COMMAND_NOT_EXECUTED,"Warning: an error occurred. The last command will have no effect.\n");
+		    considerDyingOnError();
+		  }
+		  safeFree(tempString);
+		} else {
+		  printMessage(1,SOLLYA_MSG_EXPR_DOES_NOT_EVALUATE_TO_STRING,"Warning: the expression given does not evaluate to a string.\n");
+		  printMessage(1,SOLLYA_MSG_CONTINUATION,"This command will have no effect.\n");
+		  considerDyingOnError();
+		}
+	      }
+	    }
 	  }
 	}
       }
@@ -11762,29 +11905,35 @@ int executeCommandInner(node *tree) {
 	  printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to a library function. This command will have no effect.\n");
           considerDyingOnError();
 	} else {
-	  if (getFunction(tree->string) != NULL) {
-	    printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_FUNC_CANNOT_BE_LIBRARY,"Warning: the identifier \"%s\" is already bound to a library function.\n",tree->string);
+	  if (getData(tree->string) != NULL) {
+	    printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_DATA_CANNOT_BE_LIBRARY,"Warning: the identifier \"%s\" is already bound to an external data symbol.\n",tree->string);
 	    printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to a library function. This command will have no effect.\n");
-            considerDyingOnError();
+	    considerDyingOnError();
 	  } else {
-            if (getConstantFunction(tree->string) != NULL) {
-              printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_CONST_CANNOT_BE_LIBRARY,"Warning: the identifier \"%s\" is already bound to a library constant.\n",tree->string);
-              printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to a library function. This command will have no effect.\n");
-              considerDyingOnError();
-            } else {
-              if (evaluateThingToString(&tempString, tree->child1)) {
-                tempLibraryFunction = bindFunction(tempString, tree->string);
-                if(tempLibraryFunction == NULL) {
-                  printMessage(1,SOLLYA_MSG_ERROR_OCCURRED_COMMAND_NOT_EXECUTED,"Warning: an error occurred. The last command will have no effect.\n");
-                  considerDyingOnError();
-                }
-                safeFree(tempString);
-              } else {
-                printMessage(1,SOLLYA_MSG_EXPR_DOES_NOT_EVALUATE_TO_STRING,"Warning: the expression given does not evaluate to a string.\n");
-                printMessage(1,SOLLYA_MSG_CONTINUATION,"This command will have no effect.\n");
-                considerDyingOnError();
-              }
-            }
+	    if (getFunction(tree->string) != NULL) {
+	      printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_FUNC_CANNOT_BE_LIBRARY,"Warning: the identifier \"%s\" is already bound to a library function.\n",tree->string);
+	      printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to a library function. This command will have no effect.\n");
+	      considerDyingOnError();
+	    } else {
+	      if (getConstantFunction(tree->string) != NULL) {
+		printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_CONST_CANNOT_BE_LIBRARY,"Warning: the identifier \"%s\" is already bound to a library constant.\n",tree->string);
+		printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to a library function. This command will have no effect.\n");
+		considerDyingOnError();
+	      } else {
+		if (evaluateThingToString(&tempString, tree->child1)) {
+		  tempLibraryFunction = bindFunction(tempString, tree->string);
+		  if(tempLibraryFunction == NULL) {
+		    printMessage(1,SOLLYA_MSG_ERROR_OCCURRED_COMMAND_NOT_EXECUTED,"Warning: an error occurred. The last command will have no effect.\n");
+		    considerDyingOnError();
+		  }
+		  safeFree(tempString);
+		} else {
+		  printMessage(1,SOLLYA_MSG_EXPR_DOES_NOT_EVALUATE_TO_STRING,"Warning: the expression given does not evaluate to a string.\n");
+		  printMessage(1,SOLLYA_MSG_CONTINUATION,"This command will have no effect.\n");
+		  considerDyingOnError();
+		}
+	      }
+	    }
 	  }
 	}
       }
@@ -11806,30 +11955,36 @@ int executeCommandInner(node *tree) {
 	  printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to a library constant. This command will have no effect.\n");
           considerDyingOnError();
 	} else {
-	  if (getFunction(tree->string) != NULL) {
-	    printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_FUNC_CANNOT_BE_LIBRARY,"Warning: the identifier \"%s\" is already bound to a library function.\n",tree->string);
+	  if (getData(tree->string) != NULL) {
+	    printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_DATA_CANNOT_BE_LIBRARY,"Warning: the identifier \"%s\" is already bound to an external data symbol.\n",tree->string);
 	    printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to a library constant. This command will have no effect.\n");
-            considerDyingOnError();
+	    considerDyingOnError();
 	  } else {
-            if (getConstantFunction(tree->string) != NULL) {
-              printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_CONST_CANNOT_BE_LIBRARY,"Warning: the identifier \"%s\" is already bound to a library constant.\n",tree->string);
-              printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to a library constant. This command will have no effect.\n");
-              considerDyingOnError();
-            } else {
+	    if (getFunction(tree->string) != NULL) {
+	      printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_FUNC_CANNOT_BE_LIBRARY,"Warning: the identifier \"%s\" is already bound to a library function.\n",tree->string);
+	      printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to a library constant. This command will have no effect.\n");
+	      considerDyingOnError();
+	    } else {
+	      if (getConstantFunction(tree->string) != NULL) {
+		printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_CONST_CANNOT_BE_LIBRARY,"Warning: the identifier \"%s\" is already bound to a library constant.\n",tree->string);
+		printMessage(1,SOLLYA_MSG_CONTINUATION,"It cannot be bound to a library constant. This command will have no effect.\n");
+		considerDyingOnError();
+	      } else {
 
-              if (evaluateThingToString(&tempString, tree->child1)) {
-                tempLibraryFunction = bindConstantFunction(tempString, tree->string);
-                if(tempLibraryFunction == NULL) {
-                  printMessage(1,SOLLYA_MSG_ERROR_OCCURRED_COMMAND_NOT_EXECUTED,"Warning: an error occurred. The last command will have no effect.\n");
-                  considerDyingOnError();
-                }
-                safeFree(tempString);
-              } else {
-                printMessage(1,SOLLYA_MSG_EXPR_DOES_NOT_EVALUATE_TO_STRING,"Warning: the expression given does not evaluate to a string.\n");
-                printMessage(1,SOLLYA_MSG_CONTINUATION,"This command will have no effect.\n");
-                considerDyingOnError();
-              }
-            }
+		if (evaluateThingToString(&tempString, tree->child1)) {
+		  tempLibraryFunction = bindConstantFunction(tempString, tree->string);
+		  if(tempLibraryFunction == NULL) {
+		    printMessage(1,SOLLYA_MSG_ERROR_OCCURRED_COMMAND_NOT_EXECUTED,"Warning: an error occurred. The last command will have no effect.\n");
+		    considerDyingOnError();
+		  }
+		  safeFree(tempString);
+		} else {
+		  printMessage(1,SOLLYA_MSG_EXPR_DOES_NOT_EVALUATE_TO_STRING,"Warning: the expression given does not evaluate to a string.\n");
+		  printMessage(1,SOLLYA_MSG_CONTINUATION,"This command will have no effect.\n");
+		  considerDyingOnError();
+		}
+	      }
+	    }
 	  }
 	}
       }
@@ -12738,6 +12893,18 @@ node *makeExternalProc(char *string, node *thing, chain *typelist) {
 
   return res;
 
+}
+
+node *makeExternalData(char *string, node *thing) {
+  node *res;
+
+  res = allocateNode();
+  res->nodeType = EXTERNALDATA;
+  res->child1 = thing;
+  res->string = (char *) safeCalloc(strlen(string) + 1, sizeof(char));
+  strcpy(res->string, string);
+
+  return res;
 }
 
 
@@ -14727,6 +14894,16 @@ node *makeExternalProcedureUsage(libraryProcedure *proc) {
   return res;
 }
 
+node *makeExternalDataUsage(libraryData *data) {
+  node *res;
+
+  res = allocateNode();
+  res->nodeType = EXTERNALDATAUSAGE;
+  res->libData = data;
+
+  return res;
+}
+
 node *makeProc(chain *stringlist, node *body, node *returnVal) {
   node *res;
 
@@ -15290,6 +15467,11 @@ void freeThing(node *tree) {
     freeThing(tree->child1);
     safeFree(tree->string);
     freeChain(tree->arguments, freeIntPtr);
+    freeNode(tree);
+    break;
+  case EXTERNALDATA:
+    freeThing(tree->child1);
+    safeFree(tree->string);
     freeNode(tree);
     break;
   case LIBRARYBINDING:
@@ -16021,6 +16203,9 @@ void freeThing(node *tree) {
   case EXTERNALPROCEDUREUSAGE:
     freeNode(tree);
     break;
+  case EXTERNALDATAUSAGE:
+    freeNode(tree);
+    break;
   case PROC:
     freeThing(tree->child1);
     freeThing(tree->child2);
@@ -16442,6 +16627,10 @@ static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
     if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
     if (strcmp(tree->string,tree2->string) != 0) return 0;
     if (!isEqualChain(tree->arguments,tree2->arguments,isEqualIntPtrOnVoid)) return 0; break;
+  case EXTERNALDATA:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0;
+    break;
   case LIBRARYBINDING:
     if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
@@ -16988,6 +17177,9 @@ static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
   case EXTERNALPROCEDUREUSAGE:
     if (tree->libProc != tree2->libProc) return 0;
     break;
+  case EXTERNALDATAUSAGE:
+    if (tree->libData != tree2->libData) return 0;
+    break;
   case PROC:
     if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
     if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
@@ -17266,6 +17458,9 @@ int isEqualThing(node *tree, node *tree2) {
     if (!isEqualThing(tree->child1,tree2->child1)) return 0;
     if (strcmp(tree->string,tree2->string) != 0) return 0;
     if (!isEqualChain(tree->arguments,tree2->arguments,isEqualIntPtrOnVoid)) return 0; break;
+  case EXTERNALDATA:
+    if (!isEqualThing(tree->child1,tree2->child1)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0; break;
   case LIBRARYBINDING:
     if (!isEqualThing(tree->child1,tree2->child1)) return 0;
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
@@ -17812,6 +18007,9 @@ int isEqualThing(node *tree, node *tree2) {
   case EXTERNALPROCEDUREUSAGE:
     if (tree->libProc != tree2->libProc) return 0;
     break;
+  case EXTERNALDATAUSAGE:
+    if (tree->libData != tree2->libData) return 0;
+    break;
   case PROC:
     if (!isEqualThing(tree->child1,tree2->child1)) return 0;
     if (!isEqualThing(tree->child2,tree2->child2)) return 0;
@@ -18069,6 +18267,9 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
     if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
     if (strcmp(tree->string,tree2->string) != 0) return 0;
     if (!isEqualChain(tree->arguments,tree2->arguments,isEqualIntPtrOnVoid)) return 0; break;
+  case EXTERNALDATA:
+    if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
+    if (strcmp(tree->string,tree2->string) != 0) return 0; break;
   case LIBRARYBINDING:
     if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
@@ -18615,6 +18816,9 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
   case EXTERNALPROCEDUREUSAGE:
     if (tree->libProc != tree2->libProc) return 0;
     break;
+  case EXTERNALDATAUSAGE:
+    if (tree->libData != tree2->libData) return 0;
+    break;
   case PROC:
     if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
     if (!isEqualThingNoPoly(tree->child2,tree2->child2)) return 0;
@@ -18758,6 +18962,7 @@ int isCorrectlyTypedBaseSymbol(node *tree) {
   case STRING:
   case EMPTYLIST:
   case EXTERNALPROCEDUREUSAGE:
+  case EXTERNALDATAUSAGE:
   case PROC:
   case PROCILLIM:
     return 1;
@@ -19199,17 +19404,23 @@ int executeMatchBodyInner(node **resultThing, node *body, node *thingToReturn, c
                          ((entry *) (curr->value))->name);
             considerDyingOnError();
           } else {
-            if (declaredSymbolTable != NULL) {
-              failure = 0;
-	      thingToDeclare = copyThingWithMemRefReuse((node *) (((entry *) (curr->value))->value),thingToMatch);
-	      declaredSymbolTable = declareNewEntry(declaredSymbolTable, ((entry *) (curr->value))->name, thingToDeclare, copyThingOnVoid);
-	      freeThing(thingToDeclare);
-            } else {
-              printMessage(1,SOLLYA_MSG_FRAME_SYSTEM_CORRUPTED_MATCH_NOT_EXECUTED,"Warning: previous command interruptions have corrupted the frame system.\n");
-              printMessage(1,SOLLYA_MSG_CONTINUATION,"The match variable \"%s\" cannot be bound to its actual value.\nThe match-with cannot be executed.\n",((entry *) (curr->value))->name);
-              considerDyingOnError();
-            }
-          }
+	    if (getData(((entry *) (curr->value))->name) != NULL) {
+	      printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_DATA_CANNOT_BE_MATCHED,"Warning: the identifier \"%s\" is already bound to an external data symbol.\nIt cannot be used as a match variable. The match-with cannot be executed.\n",
+			   ((entry *) (curr->value))->name);
+	      considerDyingOnError();
+	    } else {
+	      if (declaredSymbolTable != NULL) {
+		failure = 0;
+		thingToDeclare = copyThingWithMemRefReuse((node *) (((entry *) (curr->value))->value),thingToMatch);
+		declaredSymbolTable = declareNewEntry(declaredSymbolTable, ((entry *) (curr->value))->name, thingToDeclare, copyThingOnVoid);
+		freeThing(thingToDeclare);
+	      } else {
+		printMessage(1,SOLLYA_MSG_FRAME_SYSTEM_CORRUPTED_MATCH_NOT_EXECUTED,"Warning: previous command interruptions have corrupted the frame system.\n");
+		printMessage(1,SOLLYA_MSG_CONTINUATION,"The match variable \"%s\" cannot be bound to its actual value.\nThe match-with cannot be executed.\n",((entry *) (curr->value))->name);
+		considerDyingOnError();
+	      }
+	    }
+	  }
 	}
       }
     }
@@ -19450,30 +19661,37 @@ int executeProcedureInner(node **resultThing, node *proc, chain *args, int ellip
             considerDyingOnError();
 
           } else {
-            if (declaredSymbolTable != NULL) {
-              noError = 1;
-              if (accessThruMemRef(proc)->nodeType != PROCILLIM) {
-                declaredSymbolTable = declareNewEntry(declaredSymbolTable, (char *) (curr->value), (node *) (curr2->value), copyThingOnVoid);
-              } else {
-                if (curr2 == NULL) {
-                  tempNode = makeEmptyList();
-                  declaredSymbolTable = declareNewEntry(declaredSymbolTable, (char *) (curr->value), tempNode, copyThingOnVoid);
-                  freeThing(tempNode);
-                } else {
-                  if (elliptic)
-                    tempNode = makeFinalEllipticList(copyChainWithoutReversal(curr2, copyThingOnVoid));
-                  else
-                    tempNode = makeList(copyChainWithoutReversal(curr2, copyThingOnVoid));
-                  declaredSymbolTable = declareNewEntry(declaredSymbolTable, (char *) (curr->value), tempNode, copyThingOnVoid);
-                  freeThing(tempNode);
-                }
-              }
-            } else {
-              printMessage(1,SOLLYA_MSG_FRAME_SYSTEM_CORRUPTED_PROC_NOT_EXECUTED,"Warning: previous command interruptions have corrupted the frame system.\n");
-              printMessage(1,SOLLYA_MSG_CONTINUATION,"The formal parameter \"%s\" cannot be bound to its actual value.\nThe procedure cannot be executed.\n",(char *) (curr->value));
-              considerDyingOnError();
-            }
-          }
+	    if (getData((char *) (curr->value)) != NULL) {
+	      printMessage(1,SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_DATA_CANNOT_BE_PARAMETER,"Warning: the identifier \"%s\" is already bound to an external data symbol.\nIt cannot be used as a formal parameter of a procedure. The procedure cannot be executed.\n",
+			   (char *) (curr->value),(char *) (curr->value));
+	      considerDyingOnError();
+	      
+	    } else {
+	      if (declaredSymbolTable != NULL) {
+		noError = 1;
+		if (accessThruMemRef(proc)->nodeType != PROCILLIM) {
+		  declaredSymbolTable = declareNewEntry(declaredSymbolTable, (char *) (curr->value), (node *) (curr2->value), copyThingOnVoid);
+		} else {
+		  if (curr2 == NULL) {
+		    tempNode = makeEmptyList();
+		    declaredSymbolTable = declareNewEntry(declaredSymbolTable, (char *) (curr->value), tempNode, copyThingOnVoid);
+		    freeThing(tempNode);
+		  } else {
+		    if (elliptic)
+		      tempNode = makeFinalEllipticList(copyChainWithoutReversal(curr2, copyThingOnVoid));
+		    else
+		      tempNode = makeList(copyChainWithoutReversal(curr2, copyThingOnVoid));
+		    declaredSymbolTable = declareNewEntry(declaredSymbolTable, (char *) (curr->value), tempNode, copyThingOnVoid);
+		    freeThing(tempNode);
+		  }
+		}
+	      } else {
+		printMessage(1,SOLLYA_MSG_FRAME_SYSTEM_CORRUPTED_PROC_NOT_EXECUTED,"Warning: previous command interruptions have corrupted the frame system.\n");
+		printMessage(1,SOLLYA_MSG_CONTINUATION,"The formal parameter \"%s\" cannot be bound to its actual value.\nThe procedure cannot be executed.\n",(char *) (curr->value));
+		considerDyingOnError();
+	      }
+	    }
+	  }
 	}
       }
     }
@@ -20415,6 +20633,7 @@ int variableUsePreventsPreevaluation(node *tree) {
   case ASSIGNMENT:
   case FLOATASSIGNMENT:
   case EXTERNALPROC:
+  case EXTERNALDATA:
   case LIBRARYBINDING:
   case LIBRARYCONSTANTBINDING:
   case DEFAULT:
@@ -20496,6 +20715,7 @@ int variableUsePreventsPreevaluation(node *tree) {
   case EMPTYLIST:
   case ELLIPTIC:
   case EXTERNALPROCEDUREUSAGE:
+  case EXTERNALDATAUSAGE:
   case PRECDEREF:
   case POINTSDEREF:
   case DIAMDEREF:
@@ -21090,6 +21310,11 @@ node *preevaluateMatcher(node *tree) {
     strcpy(copy->string,tree->string);
     copy->arguments = copyChainWithoutReversal(tree->arguments, copyIntPtrOnVoid);
     break;
+  case EXTERNALDATA:
+    copy->child1 = preevaluateMatcher(tree->child1);
+    copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
+    strcpy(copy->string,tree->string);
+    break;
   case ASSIGNMENT:
     copy->child1 = preevaluateMatcher(tree->child1);
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
@@ -21616,6 +21841,9 @@ node *preevaluateMatcher(node *tree) {
     break;
   case EXTERNALPROCEDUREUSAGE:
     copy->libProc = tree->libProc;
+    break;
+  case EXTERNALDATAUSAGE:
+    copy->libData = tree->libData;
     break;
   case PROC:
     copy->child1 = preevaluateMatcher(tree->child1);
@@ -25321,6 +25549,9 @@ node *evaluateThingInnerst(node *tree) {
     break;
   case EXTERNALPROCEDUREUSAGE:
     copy->libProc = tree->libProc;
+    break;
+  case EXTERNALDATAUSAGE:
+    copy->libData = tree->libData;
     break;
   case APPLY:
     if (timingString != NULL) pushTimeCounter();

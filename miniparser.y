@@ -371,6 +371,7 @@ void miniyyerror(void *myScanner, const char *message) {
 %token  EXECUTETOKEN "execute"
 
 %token  EXTERNALPROCTOKEN "externalproc"
+%token  EXTERNALDATATOKEN "externaldata"
 %token  VOIDTOKEN "void"
 %token  CONSTANTTYPETOKEN "constant"
 %token  FUNCTIONTOKEN "function"
@@ -801,6 +802,11 @@ simplecommand:          FALSEQUITTOKEN
                       | EXTERNALPROCTOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN thing COMMATOKEN externalproctypelist MINUSTOKEN RIGHTANGLETOKEN extendedexternalproctype RPARTOKEN
                           {
 			    $$ = makeExternalProc($3, $5, addElement($7, $10));
+			    safeFree($3);
+			  }
+                      | EXTERNALDATATOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN thing RPARTOKEN
+                          {
+			    $$ = makeExternalData($3, $5);
 			    safeFree($3);
 			  }
                       | assignment

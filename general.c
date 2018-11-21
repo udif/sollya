@@ -1514,6 +1514,7 @@ void freeTool() {
   freeFunctionLibraries();
   freeConstantLibraries();
   freeProcLibraries();
+  freeDataLibraries();
   freeCounter();
   freeSymbolTable(symbolTable, freeThingOnVoid);
   symbolTable = NULL;
@@ -1649,6 +1650,7 @@ void restartTool() {
   freeFunctionLibraries();
   freeConstantLibraries();
   freeProcLibraries();
+  freeDataLibraries();
   mpfr_free_cache();
   initToolDefaults();
   executingExternalCode = 0;
@@ -2009,6 +2011,7 @@ int finalizeLibraryMode() {
   freeFunctionLibraries();
   freeConstantLibraries();
   freeProcLibraries();
+  freeDataLibraries();
   freeCounter();
   freeSymbolTable(symbolTable, freeThingOnVoid);
   symbolTable = NULL;

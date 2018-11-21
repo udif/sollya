@@ -480,6 +480,7 @@ EXECUTE         "execute"
 ISBOUND         "isbound"
 
 EXTERNALPROC    "externalproc"
+EXTERNALDATA    "externaldata"
 VOID            "void"
 CONSTANTTYPE    "constant"
 FUNCTION        "function"
@@ -802,6 +803,7 @@ NOP             "nop"
 {WHILEDEF}				    {  return WHILETOKEN; }
 
 {EXTERNALPROC}                              {  return EXTERNALPROCTOKEN; }
+{EXTERNALDATA}                              {  return EXTERNALDATATOKEN; }
 {VOID}                                      {  return VOIDTOKEN; }
 {CONSTANTTYPE}                              {  return CONSTANTTYPETOKEN; }
 {FUNCTION}                                  {  return FUNCTIONTOKEN; }

@@ -485,6 +485,7 @@ VERSION         "version"
 ISBOUND         "isbound"
 
 EXTERNALPROC    "externalproc"
+EXTERNALDATA    "externaldata"
 VOID            "void"
 CONSTANTTYPE    "constant"
 FUNCTION        "function"
@@ -808,6 +809,7 @@ NOP             "nop"
 {WHILEDEF}				    { newTokenLexed(); return WHILETOKEN; }
 
 {EXTERNALPROC}                              { newTokenLexed(); return EXTERNALPROCTOKEN; }
+{EXTERNALDATA}                              { newTokenLexed(); return EXTERNALDATATOKEN; }
 {VOID}                                      { newTokenLexed(); return VOIDTOKEN; }
 {CONSTANTTYPE}                              { newTokenLexed(); return CONSTANTTYPETOKEN; }
 {FUNCTION}                                  { newTokenLexed(); return FUNCTIONTOKEN; }

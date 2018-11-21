@@ -1,0 +1,72 @@
+#NAME $EXTERNALDATA
+#QUICK_DESCRIPTION binds an external data symbol to a $SOLLYA identifier
+#CALLING $COMMAND(<identifier>, <filename>)
+#TYPE ($IDENTIFIER_TYPE, $STRING_TYPE) -> $VOID_TYPE
+
+#LIBRARYNAME     sollya_obj_t sollya_lib_externaldata(char *, void *, void (*)(void *));
+
+#PARAMETERS <identifier> represents the identifier the external symbol is to be bound to
+#PARAMETERS <filename> of type $STRING_TYPE represents the name of the object file where the external symbol can be found
+
+#DESCRIPTION
+$COMMAND allows for binding the $SOLLYA identifier <identifier> to an
+external symbol, looked up in a dynamically linked library. After this
+binding, $SOLLYA can retrieve the bound object in its own symbol
+table, can copy it, can assign it to other variables, pass is as
+arguments to procedures and externalprocedures, compare it
+etc. However, $SOLLYA stays agnostic of the symbol's meaning and
+type. Due to this reason, the use of $COMMAND makes no sense but in
+conjuction with the use of $EXTERNALPROC, where an external procedure
+is bound to $SOLLYA. This external procedure may know the type and
+meaning of the object bound with $COMMAND and display it, handle it,
+execute it etc. The same functionality may also be used for tools that
+use $SOLLYA thru its library interface to bind their own objects to
+$SOLLYA, pass them thru $SOLLYA code and retrieve them eventually.
+
+#EXAMPLE
+bashexecute("gcc -fPIC -Wall -I.. -I. -c externaldataexample.c");
+bashexecute("gcc -fPIC -shared -o externaldataexample externaldataexample.o");
+externaldata(magic, "./externaldataexample");
+magic;
+print(magic);
+magic == magic;
+magic == 17;
+zauberei = magic;
+zauberei;
+zauberei == magic;
+
+#EXAMPLE
+bashexecute("gcc -fPIC -Wall -I.. -I. -c externaldataexample.c");
+bashexecute("gcc -fPIC -shared -o externaldataexample externaldataexample.o");
+externaldata(magic, "./externaldataexample");
+externalproc(printMagic, "./externaldataexample", object -> void);
+zauberei = magic;
+printMagic;
+printMagic(magic);
+printMagic(magic);
+printMagic(zauberei);
+procedure magicAsParameter(m) {
+	  m;
+	  printMagic(m);
+	  m;
+};
+
+magicAsParameter(magic);
+magicAsParameter(zauberei);
+
+
+#SEEALSO $LIBRARY
+#SEEALSO $LIBRARYCONSTANT
+#SEEALSO $EXTERNALPROC
+#SEEALSO $EXTERNALPLOT
+#SEEALSO $BASHEXECUTE
+#SEEALSO $VOID
+#SEEALSO $CONSTANT
+#SEEALSO $FUNCTION
+#SEEALSO $RANGE
+#SEEALSO $INTEGER
+#SEEALSO $STRING
+#SEEALSO $BOOLEAN
+#SEEALSO $LISTOF
+#SEEALSO $OBJECT
+

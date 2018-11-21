@@ -63,6 +63,7 @@ $listOfCommands=array(
 "exp","exp",
 "expm1","expm1",
 "exponent","exponent",
+"externaldata","externaldata",
 "externalplot","externalplot",
 "externalproc","externalproc",
 "false","false",
