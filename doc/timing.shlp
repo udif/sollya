@@ -12,7 +12,7 @@
 #LIBRARYNAME sollya_obj_t sollya_lib_get_timing()
 
 #PARAMETERS <activation value> controls if timing should be performed or not
-\
+
 #DESCRIPTION 
 $COMMAND is a global variable. When its value is $ON, the time spent in each 
 command is measured and displayed (for $VERBOSITY levels higher than 1).

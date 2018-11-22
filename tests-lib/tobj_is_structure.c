@@ -8,8 +8,8 @@ int empty_func(void **args) {
 
 int main(void) {
 
-  sollya_obj_t a[53];
-  int t[53];
+  sollya_obj_t a[54];
+  int t[54];
   int i;
 
   sollya_lib_init();
@@ -67,8 +67,11 @@ int main(void) {
   a[50] = sollya_lib_parse_string("{.a = 5; .b = exp(_x_)}");
   a[51] = sollya_lib_parse_string("proc (a) { return a+1; }");
   a[52] = sollya_lib_externalprocedure(SOLLYA_EXTERNALPROC_TYPE_VOID, NULL, 0, NULL, empty_func);
+  a[53] = sollya_lib_externaldata("somedata", &i, NULL);
 
-  for(i=0;i<53;i++)  t[i] = sollya_lib_obj_is_structure(a[i]);
+
+
+  for(i=0;i<54;i++)  t[i] = sollya_lib_obj_is_structure(a[i]);
 
   if (t[0]) sollya_lib_printf("sollya_lib_obj_is_structure detects absolute\n");
   if (t[1]) sollya_lib_printf("sollya_lib_obj_is_structure detects binary\n");
@@ -123,8 +126,10 @@ int main(void) {
   if (t[50]) sollya_lib_printf("sollya_lib_obj_is_structure detects structure { .a = 5; .b = exp(_x_)}.\n");
   if (t[51]) sollya_lib_printf("sollya_lib_obj_is_structure detects procedure proc(a) { return a+1; }.\n");
   if (t[52]) sollya_lib_printf("sollya_lib_obj_is_structure detects external procedure based on empty_func.\n");
+  if (t[53]) sollya_lib_printf("sollya_lib_obj_is_structure detects an external data.\n");
 
-  for(i=0;i<53;i++) sollya_lib_clear_obj(a[i]);
+
+  for(i=0;i<54;i++) sollya_lib_clear_obj(a[i]);
   sollya_lib_close();
   return 0;
 }

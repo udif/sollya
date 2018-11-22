@@ -1760,12 +1760,12 @@ object referenced by the pointer \verb|data| as a \sollya object with
 may be used.
 
 When called, the function \verb|sollya_lib_externaldata| will return a
-\sollya object that wraps the external objected referenced by
+\sollya object that wraps the external object referenced by
 \verb|data|. When the \sollya object is printed, \verb|name| will be
 used for the displaying inside \sollya. As with library functions,
 library constants and external procedures, the \verb|name| argument of
 the function is only taken as a suggestion and may be \verb|NULL|, in
-which \sollya determines a name for the object. If \verb|dealloc| is
+which case \sollya determines a name for the object. If \verb|dealloc| is
 not \verb|NULL|, it must point to a function that \sollya calls when
 the object encapsulating \verb|data| is deallocated, typically because
 \verb|sollya_lib_clear_obj| is called. Writers of external bindings
@@ -1776,13 +1776,10 @@ ensure that they can distinguish between their \sollya external data
 objects and \sollya external data objects bound to \sollya by other
 means, such as other libraries using the \sollya library or the
 interactive command \com{externaldata}.
-  
+
 The external-data-functionnality seems to be disappointing at first
 sight, as \sollya stays agnostic to the type and meaning of the
-external symbol. The \sollya tool cannot perform any reasonable
-manipulation of the object contained behind the external symbol on its
-own, besides trivial printing, equality comparison and
-assignment. Together with the functionnality that allows external
+external symbol. Together with the functionnality that allows external
 procedures to be bound to \sollya, it however becomes possible to have
 external objects passed to \sollya code and passed back into external
 code for manipulation. Bindings of the \sollya library may use this
@@ -2114,7 +2111,7 @@ works exactly as the previous function but additionally returns a pointer to the
 \item \verb|int sollya_lib_decompose_externaldata(void **data,|\\
 \phantom{\texttt{int sollya\_lib\_decompose\_externaldata(}}\verb|void (**dealloc)(void *),|\\
 \phantom{\texttt{int sollya\_lib\_decompose\_externaldata(}}\verb|sollya_obj_t obj)|:\\
-assume that \verb|obj| is an external data object provided as a data pointer bound to \sollya by one of the means provided for that purpose. As a result of a call to \verb|sollya_lib_decompose_externaldata|, the data pointer is stored at the address pointed to by \verb|data| and true is returned. If \verb|obj| is no external procedure object, nothing happens and false is returned. In addition, if \verb|dealloc| is not \verb|NULL|, the pointer to the deallocation function that had been provided when the external data object was created
+assume that \verb|obj| is an external data object provided as a data pointer bound to \sollya by one of the means provided for that purpose. As a result of a call to \verb|sollya_lib_decompose_externaldata|, the data pointer is stored at the address pointed to by \verb|data| and true is returned. If \verb|obj| is no external data object, nothing happens and false is returned. In addition, if \verb|dealloc| is not \verb|NULL|, the pointer to the deallocation function that had been provided when the external data object was created
 is stored at the memory location pointed to by \verb|dealloc|. If no deallocation function was provided but \verb|dealloc| is non-\verb|NULL|, which is the case for instance when
 the external data object was created in the interactive tool with the \com{externaldata} command, the \verb|NULL| pointer will be
 stored at the location pointed to by \verb|dealloc|.

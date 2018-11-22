@@ -35,7 +35,7 @@ See <?php linkTo("command","supnorm","supnorm");?> for details.
 <h2 class="category">Example 1: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; bashexecute("gcc -fPIC -c externalplotexample.c");<br> 
 &nbsp;&nbsp;&nbsp;&gt; bashexecute("gcc -shared -o externalplotexample externalplotexample.o -lgmp -lmpfr");<br> 
-&nbsp;&nbsp;&nbsp;&gt; externalplot("./externalplotexample",absolute,exp(x),[-1/2;1/2],12,perturb);<br> 
+&nbsp;&nbsp;&nbsp;&gt; externalplot("./externalplotexample",relative,exp(x),[-1/2;1/2],12,perturb);<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

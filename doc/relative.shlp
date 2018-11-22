@@ -28,7 +28,7 @@ See $SUPNORM for details.
 #EXAMPLE
 bashexecute("gcc -fPIC -c externalplotexample.c");
 bashexecute("gcc -shared -o externalplotexample externalplotexample.o -lgmp -lmpfr");
-externalplot("./externalplotexample",absolute,exp(x),[-1/2;1/2],12,perturb);
+externalplot("./externalplotexample",relative,exp(x),[-1/2;1/2],12,perturb);
 
 #SEEALSO $EXTERNALPLOT
 #SEEALSO $FPMINIMAX

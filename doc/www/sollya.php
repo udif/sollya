@@ -1764,12 +1764,12 @@ object referenced by the pointer <code>data</code> as a <span class="sollya">Sol
 may be used.
 
 When called, the function <code>sollya_lib_externaldata</code> will return a
-<span class="sollya">Sollya</span> object that wraps the external objected referenced by
+<span class="sollya">Sollya</span> object that wraps the external object referenced by
 <code>data</code>. When the <span class="sollya">Sollya</span> object is printed, <code>name</code> will be
 used for the displaying inside <span class="sollya">Sollya</span>. As with library functions,
 library constants and external procedures, the <code>name</code> argument of
 the function is only taken as a suggestion and may be <code>NULL</code>, in
-which <span class="sollya">Sollya</span> determines a name for the object. If <code>dealloc</code> is
+which case <span class="sollya">Sollya</span> determines a name for the object. If <code>dealloc</code> is
 not <code>NULL</code>, it must point to a function that <span class="sollya">Sollya</span> calls when
 the object encapsulating <code>data</code> is deallocated, typically because
 <code>sollya_lib_clear_obj</code> is called. Writers of external bindings
@@ -1780,13 +1780,10 @@ ensure that they can distinguish between their <span class="sollya">Sollya</span
 objects and <span class="sollya">Sollya</span> external data objects bound to <span class="sollya">Sollya</span> by other
 means, such as other libraries using the <span class="sollya">Sollya</span> library or the
 interactive command <a href="help.php?name=externaldata">externaldata</a>.
-  
+
 The external-data-functionnality seems to be disappointing at first
 sight, as <span class="sollya">Sollya</span> stays agnostic to the type and meaning of the
-external symbol. The <span class="sollya">Sollya</span> tool cannot perform any reasonable
-manipulation of the object contained behind the external symbol on its
-own, besides trivial printing, equality comparison and
-assignment. Together with the functionnality that allows external
+external symbol. Together with the functionnality that allows external
 procedures to be bound to <span class="sollya">Sollya</span>, it however becomes possible to have
 external objects passed to <span class="sollya">Sollya</span> code and passed back into external
 code for manipulation. Bindings of the <span class="sollya">Sollya</span> library may use this
@@ -1794,7 +1791,7 @@ external-data-functionnality to wrap their own objects as <span class="sollya">S
 objects in cases when translation of these objects to native <span class="sollya">Sollya</span>
 objects is not possible as <span class="sollya">Sollya</span> does not allow objects of these
 types to be represented natively.
-  
+
 <h2>10.6 - Getting the type of an object</h2>
 <p>
 Functions are provided that allow the user to test the type of a <span class="sollya">Sollya</span> object. They are listed in Table&nbsp;<a href="#type_of_an_object">Testing the type of a <span class="sollya">Sollya</span> object</a>. They all return an <code>int</code> interpreted as the boolean result of the test. Please note that from a typing point of view, a mathematical constant and a non-constant functional expression are both functions.
@@ -2097,7 +2094,7 @@ As a result of a call to <code>sollya_lib_decompose_procedurefunction</code>, th
   <li><code>int sollya_lib_decompose_externaldata(void **data,</code><br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>void (**dealloc)(void *),</code><br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>sollya_obj_t obj)</code>:<br>
-assume that <code>obj</code> is an external data object provided as a data pointer bound to <span class="sollya">Sollya</span> by one of the means provided for that purpose. As a result of a call to <code>sollya_lib_decompose_externaldata</code>, the data pointer is stored at the address pointed to by <code>data</code> and true is returned. If <code>obj</code> is no external procedure object, nothing happens and false is returned. In addition, if <code>dealloc</code> is not <code>NULL</code>, the pointer to the deallocation function that had been provided when the external data object was created
+assume that <code>obj</code> is an external data object provided as a data pointer bound to <span class="sollya">Sollya</span> by one of the means provided for that purpose. As a result of a call to <code>sollya_lib_decompose_externaldata</code>, the data pointer is stored at the address pointed to by <code>data</code> and true is returned. If <code>obj</code> is no external data object, nothing happens and false is returned. In addition, if <code>dealloc</code> is not <code>NULL</code>, the pointer to the deallocation function that had been provided when the external data object was created
 is stored at the memory location pointed to by <code>dealloc</code>. If no deallocation function was provided but <code>dealloc</code> is non-<code>NULL</code>, which is the case for instance when
 the external data object was created in the interactive tool with the <a href="help.php?name=externaldata">externaldata</a> command, the <code>NULL</code> pointer will be
 stored at the location pointed to by <code>dealloc</code>.
