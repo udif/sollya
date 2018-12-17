@@ -561,16 +561,20 @@ int sollya_ferror(FILE *fd) {
 }
 
 void makeToolDie() {
-	freeTool();
+  if (libraryMode) {
+    finalizeLibraryMode();
+  } else {
+    freeTool();
+  }
 
-	if (!eliminatePromptBackup) sollyaPrintf("\n");
+  if (!eliminatePromptBackup) sollyaPrintf("\n");
 
-	if (inputFileOpened) {
-	  fclose(inputFile);
-	  inputFileOpened = 0;
-	}
-
-	exit(2);
+  if (inputFileOpened) {
+    fclose(inputFile);
+    inputFileOpened = 0;
+  }
+  
+  exit(2);
 }
 
 void considerDyingOnError() {
