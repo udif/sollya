@@ -96,6 +96,10 @@
 #define RTLD_LOCAL 0
 #endif
 
+#ifndef RTLD_GLOBAL
+#define RTLD_GLOBAL 0
+#endif
+
 #define LIBRARYFUNCTION_CASE 0
 #define LIBRARYCONSTANT_CASE 1
 #define LIBRARYPROC_CASE 2
@@ -540,7 +544,11 @@ libraryHandle *getLibraryHandle(char *libraryName, int type) {
 
   if (!foundElsewhere) {
     dlerror();
-    dlfcnHandle = dlopen(libraryName, RTLD_LOCAL | RTLD_NOW);
+    dlfcnHandle = dlopen(libraryName, RTLD_GLOBAL | RTLD_NOW);
+    if (dlfcnHandle == NULL) {
+      dlerror();
+      dlfcnHandle = dlopen(libraryName, RTLD_LOCAL | RTLD_NOW);
+    }
     if (dlfcnHandle == NULL)
       return NULL;
     shallowCopy = 0;
