@@ -311,6 +311,7 @@ int sollyaLibPrintmessageCalled = 0;
 
 /* Variables for the prompt-passed arguments */
 char **argsArgv = NULL;
+char *sollyaStartName = NULL;
 int argsArgc = 0;
 /* End of variables for the prompt-passed arguments */
 
@@ -1612,6 +1613,18 @@ void initToolDefaults() {
   tempNode = addMemRef(tempNode);
   symbolTable = addEntry(symbolTable, "__argv", tempNode, copyThingOnVoid);
   freeThing(tempNode);
+  if (sollyaStartName != NULL) {
+    tempNode = makeString(sollyaStartName);
+  } else {
+    if (strlen(PACKAGE_NAME) != 0) {
+      tempNode = makeString(PACKAGE_NAME);
+    } else {
+      tempNode = makeString("sollya");
+    }
+  }
+  tempNode = addMemRef(tempNode);
+  symbolTable = addEntry(symbolTable, "__program_name", tempNode, copyThingOnVoid);
+  freeThing(tempNode);  
   pidStr = getUniqueId();
   uniqueStr = (char *) safeCalloc(4 + strlen(PACKAGE_STRING) + 1 + strlen(pidStr) + 1 + 8 * sizeof(int) + 1, sizeof(char));
   mySeed = (unsigned int) ((unsigned int) time(NULL)) + ((unsigned int) globalSeed);
@@ -1984,6 +1997,7 @@ int initializeLibraryMode(void *(*myActualMalloc)(size_t),
       }
     }
   }
+  sollyaStartName = NULL;
   initToolDefaults();
   handlingCtrlC = 0;
   lastHandledSignal = 0;
@@ -2006,6 +2020,10 @@ int finalizeLibraryMode() {
     }
     safeFree(argsArgv);
     argsArgv = NULL;
+  }
+  if (sollyaStartName != NULL) {
+    safeFree(sollyaStartName);
+    sollyaStartName = NULL;
   }
   if(variablename != NULL) safeFree(variablename);
   variablename = NULL;
@@ -2489,6 +2507,7 @@ static int general(int argc, char *argv[]) {
   oldExternalProcedurePrint = 0;
   printMode = PRINT_MODE_LEGACY;
   warnFile = NULL;
+  sollyaStartName = NULL;
 
   argsArgRead = 0;
   argsArgv = NULL;
@@ -2659,6 +2678,17 @@ static int general(int argc, char *argv[]) {
     }
   }
 
+  if (argc >= 1) {
+    if (strlen(argv[0]) != 0) {
+      sollyaStartName = (char *) safeCalloc(strlen(argv[0]) + 1, sizeof(char));
+      strcpy(sollyaStartName, argv[0]);
+    } else {
+      sollyaStartName = NULL;
+    }
+  } else {
+    sollyaStartName = NULL;
+  }
+  
   if ((!inputFileOpened) && (!eliminatePromptBackup)) {
     if (tcgetattr(0,&termAttr) == -1) {
       eliminatePromptBackup = 1;
@@ -2875,6 +2905,10 @@ static int general(int argc, char *argv[]) {
     }
     safeFree(argsArgv);
     argsArgv = NULL;
+  }
+  if (sollyaStartName != NULL) {
+    safeFree(sollyaStartName);
+    sollyaStartName = NULL;
   }
   
   if (!eliminatePromptBackup) sollyaPrintf("\n");
