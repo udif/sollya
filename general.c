@@ -1522,8 +1522,8 @@ void freeTool() {
   yylex_destroy(scanner);
   freeFunctionLibraries();
   freeConstantLibraries();
-  freeProcLibraries();
   freeDataLibraries();
+  freeProcLibraries();
   freeCounter();
   freeSymbolTable(symbolTable, freeThingOnVoid);
   symbolTable = NULL;
@@ -1670,8 +1670,8 @@ void restartTool() {
   backtraceStack = NULL;
   freeFunctionLibraries();
   freeConstantLibraries();
-  freeProcLibraries();
   freeDataLibraries();
+  freeProcLibraries();
   mpfr_free_cache();
   initToolDefaults();
   executingExternalCode = 0;
@@ -2036,8 +2036,8 @@ int finalizeLibraryMode() {
 
   freeFunctionLibraries();
   freeConstantLibraries();
-  freeProcLibraries();
   freeDataLibraries();
+  freeProcLibraries();
   freeCounter();
   freeSymbolTable(symbolTable, freeThingOnVoid);
   symbolTable = NULL;
