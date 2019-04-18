@@ -1722,6 +1722,10 @@ headfunction:           DIFFTOKEN LPARTOKEN thing RPARTOKEN
                           {
                             $$ = makeTaylorform(addElement(addElement($7, $5), $3));
 			  }
+                      | CHEBYSHEVFORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
+                          {
+                            $$ = makeChebyshevform(addElement(addElement(addElement(NULL, $7), $5), $3));
+			  }
                       | AUTODIFFTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
                           {
                             $$ = makeAutodiff(addElement(addElement(addElement(NULL, $7), $5), $3));
