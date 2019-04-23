@@ -5636,8 +5636,57 @@ static inline sparse_polynomial_t sparsePolynomialFromMpfrCoefficients(mpfr_t *c
     }
   }
   /* If res->monomialCount still is zero, we never added anything
-     because the two polynomials multiplied gave zero. We add a zero
-     coefficient in this case.
+     because all constants were zero. We add a zero coefficient in
+     this case.
+  */
+  if (res->monomialCount == 0u) {
+    res->coeffs[res->monomialCount] = constantFromInt(0);
+    res->monomialDegrees[res->monomialCount] = constantFromInt(0);
+    (res->monomialCount)++;
+  }
+  /* Set the degree of the polynomial */
+  res->deg = constantFromCopy(res->monomialDegrees[res->monomialCount - 1u]);
+  /* Adjust memory to the real amount of monomials */
+  if (res->monomialCount != startSize) {
+    res->coeffs = (constant_t *) safeRealloc(res->coeffs,
+					     ((size_t) (res->monomialCount)) * sizeof(constant_t));
+    res->monomialDegrees = (constant_t *) safeRealloc(res->monomialDegrees,
+						      ((size_t) (res->monomialCount)) * sizeof(constant_t));
+  }
+  /* Adjust the degree for zero leading coefficients */
+  __sparsePolynomialAdjustDegree(res);
+
+  /* Return the polynomial */
+  return res;
+}
+
+static inline sparse_polynomial_t sparsePolynomialFromMpqCoefficients(mpq_t *coeffs, unsigned int deg) {
+  unsigned int i, startSize;
+  sparse_polynomial_t res;
+  constant_t c;
+
+  if (coeffs == NULL) return NULL;
+  res = __sparsePolynomialAllocate();
+  res->refCount = 1;
+  res->hash.hasHash = 0;
+  startSize = deg + 1u;
+  if (startSize == 0u) startSize = UINT_MAX;
+  res->monomialCount = 0u;
+  res->coeffs = (constant_t *) safeCalloc(startSize, sizeof(constant_t));
+  res->monomialDegrees = (constant_t *) safeCalloc(startSize, sizeof(constant_t));
+  for (i=0u;i<=deg;i++) {
+    c = constantFromMpq(coeffs[i]);
+    if (!constantIsZero(c,0)) {
+      res->coeffs[res->monomialCount] = c;
+      res->monomialDegrees[res->monomialCount] = constantFromUnsignedInt(i);
+      (res->monomialCount)++;
+    } else {
+      constantFree(c);
+    }
+  }
+  /* If res->monomialCount still is zero, we never added anything
+     because all constants were zero. We add a zero coefficient in
+     this case.
   */
   if (res->monomialCount == 0u) {
     res->coeffs[res->monomialCount] = constantFromInt(0);
@@ -10120,6 +10169,278 @@ static inline int __sparsePolynomialInterpolateWithConstantsDividedDifferences(c
   return 1;
 }
 
+static inline int __sparsePolynomialInterpolateWithConstantsRationalDividedDifferences(mpq_t *dividedDifferences, mpq_t *X, mpq_t *Y, unsigned int n) {
+  unsigned int i, j, k, l;
+  mpq_t *dd, *t;
+  mpq_t t1, t2;
+
+  /* Allocate a vector for the divided differences */
+  dd = (mpq_t *) safeCalloc(n,sizeof(mpq_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpqInit(dd[i]);
+  }
+  
+  /* Allocate a temporary vector of size n */
+  t = (mpq_t *) safeCalloc(n,sizeof(mpq_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpqInit(t[i]);
+  }
+
+  /* Initialize two temporary variables */
+  __sollyaRecycleMpqInit(t1);
+  __sollyaRecycleMpqInit(t2);
+
+  /* Compute the divided differences and write back the diagonal
+     results of the divided differences matrix.
+
+     The temporary vector t only holds one column of the matrix at a
+     time and it only starts at the diagonal.
+  */
+  for (i=0u;i<=n-1u;i++) {
+    mpq_set(t[i], Y[i]);
+    if (i > 0u) {
+      for (j=i-1u,k=i;k>0u;j--,k--) {
+	mpq_sub(t1, X[i], X[j]);
+	if (mpq_sgn(t1) == 0) {
+	  /* Two entries in the X vector are equal, not as they should be. 
+
+	     Deallocate the temporary vector and the vector holding the
+	     divided differences 
+	  */
+	  for (l=0u;l<=n-1u;l++) {
+	    __sollyaRecycleMpqClear(t[l]);
+	    __sollyaRecycleMpqClear(dd[l]);
+	  }
+	  safeFree(t);
+	  safeFree(dd);
+
+	  /* Clear t1 and t2 */
+	  __sollyaRecycleMpqClear(t1);
+	  __sollyaRecycleMpqClear(t2);
+	  
+	  /* Signal failure */
+	  return 0;
+	}
+	/* Here, t1 is surely non-zero and we can hence divide by it */
+	mpq_sub(t2, t[j+1u], t[j]);
+	mpq_div(t[j], t2, t1);
+      }
+    }
+    mpq_set(dd[i], t[0]);
+  }
+
+  /* Clear t1 and t2 */
+  __sollyaRecycleMpqClear(t1);
+  __sollyaRecycleMpqClear(t2);
+  
+  /* Write back the result */
+  for (i=0u;i<=n-1u;i++) {
+    mpq_set(dividedDifferences[i], dd[i]);
+  }
+  
+  /* Deallocate the temporary vector and the vector holding the
+     divided differences 
+  */
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpqClear(t[i]);
+    __sollyaRecycleMpqClear(dd[i]);
+  }
+  safeFree(t);
+  safeFree(dd);
+
+  /* Signal success */
+  return 1;
+}
+
+/* At the start of the function, let 
+
+   p(x) = sum C[i] * x^i
+
+   The function changes C in such a way that in the end
+
+   q(x) = sum C[i] * x^i
+
+   where 
+
+   q(x) = d + (x - X) * p(x)
+        = (d + x * p(x)) - X * p(x)
+
+*/
+static inline void __sparsePolynomialInterpolateWithConstantsRationalHornerStep(mpq_t *C, mpq_t d, mpq_t X, unsigned int n, mpq_t *scratch) {
+  unsigned int i;
+
+  if (n == 0u) return;
+  for (i=n-1u;i>0;i--) {
+    mpq_set(scratch[i], C[i-1u]);
+  }
+  mpq_set(scratch[0u], d);
+  for (i=0u;i<=n-1u;i++) {
+    mpq_mul(C[i], X, C[i]);
+    mpq_sub(C[i], scratch[i], C[i]);
+  }
+}
+
+static inline int __sparsePolynomialInterpolateWithConstantsRationalInner(mpq_t *C, mpq_t *X, mpq_t *Y, unsigned int n) {
+  unsigned int i;
+  mpq_t *dd, *scratch;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (C == NULL) return 0;
+  if (n == 0u) return 0;
+
+  /* Allocate vector of rational numbers to hold diagonal of divided differences */
+  dd = (mpq_t *) safeCalloc(n,sizeof(mpq_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpqInit(dd[i]);
+  }
+  
+  /* Try to compute the divided differences */
+  if (!__sparsePolynomialInterpolateWithConstantsRationalDividedDifferences(dd, X, Y, n)) {
+    /* Something went wrong with the computation of the divided
+       differences. In most cases this just means that there was a
+       repeated (non-distinct) entry in the X vector. 
+
+       We deallocate our stuff and signal failure.
+
+    */
+    for (i=0u;i<=n-1u;i++) {
+      __sollyaRecycleMpqClear(dd[i]);
+    }
+    safeFree(dd);
+    return 0;
+  }
+
+  /* Allocate a scratch vector */
+  scratch = (mpq_t *) safeCalloc(n,sizeof(mpq_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpqInit(scratch[i]);
+  }
+  
+  /* We must form the polynomial 
+
+     p(x) = dd[0] + (x-X[0]) * (dd[1] + (x-X[1]) * (dd[2] + ...))
+     
+     thru Horner evaluation.
+  */
+  for (i=n-1u;(i+1u)>0u;i--) {
+    mpq_set_ui(C[i], 0u, 1u);
+    mpq_set_ui(scratch[i], 0u, 1u);
+  }
+  for (i=n-1u;(i+1u)>0u;i--) {
+    __sparsePolynomialInterpolateWithConstantsRationalHornerStep(C, dd[i], X[i], n, scratch);
+  }
+
+  /* Deallocate the divided differences and the scratch vector */
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpqClear(dd[i]);
+    __sollyaRecycleMpqClear(scratch[i]);
+  }
+  safeFree(dd);
+  safeFree(scratch);
+
+  /* Signal success */
+  return 1;
+}
+
+static inline int sparsePolynomialInterpolateWithConstantsRational(sparse_polynomial_t *poly, constant_t *X, constant_t *Y, unsigned int n) {
+  mpq_t *XX, *YY, *CC;
+  unsigned int i, k;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (Y[i] == NULL) return 0;
+  }
+
+  /* Check whether all abscissas X and ordinates Y can be evaluated to
+     rational numbers.
+
+     If no, return failure. The higher level function will handle the
+     case at a higher cost.
+
+  */
+  for (i=0u;i<=n-1u;i++) {
+    if (!constantIsRational(X[i],0)) return 0;
+    if (!constantIsRational(Y[i],0)) return 0;
+  }
+  XX = (mpq_t *) safeCalloc(n, sizeof(mpq_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpqInit(XX[i]);
+    if (!tryConstantToMpq(XX[i], X[i])) {
+      for (k=0u;k<=i;k++) {
+	__sollyaRecycleMpqClear(XX[k]);
+      }
+      safeFree(XX);
+      return 0;
+    }
+  }
+  YY = (mpq_t *) safeCalloc(n, sizeof(mpq_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpqInit(YY[i]);
+    if (!tryConstantToMpq(YY[i], Y[i])) {
+      for (k=0u;k<=i;k++) {
+	__sollyaRecycleMpqClear(YY[k]);
+      }
+      safeFree(YY);
+      for (k=0u;k<=n-1u;k++) {
+	__sollyaRecycleMpqClear(XX[k]);
+      }
+      safeFree(XX);
+      return 0;
+    }
+  }
+
+  /* Allocate and initialize rational numbers for the polynomial's
+     coefficients. 
+  */
+  CC = (mpq_t *) safeCalloc(n, sizeof(mpq_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpqInit(CC[i]);
+  }
+
+  /* Try to compute the interpolation polynomial on rational
+     numbers 
+  */
+  if (__sparsePolynomialInterpolateWithConstantsRationalInner(CC, XX, YY, n)) {
+    /* The rational interpolation worked. Build the polynomial. */
+
+    if (poly != NULL) {
+      *poly = sparsePolynomialFromMpqCoefficients(CC, n-1u);
+    }
+
+    /* Clear and deallocate the temporary vectors */
+    for (i=0u;i<=n-1u;i++) {
+      __sollyaRecycleMpqClear(XX[i]);
+      __sollyaRecycleMpqClear(YY[i]);
+      __sollyaRecycleMpqClear(CC[i]);
+    }
+    safeFree(XX);
+    safeFree(YY);
+    safeFree(CC);
+    
+    /* Signal success */
+    return 1;
+  }
+
+  /* Clear and deallocate the temporary vectors */
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpqClear(XX[i]);
+    __sollyaRecycleMpqClear(YY[i]);
+    __sollyaRecycleMpqClear(CC[i]);
+  }
+  safeFree(XX);
+  safeFree(YY);
+  safeFree(CC);
+
+  /* Signal failure */
+  return 0;
+}
+
 static inline int sparsePolynomialInterpolateWithConstants(sparse_polynomial_t *poly, constant_t *X, constant_t *Y, unsigned int n) {
   unsigned int i;
   constant_t *dd;
@@ -10134,6 +10455,16 @@ static inline int sparsePolynomialInterpolateWithConstants(sparse_polynomial_t *
     if (Y[i] == NULL) return 0;
   }
 
+  /* Try to use a specialized function for rational abscissas and ordinates */
+  if (sparsePolynomialInterpolateWithConstantsRational(&p, X, Y, n)) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      sparsePolynomialFree(p);
+    }
+    return 1;
+  }
+  
   /* Allocate vector of constants to hold diagonal of divided differences */
   dd = (constant_t *) safeCalloc(n,sizeof(constant_t));
   for (i=0u;i<=n-1u;i++) {
@@ -10864,7 +11195,7 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
     __sollyaRecycleMpqInit(XX[i]);
     if (!tryEvaluateConstantTermToMpq(XX[i], X[i])) {
       for (k=0u;k<=i;k++) {
-	__sollyaRecycleMpqClear(XX[i]);
+	__sollyaRecycleMpqClear(XX[k]);
       }
       safeFree(XX);
       return 0;
