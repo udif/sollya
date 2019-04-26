@@ -10742,13 +10742,372 @@ static inline int sparsePolynomialInterpolateFunctionWithPoints(sparse_polynomia
   return res;
 }
 
-static inline int sparsePolynomialInterpolateWithExpressionsPermitError(sparse_polynomial_t *poly, node **X, node **Y, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+static inline int __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsWork(sparse_polynomial_t *poly,
+												  mpfr_t Delta,
+												  sollya_mpfi_t *X, sollya_mpfi_t *Y, unsigned int n,
+												  sollya_mpfi_t I, mp_prec_t prec) {
+  /* STUB */
+  return 0;
+}
+
+static inline void __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsDoitEvaluate(sollya_mpfi_t Y, node *X) {
+  mp_prec_t prec, p;
+
+  if (accessThruMemRef(X)->nodeType == CONSTANT) {
+    prec = sollya_mpfi_get_prec(Y);
+    p = mpfr_get_prec(*(accessThruMemRef(X)->value));
+    if (p > prec) {
+      sollya_mpfi_set_prec(Y, p);
+    }
+  }
+  evaluateConstantExpressionToSharpInterval(Y, X);
+}
+
+static inline int __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsDoit(sparse_polynomial_t *poly,
+												  mpfr_t Delta,
+												  node **X, node **Y, unsigned int n,
+												  sollya_mpfi_t I, mp_prec_t prec) {
   unsigned int i;
-  int res;
   sparse_polynomial_t p;
+  sollya_mpfi_t *XX, *YY;
+  mpfr_t D;
 
   /* Make compiler happy */
   p = NULL;
+
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (Y[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+    if (!isConstant(Y[i])) return 0;
+  }
+  if (sollya_mpfi_has_nan(I)) return 0;
+  if (sollya_mpfi_has_infinity(I)) return 0;
+
+  /* Allocate two vectors of MPFI variables XX and YY at precision prec */
+  XX = (sollya_mpfi_t *) safeCalloc(n, sizeof(sollya_mpfi_t));
+  YY = (sollya_mpfi_t *) safeCalloc(n, sizeof(sollya_mpfi_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfiInit2(XX[i], prec);
+    __sollyaRecycleMpfiInit2(YY[i], prec);
+  }
+
+  /* Evaluate the X[i] into the XX[i] and the Y[i] into the YY[i] */
+  for (i=0u;i<=n-1u;i++) {
+    __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsDoitEvaluate(XX[i], X[i]);
+    __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsDoitEvaluate(YY[i], Y[i]);
+  }
+
+  /* Initialize an MPFR variable D */
+  __sollyaRecycleMpfrInit2(D, mpfr_get_prec(Delta));
+
+  /* Call a purely interval based function */
+  if (__sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsWork(&p, D, XX, YY, n, I, prec)) {
+    /* The function worked 
+
+       Copy abs(D) into Delta, copy the polynomial.
+
+    */
+    mpfr_abs(D, D, GMP_RNDN); /* exact */
+    mpfr_set(Delta, D, GMP_RNDU);
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      sparsePolynomialFree(p);
+    }
+
+    /* Clear and free the temporaries */
+    __sollyaRecycleMpfrClear(D);
+    for (i=0u;i<=n-1u;i++) {
+      __sollyaRecycleMpfiClear(XX[i]);
+      __sollyaRecycleMpfiClear(YY[i]);
+    }
+    safeFree(XX);
+    safeFree(YY);
+
+    /* Signal success */
+    return 1;
+  } 
+
+  /* Here the interval based function did not work.
+
+     Clear and free the temporaries.
+
+  */
+  __sollyaRecycleMpfrClear(D);
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfiClear(XX[i]);
+    __sollyaRecycleMpfiClear(YY[i]);
+  }
+  safeFree(XX);
+  safeFree(YY);
+  
+  /* Signal failure */
+  return 0;
+}
+
+
+static inline int __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervals(sparse_polynomial_t *poly,
+											      node **X, node **Y, unsigned int n,
+											      sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i;
+  sparse_polynomial_t p;
+  mp_prec_t prec, pr;
+  mpfr_t Delta;
+  long int t;
+
+  /* Make compiler happy */
+  p = NULL;
+
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (Y[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+    if (!isConstant(Y[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (mpfr_zero_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+  if (sollya_mpfi_has_infinity(I)) return 0;
+
+  /* Initialize an MPFR variable */
+  __sollyaRecycleMpfrInit2(Delta, mpfr_get_prec(delta));
+  
+  /* Set a certain start precision */
+  prec = (mp_prec_t) 24;
+
+  /* Try an interval based technique */
+  if (__sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsDoit(&p, Delta, X, Y, n, I, prec)) {
+    /* If Delta is NaN or infinity, we need to fail. */
+    if (mpfr_nan_p(Delta) ||
+	mpfr_inf_p(Delta)) {
+      /* Free the polynomial p, clear Delta, signal failure */
+      sparsePolynomialFree(p);
+      __sollyaRecycleMpfrClear(Delta);
+      return 0;
+    }
+    /* Here Delta is neither Nan nor infinity.
+
+       If abs(Delta) <= abs(delta), we were lucky.
+
+    */
+    if (mpfr_cmp_abs(Delta, delta) <= 0) {
+      /* Write back the polynomial */
+      if (poly) {
+	*poly = p;
+      } else {
+	sparsePolynomialFree(p);
+      }
+
+      /* Clear Delta */
+      __sollyaRecycleMpfrClear(Delta);
+
+      /* Signal success */
+      return 1;
+    }
+
+    /* Here Delta is neither NaN nor Infinity but 
+
+       abs(Delta) > abs(delta).
+
+       We cannot use p, so free it.
+
+    */
+    sparsePolynomialFree(p);
+
+    /* Compiler happiness */
+    p = NULL;
+
+    /* Try to deduce a new precision setting out 
+       of Delta respective to delta. See the comments
+       in the function
+
+       __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseRationalComputeOrdinatesInterpolate
+
+       for details.
+
+    */
+    mpfr_div(Delta, Delta, delta, GMP_RNDN);
+    mpfr_abs(Delta, Delta, GMP_RNDN);
+    if (mpfr_nan_p(Delta) ||
+	mpfr_inf_p(Delta) ||
+	mpfr_zero_p(Delta)) {
+      /* We are unable to deduce a new precision to retry. 
+
+	 Clear Delta, signal failure.
+
+      */
+      __sollyaRecycleMpfrClear(Delta);
+      return 0;
+    }
+
+    /* Here Delta is the amount by which the next Delta needs to be
+       less the next time.
+    */
+    mpfr_log2(Delta, Delta, GMP_RNDN);
+
+    if (mpfr_nan_p(Delta) ||
+	mpfr_inf_p(Delta)) {
+      /* We are unable to deduce a new precision to retry. 
+
+	 Clear Delta, signal failure.
+
+      */
+      __sollyaRecycleMpfrClear(Delta);
+      return 0;
+    }
+
+    /* We need to add at least Delta bits to the working precision. 
+
+       Start by making sure we add at least 1 bit.
+       Then check that we do not add more than 2^15 - 1 bits.
+
+    */
+    if (mpfr_cmp_si(Delta, 1) <= 0) {
+      mpfr_set_si(Delta, 1, GMP_RNDN);
+    }
+    if (mpfr_cmp_si(Delta, ((((1 << 14) - 1) << 1) + 1)) > 0) {
+      mpfr_set_si(Delta, ((((1 << 14) - 1) << 1) + 1), GMP_RNDN);
+    }
+    t = mpfr_get_si(Delta, GMP_RNDN);
+    if (t < 1) {
+      t = (long int) 1;
+    }
+    if (t > (long int) ((((1 << 14) - 1) << 1) + 1)) {
+      t = (long int) ((((1 << 14) - 1) << 1) + 1);
+    }
+    pr = prec + ((mp_prec_t) t) + ((mp_prec_t) 5);
+    if (pr <= prec) {
+      /* We could not come up with a new precision 
+
+	 Clear Delta, signal failure.
+
+     */
+      __sollyaRecycleMpfrClear(Delta);
+      return 0;
+    }
+    prec = pr;
+
+    /* Retry the whole story with the new precision prec */
+    if (__sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsDoit(&p, Delta, X, Y, n, I, prec)) {
+      /* If Delta is NaN or infinity, we need to fail. */
+      if (mpfr_nan_p(Delta) ||
+	  mpfr_inf_p(Delta)) {
+	/* Free the polynomial p, clear Delta, signal failure */
+	sparsePolynomialFree(p);
+	__sollyaRecycleMpfrClear(Delta);
+	return 0;
+      }
+      /* Here Delta is neither Nan nor infinity.
+	 
+	 If abs(Delta) <= abs(delta), we were lucky.
+
+      */
+      if (mpfr_cmp_abs(Delta, delta) <= 0) {
+	/* Write back the polynomial */
+	if (poly) {
+	  *poly = p;
+	} else {
+	  sparsePolynomialFree(p);
+	}
+	
+	/* Clear Delta */
+	__sollyaRecycleMpfrClear(Delta);
+	
+	/* Signal success */
+	return 1;
+      }
+      
+      /* Here we were not lucky but this was already the 2nd time we tried. 
+
+	 Free the polynomial p, clear Delta, signal failure 
+
+      */
+      sparsePolynomialFree(p);
+      __sollyaRecycleMpfrClear(Delta);
+      return 0;
+    }
+  }
+
+  /* The interval based technique failed
+
+     Clear the temporary MPFR variable.
+
+  */
+  __sollyaRecycleMpfrClear(Delta);
+  
+  /* Signal failure */
+  return 0;
+}
+
+static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseIntervals(sparse_polynomial_t *poly,
+												      node **X, node *f, unsigned int n,
+												      sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i;
+  node **Y;
+  sparse_polynomial_t p;
+  int res;
+
+  /* Make compiler happy */
+  p = NULL;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (f == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (X[i] == NULL) return 0;
+    if (!isConstant(X[i])) return 0;
+  }
+  if (mpfr_nan_p(delta)) return 0;
+  if (mpfr_zero_p(delta)) return 0;
+  if (sollya_mpfi_has_nan(I)) return 0;
+  if (sollya_mpfi_has_infinity(I)) return 0;
+
+  /* Create a vector of ordinate expression nodes */
+  Y = (node **) safeCalloc(n, sizeof(node *));
+  for (i=0u;i<=n-1u;i++) {
+    Y[i] = addMemRef(substitute(f, X[i]));
+  }
+  
+  /* Try the abscissa/ordinate interpolation heuristic */
+  res = __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervals(&p, X, Y, n, I, delta);
+
+  /* Free and deallocate the ordinate vector */
+  for (i=0u;i<=n-1u;i++) {
+    freeThing(Y[i]);
+  }
+  safeFree(Y);
+  
+  /* If the interpolation was successful write back the result */
+  if (res) {
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      sparsePolynomialFree(p);
+    }
+  }
+
+  /* Pass on the success/failure indication */
+  return res;
+}
+
+static inline int sparsePolynomialInterpolateWithExpressionsPermitError(sparse_polynomial_t *poly, node **X, node **Y, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
+  unsigned int i;
+  int res;
+  sparse_polynomial_t p, q;
+
+  /* Make compiler happy */
+  p = NULL;
+  q = NULL;
   
   /* Handle stupid input */
   if (X == NULL) return 0;
@@ -10770,6 +11129,21 @@ static inline int sparsePolynomialInterpolateWithExpressionsPermitError(sparse_p
     return sparsePolynomialInterpolateWithExpressions(poly, X, Y, n);
   }
 
+  /* Try a first approach based on Interval Arithmetic heuristics */
+  if (__sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervals(&q, X, Y, n, I, delta)) {
+    /* The special code did the work. 
+
+       Write back the result (if possible) and return success.
+
+    */
+    if (poly != NULL) {
+      *poly = q;
+    } else {
+      sparsePolynomialFree(q);
+    }
+    return 1;
+  }
+  
   /* Handle the case when delta is non-zero and not NaN and I does
      not contain NaNs nor infinities.
 
@@ -11322,6 +11696,7 @@ static inline int __sparsePolynomialInterpolateFunctionWithExpressionsPermitErro
   return 1;
 }
 
+
 static inline int sparsePolynomialInterpolateFunctionWithExpressionsPermitError(sparse_polynomial_t *poly, node **X, node *f, unsigned int n, sollya_mpfi_t I, mpfr_t delta) {
   unsigned int i;
   int res;
@@ -11349,6 +11724,21 @@ static inline int sparsePolynomialInterpolateFunctionWithExpressionsPermitError(
     return sparsePolynomialInterpolateFunctionWithExpressions(poly, X, f, n);
   }
 
+  /* Try a first approach based on Interval Arithmetic heuristics */
+  if (__sparsePolynomialInterpolateFunctionWithExpressionsPermitErrorSpecialCaseIntervals(&q, X, f, n, I, delta)) {
+    /* The special code did the work. 
+
+       Write back the result (if possible) and return success.
+
+    */
+    if (poly != NULL) {
+      *poly = q;
+    } else {
+      sparsePolynomialFree(q);
+    }
+    return 1;
+  }
+  
   /* Try to handle the case when the values X are all rational numbers
      with some special code.
   */
