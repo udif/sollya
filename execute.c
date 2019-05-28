@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2007-2018 by
+  Copyright 2007-2019 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -5392,6 +5392,12 @@ int isProcedure(node *tree) {
 int isProcedureNotIllim(node *tree) {
   if (tree->nodeType == MEMREF) return isProcedureNotIllim(getMemRefChild(tree));
   if (tree->nodeType == PROC) return 1;
+  return 0;
+}
+
+int isProcedureIllim(node *tree) {
+  if (tree->nodeType == MEMREF) return isProcedureIllim(getMemRefChild(tree));
+  if (tree->nodeType == PROCILLIM) return 1;
   return 0;
 }
 
@@ -21980,6 +21986,25 @@ node *performBind(node *proc, char *ident, node *thing) {
   return makeProc(newArgs, makeCommandList(addElement(NULL,makeNop())), makeApply(copyThing(proc), actualArgs));
 }
 
+node *performBindProcIllim(node *proc, char *ident, node *thing) {
+  char *ident_copy, *arg_copy;
+
+  if (strlen(ident) == 0) return NULL;
+  if (strlen(((char *) (proc->arguments->value))) == 0) return NULL;
+  if (strcmp(((char *) (proc->arguments->value)), ident) == 0) return NULL;
+  
+  ident_copy = (char *) safeCalloc(strlen(ident) + 1, sizeof(char));
+  strcpy(ident_copy, ident);
+
+  arg_copy = (char *) safeCalloc(strlen(((char *) (proc->arguments->value))) + 1, sizeof(char));
+  strcpy(arg_copy, ((char *) (proc->arguments->value)));
+  
+  return makeProcIllim(arg_copy,
+		       makeCommandList(addElement(addElement(NULL,makeAssignment(ident, copyThing(thing))),
+						  makeVariableDeclaration(addElement(NULL, ident_copy)))), 
+		       makeConcat(copyThing(proc), makeTableAccess(((char *) (proc->arguments->value)))));
+}
+
 char *getObjectNameInner(node *thing) {
   char *res;
   node *otherThing;
@@ -26624,6 +26649,16 @@ node *evaluateThingInnerst(node *tree) {
       }
       freeThing(copy);
       copy = addMemRef(tempNode);
+    } else {
+      if (isProcedureIllim(copy->child1)) {
+	tempNode = performBindProcIllim(accessThruMemRef(copy->child1),copy->string,copy->child2);
+	if (tempNode == NULL) {
+	  printMessage(1,SOLLYA_MSG_CANNOT_PERFORM_BIND,"Warning: cannot perform the requested binding. The procedure is returned unchanged.\n",copy->string);
+	  tempNode = copyThing(copy->child1);
+	}
+	freeThing(copy);
+	copy = addMemRef(tempNode);
+      }
     }
     break;
   case MATCH:

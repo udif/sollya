@@ -33,8 +33,16 @@ argument, which gets bound to <span class="arg">ident</span>. In this case, <?ph
 returns a procedure which does not take any argument. Hence  
 evaluation, which might provoke side effects, is only performed 
 once the procedure gets used. 
-</li><li><?php linkTo("command","bind","bind");?> does not work on procedures with an arbitrary number 
-of arguments. 
+</li><li>If <?php linkTo("command","bind","bind");?> is used on a procedure with an arbitrary number of 
+arguments, no check is performed whether the procedure actually 
+has a parameter of name <span class="arg">ident</span>. <?php linkTo("command","bind","bind");?> returns a procedure 
+with an arbitrary number of arguments whose argument has the 
+same name as the original procedure <span class="arg">proc</span>. That returned procedure 
+binds <span class="arg">ident</span> to <span class="arg">obj</span> and then runs <span class="arg">proc</span> within this context, 
+applying it to its original argument. The execution of <?php linkTo("command","bind","bind");?> 
+fails for procedures with an arbitrary number of arguments if 
+the original procedure's argument has the same name as <span class="arg">ident</span>. 
+In this case, the procedure is returned unmodified. 
 </ul> 
 </div> 
 <div class="divExamples"> 
@@ -89,6 +97,27 @@ of arguments.
 &nbsp;&nbsp;&nbsp;nop;<br> 
 &nbsp;&nbsp;&nbsp;return (X) + (Y);<br> 
 &nbsp;&nbsp;&nbsp;}<br> 
+</div> 
+<div class="divExample"> 
+<h2 class="category">Example 4: </h2> 
+&nbsp;&nbsp;&nbsp;&gt; procedure sum_times(l=...) { var s, i; s = 0; for i in l do s = s + i; return c * s; };<br> 
+&nbsp;&nbsp;&nbsp;&gt; foo = bind(sum_times, c, 17);<br> 
+&nbsp;&nbsp;&nbsp;&gt; foo;<br> 
+&nbsp;&nbsp;&nbsp;proc(l = ...)<br> 
+&nbsp;&nbsp;&nbsp;{<br> 
+&nbsp;&nbsp;&nbsp;var c;<br> 
+&nbsp;&nbsp;&nbsp;c = 17;<br> 
+&nbsp;&nbsp;&nbsp;return (proc(l = ...)<br> 
+&nbsp;&nbsp;&nbsp;{<br> 
+&nbsp;&nbsp;&nbsp;var s, i;<br> 
+&nbsp;&nbsp;&nbsp;s = 0;<br> 
+&nbsp;&nbsp;&nbsp;for i in l do<br> 
+&nbsp;&nbsp;&nbsp;s = (s) + (i);<br> 
+&nbsp;&nbsp;&nbsp;return (c) * (s);<br> 
+&nbsp;&nbsp;&nbsp;}) @ (l);<br> 
+&nbsp;&nbsp;&nbsp;}<br> 
+&nbsp;&nbsp;&nbsp;&gt; foo(1, 2, 3);<br> 
+&nbsp;&nbsp;&nbsp;102<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

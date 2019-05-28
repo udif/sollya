@@ -28,8 +28,16 @@ evaluation, which might provoke side effects, is only performed
 once the procedure gets used.
 
 #DESCRIPTION
-$COMMAND does not work on procedures with an arbitrary number
-of arguments.
+If $COMMAND is used on a procedure with an arbitrary number of
+arguments, no check is performed whether the procedure actually
+has a parameter of name <ident>. $COMMAND returns a procedure
+with an arbitrary number of arguments whose argument has the
+same name as the original procedure <proc>. That returned procedure
+binds <ident> to <obj> and then runs <proc> within this context,
+applying it to its original argument. The execution of $COMMAND
+fails for procedures with an arbitrary number of arguments if
+the original procedure's argument has the same name as <ident>.
+In this case, the procedure is returned unmodified.
 
 #EXAMPLE
 procedure add(X,Y) { return X + Y; };
@@ -49,6 +57,12 @@ verbosity = 1!;
 procedure add(X,Y) { return X + Y; };
 foo = bind(add,R,1);
 foo;
+
+#EXAMPLE
+procedure sum_times(l=...) { var s, i; s = 0; for i in l do s = s + i; return c * s; };
+foo = bind(sum_times, c, 17);
+foo;
+foo(1, 2, 3);
 
 #SEEALSO $PROCEDURE
 #SEEALSO $PROC

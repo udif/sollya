@@ -31,8 +31,16 @@ Parameters:
    evaluation, which might provoke side effects, is only performed
    once the procedure gets used.
 
-\item \textbf{bind} does not work on procedures with an arbitrary number
-   of arguments.
+\item If \textbf{bind} is used on a procedure with an arbitrary number of
+   arguments, no check is performed whether the procedure actually
+   has a parameter of name \emph{ident}. \textbf{bind} returns a procedure
+   with an arbitrary number of arguments whose argument has the
+   same name as the original procedure \emph{proc}. That returned procedure
+   binds \emph{ident} to \emph{obj} and then runs \emph{proc} within this context,
+   applying it to its original argument. The execution of \textbf{bind}
+   fails for procedures with an arbitrary number of arguments if
+   the original procedure's argument has the same name as \emph{ident}.
+   In this case, the procedure is returned unmodified.
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
@@ -88,6 +96,29 @@ proc(X, Y)
 nop;
 return (X) + (Y);
 }
+\end{Verbatim}
+\end{minipage}\end{center}
+\noindent Example 4: 
+\begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
+> procedure sum_times(l=...) { var s, i; s = 0; for i in l do s = s + i; return 
+c * s; };
+> foo = bind(sum_times, c, 17);
+> foo;
+proc(l = ...)
+{
+var c;
+c = 17;
+return (proc(l = ...)
+{
+var s, i;
+s = 0;
+for i in l do
+s = (s) + (i);
+return (c) * (s);
+}) @ (l);
+}
+> foo(1, 2, 3);
+102
 \end{Verbatim}
 \end{minipage}\end{center}
 See also: \textbf{procedure} (\ref{labprocedure}), \textbf{proc} (\ref{labproc}), \textbf{function} (\ref{labfunction}), \textbf{@} (\ref{labconcat})

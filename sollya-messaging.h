@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2011-2018 by
+  Copyright 2011-2019 by
 
   Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
   UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
@@ -591,6 +591,7 @@ static const messageEntry messageTextsTable[] = {
   { SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_CONST_CANNOT_BE_EXT_DATA         , "An identifier is already bound to a library constant. It cannot be bound to an external data symbol" },
   { SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_FUNC_CANNOT_BE_EXT_DATA          , "An identifier is already bound to a library function. It cannot be bound to an external data symbol" },
   { SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_PROC_CANNOT_BE_EXT_DATA         , "An identifier is already bound to an external procedure. It cannot be bound to an external data symbol" },
+  { SOLLYA_MSG_CANNOT_PERFORM_BIND                                    , "An requested binding cannot be performed. The procedure is returned unchanged." },
 
   /* Add your new warning message texts above here. */
 

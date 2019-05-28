@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2012-2018 by
+  Copyright 2012-2019 by
 
   Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
   UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
@@ -553,6 +553,7 @@
 #define SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_CONST_CANNOT_BE_EXT_DATA  469
 #define SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_FUNC_CANNOT_BE_EXT_DATA   470
 #define SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_PROC_CANNOT_BE_EXT_DATA  471
+#define SOLLYA_MSG_CANNOT_PERFORM_BIND                             472
 
 
 #endif /* ifdef SOLLYA_MESSAGES_H*/
