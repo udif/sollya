@@ -864,10 +864,19 @@ simplecommand:          QUITTOKEN
 			    safeFree($3);
 			    safeFree($5);
 			  }
+                      | RENAMETOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN FREEVARTOKEN RPARTOKEN
+                          {
+			    $$ = makeRename($3, "_x_");
+			    safeFree($3);
+			  }
                       | RENAMETOKEN LPARTOKEN FREEVARTOKEN COMMATOKEN IDENTIFIERTOKEN RPARTOKEN
                           {
 			    $$ = makeRename("_x_", $5);
 			    safeFree($5);
+			  }
+                      | RENAMETOKEN LPARTOKEN FREEVARTOKEN COMMATOKEN FREEVARTOKEN RPARTOKEN
+                          {
+			    $$ = makeRename("_x_", "_x_");
 			  }
                       | EXTERNALPROCTOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN thing COMMATOKEN externalproctypelist MINUSTOKEN RIGHTANGLETOKEN extendedexternalproctype RPARTOKEN
                           {

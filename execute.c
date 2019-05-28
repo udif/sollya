@@ -11004,12 +11004,20 @@ int executeCommandInner(node *tree) {
       printMessage(1,SOLLYA_MSG_FREE_VARIABLE_HAS_BEEN_NAMED_SOMEHOW,"Information: the free variable has been named \"%s\".\n", variablename);
     } else {
       if ((strcmp(variablename,tree->string) == 0) || (strcmp("_x_",tree->string) == 0)) {
-	tempString = variablename;
-	variablename = (char *) safeCalloc(strlen((char *) (tree->arguments->value)) + 1,sizeof(char));
-	strcpy(variablename,(char *) (tree->arguments->value));
-	printMessage(1,SOLLYA_MSG_FREE_VARIABLE_HAS_BEEN_RENAMED,"Information: the free variable has been renamed from \"%s\" to \"%s\".\n",
-		     tempString,(char *) (tree->arguments->value));
-	safeFree(tempString);
+	if (strcmp("_x_", (char *) (tree->arguments->value)) == 0) {
+	  tempString = variablename;
+	  variablename = NULL;
+	  printMessage(1,SOLLYA_MSG_FREE_VARIABLE_HAS_BEEN_RENAMED,"Information: the free variable has been renamed from \"%s\" to \"_x_\".\n",
+		       tempString);
+	  safeFree(tempString);
+	} else {
+	  tempString = variablename;
+	  variablename = (char *) safeCalloc(strlen((char *) (tree->arguments->value)) + 1,sizeof(char));
+	  strcpy(variablename,(char *) (tree->arguments->value));
+	  printMessage(1,SOLLYA_MSG_FREE_VARIABLE_HAS_BEEN_RENAMED,"Information: the free variable has been renamed from \"%s\" to \"%s\".\n",
+		       tempString,(char *) (tree->arguments->value));
+	  safeFree(tempString);
+	}
       } else {
 	printMessage(1,SOLLYA_MSG_CAN_RENAME_ONLY_FREE_VARIABLE,"Warning: the current free variable is named \"%s\" and not \"%s\". Can only rename the free variable.\n",
 		     variablename,tree->string);
