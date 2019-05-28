@@ -5086,6 +5086,9 @@ int isExtendedPureTree(node *tree) {
   case DIV:
     return (isExtendedPureTree(tree->child1) && isExtendedPureTree(tree->child2));
     break;
+  case NEG:
+    return isExtendedPureTree(tree->child1);
+    break;    
   case UNARY_BASE_FUNC:
     return isExtendedPureTree(tree->child1);
     break;
@@ -16501,7 +16504,10 @@ static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
     if (!isEqualThingLibraryInner(tree->child2,tree2->child2)) return 0;
     break;
   case NEG:
+    if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
+    break;
   case UNARY_BASE_FUNC:
+    if (tree->baseFun != tree2->baseFun) return 0;
     if (!isEqualThingLibraryInner(tree->child1,tree2->child1)) return 0;
     break;
   case LIBRARYFUNCTION:
@@ -18138,6 +18144,7 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
     if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
     break;
   case UNARY_BASE_FUNC:
+    if (tree->baseFun != tree2->baseFun) return 0;
     if (!isEqualThingNoPoly(tree->child1,tree2->child1)) return 0;
     break;
   case POW:
