@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2014-2018 by
+  Copyright 2014-2019 by
 
   Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
   UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
@@ -70,6 +70,8 @@
 #include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
+#include <math.h>
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -10742,12 +10744,389 @@ static inline int sparsePolynomialInterpolateFunctionWithPoints(sparse_polynomia
   return res;
 }
 
+/* A helper type used only in a couple of internal functions */
+struct __sparse_polynomial_interpolate_mpfi_pair_struct_t {
+  sollya_mpfi_t X;
+  sollya_mpfi_t Y;
+};
+typedef struct __sparse_polynomial_interpolate_mpfi_pair_struct_t __sparse_polynomial_interpolate_mpfi_pair_t;
+
+/* This function is used through its function pointer below. The
+   function pointer is given to qsort in libc 
+*/
+int __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsWorkPairsSortCompare(const void *A, const void *B) {
+  __sparse_polynomial_interpolate_mpfi_pair_t *a, *b;
+  int res;
+
+  /* Cast the weirdness into real types */
+  a = (__sparse_polynomial_interpolate_mpfi_pair_t *) A;
+  b = (__sparse_polynomial_interpolate_mpfi_pair_t *) B;
+
+  /* Compare with respect to the infima of the abscissa entries 
+
+     HACK ALERT: For performance reasons, we will access the internals
+     of an mpfi_t !!!
+  */
+  res = mpfr_cmp(&(a->X->left), &(b->X->left));
+
+  /* Return the comparison result */
+  return res;
+}
+
+/* At the start of the function, let 
+
+   p(x) = sum C[i] * x^i
+
+   The function changes C in such a way that in the end
+
+   q(x) = sum C[i] * x^i
+
+   where 
+
+   q(x) = d + (x - X) * p(x)
+        = (d + x * p(x)) - X * p(x)
+
+*/
+static inline void __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsWorkHornerStep(sollya_mpfi_t *C,
+													     sollya_mpfi_t d,
+													     sollya_mpfi_t X,
+													     unsigned int n,
+													     sollya_mpfi_t *scratch) {
+  unsigned int i;
+
+  if (n == 0u) return;
+  for (i=n-1u;i>0;i--) {
+    sollya_mpfi_set(scratch[i], C[i-1u]);
+  }
+  sollya_mpfi_set(scratch[0u], d);
+  for (i=0u;i<=n-1u;i++) {
+    sollya_mpfi_mul(C[i], X, C[i]);
+    sollya_mpfi_sub(C[i], scratch[i], C[i]);
+  }
+}
+
+/* Internal function, no checks needed. */
+static inline int __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsWorkIntervals(sollya_mpfi_t *C,
+													   __sparse_polynomial_interpolate_mpfi_pair_t *XY, 
+													   unsigned int n,
+													   mp_prec_t prec) {
+  unsigned int i, j, k, l;
+  sollya_mpfi_t *dd, *t;
+  sollya_mpfi_t t1, t2;
+
+  /* Allocate a vector for the divided differences */
+  dd = (sollya_mpfi_t *) safeCalloc(n,sizeof(sollya_mpfi_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfiInit2(dd[i], prec);
+  }
+  
+  /* Allocate a temporary vector of size n */
+  t = (sollya_mpfi_t *) safeCalloc(n,sizeof(sollya_mpfi_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfiInit2(t[i], prec);
+  }
+
+  /* Initialize two temporary variables */
+  __sollyaRecycleMpfiInit2(t1, prec);
+  __sollyaRecycleMpfiInit2(t2, prec);
+
+  /* Compute the divided differences and write back the diagonal
+     results of the divided differences matrix.
+
+     The temporary vector t only holds one column of the matrix at a
+     time and it only starts at the diagonal.
+  */
+  for (i=0u;i<=n-1u;i++) {
+    sollya_mpfi_set(t[i], XY[i].Y);
+    if (i > 0u) {
+      for (j=i-1u,k=i;k>0u;j--,k--) {
+	sollya_mpfi_sub(t1, XY[i].X, XY[j].X);
+	if (sollya_mpfi_has_zero(t1)) {
+	  /* Two entries in the abscissa vector, subtracted one from
+	     the other, yield to an interval containing zero, which is
+	     not as it should be.
+
+	     Deallocate the temporary vector and the vector holding the
+	     divided differences 
+	  */
+	  for (l=0u;l<=n-1u;l++) {
+	    __sollyaRecycleMpfiClear(t[l]);
+	    __sollyaRecycleMpfiClear(dd[l]);
+	  }
+	  safeFree(t);
+	  safeFree(dd);
+
+	  /* Clear t1 and t2 */
+	  __sollyaRecycleMpfiClear(t1);
+	  __sollyaRecycleMpfiClear(t2);
+	  
+	  /* Signal failure */
+	  return 0;
+	}
+	/* Here, t1 is surely non-zero and we can hence divide by it */
+	sollya_mpfi_sub(t2, t[j+1u], t[j]);
+	sollya_mpfi_div(t[j], t2, t1);
+      }
+    }
+    sollya_mpfi_set(dd[i], t[0]);
+  }
+
+  /* Clear t1 and t2 */
+  __sollyaRecycleMpfiClear(t1);
+  __sollyaRecycleMpfiClear(t2);
+    
+  /* Here we have a vector dd of divided differences 
+
+     We will reuse the temporary vector for other purpose now.
+  
+     We must form the polynomial 
+
+     p(x) = dd[0] + (x-X[0]) * (dd[1] + (x-X[1]) * (dd[2] + ...))
+     
+     thru Horner evaluation.
+  */
+  for (i=n-1u;(i+1u)>0u;i--) {
+    sollya_mpfi_set_si(C[i], 0);
+    sollya_mpfi_set_si(t[i], 0);
+  }
+  for (i=n-1u;(i+1u)>0u;i--) {
+    __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsWorkHornerStep(C, dd[i], XY[i].X, n, t);
+  }
+
+  /* Clear and deallocate the temporary vectors. */
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfiClear(t[i]);
+    __sollyaRecycleMpfiClear(dd[i]);
+  }
+  safeFree(t);
+  safeFree(dd);
+  
+  /* Signal success */
+  return 1;
+}
+
+/* This function does not need to perform checks on stupid input and is allowed to destroy the XY array */
+static inline int __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsWorkPairs(sparse_polynomial_t *poly,
+												       mpfr_t Delta,
+												       __sparse_polynomial_interpolate_mpfi_pair_t *XY, 
+												       unsigned int n,
+												       sollya_mpfi_t I, mp_prec_t prec) {
+  unsigned int i;
+  sollya_mpfi_t *C;
+  mpfr_t *c;
+  sollya_mpfi_t J;
+  int okay;
+  
+  /* Start by sorting the abscissa/ordinate array by ascending
+     abscissa infima 
+  */
+  qsort(XY, n, sizeof(__sparse_polynomial_interpolate_mpfi_pair_t),
+	__sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsWorkPairsSortCompare);
+
+  /* Now that the abscissa/ordinate array is sorted by ascending 
+     abscissa infima, check whether subsequent abscissa intervals
+     overlap: if they overlap, fail, as this would yield to
+     differences x_i - x_j that contain zero.
+     
+  */
+  if (n >= 2u) {
+    for (i=0u;i<=(n-1u)-1u;i++) {
+      /* HACK ALERT: For performance reasons, we will access the
+	 internals of an mpfi_t !!! 
+      */
+      if (mpfr_cmp(&(XY[i].X->right), &(XY[i+1u].X->left)) >= 0) {
+	/* The abscissa intervals i and i + 1 intersect. Fail. */
+	return 0;
+      }
+    }
+  }
+
+  /* Here, we have an array XY of n interpolation points for which the
+     abscissa intervals do not intersect.
+
+     Allocate and initialize a vector of interval variables to 
+     hold the interval coefficients of the polynomial.
+
+  */
+  C = (sollya_mpfi_t *) safeCalloc(n, sizeof(sollya_mpfi_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfiInit2(C[i], prec);
+  }
+
+  /* Call a helper function to do the interpolation job on
+     intervals 
+  */
+  if (!__sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsWorkIntervals(C, XY, n, prec)) {
+    /* The interpolation did not work.
+
+       Clear and deallocate the temporaries, then fail.
+
+    */
+    for (i=0u;i<=n-1u;i++) {
+      __sollyaRecycleMpfiClear(C[i]);
+    }
+    safeFree(C);
+
+    /* Fail */
+    return 0;
+  }
+
+  /* Here the interpolation on intervals worked. 
+
+     Allocate and initialize a vector of MPFR variables to hold point
+     coefficients.
+
+  */
+  c = (mpfr_t *) safeCalloc(n, sizeof(mpfr_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfrInit2(c[i], prec);
+  }
+
+  /* Determine the point coefficients, leave the interval "remainders"
+     in the interval vector. 
+  */
+  for (i=0u;i<=n-1u;i++) {
+    if (sollya_mpfi_has_zero(C[i])) {
+      mpfr_set_si(c[i], 0, GMP_RNDN);
+    } else {
+      sollya_mpfi_mid(c[i], C[i]);
+    }
+    sollya_mpfi_sub_fr(C[i], C[i], c[i]);
+  }
+
+  /* Perform a Horner evaluation of the "remainder" polynomial over
+     the whole interval I. 
+  */
+  __sollyaRecycleMpfiInit2(J, prec);
+  sollya_mpfi_set_si(J, 0);
+  for (i=n-1u;(i+1u)>0u;i--) {
+    sollya_mpfi_mul(J, J, I);
+    sollya_mpfi_add(J, J, C[i]);
+  }
+
+  /* Take absolute value of the bound */
+  sollya_mpfi_abs(J, J);
+
+  /* Check if the enclosure of the "remainder" polynomial contains NaN
+     or Inf. Also check if one of the point coefficients is Inf or
+     NaN. If this is the case, clear and deallocate everything and
+     fail.
+  */
+  if (sollya_mpfi_has_nan(J) ||
+      sollya_mpfi_has_infinity(J)) {
+    okay = 0;
+  } else {
+    okay = 1;
+    for (i=0u;i<=n-1u;i++) {
+      if (mpfr_nan_p(c[i]) ||
+	  mpfr_inf_p(c[i])) {
+	okay = 0;
+	break;
+      }
+    }
+  }
+  if (!okay) {
+    /* Clear and deallocate everything and fail. */
+    for (i=0u;i<=n-1u;i++) {
+      __sollyaRecycleMpfiClear(C[i]);
+      __sollyaRecycleMpfrClear(c[i]);
+    }
+    safeFree(C);
+    safeFree(c);
+    __sollyaRecycleMpfiClear(J);
+
+    /* Fail */
+    return 0;
+  }
+
+  /* Here we have point coefficients that are real, finite numbers
+     (not NaN nor Inf) and a bound J on the absolute value of the
+     error of that polynomial over I. We know that the supremum of the
+     bound is a finite real number.
+
+     We construct a polynomial out of the point coefficients and 
+     we write the bound into Delta.
+
+  */
+  if (poly != NULL) {
+    *poly = sparsePolynomialFromMpfrCoefficients(c, n-1u);
+  }
+  sollya_mpfi_get_right(Delta, J);
+
+  /* Clear and deallocate everything. */
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfiClear(C[i]);
+    __sollyaRecycleMpfrClear(c[i]);
+  }
+  safeFree(C);
+  safeFree(c);
+  __sollyaRecycleMpfiClear(J);
+  
+  /* Signal success */
+  return 1;
+}
+
 static inline int __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsWork(sparse_polynomial_t *poly,
 												  mpfr_t Delta,
 												  sollya_mpfi_t *X, sollya_mpfi_t *Y, unsigned int n,
 												  sollya_mpfi_t I, mp_prec_t prec) {
-  /* STUB */
-  return 0;
+  unsigned int i;
+  __sparse_polynomial_interpolate_mpfi_pair_t *XY;
+  sparse_polynomial_t p;
+  mpfr_t D;
+  int res;
+  
+  /* Handle stupid input */
+  if (X == NULL) return 0;
+  if (Y == NULL) return 0;
+  if (n == 0u) return 0;
+  for (i=0u;i<=n-1u;i++) {
+    if (sollya_mpfi_has_nan(X[i])) return 0;
+    if (sollya_mpfi_has_infinity(X[i])) return 0;
+    if (sollya_mpfi_has_nan(Y[i])) return 0;
+    if (sollya_mpfi_has_infinity(Y[i])) return 0;
+  }
+  if (sollya_mpfi_has_nan(I)) return 0;
+  if (sollya_mpfi_has_infinity(I)) return 0;
+
+  /* Copy the abscissa/ordinate pairs into an array we can sort by
+     abscissa infima and modify in case of overlap of abscissa
+     intervals.
+  */
+  XY = (__sparse_polynomial_interpolate_mpfi_pair_t *) safeCalloc(n, sizeof(__sparse_polynomial_interpolate_mpfi_pair_t));
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfiInit2(XY[i].X, sollya_mpfi_get_prec(X[i]));
+    __sollyaRecycleMpfiInit2(XY[i].Y, sollya_mpfi_get_prec(Y[i]));
+    sollya_mpfi_set(XY[i].X, X[i]);
+    sollya_mpfi_set(XY[i].Y, Y[i]);
+  }
+
+  /* Initialize a temporary MPFR variable */
+  __sollyaRecycleMpfrInit2(D, mpfr_get_prec(Delta));
+  
+  /* Try a helper function on the abscissa/ordinate pairs */
+  res = 0;
+  if (__sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsWorkPairs(&p, D, XY, n, I, prec)) {
+    /* The interpolation worked, write back the results */
+    res = 1;
+    mpfr_abs(Delta, D, GMP_RNDU);
+    if (poly != NULL) {
+      *poly = p;
+    } else {
+      sparsePolynomialFree(p);
+    }
+  }
+
+  /* Clear and free the temporaries */
+  __sollyaRecycleMpfrClear(D);
+  for (i=0u;i<=n-1u;i++) {
+    __sollyaRecycleMpfiClear(XY[i].X);
+    __sollyaRecycleMpfiClear(XY[i].Y);
+  }
+  safeFree(XY);
+  
+  /* Signal success or failure */
+  return res;
 }
 
 static inline void __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsDoitEvaluate(sollya_mpfi_t Y, node *X) {
@@ -10882,7 +11261,7 @@ static inline int __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecial
   __sollyaRecycleMpfrInit2(Delta, mpfr_get_prec(delta));
   
   /* Set a certain start precision */
-  prec = (mp_prec_t) 24;
+  prec = ((mp_prec_t) 24) + ((mp_prec_t) (2.0 * log2(((double) n) + 1.0)));
 
   /* Try an interval based technique */
   if (__sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsDoit(&p, Delta, X, Y, n, I, prec)) {
