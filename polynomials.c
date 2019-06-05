@@ -11132,11 +11132,13 @@ static inline int __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecial
 static inline void __sparsePolynomialInterpolateWithExpressionsPermitErrorSpecialCaseIntervalsDoitEvaluate(sollya_mpfi_t Y, node *X) {
   mp_prec_t prec, p;
 
-  if (accessThruMemRef(X)->nodeType == CONSTANT) {
-    prec = sollya_mpfi_get_prec(Y);
-    p = mpfr_get_prec(*(accessThruMemRef(X)->value));
-    if (p > prec) {
-      sollya_mpfi_set_prec(Y, p);
+  if ((X->nodeType != MEMREF) || (X->cache->polynomialRepresentation == NULL)) {
+    if (accessThruMemRef(X)->nodeType == CONSTANT) {
+      prec = sollya_mpfi_get_prec(Y);
+      p = mpfr_get_prec(*(accessThruMemRef(X)->value));
+      if (p > prec) {
+	sollya_mpfi_set_prec(Y, p);
+      }
     }
   }
   evaluateConstantExpressionToSharpInterval(Y, X);
