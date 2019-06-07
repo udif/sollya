@@ -160,9 +160,11 @@ struct __sparse_polynomial_struct_t {
   constant_t *monomialDegrees;
 };
 
-#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_MONOMIAL_COUNT              ((unsigned int) ((((uint64_t) 1u) << 16) - ((uint64_t) 1u)))
-#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_DEGREE                      ((int) ((((int64_t) 1) << 18) - ((int64_t) 1)))
-#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_INTEGER_BOUND               ((mp_bitcnt_t) ((((uint64_t) 1u) << 15) - ((uint64_t) 1u)))
+#define SPARSE_POLYNOMIAL_GCD_MIN(a, b)                                 (((a) < (b)) ? ((a)) : ((b)))
+
+#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_MONOMIAL_COUNT              ((unsigned int) ((((uint64_t) 1u) << SPARSE_POLYNOMIAL_GCD_MIN(20,8*sizeof(unsigned int))) - ((uint64_t) 1u)))
+#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_DEGREE                      ((int) ((((int64_t) 1) << SPARSE_POLYNOMIAL_GCD_MIN(22,8*sizeof(int)-1)) - ((int64_t) 1)))
+#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_INTEGER_BOUND               ((mp_bitcnt_t) ((((uint64_t) 1u) << SPARSE_POLYNOMIAL_GCD_MIN(19,8*sizeof(mp_bitcnt_t)-1)) - ((uint64_t) 1u)))
 #define SPARSE_POLYNOMIAL_GCD_HEURISTIC_TRIALS                          (4)
 
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_MONOMIAL_COUNT              ((unsigned int) 64)
