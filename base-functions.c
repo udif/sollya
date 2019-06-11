@@ -2791,6 +2791,9 @@ static basefun_node_ptr_t simplify_rounding_function(baseFunction const *roundin
   mp_prec_t precx = (tools_precision > min_precx) ? tools_precision : min_precx;
 
   if (accessThruMemRef(g)->nodeType == CONSTANT) {
+    if (mpfr_get_prec(*(accessThruMemRef(g)->value)) > precx) {
+      precx = mpfr_get_prec(*(accessThruMemRef(g)->value));
+    }
     value = (mpfr_t*) safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*value, precx);
     rounding_func->point_eval(*value, *(accessThruMemRef(g)->value));
