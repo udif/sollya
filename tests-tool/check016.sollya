@@ -990,3 +990,13 @@ match [|0,1,2,3,4|] with
   [a,b] : ( [1;3] )
   default : ( [0;2] );
 
+/* Non-regression test for a bug introduced in the base-function branch, with respect to the unary negation operator */
+my_export = proc(f) {
+  var a, b, res;
+  match f with
+   - a : { res = "(-(" @ a @ "))"; }
+    a : { res = "ok"; };
+  return res;
+};
+
+my_export(exp(x)); /* Before 6d2449af this generated a syntax error */
