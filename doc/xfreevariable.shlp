@@ -23,6 +23,10 @@ regardless of its name in the current session. For this purpose $COMMAND is
 a universal identifier, always available and always denoting the free
 variable, whatever its name is in the current context.
 
+#DESCRIPTION
+$COMMAND can be used to retrieve the name of the current free variable as a
+string by simply concatenating it to "".
+
 #EXAMPLE
 verbosity=1!;
 sin(a);
@@ -48,6 +52,11 @@ match f with
            }
   _x_ : { print("Free variable") ; }
   default: { print("Something else"); };
+
+#EXAMPLE
+sin(wurst);
+varname = _x_ @ "";
+print("The current name of the free variable is " @ varname);
 
 #SEEALSO $RENAME
 #SEEALSO $ISBOUND

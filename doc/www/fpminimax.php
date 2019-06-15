@@ -53,6 +53,16 @@ polynomial will fit a floating-point format of 35 bits. If formats[1]
 is D, the coefficient of degree 1 will be representable by a floating-point 
 number with a precision of 53 bits (which is not necessarily an IEEE 754 
 double precision number. See the remark below), etc. 
+</li><li>In its most general form, <?php linkTo("command","fpminimax","fpminimax");?> takes a function <span class="arg">f</span> to be 
+approximated, a list of basis functions g0, ..., gn, a list of points <span class="arg">L</span>, 
+and a constrained part q. It returns an expression p of the form 
+p = q+a0*g0+...+an*gn such that (p-f) or (p-f)/f (depending whether the 
+error to be considered is the absolute of relative error) is as small as 
+possible on the points of <span class="arg">L</span> and with coefficients a0, ..., an fitting on 
+given formats. <?php linkTo("command","fpminimax","fpminimax");?> admits several syntaxes listed above and described 
+below to conveniently handle usual cases (such as when g0, ..., gn is the 
+standard monomial basis X^0, ..., X^n) and to automatically compute a 
+suitable list of points <span class="arg">L</span> on a given range. 
 </li><li>The second argument may be either an integer, a list of integers or a list 
 of functions. An integer indicates the degree of the desired polynomial 
 approximation. A list of integers indicates the list of desired monomials. 
@@ -122,6 +132,18 @@ Thus, there is a constrained part q = 1 + x + x^2/2 and the unknown
 polynomial should be considered in the monomial basis [|3, 4|]. 
 Calling <?php linkTo("command","fpminimax","fpminimax");?> with monomial basis [|3,4|] and constrained 
 part q, will return a polynomial with the right form. 
+<br> 
+Notice that it is perfectly allowed that the monomial basis contains 
+monomials also present in the constrained part. This can be useful for 
+instance to fix the upper part of a <?php linkTo("command","doubledouble","doubledouble");?> and look only for the 
+second <?php linkTo("command","double","double");?> of the expansion. For instance, in the previous example, we 
+could use the same constrained part q = 1 + x + x^2/2 but with the full 
+monomial basis [|0,..., 4|]. The resulting polynomial will be of the form 
+p = 1 + x + x^2/2 + a0 + a1 x + a2 x^2 + a3 x^3 + a4 x^4, or equivalently 
+(1+a0) + (1+a1) x + (1/2 + a2) x^2 + a3 x^3 + a4 x^4. Therefore, if for 
+instance the coefficients a0 to a4 are asked to be <?php linkTo("command","double","double");?>, the resulting 
+polynomial p has its three first coefficients that are <?php linkTo("command","doubledouble","doubledouble");?> with 
+fixed upper parts. 
 </li><li>The last argument is for advanced users. It is the minimax polynomial that 
 approximates the function f in the given basis. If it is not given 
 this polynomial will be automatically computed by <?php linkTo("command","fpminimax","fpminimax");?>. 
@@ -185,6 +207,24 @@ currently <?php linkTo("command","fpminimax","fpminimax");?> has to be run with 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 4: </h2> 
+&nbsp;&nbsp;&nbsp;&gt; I = [-1b-20,&nbsp;&nbsp;1b-22];<br> 
+&nbsp;&nbsp;&nbsp;&gt; P0 = fpminimax(exp(x), 4, [|DD,DD,DD,D,SG|], I);<br> 
+&nbsp;&nbsp;&nbsp;&gt; P1 = fpminimax(exp(x), 4, [|D,D,D,D,SG|], I, 1+x+x^2/2);<br> 
+&nbsp;&nbsp;&nbsp;&gt; for k from 0 to 2 do { DD(coeff(P0,k)) == coeff(P0,k); };<br> 
+&nbsp;&nbsp;&nbsp;true<br> 
+&nbsp;&nbsp;&nbsp;true<br> 
+&nbsp;&nbsp;&nbsp;true<br> 
+&nbsp;&nbsp;&nbsp;&gt; for k from 0 to 2 do { DD(coeff(P1,k)) == coeff(P1,k); };<br> 
+&nbsp;&nbsp;&nbsp;true<br> 
+&nbsp;&nbsp;&nbsp;true<br> 
+&nbsp;&nbsp;&nbsp;true<br> 
+&nbsp;&nbsp;&nbsp;&gt; dirtyinfnorm(P0/exp(x)-1, I);<br> 
+&nbsp;&nbsp;&nbsp;6.2744565211592155928616387674345117702132844508175e-35<br> 
+&nbsp;&nbsp;&nbsp;&gt; dirtyinfnorm(P1/exp(x)-1, I);<br> 
+&nbsp;&nbsp;&nbsp;5.8284777124834959383794298527146965060524845952998e-35<br> 
+</div> 
+<div class="divExample"> 
+<h2 class="category">Example 5: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; f = cos(exp(x));<br> 
 &nbsp;&nbsp;&nbsp;&gt; pstar = remez(f, 5, [-1b-7;1b-7]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; listpoints = dirtyfindzeros(f-pstar, [-1b-7; 1b-7]);<br> 
@@ -201,7 +241,7 @@ currently <?php linkTo("command","fpminimax","fpminimax");?> has to be run with 
 &nbsp;&nbsp;&nbsp;Error of P3:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.08454277156993282593701156841863009789063333951055e-15<br> 
 </div> 
 <div class="divExample"> 
-<h2 class="category">Example 5: </h2> 
+<h2 class="category">Example 6: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; L = [|exp(x), sin(x), cos(x)-1, sin(x^3)|];<br> 
 &nbsp;&nbsp;&nbsp;&gt; g = (2^x-1)/x;<br> 
 &nbsp;&nbsp;&nbsp;&gt; p = fpminimax(g, L, [|D...|], [-1/16;1/16],absolute);<br> 
@@ -210,7 +250,7 @@ currently <?php linkTo("command","fpminimax","fpminimax");?> has to be run with 
 &nbsp;&nbsp;&nbsp;-3267884797436153 * 2^(-54) * sin(x^3) + 5247089102535885 * 2^(-53) * (cos(x) - 1) + -8159095033730771 * 2^(-54) * sin(x) + 6243315658446641 * 2^(-53) * exp(x)<br> 
 </div> 
 <div class="divExample"> 
-<h2 class="category">Example 6: </h2> 
+<h2 class="category">Example 7: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; n = 9;<br> 
 &nbsp;&nbsp;&nbsp;&gt; T = [|1, x|];<br> 
 &nbsp;&nbsp;&nbsp;&gt; for i from 2 to n do T[i] = canonical(2*x*T[i-1]-T[i-2]);<br> 

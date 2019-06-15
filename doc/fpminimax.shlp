@@ -53,6 +53,18 @@ number with a precision of 53 bits (which is not necessarily an IEEE 754
 double precision number. See the remark below), etc.
 
 #DESCRIPTION
+In its most general form, $COMMAND takes a function §§<f>§$f$§§ to be
+approximated, a list of basis functions §§g0, ..., gn§$g_0, \dots, g_n$§§, a list of points <L>,
+and a constrained part §§q§$q$§§. It returns an expression §§p§$p$§§ of the form
+§§p = q+a0*g0+...+an*gn§$p = q+\sum_{i=0}^n a_i g_i$§§ such that §§(p-f)§$(p-f)$§§ or §§(p-f)/f§$(p-f)/f$§§ (depending whether the
+error to be considered is the absolute of relative error) is as small as
+possible on the points of <L> and with coefficients §§a0, ..., an§$a_0, \dots, a_n$§§ fitting on
+given formats. $COMMAND admits several syntaxes listed above and described
+below to conveniently handle usual cases (such as when §§g0, ..., gn§$g_0, \dots, g_n$§§ is the
+standard monomial basis §§X^0, ..., X^n§$X^0, \dots, X^n$§§) and to automatically compute a
+suitable list of points <L> on a given range.
+
+#DESCRIPTION
 The second argument may be either an integer, a list of integers or a list
 of functions. An integer indicates the degree of the desired polynomial
 approximation. A list of integers indicates the list of desired monomials.
@@ -132,6 +144,18 @@ Thus, there is a constrained part §§q = 1 + x + x^2/2§$q = 1 + x + x^2/2$§§
 polynomial should be considered in the monomial basis §§[|3, 4|]§$[|3, 4|]$§§.
 Calling $COMMAND with monomial basis §§[|3,4|]§$[|3,\,4|]$§§ and constrained
 part §§q§$q$§§, will return a polynomial with the right form.
+§§ §\\§§
+Notice that it is perfectly allowed that the monomial basis contains
+monomials also present in the constrained part. This can be useful for
+instance to fix the upper part of a $DOUBLEDOUBLE and look only for the
+second $DOUBLE of the expansion. For instance, in the previous example, we
+could use the same constrained part §§q = 1 + x + x^2/2§$q = 1 + x + x^2/2$§§ but with the full
+monomial basis §§[|0,..., 4|]§$[|0,..., 4|]$§§. The resulting polynomial will be of the form
+§§p = 1 + x + x^2/2 + a0 + a1 x + a2 x^2 + a3 x^3 + a4 x^4,§$p = 1 + x + x^2/2 + a_0 + a_1 x + a_2 x^2 + a_3 x^3 + a_4 x^4,$§§ or equivalently
+§§(1+a0) + (1+a1) x + (1/2 + a2) x^2 + a3 x^3 + a4 x^4.§$p = (1+a_0) + (1+a_1) x + (1/2+a_2) x^2 + a_3 x^3 + a_4 x^4.$§§ Therefore, if for
+instance the coefficients §§a0§$a_0$§§ to §§a4§$a_4$§§ are asked to be $DOUBLE, the resulting
+polynomial §§p§$p$§§ has its three first coefficients that are $DOUBLEDOUBLE with
+fixed upper parts.
 
 #DESCRIPTION
 The last argument is for advanced users. It is the minimax polynomial that
@@ -188,6 +212,15 @@ P;
 P = fpminimax(exp(x), [|3,4|], [|D,24|], [-1/256; 1/246], 1+x+x^2/2);
 display = powers!;
 P;
+
+#EXAMPLE
+I = [-1b-20,  1b-22];
+P0 = fpminimax(exp(x), 4, [|DD,DD,DD,D,SG|], I);
+P1 = fpminimax(exp(x), 4, [|D,D,D,D,SG|], I, 1+x+x^2/2);
+for k from 0 to 2 do { DD(coeff(P0,k)) == coeff(P0,k); };
+for k from 0 to 2 do { DD(coeff(P1,k)) == coeff(P1,k); };
+dirtyinfnorm(P0/exp(x)-1, I);
+dirtyinfnorm(P1/exp(x)-1, I);
 
 #EXAMPLE
 f = cos(exp(x));

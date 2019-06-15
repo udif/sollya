@@ -23,6 +23,9 @@
    regardless of its name in the current session. For this purpose \textbf{\_x\_} is
    a universal identifier, always available and always denoting the free
    variable, whatever its name is in the current context.
+
+\item \textbf{\_x\_} can be used to retrieve the name of the current free variable as a
+   string by simply concatenating it to "".
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
@@ -65,6 +68,15 @@ sin(1 + z)
     default: { print("Something else"); };
 sin of a with a = y
 a turns out to be the free variable
+\end{Verbatim}
+\end{minipage}\end{center}
+\noindent Example 4: 
+\begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
+> sin(wurst);
+sin(wurst)
+> varname = _x_ @ "";
+> print("The current name of the free variable is " @ varname);
+The current name of the free variable is wurst
 \end{Verbatim}
 \end{minipage}\end{center}
 See also: \textbf{rename} (\ref{labrename}), \textbf{isbound} (\ref{labisbound}), \textbf{proc} (\ref{labproc})

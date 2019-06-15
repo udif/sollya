@@ -8,18 +8,27 @@
 
 
 #DESCRIPTION 
-$COMMAND(<string>) parses the character sequence <string> containing
-an expression built on constants and base functions.
+$COMMAND(<string>) parses the character sequence <string> containing an
+expression built on constants and base functions.
 §§ § §§
-If the character sequence does not contain a well-defined expression,
-a warning is displayed indicating a syntax error and $COMMAND returns
-a $ERROR of type $ERROR_TYPE.
+If the character sequence does not contain a well-defined expression, a
+warning is displayed indicating a syntax error and $COMMAND returns a $ERROR of
+type $ERROR_TYPE.
 
 #DESCRIPTION
-The character sequence to be parsed by $COMMAND may contain commands that 
-return expressions, including $COMMAND itself. Those commands get executed after the string has been parsed.
-$COMMAND(<string>) will return the expression computed by the commands contained in the character 
-sequence <string>.
+The character sequence to be parsed by $COMMAND may contain commands that
+return expressions, including $COMMAND itself. Those commands get executed
+after the string has been parsed. $COMMAND(<string>) will return the
+expression computed by the commands contained in the character sequence
+<string>.
+
+#DESCRIPTION
+$COMMAND expects an expression (or a command returning an expression) but
+cannot be used to evaluate a command producing a side effect without
+returning a result, nor to evaluate a sequence of instructions. However, such
+a behavior may be obtained by encapsulating the side effects into an
+anonymous procedure that parse can handle and by immediately applying it (see
+examples below).
 
 #EXAMPLE
 parse("exp(x)");
@@ -32,10 +41,17 @@ print("The string", text, "gives", parse(text));
 verbosity = 1!;
 parse("5 + * 3");
 
+#EXAMPLE
+i = 17;
+parse("i = 42");
+i;
+(parse("proc () { i = 42; }"))();
+i;
+
 #SEEALSO $EXECUTE
 #SEEALSO $READFILE
 #SEEALSO $PRINT
 #SEEALSO $ERROR
 #SEEALSO $DIEONERRORMODE
-
+#SEEALSO $PROC
 

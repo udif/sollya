@@ -35,6 +35,11 @@ defined, <span class="arg">ident1</span> is just ignored and the name of the fre
 to <span class="arg">ident2</span>. 
 </li><li>It is always possible to use the special keyword _x_ to denote the free 
 variable. Hence <span class="arg">ident1</span> can be _x_. 
+</li><li>Notice that <span class="arg">ident2</span> is an identifier, not a string. In particular, it is 
+not directly possible to use the content of a variable to provide the new 
+name of the free variable. This can however be obtained using a level of 
+indirection: first create a string that contains the call to <?php linkTo("command","rename","rename");?>, and 
+then evaluate it thanks to <?php linkTo("command","parse","parse");?> (see example below). 
 </ul> 
 </div> 
 <div class="divExamples"> 
@@ -77,7 +82,25 @@ variable. Hence <span class="arg">ident1</span> can be _x_.
 &nbsp;&nbsp;&nbsp;&gt; isbound(y);<br> 
 &nbsp;&nbsp;&nbsp;true<br> 
 </div> 
+<div class="divExample"> 
+<h2 class="category">Example 5: </h2> 
+&nbsp;&nbsp;&nbsp;&gt; verbosity=1!;<br> 
+&nbsp;&nbsp;&nbsp;&gt; f = sin(x);<br> 
+&nbsp;&nbsp;&nbsp;&gt; new_varname = "foo";<br> 
+&nbsp;&nbsp;&nbsp;&gt; rename(_x_, new_varname);<br> 
+&nbsp;&nbsp;&nbsp;Information: the free variable has been renamed from "x" to "new_varname".<br> 
+&nbsp;&nbsp;&nbsp;&gt; f;<br> 
+&nbsp;&nbsp;&nbsp;sin(new_varname)<br> 
+&nbsp;&nbsp;&nbsp;&gt; rename(_x_, x);<br> 
+&nbsp;&nbsp;&nbsp;Information: the free variable has been renamed from "new_varname" to "x".<br> 
+&nbsp;&nbsp;&nbsp;&gt; new_varname = "foo";<br> 
+&nbsp;&nbsp;&nbsp;&gt; str = "rename(_x_, " @ new_varname @ ");";<br> 
+&nbsp;&nbsp;&nbsp;&gt; (parse("proc () { " @ str @ "}"))();<br> 
+&nbsp;&nbsp;&nbsp;Information: the free variable has been renamed from "x" to "foo".<br> 
+&nbsp;&nbsp;&nbsp;&gt; f;<br> 
+&nbsp;&nbsp;&nbsp;sin(foo)<br> 
+</div> 
 </div> 
 <div class="divSeeAlso"> 
-<span class="category">See also: </span><?php linkTo("command","isbound","isbound");?> 
+<span class="category">See also: </span><?php linkTo("command","isbound","isbound");?>, <?php linkTo("command","parse","parse");?> 
 </div> 

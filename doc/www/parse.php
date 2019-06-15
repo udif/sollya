@@ -21,16 +21,23 @@
 </div> 
 <div class="divDescription"> 
 <h2 class="category">Description: </h2><ul> 
-<li><?php linkTo("command","parse","parse");?>(<span class="arg">string</span>) parses the character sequence <span class="arg">string</span> containing 
-an expression built on constants and base functions. 
+<li><?php linkTo("command","parse","parse");?>(<span class="arg">string</span>) parses the character sequence <span class="arg">string</span> containing an 
+expression built on constants and base functions. 
 <br><br> 
-If the character sequence does not contain a well-defined expression, 
-a warning is displayed indicating a syntax error and <?php linkTo("command","parse","parse");?> returns 
-a <?php linkTo("command","error","error");?> of type <span class="type">error</span>. 
-</li><li>The character sequence to be parsed by <?php linkTo("command","parse","parse");?> may contain commands that  
-return expressions, including <?php linkTo("command","parse","parse");?> itself. Those commands get executed after the string has been parsed. 
-<?php linkTo("command","parse","parse");?>(<span class="arg">string</span>) will return the expression computed by the commands contained in the character  
-sequence <span class="arg">string</span>. 
+If the character sequence does not contain a well-defined expression, a 
+warning is displayed indicating a syntax error and <?php linkTo("command","parse","parse");?> returns a <?php linkTo("command","error","error");?> of 
+type <span class="type">error</span>. 
+</li><li>The character sequence to be parsed by <?php linkTo("command","parse","parse");?> may contain commands that 
+return expressions, including <?php linkTo("command","parse","parse");?> itself. Those commands get executed 
+after the string has been parsed. <?php linkTo("command","parse","parse");?>(<span class="arg">string</span>) will return the 
+expression computed by the commands contained in the character sequence 
+<span class="arg">string</span>. 
+</li><li><?php linkTo("command","parse","parse");?> expects an expression (or a command returning an expression) but 
+cannot be used to evaluate a command producing a side effect without 
+returning a result, nor to evaluate a sequence of instructions. However, such 
+a behavior may be obtained by encapsulating the side effects into an 
+anonymous procedure that parse can handle and by immediately applying it (see 
+examples below). 
 </ul> 
 </div> 
 <div class="divExamples"> 
@@ -55,7 +62,18 @@ sequence <span class="arg">string</span>.
 &nbsp;&nbsp;&nbsp;or its evaluation has failed because of some error on a side-effect.<br> 
 &nbsp;&nbsp;&nbsp;error<br> 
 </div> 
+<div class="divExample"> 
+<h2 class="category">Example 4: </h2> 
+&nbsp;&nbsp;&nbsp;&gt; i = 17;<br> 
+&nbsp;&nbsp;&nbsp;&gt; parse("i = 42");<br> 
+&nbsp;&nbsp;&nbsp;error<br> 
+&nbsp;&nbsp;&nbsp;&gt; i;<br> 
+&nbsp;&nbsp;&nbsp;17<br> 
+&nbsp;&nbsp;&nbsp;&gt; (parse("proc () { i = 42; }"))();<br> 
+&nbsp;&nbsp;&nbsp;&gt; i;<br> 
+&nbsp;&nbsp;&nbsp;42<br> 
+</div> 
 </div> 
 <div class="divSeeAlso"> 
-<span class="category">See also: </span><?php linkTo("command","execute","execute");?>, <?php linkTo("command","readfile","readfile");?>, <?php linkTo("command","print","print");?>, <?php linkTo("command","error","error");?>, <?php linkTo("command","dieonerrormode","dieonerrormode");?> 
+<span class="category">See also: </span><?php linkTo("command","execute","execute");?>, <?php linkTo("command","readfile","readfile");?>, <?php linkTo("command","print","print");?>, <?php linkTo("command","error","error");?>, <?php linkTo("command","dieonerrormode","dieonerrormode");?>, <?php linkTo("command","proc","proc");?> 
 </div> 

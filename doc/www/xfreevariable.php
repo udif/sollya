@@ -26,6 +26,8 @@ doing pattern matching) when one might want to refer to the free variable
 regardless of its name in the current session. For this purpose <?php linkTo("command","xfreevariable","_x_");?> is 
 a universal identifier, always available and always denoting the free 
 variable, whatever its name is in the current context. 
+</li><li><?php linkTo("command","xfreevariable","_x_");?> can be used to retrieve the name of the current free variable as a 
+string by simply concatenating it to "". 
 </ul> 
 </div> 
 <div class="divExamples"> 
@@ -67,6 +69,14 @@ variable, whatever its name is in the current context.
 &nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;default: { print("Something else"); };<br> 
 &nbsp;&nbsp;&nbsp;sin of a with a = y<br> 
 &nbsp;&nbsp;&nbsp;a turns out to be the free variable<br> 
+</div> 
+<div class="divExample"> 
+<h2 class="category">Example 4: </h2> 
+&nbsp;&nbsp;&nbsp;&gt; sin(wurst);<br> 
+&nbsp;&nbsp;&nbsp;sin(wurst)<br> 
+&nbsp;&nbsp;&nbsp;&gt; varname = _x_ @ "";<br> 
+&nbsp;&nbsp;&nbsp;&gt; print("The current name of the free variable is " @ varname);<br> 
+&nbsp;&nbsp;&nbsp;The current name of the free variable is wurst<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

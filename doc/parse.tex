@@ -14,17 +14,25 @@ Parameters:
 \end{itemize}
 \noindent Description: \begin{itemize}
 
-\item \textbf{parse}(\emph{string}) parses the character sequence \emph{string} containing
-   an expression built on constants and base functions.
+\item \textbf{parse}(\emph{string}) parses the character sequence \emph{string} containing an
+   expression built on constants and base functions.
     
-   If the character sequence does not contain a well-defined expression,
-   a warning is displayed indicating a syntax error and \textbf{parse} returns
-   a \textbf{error} of type \textsf{error}.
+   If the character sequence does not contain a well-defined expression, a
+   warning is displayed indicating a syntax error and \textbf{parse} returns a \textbf{error} of
+   type \textsf{error}.
 
-\item The character sequence to be parsed by \textbf{parse} may contain commands that 
-   return expressions, including \textbf{parse} itself. Those commands get executed after the string has been parsed.
-   \textbf{parse}(\emph{string}) will return the expression computed by the commands contained in the character 
-   sequence \emph{string}.
+\item The character sequence to be parsed by \textbf{parse} may contain commands that
+   return expressions, including \textbf{parse} itself. Those commands get executed
+   after the string has been parsed. \textbf{parse}(\emph{string}) will return the
+   expression computed by the commands contained in the character sequence
+   \emph{string}.
+
+\item \textbf{parse} expects an expression (or a command returning an expression) but
+   cannot be used to evaluate a command producing a side effect without
+   returning a result, nor to evaluate a sequence of instructions. However, such
+   a behavior may be obtained by encapsulating the side effects into an
+   anonymous procedure that parse can handle and by immediately applying it (see
+   examples below).
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
@@ -56,4 +64,16 @@ or its evaluation has failed because of some error on a side-effect.
 error
 \end{Verbatim}
 \end{minipage}\end{center}
-See also: \textbf{execute} (\ref{labexecute}), \textbf{readfile} (\ref{labreadfile}), \textbf{print} (\ref{labprint}), \textbf{error} (\ref{laberror}), \textbf{dieonerrormode} (\ref{labdieonerrormode})
+\noindent Example 4: 
+\begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
+> i = 17;
+> parse("i = 42");
+error
+> i;
+17
+> (parse("proc () { i = 42; }"))();
+> i;
+42
+\end{Verbatim}
+\end{minipage}\end{center}
+See also: \textbf{execute} (\ref{labexecute}), \textbf{readfile} (\ref{labreadfile}), \textbf{print} (\ref{labprint}), \textbf{error} (\ref{laberror}), \textbf{dieonerrormode} (\ref{labdieonerrormode}), \textbf{proc} (\ref{labproc})

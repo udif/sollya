@@ -33,6 +33,13 @@ to <ident2>.
 It is always possible to use the special keyword §§_x_§\verb|_x_|§§ to denote the free
 variable. Hence <ident1> can be §§_x_§\verb|_x_|§§.
 
+#DESCRIPTION
+Notice that <ident2> is an identifier, not a string. In particular, it is
+not directly possible to use the content of a variable to provide the new
+name of the free variable. This can however be obtained using a level of
+indirection: first create a string that contains the call to $COMMAND, and
+then evaluate it thanks to $PARSE (see example below).
+
 #EXAMPLE
 f=sin(x);
 f;
@@ -58,4 +65,17 @@ rename(x,y);
 isbound(x);
 isbound(y);
 
+#EXAMPLE
+verbosity=1!;
+f = sin(x);
+new_varname = "foo";
+rename(_x_, new_varname);
+f;
+rename(_x_, x);
+new_varname = "foo";
+str = "rename(_x_, " @ new_varname @ ");";
+(parse("proc () { " @ str @ "}"))();
+f;
+
 #SEEALSO $ISBOUND
+#SEEALSO $PARSE
