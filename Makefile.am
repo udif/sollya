@@ -1,4 +1,5 @@
-SUBDIRS = doc tests-tool tests-lib
+SUBDIRS = tests-tool tests-lib
+DIST_SUBDIRS = $(SUBDIRS) doc
 EXTRA_DIST = externalfun.c externalproc.c sollya.h2m sollya.1 sollya.map
 
 AM_YFLAGS = -d
