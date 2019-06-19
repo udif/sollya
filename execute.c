@@ -107,6 +107,7 @@
 #include "supnorm.h"
 #include "xml.h"
 #include "miniparser.h"
+#include "internparser.h"
 #include "match.h"
 #include "sollya-messaging.h"
 #include <setjmp.h>
