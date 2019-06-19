@@ -243,7 +243,7 @@ static inline int __sollya_mpfr_round_to_doubledouble_mode_impl(mpfr_t rop, mpfr
   if (mpfr_inf_p(h) ||
       mpfr_nan_p(h)) {
     mpfr_clear(h);
-    return mpfr_set(rop, h, GMP_RNDN);
+    return mpfr_set(rop, h, mode);
   }
 
   /* Here the high order double h is a finite number. 
@@ -271,7 +271,7 @@ static inline int __sollya_mpfr_round_to_doubledouble_mode_impl(mpfr_t rop, mpfr
   /* The answer is h + l. The ternary is the one obtained when adding
      h and l. 
   */
-  tern = mpfr_add(rop, h, l, GMP_RNDN);
+  tern = mpfr_add(rop, h, l, mode);
 
   /* Clear h and l */
   mpfr_clear(h);
@@ -333,7 +333,7 @@ static inline int __sollya_mpfr_round_to_tripledouble_mode_impl(mpfr_t rop, mpfr
   if (mpfr_inf_p(h) ||
       mpfr_nan_p(h)) {
     mpfr_clear(h);
-    return mpfr_set(rop, h, GMP_RNDN);
+    return mpfr_set(rop, h, mode);
   }
 
   /* Here the high order double h is a finite number. 
@@ -361,7 +361,7 @@ static inline int __sollya_mpfr_round_to_tripledouble_mode_impl(mpfr_t rop, mpfr
   */
   if (mpfr_inf_p(m) ||
       mpfr_nan_p(m)) {
-    tern = mpfr_add(rop, h, m, GMP_RNDN);
+    tern = mpfr_add(rop, h, m, mode);
     mpfr_clear(d);
     mpfr_clear(m);
     mpfr_clear(h);
@@ -400,7 +400,7 @@ static inline int __sollya_mpfr_round_to_tripledouble_mode_impl(mpfr_t rop, mpfr
   /* The answer is t + l. The ternary is the one obtained when adding
      t and l. 
   */
-  tern = mpfr_add(rop, t, l, GMP_RNDN);
+  tern = mpfr_add(rop, t, l, mode);
 
   /* Clear h, m, l and t */
   mpfr_clear(h);
@@ -1053,7 +1053,7 @@ int round_to_format_or_expansion_format(mpfr_t rop, mpfr_t op, int expansion_for
   return round_to_format(rop, op, prec, mode);
 }
 
-int round_constant_expr_to_format_or_expansion_format(int *ternary, int *ternaryOkay, mpfr_t rop, node *func, int expansion_format_round, int format, mp_prec_t prec, mp_rnd_t mode) {
+int round_constant_expr_to_format_or_expansion_format_inner(int *ternary, int *ternaryOkay, mpfr_t rop, node *func, int expansion_format_round, int format, mp_prec_t prec, mp_rnd_t mode) {
   mp_prec_t startPrec, p;
   sollya_mpfi_t y, x;
   mpfr_t ya, yb, rya, ryb, tya;
@@ -1078,6 +1078,12 @@ int round_constant_expr_to_format_or_expansion_format(int *ternary, int *ternary
   startPrec = 200;
   if (!expansion_format_round) {
     if (prec + 10 > startPrec) startPrec = prec + 10;
+  }
+
+  if (expansion_format_round) {
+    if (startPrec < 2100) {
+      startPrec = 2100;
+    }
   }
 
   sollya_mpfi_init2(y, startPrec);
@@ -1335,6 +1341,17 @@ int round_constant_expr_to_format_or_expansion_format(int *ternary, int *ternary
   mpfr_clear(ryb);
   sollya_mpfi_clear(x);
   return 1;
+}
+
+int round_constant_expr_to_format_or_expansion_format(int *ternary, int *ternaryOkay, mpfr_t rop, node *func, int expansion_format_round, int format, mp_prec_t prec, mp_rnd_t mode) {
+  int res;
+  node *f;
+
+  f = simplifyRationalErrorfree(func);
+  res = round_constant_expr_to_format_or_expansion_format_inner(ternary, ternaryOkay, rop, f, expansion_format_round, format, prec, mode);
+  free_memory(f);
+  
+  return res;
 }
 
 int sollya_mpfr_mant_exp(mpfr_t rop, mp_exp_t *expo, mpfr_t op) {
@@ -1687,7 +1704,7 @@ static inline int __sollya_mpfr_round_to_ieee_format(mpfr_t rop, mpfr_srcptr op,
 
   /* Write back the result, while verifying if we don't get a double rounding there. */
   /* Double-rounding may occur if the precision of rop is smaller than the prec.     */
-  if (mpfr_set(rop,result,GMP_RNDN) != 0) {
+  if (mpfr_set(rop,result,mode) != 0) {
     if (!noRoundingWarnings) {
       if (!silent) {
 	printMessage(1,SOLLYA_MSG_DOUBLE_ROUNDING_IN_ROUND_IEEE_754_2008_OPERATOR,"Warning: double rounding occurred on invoking the IEEE 754-2008 general rounding operator.\n");

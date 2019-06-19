@@ -27318,9 +27318,10 @@ node *evaluateThingInnerst(node *tree) {
     }
     break;
   case ROUNDTOFORMAT:
-    copy->arguments = copyChainWithoutReversal(tree->arguments, evaluateThingInnerOnVoid);
+    copy->arguments = copyChainWithoutReversal(tree->arguments, evaluateThingOnVoid);
     curr = copy->arguments;
     if (isPureTree((node *) (curr->value))) {
+      tryRepresentAsPolynomial((node *) (curr->value));
       curr = curr->next;
       if (isPureTree((node *) (curr->value)) ||
 	  isDefault((node *) (curr->value))  ||
@@ -27339,7 +27340,6 @@ node *evaluateThingInnerst(node *tree) {
 		  curr = curr->next;
 		  resD = GMP_RNDN;
 		  if (evaluateThingToRoundingSymbol(&resC,(node *) (curr->value),&resD)) {
-		    if (timingString != NULL) pushTimeCounter();
 		    mpfr_init2(b,(((mp_prec_t) tools_precision > (mp_prec_t) (resA + 10)) ? (mp_prec_t) tools_precision : (mp_prec_t) (resA + 10)));
 		    resG = 0;
 		    if (timingString != NULL) pushTimeCounter();
@@ -27372,7 +27372,7 @@ node *evaluateThingInnerst(node *tree) {
 		curr = curr->next;
 		resD = GMP_RNDN;
 		if (evaluateThingToRoundingSymbol(&resC,(node *) (curr->value),&resD)) {
-		  mpfr_init2(b,((tools_precision > 200) ? tools_precision : 200));
+		  mpfr_init2(b,((tools_precision > 2100) ? tools_precision : 2100));
 		  resG = 0;
 		  if (timingString != NULL) pushTimeCounter();
 		  resF = round_constant_expr_to_format_or_expansion_format(&resE, &resG, b, firstArg, 1, resA, 1, (mp_rnd_t) resC);
