@@ -1,5 +1,10 @@
 SUBDIRS = doc tests-tool tests-lib
+
+if HAVE_HELP2MAN
 EXTRA_DIST = externalfun.c externalproc.c sollya.h2m sollya.1 sollya.map
+else
+EXTRA_DIST = externalfun.c externalproc.c sollya.h2m sollya.map
+endif
 
 AM_YFLAGS = -d
 AM_LFLAGS = -o$(LEX_OUTPUT_ROOT).c
@@ -125,7 +130,7 @@ libsollya_la_LDFLAGS = \
 	$(libsollya_la_NO_UNDEFINED) \
 	$(AM_LDFLAGS)
 
-check-lib: $(BUILT_SOURCES)
+check-lib: $(BUILT_SOURCES) | $(top_builddir)/sollya
 	@fail= failcom='exit 1'; \
 	for f in x $$MAKEFLAGS; do \
 	  case $$f in \
@@ -139,7 +144,7 @@ check-lib: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) check-am || exit 1; \
 	test -z "$$fail"
 
-check-tool: $(BUILT_SOURCES)
+check-tool: $(BUILT_SOURCES) | $(top_builddir)/sollya
 	@fail= failcom='exit 1'; \
 	for f in x $$MAKEFLAGS; do \
 	  case $$f in \
@@ -175,9 +180,7 @@ sollyaman_verbose = $(sollyaman_verbose_@AM_V@)
 sollyaman_verbose_ = $(sollyaman_verbose_@AM_DEFAULT_V@)
 sollyaman_verbose_0 = @echo "  H2M      "$@;
 
-sollya.1: version.h sollya.h2m
-	@echo "Recompiling sollya if necessary..."; \
-	$(MAKE) $(AM_MAKEFLAGS) sollya
+sollya.1: version.h sollya.h2m | $(top_builddir)/sollya
 	$(sollyaman_verbose) SOLLYA_BANNER_OFF=YES LANG=C LC_ALL=C $(HELP2MAN) \
 			-s 1 \
 			$(AM_H2MFLAGS) \
