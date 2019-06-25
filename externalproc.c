@@ -72,7 +72,7 @@
    void, constant, function, range, integer, string, boolean, list of constant,
    list of function, list of range, list of integer, list of string, list of boolean.
 
-   It is worth mentionning that the difference between the data and
+   It is worth mentioning that the difference between the data and
    result type function and the type object is minimal and due to
    support of legacy Sollya code. Both Sollya functions and Sollya
    objects are transferred from and to the external procedure thru the

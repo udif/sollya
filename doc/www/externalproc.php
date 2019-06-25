@@ -45,7 +45,7 @@ has a third parameter <span class="arg">argumenttype</span> -&gt; <span class="a
 <?php linkTo("command","string","string");?>, <?php linkTo("command","boolean","boolean");?>, <?php linkTo("command","listof","list of");?> <?php linkTo("command","constant","constant");?>, <?php linkTo("command","listof","list of");?> <?php linkTo("command","function","function");?>, <?php linkTo("command","listof","list of");?> <?php linkTo("command","object","object");?>, 
 <?php linkTo("command","listof","list of");?> <?php linkTo("command","range","range");?>, <?php linkTo("command","listof","list of");?> <?php linkTo("command","integer","integer");?>, <?php linkTo("command","listof","list of");?> <?php linkTo("command","string","string");?>, <?php linkTo("command","listof","list of");?> <?php linkTo("command","boolean","boolean");?>. 
 <br><br> 
-It is worth mentionning that the difference between the data and 
+It is worth mentioning that the difference between the data and 
 result type <?php linkTo("command","function","function");?> and the type <?php linkTo("command","object","object");?> is minimal and due to 
 support of legacy Sollya code. Both Sollya functions and Sollya 
 objects are transferred from and to the external procedure thru the C 

@@ -33,7 +33,7 @@ has a third parameter <argumenttype> §§->§\texttt{->}§§ <resulttype>. Both 
 $STRING, $BOOLEAN, $LISTOF $CONSTANT, $LISTOF $FUNCTION, $LISTOF $OBJECT,
 $LISTOF $RANGE, $LISTOF $INTEGER, $LISTOF $STRING, $LISTOF $BOOLEAN.
 §§ § §§
-It is worth mentionning that the difference between the data and
+It is worth mentioning that the difference between the data and
 result type $FUNCTION and the type $OBJECT is minimal and due to
 support of legacy $SOLLYA code. Both $SOLLYA functions and $SOLLYA
 objects are transferred from and to the external procedure thru the C

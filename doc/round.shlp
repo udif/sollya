@@ -31,7 +31,7 @@ i.e. typically uses the full exponent range of the underlying MPFR
 library.
 
 #DESCRIPTION
-It is worth mentionning that the result of $COMMAND does not depend on
+It is worth mentioning that the result of $COMMAND does not depend on
 the current global precision of $SOLLYA, unless a warning is
 displayed. As a matter of fact, $COMMAND rounds the given constant or
 constant expression <x> applying all rules of IEEE 754 correct

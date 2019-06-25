@@ -35,7 +35,7 @@ floating-point format <span class="arg">format</span>, according to rounding-mod
 <?php linkTo("command","round","round");?> does not take any exponent range into consideration, 
 i.e. typically uses the full exponent range of the underlying MPFR 
 library. 
-</li><li>It is worth mentionning that the result of <?php linkTo("command","round","round");?> does not depend on 
+</li><li>It is worth mentioning that the result of <?php linkTo("command","round","round");?> does not depend on 
 the current global precision of Sollya, unless a warning is 
 displayed. As a matter of fact, <?php linkTo("command","round","round");?> rounds the given constant or 
 constant expression <span class="arg">x</span> applying all rules of IEEE 754 correct 
