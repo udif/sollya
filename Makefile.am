@@ -1,10 +1,5 @@
 SUBDIRS = doc tests-tool tests-lib
-
-if HAVE_HELP2MAN
 EXTRA_DIST = externalfun.c externalproc.c sollya.h2m sollya.1 sollya.map
-else
-EXTRA_DIST = externalfun.c externalproc.c sollya.h2m sollya.map
-endif
 
 AM_YFLAGS = -d
 AM_LFLAGS = -o$(LEX_OUTPUT_ROOT).c
@@ -188,4 +183,7 @@ sollya.1: version.h sollya.h2m | $(top_builddir)/sollya
 			-n $(sollya_DESCRIPTION) \
 			-o $@ \
 			$(top_builddir)/sollya
+
+$(BUILT_SOURCES): | Makefile
+
 endif
