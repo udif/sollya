@@ -99,11 +99,12 @@ head([|1,2...|]);
 restart;
 print("=============== Test number 76 ================");
 verbosity = 1!;
-q = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p","implementation.c");
+FILENAME = "tmpFile-check004a.c";
+q = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p",FILENAME);
 printexpansion(q);
-r = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p","implementation.c",honorcoeffprec);
+r = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p",FILENAME,honorcoeffprec);
 printexpansion(r);
-bashexecute("rm -rf implementation.c");
+bashexecute("rm -rf " @ FILENAME);
 
 /*********************************************************************************/
 restart;
@@ -127,8 +128,9 @@ print(horner(exp((x + 1)^5) - log(asin(x + x^3) + x)));
 restart;
 print("=============== Test number 80 ================");
 verbosity = 1!;
-q = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p","implementation.c");
+FILENAME = "tmpFile-check004b.c";
+q = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p",FILENAME);
 printexpansion(q);
-r = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p","implementation.c",honorcoeffprec);
+r = implementpoly(1 - simplify(TD(1/6)) * x^2,[-1b-10;1b-10],1b-60,DD,"p",FILENAME,honorcoeffprec);
 printexpansion(r);
-bashexecute("rm -rf implementation.c");
+bashexecute("rm -rf " @ FILENAME);
