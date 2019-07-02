@@ -153,6 +153,12 @@ check-tool: $(BUILT_SOURCES) | $(top_builddir)/sollya
 	$(MAKE) $(AM_MAKEFLAGS) check-am || exit 1; \
 	test -z "$$fail"
 
+execute.c: miniparser.h internparser.h
+internlexer.c: internparser.h
+lexer.c: parser.h
+minilexer.c: miniparser.h
+general.c: parser.h
+
 man_MANS = sollya.1
 
 if HAVE_HELP2MAN
@@ -183,7 +189,5 @@ sollya.1: version.h sollya.h2m | $(top_builddir)/sollya
 			-n $(sollya_DESCRIPTION) \
 			-o $@ \
 			$(top_builddir)/sollya
-
-$(BUILT_SOURCES): | Makefile
 
 endif
