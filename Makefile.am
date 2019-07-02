@@ -125,7 +125,7 @@ libsollya_la_LDFLAGS = \
 	$(libsollya_la_NO_UNDEFINED) \
 	$(AM_LDFLAGS)
 
-check-lib: $(BUILT_SOURCES) | $(top_builddir)/sollya
+check-lib: $(BUILT_SOURCES)
 	@fail= failcom='exit 1'; \
 	for f in x $$MAKEFLAGS; do \
 	  case $$f in \
@@ -139,7 +139,7 @@ check-lib: $(BUILT_SOURCES) | $(top_builddir)/sollya
 	$(MAKE) $(AM_MAKEFLAGS) check-am || exit 1; \
 	test -z "$$fail"
 
-check-tool: $(BUILT_SOURCES) | $(top_builddir)/sollya
+check-tool: $(BUILT_SOURCES)
 	@fail= failcom='exit 1'; \
 	for f in x $$MAKEFLAGS; do \
 	  case $$f in \
