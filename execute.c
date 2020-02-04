@@ -19148,6 +19148,7 @@ int evaluateFormatsListForFPminimax(chain **res, node *list, int n, int mode) {
   chain *curr;
   int i, a;
   int *intptr;
+  int last_element_is_int = 0;
 
   if( (accessThruMemRef(list)->nodeType==LIST) && (lengthChain(accessThruMemRef(list)->arguments) < n) ) {
     printMessage(1, SOLLYA_MSG_FPMINIMAX_LESS_FORMATS_THAN_MONOMIALS, "Error in fpminimax: there is less formats indications than monomials\n");
@@ -19161,6 +19162,7 @@ int evaluateFormatsListForFPminimax(chain **res, node *list, int n, int mode) {
   curr=accessThruMemRef(list)->arguments;
   i = 1;
   while(i <= n) {
+    last_element_is_int = 0;
     switch((accessThruMemRef((node *)(curr->value)))->nodeType) {
     case SINGLESYMBOL: a=24; break;
     case QUADSYMBOL: a=113; break;
@@ -19170,6 +19172,7 @@ int evaluateFormatsListForFPminimax(chain **res, node *list, int n, int mode) {
     case TRIPLEDOUBLESYMBOL: a=161; break;
     case DOUBLEEXTENDEDSYMBOL: a=64; break;
     default:
+      last_element_is_int = 1;
       if (! evaluateThingToInteger(&a, (node *)(curr->value), NULL) ) {
 	printMessage(1, SOLLYA_MSG_FPMINIMAX_FORMAT_LIST_MALFORMED, "Error in fpminimax: the formats list must contains only integers or formats\n");
         considerDyingOnError();
@@ -19187,7 +19190,13 @@ int evaluateFormatsListForFPminimax(chain **res, node *list, int n, int mode) {
     *intptr = a;
     result = addElement(result, intptr);
 
-    if(curr->next != NULL) curr=curr->next;
+    if (curr->next != NULL) curr=curr->next;
+    else if (i == n-1) { /* We reached the end of the formats list, but we still have one element to explore -> it is end-elliptic */
+      if (last_element_is_int) {
+        printMessage(1, SOLLYA_MSG_FPMINIMAX_FORMAT_IS_ELLIPTIC_WITH_INT, "Warning in fpminimax: the list of formats is an numerical end-elliptic list.\n");
+        printMessage(1, SOLLYA_MSG_CONTINUATION, "This is deprecated and will be forbidden in future releases.\n");
+      }
+    }
     i++;
   }
 

@@ -592,7 +592,7 @@ static const messageEntry messageTextsTable[] = {
   { SOLLYA_MSG_IDENTIFIER_IS_LIBRARY_FUNC_CANNOT_BE_EXT_DATA          , "An identifier is already bound to a library function. It cannot be bound to an external data symbol" },
   { SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_PROC_CANNOT_BE_EXT_DATA         , "An identifier is already bound to an external procedure. It cannot be bound to an external data symbol" },
   { SOLLYA_MSG_CANNOT_PERFORM_BIND                                    , "An requested binding cannot be performed. The procedure is returned unchanged." },
-
+  { SOLLYA_MSG_FPMINIMAX_FORMAT_IS_ELLIPTIC_WITH_INT                  , "fpminimax: the list of formats is an numerical end-elliptic list. This is deprecated" },
   /* Add your new warning message texts above here. */
 
   { -1, "Unknown message number -1" }   /* Do not ever change the text in this default entry, which must be the last entry in the list */

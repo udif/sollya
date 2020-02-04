@@ -85,7 +85,13 @@ The list of formats may contain either integers or format types
 and $QUAD). The list may be too large or even infinite. Only the first
 indications will be considered. For instance, for a degree §§n§$n$§§ polynomial,
 §§formats[n+1]§$\mathrm{formats}[n+1]$§§ and above will be discarded. This lets one use elliptical
-indications for the last coefficients.
+indications for the last coefficients. For historical reasons, and as opposed
+to the general rule within $SOLLYA, the case of an end-elliptic list whose
+last defined element is numeric is interpreted as the infinite list where the
+last defined element is repeated: therefore, §§e.g.§\emph{e.g.}§§, §§[|24...|]§$[|24$\dots$|]$§§ is a perfect
+synonym for §§[|SG...|]§$[|${}SG\dots$|]$§§. Because this behavior can be confusing, using for the
+formats an end-elliptic list whose last defined element is numeric is
+deprecated and will be forbidden in a future release.
 
 #DESCRIPTION
 The floating-point coefficients considered by $COMMAND do not have an

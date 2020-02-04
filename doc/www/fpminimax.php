@@ -81,7 +81,13 @@ degree 2 is searched as a number of precision 107, and so on.
 and <?php linkTo("command","quad","quad");?>). The list may be too large or even infinite. Only the first 
 indications will be considered. For instance, for a degree n polynomial, 
 formats[n+1] and above will be discarded. This lets one use elliptical 
-indications for the last coefficients. 
+indications for the last coefficients. For historical reasons, and as opposed 
+to the general rule within Sollya, the case of an end-elliptic list whose 
+last defined element is numeric is interpreted as the infinite list where the 
+last defined element is repeated: therefore, e.g., [|24...|] is a perfect 
+synonym for [|SG...|]. Because this behavior can be confusing, using for the 
+formats an end-elliptic list whose last defined element is numeric is 
+deprecated and will be forbidden in a future release. 
 </li><li>The floating-point coefficients considered by <?php linkTo("command","fpminimax","fpminimax");?> do not have an 
 exponent range. In particular, in the format list, <?php linkTo("command","double","double");?> is an exact synonym 
 for 53. Currently, <?php linkTo("command","fpminimax","fpminimax");?> only ensures that the corresponding coefficient 
