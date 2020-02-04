@@ -761,14 +761,14 @@ node *FPminimaxMain(node *f,
   for (i=1; i <= nbpoints; i++) {
     r = evaluateFaithfulWithCutOffFast(var1, w, NULL, x[i-1], zero_mpfr, prec);
     if(((r==1) || (r==4) || (r==5) || (r==6) || (r==7)) && (mpfr_number_p(var1))) test=1;
-    else test=0;
+    else test=0;  /* if test, var1 ~= w(x[i-1]) */
 
     for (j=1; j <= dim; j++) {
       if(test==1) {
 	r = evaluateFaithfulWithCutOffFast(var2, monomials_tree[j-1], NULL, x[i-1], zero_mpfr, prec);
 	if(((r==1) || (r==4) || (r==5) || (r==6) || (r==7)) && (mpfr_number_p(var2))) {
 	  mpfr_mul(var2, var1, var2, GMP_RNDN);
-	  mpfr_set(M[coeff(i,j,dim+1)],var2,GMP_RNDN);
+	  mpfr_set(M[coeff(i,j,dim+1)],var2,GMP_RNDN);  /* M[i,j] ~= (monomial[j-1] * w)(x[i-1]) */
 	}
       }
       if((test==0) || (r==0) || (!mpfr_number_p(var2))) {
@@ -780,12 +780,12 @@ node *FPminimaxMain(node *f,
 
 	temp_tree2 = simplifyTreeErrorfree(temp_tree);
 	free_memory(temp_tree);
-	temp_tree = temp_tree2; // temp_tree = x^(monomials[j])*w(x)
+	temp_tree = temp_tree2; // temp_tree = monomials[j]*w
 
 	r = evaluateFaithfulWithCutOffFast(var3, temp_tree, NULL, x[i-1], zero_mpfr, prec);
 
 	if(r==0) mpfr_set_d(var3, 0., GMP_RNDN);
-	mpfr_set(M[coeff(i,j,dim+1)],var3,GMP_RNDN);
+	mpfr_set(M[coeff(i,j,dim+1)],var3,GMP_RNDN); /*  M[i,j] ~= (monomial[j-1] * w)(x[i-1]) */
 	free_memory(temp_tree);
       }
     }
@@ -797,7 +797,7 @@ node *FPminimaxMain(node *f,
   for(i=1; i<=nbpoints; i++) {
     r = evaluateFaithfulWithCutOffFast(var1, f, NULL, x[i-1], zero_mpfr, prec);
     if(r==0) mpfr_set_d(var1, 0., GMP_RNDN);
-    mpfr_set(M[coeff(i,dim+1,dim+1)],var1,GMP_RNDN);
+    mpfr_set(M[coeff(i,dim+1,dim+1)],var1,GMP_RNDN);  /* M[i, dim+1] ~= f(x[i-1]) */
   }
 
   mpfr_set_ui(max, 0, GMP_RNDN);
