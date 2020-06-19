@@ -96,7 +96,7 @@ P = fpminimax(cos(x),6,[|DD, DD, D...|],[-1b-5;1b-5],default,default,default,pst
 printexpansion(P);
 
 pstar = 2148263723907549819858926287983956687732819b-218 + x * (46768052394587948180729798097226792243112547550905b-165 + x * (-25507165977932281269808564943557572116806817621809b-228 + x * (-31178701565420095891159605334409136402204722409645b-167 + x * (12584781347098934684186528379166357990161007221285b-216 + x * (24941946363609599630853575496590807881363811501643b-171 + x * (-27084577193023540426845942064151570020527090561271b-208))))));
-P = fpminimax(sin(x),6,[|32...|],[-1b-5;1b-5], fixed, absolute, default, pstar);
+P = fpminimax(sin(x),6,[|32,32,32,32,32,32,32|],[-1b-5;1b-5], fixed, absolute, default, pstar);
 display = powers!;
 P;
 
@@ -110,7 +110,7 @@ pstar = 12634443274879194690170438040404782420883156872817b-164 + x * (-98384897
 listpoints = dirtyfindzeros(f-pstar, [-1b-7; 1b-7]);
 P1 = fpminimax(f, 5, [|DD...|], listpoints, absolute, default, default, pstar);
 P2 = fpminimax(f, 5, [|D...|], listpoints, absolute, default, default, pstar);
-P3 = fpminimax(f, 5, [|D, D, D, 24...|], listpoints, absolute, default, default, pstar);
+P3 = fpminimax(f, 5, [|D, D, D, SG...|], listpoints, absolute, default, default, pstar);
 print("Error of pstar: ", dirtyinfnorm(f-pstar, [-1b-7; 1b-7]));
 print("Error of P1:    ", dirtyinfnorm(f-P1, [-1b-7; 1b-7]));
 print("Error of P2:    ", dirtyinfnorm(f-P2, [-1b-7; 1b-7]));
