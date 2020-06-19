@@ -39,7 +39,7 @@ int main(void) {
   pstar = sollya_lib_parse_string("2148263723907549819858926287983956687732819b-218 + x * (46768052394587948180729798097226792243112547550905b-165 + x * (-25507165977932281269808564943557572116806817621809b-228 + x * (-31178701565420095891159605334409136402204722409645b-167 + x * (12584781347098934684186528379166357990161007221285b-216 + x * (24941946363609599630853575496590807881363811501643b-171 + x * (-27084577193023540426845942064151570020527090561271b-208))))))");
   f = SOLLYA_SIN(SOLLYA_X_);
   n = SOLLYA_CONST(6);
-  formats = sollya_lib_parse_string("[|32...|]");
+  formats = sollya_lib_parse_string("[|32,32,32,32,32,32,32|]");
   I = sollya_lib_parse_string("[-1b-5;1b-5]");
   fp = sollya_lib_fixed();
   mode = sollya_lib_absolute();
@@ -113,7 +113,7 @@ int main(void) {
   P2 = stupid_wrapper(f, n, formats, I, mode, constrainedpart, fp, pstar, NULL);
   sollya_lib_clear_obj(formats);
 
-  formats = sollya_lib_parse_string("[|D, D, D, 24...|]");
+  formats = sollya_lib_parse_string("[|D, D, D, SG...|]");
   P3 = stupid_wrapper(f, n, formats, I, mode, constrainedpart, fp, pstar, NULL);
   sollya_lib_clear_obj(formats);
 
