@@ -63,7 +63,7 @@ then
   AC_MSG_RESULT($HELP2MAN_SUPPORTS_LOCALE)
   rm -rf .tmp_help2man
 fi
-AM_CONDITIONAL([HAVE_HELP2MAN_LOCALE], [test "x$HELP2MAN_SUPPORTS_LOCALE" == "xyes"])
+AM_CONDITIONAL([HAVE_HELP2MAN_LOCALE], [test "x$HELP2MAN_SUPPORTS_LOCALE" = "xyes"])
 
 #Checking for pdflatex with the required packages
 AC_PATH_PROG([PDFLATEX],[pdflatex],[no])
