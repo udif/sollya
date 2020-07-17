@@ -77,7 +77,7 @@
 #include "signalhandling.h"
 
 #define _POSIX_SOURCE
-#define _POSIX_C_SOURCE 199309L
+#define _POSIX_C_SOURCE 200112L
 
 #include <sys/types.h>
 #include <gmp.h>
