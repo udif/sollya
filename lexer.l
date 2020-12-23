@@ -141,6 +141,7 @@ CHAR		[a-zA-Z]
 NUMBER		[0-9]
 HEXNUMBER       (([0-9])|([ABCDEFabcdef]))
 SPECIAL         [_$§]
+LHSSPECIAL      [_§]
 
 ACONSTANT        ((({NUMBER}+|({NUMBER}*"."{NUMBER}+))(((((" ")*)(([eE]))([+-])?{NUMBER}+)?)))|("infty"|"nan"|"NAN"|"NaN"|"@Inf@"|"@NaN@"))
 CONSTANT        ({ACONSTANT})|((("%")({NUMBER})({NUMBER}+)("%"))({ACONSTANT}))
@@ -156,6 +157,7 @@ MIDPOINTCONSTANT         (({AMIDPOINTCONSTANT})|(("-")((" ")*)({AMIDPOINTCONSTAN
 
 
 IDENTIFIER        ({CHAR}|{SPECIAL})({CHAR}|{NUMBER}|{SPECIAL})*
+LHSIDENTIFIER     ({CHAR}|{LHSSPECIAL})({CHAR}|{NUMBER}|{SPECIAL})*
 
 DOT             "."    
 
@@ -173,29 +175,7 @@ APPROX          "~"
 MUL             "*"
 DIV             "/"
 POW             "^"
-SQRT            "sqrt"
-EXP             "exp"
 FREEVAR         "_x_"
-LOG             "log"
-LOG2            "log2"
-LOG10           "log10"
-SIN             "sin"
-COS             "cos"
-TAN             "tan"
-ASIN            "asin"
-ACOS            "acos"
-ATAN            "atan"
-SINH            "sinh"
-COSH            "cosh"
-TANH            "tanh"
-ASINH           "asinh"
-ACOSH           "acosh"
-ATANH           "atanh"
-ABS             "abs"
-ERF             "erf"
-ERFC            "erfc"
-LOG1P           "log1p"
-EXPM1           "expm1"
 
 EQUAL           "="
 COMMA           ","
@@ -209,85 +189,14 @@ COLONDOT        ":."
 ASSIGNEQUAL     ":="
 
 SEMICOLON       ";"
-QUIT            "quit"
-PRINT           "print"
-SUPPRESSMESSAGE "suppressmessage"
-UNSUPPRESSMESSAGE "unsuppressmessage"
-DIFF            "diff"
-DIRTYSIMPLIFY   "dirtysimplify"
 CANONICAL       "canonical"
-PLOT            "plot"
-REMEZ           "remez"
-ANNOTATEFUNCTION "annotatefunction"
-FPMINIMAX       "fpminimax"
-INFNORM         "infnorm"
-SUPNORM         "supnorm"
+AUTOSIMPLIFY    "autosimplify"
+TAYLORRECURSIONS "taylorrecursions"
+QUIT            "quit"
 DIAM            "diam"
-
-DOUBLELONG       "double"
-SINGLELONG       "single"
-QUADLONG         "quad"
-HALFPRECISIONLONG "halfprecision"
-DOUBLEDOUBLELONG "doubledouble"
-TRIPLEDOUBLELONG "tripledouble"
-DOUBLEEXTENDEDLONG "doubleextended"
-
-
-DOUBLESHORT      "D"
-SINGLESHORT      "SG"
-QUADSHORT        "QD"
-HALFPRECISIONSHORT "HP"
-DOUBLEDOUBLESHORT "DD"
-TRIPLEDOUBLESHORT "TD"
-DOUBLEEXTENDEDSHORT "DE"
-
-
-DOUBLE          ({DOUBLELONG}|{DOUBLESHORT})
-SINGLE          ({SINGLELONG}|{SINGLESHORT})
-QUAD            ({QUADLONG}|{QUADSHORT})
-HALFPRECISION   ({HALFPRECISIONLONG}|{HALFPRECISIONSHORT})
-DOUBLEDOUBLE    ({DOUBLEDOUBLELONG}|{DOUBLEDOUBLESHORT})
-TRIPLEDOUBLE    ({TRIPLEDOUBLELONG}|{TRIPLEDOUBLESHORT})
-DOUBLEEXTENDED  ({DOUBLEEXTENDEDLONG}|{DOUBLEEXTENDEDSHORT})
-
-HORNER          "horner"
-DEGREE          "degree"
-EXPAND          "expand"
-
-SIMPLIFYSAFE1   "simplify"
-SIMPLIFYSAFE2   "simplifysafe"
-
-SIMPLIFYSAFE    ({SIMPLIFYSAFE1}|{SIMPLIFYSAFE2})
-
-TAYLOR          "taylor"
-TAYLORFORM      "taylorform"
-CHEBYSHEVFORM   "chebyshevform"
-AUTODIFF        "autodiff"
-
-FINDZEROS       "findzeros"
-FPFINDZEROS     "fpfindzeros"
-DIRTYINFNORM    "dirtyinfnorm"
-GCD             "gcd"
-EUCLDIV         "div"
-EUCLMOD         "mod"
-NUMBERROOTS     "numberroots"
-
-EVALUATE        "evaluate"
-
-
-NUMERATOR       "numerator"
-DENOMINATOR     "denominator"
 
 DYADIC          "dyadic"
 DISPLAY         "display"
-ON              "on"
-OFF             "off"
-POWERS          "powers"
-BINARY          "binary"
-HEXADECIMAL     "hexadecimal"
-
-INTEGRAL        "integral"
-DIRTYINTEGRAL   "dirtyintegral"
 
 STRINGDELIMITER [\"]
 OCTALCHAR       [01234567]
@@ -299,8 +208,6 @@ STRING          ({STRINGDELIMITER})((("\\\\")|(("\\")[\"\'\?ntabfrv])|(("\\")({O
 
 VERBOSITY       "verbosity"
 SHOWMESSAGENUMBERS "showmessagenumbers"
-
-WORSTCASE       "worstcase"
 
 LEFTANGLE       "<"
 RIGHTANGLEUNDERSCORE ">_"
@@ -315,82 +222,16 @@ EXCLAMATIONEQUAL "!="
 AND             "&&"
 OR              "||"
 
-SUBSTITUTE      "substitute"
-COMPOSEPOLYNOMIALS "composepolynomials"
-
 DOTS            "..."
-
-IMPLEMENTPOLY   "implementpoly"
-IMPLEMENTCONST  "implementconstant"
-
-INTERPOLATE     "interpolate"
-
-CHECKINFNORM    "checkinfnorm"
-
-TAYLORRECURSIONS "taylorrecursions"
-
-PRINTHEXA       ("printhexa"|"printdouble")
-PRINTFLOAT      ("printfloat"|"printsingle")
-PRINTBINARY     "printbinary"
-
-ROUNDCOEFFICIENTS "roundcoefficients"
-
 
 RESTART         "restart"
 
-
-ZERODENOMINATORS "zerodenominators"
-ISEVALUABLE     "isevaluable"
-HONORCOEFFPREC  "honorcoeffprec"
-
-ACCURATEINFNORM  "accurateinfnorm"
-
-
-FILE            "file"
-POSTSCRIPT      "postscript"
-POSTSCRIPTFILE  "postscriptfile"
-
-PRINTEXPANSION  "printexpansion"
-
-BASHEXECUTE     "bashexecute"
-BASHEVALUATE    "bashevaluate"
-GETSUPPRESSEDMESSAGES "getsuppressedmessages"
-GETBACKTRACE    "getbacktrace"
-EXTERNALPLOT    "externalplot"
-PERTURB         "perturb"
-
-COEFF           "coeff"
-SUBPOLY         "subpoly"
-
 QUESTIONMARK    "?"
-
-SEARCHGAL       "searchgal"
-
-
-RATIONALAPPROX  "rationalapprox"
 
 COMMENTSTART    "/*"
 COMMENTEND      "*/"
 
 ONELINECOMMENT  ("//"|"#!")([^\n])*"\n"
-
-WRITE           "write"
-
-ASCIIPLOT       "asciiplot"
-
-
-ROUNDTOFORMAT   "round"
-MINUSWORD       "RD"
-PLUSWORD        "RU"
-ZEROWORD        "RZ"
-NEAREST         "RN"
-
-
-GUESSDEGREE     "guessdegree"
-
-PARSE           "parse"
-
-AUTOSIMPLIFY    "autosimplify"
 
 TIMING          "timing"
 TIME            "time"
@@ -406,15 +247,6 @@ LIBRARYCONSTANT "libraryconstant"
 HOPITALRECURSIONS "hopitalrecursions"
 
 HELP            "help"
-
-DIRTYFINDZEROS  "dirtyfindzeros"
-
-CEIL            "ceil"
-FLOOR           "floor"
-NEARESTINT      "nearestint"
-
-HEAD            "head"
-TAIL            "tail"
 
 VERTBAR         "|"
 AT              "@"
@@ -435,50 +267,10 @@ RBRACE          "}"
 
 WHILEDEF        "while"
 
-TRUE            "true"
-FALSE           "false"
-DEFAULT         "default"
-
 MATCH           "match"
 WITH            "with"
 
 RENAME          "rename"
-BIND            "bind"
-OBJECTNAME      "objectname"
-
-LENGTH          "length"
-
-ABSOLUTE        "absolute"
-RELATIVE        "relative"
-DECIMAL         "decimal"
-FIXED           "fixed"
-FLOATING        "floating"
-
-ERROR           "error"
-
-PRINTXML        "printxml"
-
-INF             "inf"
-MID             "mid"
-SUP             "sup"
-
-MIN             "min"
-MAX             "max"
-
-READXML         "readxml"
-
-MANTISSA        "mantissa"
-EXPONENT        "exponent"
-PRECISION       "precision"
-
-REVERT          "revert"
-SORT            "sort"
-
-READFILE        "readfile"
-
-ROUNDCORRECTLY  "roundcorrectly"
-
-EXECUTE         "execute"
 
 VERSION         "version"
 
@@ -502,7 +294,6 @@ VAR             "var"
 PROC            "proc"
 PROCEDURE       "procedure"
 RETURN          "return"
-NOP             "nop"
 
 %%
 
@@ -602,7 +393,6 @@ NOP             "nop"
 {PROC}					    { newTokenLexed(); return PROCTOKEN; }
 {PROCEDURE}				    { newTokenLexed(); return PROCEDURETOKEN; }
 {RETURN}				    { newTokenLexed(); return RETURNTOKEN; }
-{NOP}	         			    { newTokenLexed(); return NOPTOKEN; }
 {AT}					    { newTokenLexed(); return ATTOKEN; }
 {DOUBLECOLON}				    { newTokenLexed(); return DOUBLECOLONTOKEN; }
 {COLON}  				    { newTokenLexed(); return COLONTOKEN; }
@@ -616,39 +406,7 @@ NOP             "nop"
 {DIV}            			    { newTokenLexed(); return DIVTOKEN; }
 {POW}            			    { newTokenLexed(); return POWTOKEN; }
 
-{SQRT}            			    { newTokenLexed(); return SQRTTOKEN; }
-{EXP}             			    { newTokenLexed(); return EXPTOKEN; }
 {FREEVAR}             			    { newTokenLexed(); return FREEVARTOKEN; }
-{LOG}             			    { newTokenLexed(); return LOGTOKEN; }
-{LOG2}            			    { newTokenLexed(); return LOG2TOKEN; }
-{LOG10}           			    { newTokenLexed(); return LOG10TOKEN; }
-{SIN}             			    { newTokenLexed(); return SINTOKEN; }
-{COS}             			    { newTokenLexed(); return COSTOKEN; }
-{TAN}             			    { newTokenLexed(); return TANTOKEN; }
-{ASIN}            			    { newTokenLexed(); return ASINTOKEN; }
-{ACOS}            			    { newTokenLexed(); return ACOSTOKEN; }
-{ATAN}            			    { newTokenLexed(); return ATANTOKEN; }
-{SINH}            			    { newTokenLexed(); return SINHTOKEN; }
-{COSH}            			    { newTokenLexed(); return COSHTOKEN; }
-{TANH}            			    { newTokenLexed(); return TANHTOKEN; }
-{ASINH}           			    { newTokenLexed(); return ASINHTOKEN; }
-{ACOSH}           			    { newTokenLexed(); return ACOSHTOKEN; }
-{ATANH}           			    { newTokenLexed(); return ATANHTOKEN; }
-{ABS}             			    { newTokenLexed(); return ABSTOKEN; }
-{ERF}             			    { newTokenLexed(); return ERFTOKEN; }
-{ERFC}            			    { newTokenLexed(); return ERFCTOKEN; }
-{LOG1P}           			    { newTokenLexed(); return LOG1PTOKEN; }
-{EXPM1}           			    { newTokenLexed(); return EXPM1TOKEN; }
-{DOUBLE}          			    { newTokenLexed(); return DOUBLETOKEN; }
-{SINGLE}          			    { newTokenLexed(); return SINGLETOKEN; }
-{QUAD}          			    { newTokenLexed(); return QUADTOKEN; }
-{HALFPRECISION}          		    { newTokenLexed(); return HALFPRECISIONTOKEN; }
-{DOUBLEDOUBLE}				    { newTokenLexed(); return DOUBLEDOUBLETOKEN; }
-{TRIPLEDOUBLE}    			    { newTokenLexed(); return TRIPLEDOUBLETOKEN; }
-{DOUBLEEXTENDED}  			    { newTokenLexed(); return DOUBLEEXTENDEDTOKEN; }
-{CEIL}            			    { newTokenLexed(); return CEILTOKEN; }
-{FLOOR}           			    { newTokenLexed(); return FLOORTOKEN; }
-{NEARESTINT}           			    { newTokenLexed(); return NEARESTINTTOKEN; }
 
 {PREC}            			    { newTokenLexed(); return PRECTOKEN; }
 {POINTS}          			    { newTokenLexed(); return POINTSTOKEN; }
@@ -663,55 +421,15 @@ NOP             "nop"
 {TIME}          			    { newTokenLexed(); return TIMETOKEN; }
 {FULLPARENTHESES} 			    { newTokenLexed(); return FULLPARENTHESESTOKEN; }
 {MIDPOINTMODE}    			    { newTokenLexed(); return MIDPOINTMODETOKEN; }
+{SUPPRESSWARNINGS}    			    { newTokenLexed(); return SUPPRESSWARNINGSTOKEN; }
 {DIEONERRORMODE}    			    { newTokenLexed(); return DIEONERRORMODETOKEN; }
-{SUPPRESSWARNINGS}			    { newTokenLexed(); return SUPPRESSWARNINGSTOKEN; }
 {RATIONALMODE}			            { newTokenLexed(); return RATIONALMODETOKEN; }
 {HOPITALRECURSIONS}			    { newTokenLexed(); return HOPITALRECURSIONSTOKEN; }
 
-{ON}              			    { newTokenLexed(); return ONTOKEN; }
-{OFF}             			    { newTokenLexed(); return OFFTOKEN; }
-{DYADIC}				    { newTokenLexed(); return DYADICTOKEN; }
-{POWERS}          			    { newTokenLexed(); return POWERSTOKEN; }
-{BINARY}          			    { newTokenLexed(); return BINARYTOKEN; }
-{HEXADECIMAL}          			    { newTokenLexed(); return HEXADECIMALTOKEN; }
-{FILE}            			    { newTokenLexed(); return FILETOKEN; }
-{POSTSCRIPT}      			    { newTokenLexed(); return POSTSCRIPTTOKEN; }
-{POSTSCRIPTFILE}  			    { newTokenLexed(); return POSTSCRIPTFILETOKEN; }
-{PERTURB}         			    { newTokenLexed(); return PERTURBTOKEN; }
-{MINUSWORD}       			    { newTokenLexed(); return MINUSWORDTOKEN; }
-{PLUSWORD}        			    { newTokenLexed(); return PLUSWORDTOKEN; }
-{ZEROWORD}        			    { newTokenLexed(); return ZEROWORDTOKEN; }
-{NEAREST}         			    { newTokenLexed(); return NEARESTTOKEN; }
-{HONORCOEFFPREC} 			    { newTokenLexed(); return HONORCOEFFPRECTOKEN; }
-{TRUE}					    { newTokenLexed(); return TRUETOKEN; }
-{FALSE}					    { newTokenLexed(); return FALSETOKEN; }
-{DEFAULT}				    { newTokenLexed(); return DEFAULTTOKEN; }
 {MATCH} 				    { newTokenLexed(); return MATCHTOKEN; }
 {WITH}  				    { newTokenLexed(); return WITHTOKEN; }
-{HEAD}   				    { newTokenLexed(); return HEADTOKEN; }
-{ROUNDCORRECTLY}   		       	    { newTokenLexed(); return ROUNDCORRECTLYTOKEN; }
-{REVERT}   				    { newTokenLexed(); return REVERTTOKEN; }
-{SORT}   				    { newTokenLexed(); return SORTTOKEN; }
-{MANTISSA}   				    { newTokenLexed(); return MANTISSATOKEN; }
-{EXPONENT}   				    { newTokenLexed(); return EXPONENTTOKEN; }
-{PRECISION}   				    { newTokenLexed(); return PRECISIONTOKEN; }
-{TAIL}   				    { newTokenLexed(); return TAILTOKEN; }
-{INF}   				    { newTokenLexed(); return INFTOKEN; }
-{MID}   				    { newTokenLexed(); return MIDTOKEN; }
-{SUP}   				    { newTokenLexed(); return SUPTOKEN; }
-{MIN}   				    { newTokenLexed(); return MINTOKEN; }
-{MAX}   				    { newTokenLexed(); return MAXTOKEN; }
-{READXML}   				    { newTokenLexed(); return READXMLTOKEN; }
-{LENGTH}   				    { newTokenLexed(); return LENGTHTOKEN; }
-{ABSOLUTE}   				    { newTokenLexed(); return ABSOLUTETOKEN; }
-{RELATIVE}   				    { newTokenLexed(); return RELATIVETOKEN; }
-{DECIMAL}   				    { newTokenLexed(); return DECIMALTOKEN; }
-{FIXED}   				    { newTokenLexed(); return FIXEDTOKEN; }
-{FLOATING}   				    { newTokenLexed(); return FLOATINGTOKEN; }
-
-{ERROR}   				    { newTokenLexed(); return ERRORTOKEN; }
-{READFILE}   				    { newTokenLexed(); return READFILETOKEN; }
 {ISBOUND}   				    { newTokenLexed(); return ISBOUNDTOKEN; }
+{RENAME}         			    { newTokenLexed(); return RENAMETOKEN; }
 
 {QUIT}            			    {
                                               newTokenLexed();
@@ -722,76 +440,6 @@ NOP             "nop"
 
 {LIBRARY}         			    { newTokenLexed(); return LIBRARYTOKEN; }
 {LIBRARYCONSTANT}         		    { newTokenLexed(); return LIBRARYCONSTANTTOKEN; }
-
-{DIFF}            			    { newTokenLexed(); return DIFFTOKEN; }
-{DIRTYSIMPLIFY}				    { newTokenLexed(); return DIRTYSIMPLIFYTOKEN; }
-{REMEZ}           			    { newTokenLexed(); return REMEZTOKEN; }
-{ANNOTATEFUNCTION}           		    { newTokenLexed(); return ANNOTATEFUNCTIONTOKEN; }
-{FPMINIMAX}           			    { newTokenLexed(); return FPMINIMAXTOKEN; }
-{HORNER}          			    { newTokenLexed(); return HORNERTOKEN; }
-{EXPAND}          			    { newTokenLexed(); return EXPANDTOKEN; }
-{SIMPLIFYSAFE}				    { newTokenLexed(); return SIMPLIFYSAFETOKEN; }
-{TAYLOR}         			    { newTokenLexed(); return TAYLORTOKEN; }
-{TAYLORFORM}         			    { newTokenLexed(); return TAYLORFORMTOKEN; }
-{CHEBYSHEVFORM}         		    { newTokenLexed(); return CHEBYSHEVFORMTOKEN; }
-{AUTODIFF}         			    { newTokenLexed(); return AUTODIFFTOKEN; }
-{DEGREE}          			    { newTokenLexed(); return DEGREETOKEN; }
-{NUMERATOR}       			    { newTokenLexed(); return NUMERATORTOKEN; }
-{DENOMINATOR}     			    { newTokenLexed(); return DENOMINATORTOKEN; }
-{SUBSTITUTE}      			    { newTokenLexed(); return SUBSTITUTETOKEN; }
-{COMPOSEPOLYNOMIALS}      		    { newTokenLexed(); return COMPOSEPOLYNOMIALSTOKEN; }
-{COEFF}           			    { newTokenLexed(); return COEFFTOKEN; }
-{SUBPOLY}         			    { newTokenLexed(); return SUBPOLYTOKEN; }
-{ROUNDCOEFFICIENTS} 			    { newTokenLexed(); return ROUNDCOEFFICIENTSTOKEN; }
-{RATIONALAPPROX}  			    { newTokenLexed(); return RATIONALAPPROXTOKEN; }
-{ACCURATEINFNORM}  			    { newTokenLexed(); return ACCURATEINFNORMTOKEN; }
-{ROUNDTOFORMAT}   			    { newTokenLexed(); return ROUNDTOFORMATTOKEN; }
-{EVALUATE}        			    { newTokenLexed(); return EVALUATETOKEN; }
-
-{PARSE}           			    { newTokenLexed(); return PARSETOKEN; }
-
-{PRINT}           			    { newTokenLexed(); return PRINTTOKEN; }
-{SUPPRESSMESSAGE}           		    { newTokenLexed(); return SUPPRESSMESSAGETOKEN; }
-{UNSUPPRESSMESSAGE}           		    { newTokenLexed(); return UNSUPPRESSMESSAGETOKEN; }
-{PRINTXML}           			    { newTokenLexed(); return PRINTXMLTOKEN; }
-{EXECUTE}           			    { newTokenLexed(); return EXECUTETOKEN; }
-{PLOT}            			    { newTokenLexed(); return PLOTTOKEN; }
-{PRINTHEXA}       			    { newTokenLexed(); return PRINTHEXATOKEN; }
-{PRINTFLOAT}       			    { newTokenLexed(); return PRINTFLOATTOKEN; }
-{PRINTBINARY}     			    { newTokenLexed(); return PRINTBINARYTOKEN; }
-{PRINTEXPANSION}  			    { newTokenLexed(); return PRINTEXPANSIONTOKEN; }
-{BASHEXECUTE}     			    { newTokenLexed(); return BASHEXECUTETOKEN; }
-{BASHEVALUATE}     			    { newTokenLexed(); return BASHEVALUATETOKEN; }
-{GETSUPPRESSEDMESSAGES}     		    { newTokenLexed(); return GETSUPPRESSEDMESSAGESTOKEN; }
-{GETBACKTRACE}     		            { newTokenLexed(); return GETBACKTRACETOKEN; }
-{EXTERNALPLOT}    			    { newTokenLexed(); return EXTERNALPLOTTOKEN; }
-{WRITE}           			    { newTokenLexed(); return WRITETOKEN; }
-{ASCIIPLOT}       			    { newTokenLexed(); return ASCIIPLOTTOKEN; }
-{RENAME}         			    { newTokenLexed(); return RENAMETOKEN; }
-{OBJECTNAME}         			    { newTokenLexed(); return OBJECTNAMETOKEN; }
-{BIND}         			            { newTokenLexed(); return BINDTOKEN; }
-
-{INFNORM}         			    { newTokenLexed(); return INFNORMTOKEN; }
-{SUPNORM}         			    { newTokenLexed(); return SUPNORMTOKEN; }
-{FINDZEROS}       			    { newTokenLexed(); return FINDZEROSTOKEN; }
-{FPFINDZEROS}     			    { newTokenLexed(); return FPFINDZEROSTOKEN; }
-{DIRTYINFNORM}    			    { newTokenLexed(); return DIRTYINFNORMTOKEN; }
-{GCD}     			            { newTokenLexed(); return GCDTOKEN; }
-{EUCLDIV}     			            { newTokenLexed(); return EUCLDIVTOKEN; }
-{EUCLMOD}     			            { newTokenLexed(); return EUCLMODTOKEN; }
-{NUMBERROOTS}    			    { newTokenLexed(); return NUMBERROOTSTOKEN; }
-{INTEGRAL}        			    { newTokenLexed(); return INTEGRALTOKEN; }
-{DIRTYINTEGRAL}				    { newTokenLexed(); return DIRTYINTEGRALTOKEN; }
-{WORSTCASE}       			    { newTokenLexed(); return WORSTCASETOKEN; }
-{IMPLEMENTPOLY}				    { newTokenLexed(); return IMPLEMENTPOLYTOKEN; }
-{IMPLEMENTCONST}                            { newTokenLexed(); return IMPLEMENTCONSTTOKEN; }
-{INTERPOLATE}				    { newTokenLexed(); return INTERPOLATETOKEN; }
-{CHECKINFNORM}    			    { newTokenLexed(); return CHECKINFNORMTOKEN; }
-{ZERODENOMINATORS}			    { newTokenLexed(); return ZERODENOMINATORSTOKEN; }
-{ISEVALUABLE}     			    { newTokenLexed(); return ISEVALUABLETOKEN; }
-{SEARCHGAL}       			    { newTokenLexed(); return SEARCHGALTOKEN; }
-{GUESSDEGREE}     			    { newTokenLexed(); return GUESSDEGREETOKEN; }
-{DIRTYFINDZEROS}  			    { newTokenLexed(); return DIRTYFINDZEROSTOKEN; }
 
 {IF}					    { newTokenLexed(); return IFTOKEN; }
 {THEN}					    { newTokenLexed(); return THENTOKEN; }
@@ -834,11 +482,18 @@ NOP             "nop"
                      carriageReturnLexed();
 		}
 
+		
+{LHSIDENTIFIER}        			    { constBuffer = (char *) safeCalloc(yyleng+1,sizeof(char));
+					      strncpy(constBuffer,yytext,yyleng);
+					      yylval->value = constBuffer;
+					      newTokenLexed(); return LHSIDENTIFIERTOKEN; }
+							      
 {IDENTIFIER}        			    { constBuffer = (char *) safeCalloc(yyleng+1,sizeof(char));
 					      strncpy(constBuffer,yytext,yyleng);
 					      yylval->value = constBuffer;
 					      newTokenLexed(); return IDENTIFIERTOKEN; }
 
+					      
 .		{ /* otherwise */
 			printMessage(1,SOLLYA_MSG_A_CHARACTER_COULD_NOT_BE_RECOGNIZED,"The character \"%s\" cannot be recognized. Will ignore it.\n",
 				yytext);

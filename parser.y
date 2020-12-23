@@ -166,6 +166,7 @@ int parserCheckEof() {
 %token  PITOKEN "pi"
 
 %token  <value> IDENTIFIERTOKEN "identifier"
+%token  <value> LHSIDENTIFIERTOKEN "identifier"
 
 %token  <value> STRINGTOKEN "character string"
 
@@ -204,49 +205,7 @@ int parserCheckEof() {
 %token  MULTOKEN "*"
 %token  DIVTOKEN "/"
 %token  POWTOKEN "^"
-
-%token  SQRTTOKEN "sqrt"
-%token  EXPTOKEN "exp"
 %token  FREEVARTOKEN "_x_"
-%token  LOGTOKEN "log"
-%token  LOG2TOKEN "log2"
-%token  LOG10TOKEN "log10"
-%token  SINTOKEN "sin"
-%token  COSTOKEN "cos"
-%token  TANTOKEN "tan"
-%token  ASINTOKEN "asin"
-%token  ACOSTOKEN "acos"
-%token  ATANTOKEN "atan"
-%token  SINHTOKEN "sinh"
-%token  COSHTOKEN "cosh"
-%token  TANHTOKEN "tanh"
-%token  ASINHTOKEN "asinh"
-%token  ACOSHTOKEN "acosh"
-%token  ATANHTOKEN "atanh"
-%token  ABSTOKEN "abs"
-%token  ERFTOKEN "erf"
-%token  ERFCTOKEN "erfc"
-%token  LOG1PTOKEN "log1p"
-%token  EXPM1TOKEN "expm1"
-%token  DOUBLETOKEN "D"
-%token  SINGLETOKEN "SG"
-%token  HALFPRECISIONTOKEN "HP"
-%token  QUADTOKEN "QD"
-%token  DOUBLEDOUBLETOKEN "DD"
-%token  TRIPLEDOUBLETOKEN "TD"
-%token  DOUBLEEXTENDEDTOKEN "DE"
-%token  CEILTOKEN "ceil"
-%token  FLOORTOKEN "floor"
-%token  NEARESTINTTOKEN "nearestint"
-
-%token  HEADTOKEN "head"
-%token  REVERTTOKEN "revert"
-%token  SORTTOKEN "sort"
-%token  TAILTOKEN "tail"
-%token  MANTISSATOKEN "mantissa"
-%token  EXPONENTTOKEN "exponent"
-%token  PRECISIONTOKEN "precision"
-%token  ROUNDCORRECTLYTOKEN "roundcorrectly"
 
 %token  PRECTOKEN "prec"
 %token  POINTSTOKEN "points"
@@ -265,34 +224,8 @@ int parserCheckEof() {
 %token  SUPPRESSWARNINGSTOKEN "roundingwarnings"
 %token  RATIONALMODETOKEN "rationalmode"
 %token  HOPITALRECURSIONSTOKEN "hopitalrecursions"
-
-%token  ONTOKEN "on"
-%token  OFFTOKEN "off"
-%token  DYADICTOKEN "dyadic"
-%token  POWERSTOKEN "powers"
-%token  BINARYTOKEN "binary"
-%token  HEXADECIMALTOKEN "hexadecimal"
-%token  FILETOKEN "file"
-%token  POSTSCRIPTTOKEN "postscript"
-%token  POSTSCRIPTFILETOKEN "postscriptfile"
-%token  PERTURBTOKEN "perturb"
-%token  MINUSWORDTOKEN "RD"
-%token  PLUSWORDTOKEN "RU"
-%token  ZEROWORDTOKEN "RZ"
-%token  NEARESTTOKEN "RN"
-%token  HONORCOEFFPRECTOKEN "honorcoeffprec"
-%token  TRUETOKEN "true"
-%token  FALSETOKEN "false"
-%token  DEFAULTTOKEN "default"
 %token  MATCHTOKEN "match"
 %token  WITHTOKEN "with"
-%token  ABSOLUTETOKEN "absolute"
-%token  DECIMALTOKEN "decimal"
-%token  RELATIVETOKEN "relative"
-%token  FIXEDTOKEN "fixed"
-%token  FLOATINGTOKEN "floating"
-
-%token  ERRORTOKEN "error"
 
 %token  QUITTOKEN "quit"
 %token  FALSEQUITTOKEN "quit in an included file"
@@ -300,83 +233,8 @@ int parserCheckEof() {
 
 %token  LIBRARYTOKEN "library"
 %token  LIBRARYCONSTANTTOKEN "libraryconstant"
-
-%token  DIFFTOKEN "diff"
-%token  DIRTYSIMPLIFYTOKEN "dirtysimplify"
-%token  REMEZTOKEN "remez"
-%token  ANNOTATEFUNCTIONTOKEN "annotatefunction"
-%token  BASHEVALUATETOKEN "bashevaluate"
-%token  GETSUPPRESSEDMESSAGESTOKEN "getsuppressedmessages"
-%token  GETBACKTRACETOKEN "getbacktrace"
-%token  FPMINIMAXTOKEN "fpminimax"
-%token  HORNERTOKEN "horner"
-%token  EXPANDTOKEN "expand"
-%token  SIMPLIFYSAFETOKEN "simplify"
-
-%token  TAYLORTOKEN "taylor"
-%token  TAYLORFORMTOKEN "taylorform"
-%token  CHEBYSHEVFORMTOKEN "chebyshevform"
-%token  AUTODIFFTOKEN "autodiff"
-%token  DEGREETOKEN "degree"
-%token  NUMERATORTOKEN "numerator"
-%token  DENOMINATORTOKEN "denominator"
-%token  SUBSTITUTETOKEN "substitute"
-%token  COMPOSEPOLYNOMIALSTOKEN "composepolynomials"
-%token  COEFFTOKEN "coeff"
-%token  SUBPOLYTOKEN "subpoly"
-%token  ROUNDCOEFFICIENTSTOKEN "roundcoefficients"
-%token  RATIONALAPPROXTOKEN "rationalapprox"
-%token  ACCURATEINFNORMTOKEN "accurateinfnorm"
-%token  ROUNDTOFORMATTOKEN "round"
-%token  EVALUATETOKEN "evaluate"
-%token  LENGTHTOKEN "length"
-%token  OBJECTNAMETOKEN "objectname"
-%token  INFTOKEN "inf"
-%token  MIDTOKEN "mid"
-%token  SUPTOKEN "sup"
-%token  MINTOKEN "min"
-%token  MAXTOKEN "max"
-
-%token  READXMLTOKEN "readxml"
-%token  PARSETOKEN "parse"
-
-%token  PRINTTOKEN "print"
-%token  PRINTXMLTOKEN "printxml"
-%token  PLOTTOKEN "plot"
-%token  PRINTHEXATOKEN "printhexa"
-%token  PRINTFLOATTOKEN "printfloat"
-%token  PRINTBINARYTOKEN "printbinary"
-%token  SUPPRESSMESSAGETOKEN "suppressmessage"
-%token  UNSUPPRESSMESSAGETOKEN "unsuppressmessage"
-%token  PRINTEXPANSIONTOKEN "printexpansion"
-%token  BASHEXECUTETOKEN "bashexecute"
-%token  EXTERNALPLOTTOKEN "externalplot"
-%token  WRITETOKEN "write"
-%token  ASCIIPLOTTOKEN "asciiplot"
 %token  RENAMETOKEN "rename"
-%token  BINDTOKEN "bind"
-
-%token  INFNORMTOKEN "infnorm"
-%token  SUPNORMTOKEN "supnorm"
-%token  FINDZEROSTOKEN "findzeros"
-%token  FPFINDZEROSTOKEN "fpfindzeros"
-%token  DIRTYINFNORMTOKEN "dirtyinfnorm"
-%token  GCDTOKEN "gcd"
-%token  EUCLDIVTOKEN "div"
-%token  EUCLMODTOKEN "mod"
-%token  NUMBERROOTSTOKEN "numberroots"
-%token  INTEGRALTOKEN "integral"
-%token  DIRTYINTEGRALTOKEN "dirtyintegral"
-%token  WORSTCASETOKEN "worstcase"
-%token  IMPLEMENTPOLYTOKEN "implementpoly"
-%token  IMPLEMENTCONSTTOKEN "implementconst"
-%token  INTERPOLATETOKEN "interpolate"
-%token  CHECKINFNORMTOKEN "checkinfnorm"
-%token  ZERODENOMINATORSTOKEN "zerodenominators"
-%token  ISEVALUABLETOKEN "isevaluable"
-%token  SEARCHGALTOKEN "searchgal"
-%token  GUESSDEGREETOKEN "guessdegree"
-%token  DIRTYFINDZEROSTOKEN "dirtyfindzeros"
+%token  ISBOUNDTOKEN "isbound"
 
 %token  IFTOKEN "if"
 %token  THENTOKEN "then"
@@ -392,12 +250,6 @@ int parserCheckEof() {
 %token  LEFTCURLYBRACETOKEN "{"
 %token  RIGHTCURLYBRACETOKEN "}"
 %token  WHILETOKEN "while"
-
-%token  READFILETOKEN "readfile"
-
-%token  ISBOUNDTOKEN "isbound"
-
-%token  EXECUTETOKEN "execute"
 
 %token  EXTERNALPROCTOKEN "externalproc"
 %token  EXTERNALDATATOKEN "externaldata"
@@ -416,11 +268,9 @@ int parserCheckEof() {
 %token  PROCTOKEN "proc"
 %token  PROCEDURETOKEN "procedure"
 %token  RETURNTOKEN "return"
-%token  NOPTOKEN "nop"
 
 %token  HELPTOKEN "help"
 %token  VERSIONTOKEN "version"
-
 
 %type <other> startsymbol;
 %type <other> help;
@@ -479,38 +329,38 @@ startsymbol:            command SEMICOLONTOKEN
 			  }
                       | helpmeta SEMICOLONTOKEN
                           {
-			    outputMode();
+                            outputMode();
                             sollyaPrintf("This is %s.\nType 'help help;' for the list of available commands. Type 'help <command>;' for help on the specific command <command>.\nType 'quit;' for quitting the %s interpreter.\n\nYou can get moral support and help with bugs by writing to %s.\n\n",PACKAGE_NAME,PACKAGE_NAME,PACKAGE_BUGREPORT);
-			    parsedThing = NULL;
-			    $$ = NULL;
-			    YYACCEPT;
-			  }
+                            parsedThing = NULL;
+                            $$ = NULL;
+                            YYACCEPT;
+                          }
                       | QUESTIONMARKTOKEN
                           {
-			    outputMode();
+                            outputMode();
                             sollyaPrintf("This is %s.\nType 'help help;' for the list of available commands. Type 'help <command>;' for help on the specific command <command>.\nType 'quit;' for quitting the %s interpreter.\n\nYou can get moral support and help with bugs by writing to %s.\n\n",PACKAGE_NAME,PACKAGE_NAME,PACKAGE_BUGREPORT);
-			    parsedThing = NULL;
-			    $$ = NULL;
-			    YYACCEPT;
-			  }
+                            parsedThing = NULL;
+                            $$ = NULL;
+                            YYACCEPT;
+                          }
                       | helpmeta help SEMICOLONTOKEN
                           {
-			    parsedThing = NULL;
-			    $$ = NULL;
-			    YYACCEPT;
-			  }
+                            parsedThing = NULL;
+                            $$ = NULL;
+                            YYACCEPT;
+                          }
                       | VERSIONTOKEN SEMICOLONTOKEN
                           {
-			    outputMode();
-			    sollyaPrintf("This is\n\n\t%s.\n\n"	VERSION_COPYRIGHT_TEXT "\nSend bug reports to <%s>\n\nThis build of %s is based on GMP %s, MPFR %s and MPFI %s.\n",PACKAGE_STRING,PACKAGE_BUGREPORT,PACKAGE_STRING,gmp_version,mpfr_get_version(),sollya_mpfi_get_version());
+                            outputMode();
+                            sollyaPrintf("This is\n\n\t%s.\n\n" VERSION_COPYRIGHT_TEXT "\nSend bug reports to <%s>\n\nThis build of %s is based on GMP %s, MPFR %s and MPFI %s.\n",PACKAGE_STRING,PACKAGE_BUGREPORT,PACKAGE_STRING,gmp_version,mpfr_get_version(),sollya_mpfi_get_version());
 #if defined(HAVE_FPLLL_VERSION_STRING)
-			    sollyaPrintf("It uses FPLLL as: \"%s\"\n",HAVE_FPLLL_VERSION_STRING);
+                            sollyaPrintf("It uses FPLLL as: \"%s\"\n",HAVE_FPLLL_VERSION_STRING);
 #endif
-			    sollyaPrintf("\n");
-			    parsedThing = NULL;
-			    $$ = NULL;
-			    YYACCEPT;
-			  }
+                            sollyaPrintf("\n");
+                            parsedThing = NULL;
+                            $$ = NULL;
+                            YYACCEPT;
+                          }
                       | error SEMICOLONTOKEN
                           {
 			    parsedThing = NULL;
@@ -521,9 +371,9 @@ startsymbol:            command SEMICOLONTOKEN
 
 helpmeta:               HELPTOKEN
                           {
-			    helpNotFinished = 1;
-			    $$ = NULL;
-			  }
+                            helpNotFinished = 1;
+                            $$ = NULL;
+                          }
 ;
 
 beginsymbol:            BEGINTOKEN
@@ -592,17 +442,17 @@ ifcommand:              thing THENTOKEN command
 
 
 
-forcommand:             IDENTIFIERTOKEN FROMTOKEN thing TOTOKEN thing DOTOKEN command
+forcommand:             LHSIDENTIFIERTOKEN FROMTOKEN thing TOTOKEN thing DOTOKEN command
                           {
 			    $$ = makeFor($1, $3, $5, makeConstantDouble(1.0), $7);
 			    safeFree($1);
                           }
-                      | IDENTIFIERTOKEN FROMTOKEN thing TOTOKEN thing BYTOKEN thing DOTOKEN command
+                      | LHSIDENTIFIERTOKEN FROMTOKEN thing TOTOKEN thing BYTOKEN thing DOTOKEN command
                           {
 			    $$ = makeFor($1, $3, $5, $7, $9);
 			    safeFree($1);
                           }
-                      | IDENTIFIERTOKEN INTOKEN thing DOTOKEN command
+                      | LHSIDENTIFIERTOKEN INTOKEN thing DOTOKEN command
                           {
 			    $$ = makeForIn($1, $3, $5);
 			    safeFree($1);
@@ -637,11 +487,11 @@ variabledeclaration:    VARTOKEN identifierlist
 ;
 
 
-identifierlist:         IDENTIFIERTOKEN
+identifierlist:         LHSIDENTIFIERTOKEN
                           {
 			    $$ = addElement(NULL, $1);
 			  }
-                      | IDENTIFIERTOKEN COMMATOKEN identifierlist
+                      | LHSIDENTIFIERTOKEN COMMATOKEN identifierlist
                           {
 			    $$ = addElement($3, $1);
 			  }
@@ -711,35 +561,35 @@ procbody:               LPARTOKEN RPARTOKEN beginsymbol commandlist endsymbol
                           {
 			    $$ = makeProc($2, makeCommandList(addElement(NULL, makeNop())), $6);
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol commandlist endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol commandlist endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList($7), makeUnit());
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist commandlist endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist commandlist endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList(concatChains($7, $8)), makeUnit());
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList($7), makeUnit());
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList(addElement(NULL,makeNop())), makeUnit());
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol commandlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol commandlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList($7), $9);
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist commandlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist commandlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList(concatChains($7, $8)), $10);
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList($7), $9);
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol RETURNTOKEN thing SEMICOLONTOKEN endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol RETURNTOKEN thing SEMICOLONTOKEN endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList(addElement(NULL, makeNop())), $8);
                           }
@@ -754,122 +604,22 @@ simplecommand:          QUITTOKEN
                           {
 			    $$ = makeFalseQuit();
 			  }
-                      | NOPTOKEN
-                          {
-			    $$ = makeNop();
-			  }
-                      | NOPTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeNopArg($3);
-			  }
-                      | NOPTOKEN LPARTOKEN RPARTOKEN
-                          {
-			    $$ = makeNopArg(makeDefault());
-			  }
                       | RESTARTTOKEN
                           {
 			    $$ = makeRestart();
 			  }
-                      | PRINTTOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makePrint($3);
-			  }
-                      | PRINTTOKEN LPARTOKEN thinglist RPARTOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makeNewFilePrint($6, $3);
-			  }
-                      | PRINTTOKEN LPARTOKEN thinglist RPARTOKEN RIGHTANGLETOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makeAppendFilePrint($7, $3);
-			  }
-                      | PLOTTOKEN LPARTOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makePlot(addElement($5, $3));
-			  }
-                      | PRINTHEXATOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrintHexa($3);
-			  }
-                      | PRINTFLOATTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrintFloat($3);
-			  }
-                      | PRINTBINARYTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrintBinary($3);
-			  }
-                      | SUPPRESSMESSAGETOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeSuppressMessage($3);
-			  }
-                      | UNSUPPRESSMESSAGETOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeUnsuppressMessage($3);
-			  }
-                      | PRINTEXPANSIONTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrintExpansion($3);
-			  }
-                      | IMPLEMENTCONSTTOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeImplementConst($3);
-			  }
-                      | BASHEXECUTETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeBashExecute($3);
-			  }
-                      | EXTERNALPLOTTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeExternalPlot(addElement(addElement(addElement(addElement($11,$9),$7),$5),$3));
-			  }
-                      | WRITETOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeWrite($3);
-			  }
-                      | WRITETOKEN LPARTOKEN thinglist RPARTOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makeNewFileWrite($6, $3);
-			  }
-                      | WRITETOKEN LPARTOKEN thinglist RPARTOKEN RIGHTANGLETOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makeAppendFileWrite($7, $3);
-			  }
-                      | ASCIIPLOTTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAsciiPlot($3, $5);
-			  }
-                      | PRINTXMLTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrintXml($3);
-			  }
-                      | EXECUTETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeExecute($3);
-			  }
-                      | PRINTXMLTOKEN LPARTOKEN thing RPARTOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makePrintXmlNewFile($3,$6);
-			  }
-                      | PRINTXMLTOKEN LPARTOKEN thing RPARTOKEN RIGHTANGLETOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makePrintXmlAppendFile($3,$7);
-			  }
-                      | WORSTCASETOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeWorstCase(addElement(addElement(addElement(addElement($11, $9), $7), $5), $3));
-			  }
-                      | RENAMETOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN IDENTIFIERTOKEN RPARTOKEN
+                      | RENAMETOKEN LPARTOKEN LHSIDENTIFIERTOKEN COMMATOKEN LHSIDENTIFIERTOKEN RPARTOKEN
                           {
 			    $$ = makeRename($3, $5);
 			    safeFree($3);
 			    safeFree($5);
 			  }
-                      | RENAMETOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN FREEVARTOKEN RPARTOKEN
+                      | RENAMETOKEN LPARTOKEN LHSIDENTIFIERTOKEN COMMATOKEN FREEVARTOKEN RPARTOKEN
                           {
 			    $$ = makeRename($3, "_x_");
 			    safeFree($3);
 			  }
-                      | RENAMETOKEN LPARTOKEN FREEVARTOKEN COMMATOKEN IDENTIFIERTOKEN RPARTOKEN
+                      | RENAMETOKEN LPARTOKEN FREEVARTOKEN COMMATOKEN LHSIDENTIFIERTOKEN RPARTOKEN
                           {
 			    $$ = makeRename("_x_", $5);
 			    safeFree($5);
@@ -878,12 +628,12 @@ simplecommand:          QUITTOKEN
                           {
 			    $$ = makeRename("_x_", "_x_");
 			  }
-                      | EXTERNALPROCTOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN thing COMMATOKEN externalproctypelist MINUSTOKEN RIGHTANGLETOKEN extendedexternalproctype RPARTOKEN
+                      | EXTERNALPROCTOKEN LPARTOKEN LHSIDENTIFIERTOKEN COMMATOKEN thing COMMATOKEN externalproctypelist MINUSTOKEN RIGHTANGLETOKEN extendedexternalproctype RPARTOKEN
                           {
 			    $$ = makeExternalProc($3, $5, addElement($7, $10));
 			    safeFree($3);
 			  }
-                      | EXTERNALDATATOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN thing RPARTOKEN
+                      | EXTERNALDATATOKEN LPARTOKEN LHSIDENTIFIERTOKEN COMMATOKEN thing RPARTOKEN
                           {
 			    $$ = makeExternalData($3, $5);
 			    safeFree($3);
@@ -896,7 +646,7 @@ simplecommand:          QUITTOKEN
                           {
 			    $$ = makeAutoprint($1);
 			  }
-                      | PROCEDURETOKEN IDENTIFIERTOKEN procbody
+                      | PROCEDURETOKEN LHSIDENTIFIERTOKEN procbody
                           {
 			    $$ = makeAssignment($2, $3);
 			    safeFree($2);
@@ -921,22 +671,22 @@ assignment:             stateassignment
 			  }
 ;
 
-simpleassignment:       IDENTIFIERTOKEN EQUALTOKEN thing
+simpleassignment:       LHSIDENTIFIERTOKEN EQUALTOKEN thing
                           {
 			    $$ = makeAssignment($1, $3);
 			    safeFree($1);
 			  }
-                      | IDENTIFIERTOKEN ASSIGNEQUALTOKEN thing
+                      | LHSIDENTIFIERTOKEN ASSIGNEQUALTOKEN thing
                           {
 			    $$ = makeFloatAssignment($1, $3);
 			    safeFree($1);
 			  }
-                      | IDENTIFIERTOKEN EQUALTOKEN LIBRARYTOKEN LPARTOKEN thing RPARTOKEN
+                      | LHSIDENTIFIERTOKEN EQUALTOKEN LIBRARYTOKEN LPARTOKEN thing RPARTOKEN
                           {
 			    $$ = makeLibraryBinding($1, $5);
 			    safeFree($1);
 			  }
-                      | IDENTIFIERTOKEN EQUALTOKEN LIBRARYCONSTANTTOKEN LPARTOKEN thing RPARTOKEN
+                      | LHSIDENTIFIERTOKEN EQUALTOKEN LIBRARYCONSTANTTOKEN LPARTOKEN thing RPARTOKEN
                           {
 			    $$ = makeLibraryConstantBinding($1, $5);
 			    safeFree($1);
@@ -961,7 +711,7 @@ simpleassignment:       IDENTIFIERTOKEN EQUALTOKEN thing
 			  }
 ;
 
-structuring:            basicthing DOTTOKEN IDENTIFIERTOKEN 
+structuring:            basicthing DOTTOKEN LHSIDENTIFIERTOKEN 
 		          {
 			    $$ = makeStructAccess($1,$3);
 			    safeFree($3);
@@ -1130,7 +880,7 @@ structelementseparator: COMMATOKEN
 			  }
 ;
 
-structelement:          DOTTOKEN IDENTIFIERTOKEN EQUALTOKEN thing
+structelement:          DOTTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN thing
                           {
 			    $$ = (entry *) safeMalloc(sizeof(entry));
 			    $$->name = (char *) safeCalloc(strlen($2) + 1, sizeof(char));
@@ -1333,137 +1083,9 @@ subterm:                basicthing
 ;
 
 
-basicthing:             ONTOKEN
-                          {
-			    $$ = makeOn();
-			  }
-                      | OFFTOKEN
-                          {
-			    $$ = makeOff();
-			  }
-                      | DYADICTOKEN
-                          {
-			    $$ = makeDyadic();
-			  }
-                      | POWERSTOKEN
-                          {
-			    $$ = makePowers();
-			  }
-                      | BINARYTOKEN
-                          {
-			    $$ = makeBinaryThing();
-			  }
-                      | HEXADECIMALTOKEN
-                          {
-			    $$ = makeHexadecimalThing();
-			  }
-                      | FILETOKEN
-                          {
-			    $$ = makeFile();
-			  }
-                      | POSTSCRIPTTOKEN
-                          {
-			    $$ = makePostscript();
-			  }
-                      | POSTSCRIPTFILETOKEN
-                          {
-			    $$ = makePostscriptFile();
-			  }
-                      | PERTURBTOKEN
-                          {
-			    $$ = makePerturb();
-			  }
-                      | MINUSWORDTOKEN
-                          {
-			    $$ = makeRoundDown();
-			  }
-                      | PLUSWORDTOKEN
-                          {
-			    $$ = makeRoundUp();
-			  }
-                      | ZEROWORDTOKEN
-                          {
-			    $$ = makeRoundToZero();
-			  }
-                      | NEARESTTOKEN
-                          {
-			    $$ = makeRoundToNearest();
-			  }
-                      | HONORCOEFFPRECTOKEN
-                          {
-			    $$ = makeHonorCoeff();
-			  }
-                      | TRUETOKEN
-                          {
-			    $$ = makeTrue();
-			  }
-                      | VOIDTOKEN
+basicthing:             VOIDTOKEN
                           {
 			    $$ = makeUnit();
-			  }
-                      | FALSETOKEN
-                          {
-			    $$ = makeFalse();
-			  }
-                      | DEFAULTTOKEN
-                          {
-			    $$ = makeDefault();
-			  }
-                      | DECIMALTOKEN
-                          {
-			    $$ = makeDecimal();
-			  }
-                      | ABSOLUTETOKEN
-                          {
-			    $$ = makeAbsolute();
-			  }
-                      | RELATIVETOKEN
-                          {
-			    $$ = makeRelative();
-			  }
-                      | FIXEDTOKEN
-                          {
-			    $$ = makeFixed();
-			  }
-                      | FLOATINGTOKEN
-                          {
-			    $$ = makeFloating();
-			  }
-                      | ERRORTOKEN
-                          {
-			    $$ = makeError();
-			  }
-                      | DOUBLETOKEN
-                          {
-			    $$ = makeDoubleSymbol();
-			  }
-                      | SINGLETOKEN
-                          {
-			    $$ = makeSingleSymbol();
-			  }
-                      | QUADTOKEN
-                          {
-			    $$ = makeQuadSymbol();
-			  }
-                      | HALFPRECISIONTOKEN
-                          {
-			    $$ = makeHalfPrecisionSymbol();
-			  }
-                      | DOUBLEEXTENDEDTOKEN
-                          {
-			    $$ = makeDoubleextendedSymbol();
-			  }
-                      | FREEVARTOKEN
-                          {
-			    $$ = makeVariable();
-			  }
-                      | DOUBLEDOUBLETOKEN
-                          {
-			    $$ = makeDoubleDoubleSymbol();
-			  }
-                      | TRIPLEDOUBLETOKEN
-                          {
-			    $$ = makeTripleDoubleSymbol();
 			  }
                       | STRINGTOKEN
                           {
@@ -1496,6 +1118,26 @@ basicthing:             ONTOKEN
 			    safeFree($1);
 			  }
                       | IDENTIFIERTOKEN LPARTOKEN RPARTOKEN
+                          {
+			    $$ = makeTableAccessWithSubstitute($1, NULL);
+			    safeFree($1);
+			  }
+                      | LHSIDENTIFIERTOKEN
+                          {
+			    $$ = makeTableAccess($1);
+			    safeFree($1);
+			  }
+                      | ISBOUNDTOKEN LPARTOKEN LHSIDENTIFIERTOKEN RPARTOKEN
+                          {
+			    $$ = makeIsBound($3);
+			    safeFree($3);
+			  }
+                      | LHSIDENTIFIERTOKEN LPARTOKEN thinglist RPARTOKEN
+                          {
+			    $$ = makeTableAccessWithSubstitute($1, $3);
+			    safeFree($1);
+			  }
+                      | LHSIDENTIFIERTOKEN LPARTOKEN RPARTOKEN
                           {
 			    $$ = makeTableAccessWithSubstitute($1, NULL);
 			    safeFree($1);
@@ -1533,17 +1175,17 @@ basicthing:             ONTOKEN
 			    $$ = makeIndex($1->a, $1->b);
 			    safeFree($1);
 			  }
-                      | basicthing DOTTOKEN IDENTIFIERTOKEN 
+                      | basicthing DOTTOKEN LHSIDENTIFIERTOKEN 
 		          {
 			    $$ = makeStructAccess($1,$3);
 			    safeFree($3);
 			  }
-                      | basicthing DOTTOKEN IDENTIFIERTOKEN LPARTOKEN RPARTOKEN
+                      | basicthing DOTTOKEN LHSIDENTIFIERTOKEN LPARTOKEN RPARTOKEN
 		          {
 			    $$ = makeApply(makeStructAccess($1,$3),addElement(NULL, makeUnit()));
 			    safeFree($3);
 			  }
-                      | basicthing DOTTOKEN IDENTIFIERTOKEN LPARTOKEN thinglist RPARTOKEN
+                      | basicthing DOTTOKEN LHSIDENTIFIERTOKEN LPARTOKEN thinglist RPARTOKEN
 		          {
 			    $$ = makeApply(makeStructAccess($1,$3),$5);
 			    safeFree($3);
@@ -1711,281 +1353,12 @@ debound:                STARLEFTANGLETOKEN thing RIGHTANGLESTARTOKEN
                           {
 			    $$ = makeDeboundMin($2);
 			  }
-                      | SUPTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDeboundMax($3);
-			  }
-                      | MIDTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDeboundMid($3);
-			  }
-                      | INFTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDeboundMin($3);
-			  }
 ;
 
-headfunction:           DIFFTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDiff($3);
-			  }
-                      | DIRTYSIMPLIFYTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDirtysimplify($3);
-			  }
-                      | BASHEVALUATETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeBashevaluate(addElement(NULL,$3));
-			  }
-                      | GETSUPPRESSEDMESSAGESTOKEN LPARTOKEN RPARTOKEN
-                          {
-			    $$ = makeGetSuppressedMessages();
-			  }
-                      | GETBACKTRACETOKEN LPARTOKEN RPARTOKEN
-                          {
-			    $$ = makeGetBacktrace();
-			  }
-                      | BASHEVALUATETOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeBashevaluate(addElement(addElement(NULL,$5),$3));
-			  }
-                      | REMEZTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeRemez(addElement(addElement($7, $5), $3));
-			  }
-                      | ANNOTATEFUNCTIONTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeAnnotateFunction(addElement(addElement(addElement($9, $7), $5), $3));
-			  }
-                      | BINDTOKEN LPARTOKEN thing COMMATOKEN IDENTIFIERTOKEN COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeBind($3, $5, $7);
-			    safeFree($5);
-			  } 
-                      | MINTOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeMin($3);
-			  }
-                      | MAXTOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeMax($3);
-			  }
-                      | FPMINIMAXTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeFPminimax(addElement(addElement(addElement($9, $7), $5), $3));
-			  }
-                      | HORNERTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeHorner($3);
-			  }
-                      | CANONICALTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCanonicalThing($3);
-			  }
-                      | EXPANDTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeExpand($3);
-			  }
-                      | SIMPLIFYSAFETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSimplifySafe($3);
-			  }
-                      | TAYLORTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeTaylor($3, $5, $7);
-			  }
-                      | TAYLORFORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-                            $$ = makeTaylorform(addElement(addElement($7, $5), $3));
-			  }
-                      | CHEBYSHEVFORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-                            $$ = makeChebyshevform(addElement(addElement(addElement(NULL, $7), $5), $3));
-			  }
-                      | AUTODIFFTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-                            $$ = makeAutodiff(addElement(addElement(addElement(NULL, $7), $5), $3));
-			  }
-                      | DEGREETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDegree($3);
-			  }
-                      | NUMERATORTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeNumerator($3);
-			  }
-                      | DENOMINATORTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDenominator($3);
-			  }
-                      | SUBSTITUTETOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSubstitute($3, $5);
-			  }
-                      | COMPOSEPOLYNOMIALSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeComposePolynomials($3, $5);
-			  }
-                      | COEFFTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCoeff($3, $5);
-			  }
-                      | SUBPOLYTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSubpoly($3, $5);
-			  }
-                      | ROUNDCOEFFICIENTSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeRoundcoefficients($3, $5);
-			  }
-                      | RATIONALAPPROXTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeRationalapprox($3, $5);
-			  }
-                      | ACCURATEINFNORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeAccurateInfnorm(addElement(addElement($7, $5), $3));
-			  }
-                      | ROUNDTOFORMATTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeRoundToFormat($3, $5, $7);
-			  }
-                      | EVALUATETOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeEvaluate($3, $5);
-			  }
-                      | PARSETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeParse($3);
-			  }
-                      | READXMLTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeReadXml($3);
-			  }
-                      | INFNORMTOKEN LPARTOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeInfnorm(addElement($5, $3));
-			  }
-                      | SUPNORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSupnorm(addElement(addElement(addElement(addElement(addElement(NULL,$11),$9),$7),$5),$3));
-			  }
-                      | FINDZEROSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeFindZeros($3, $5);
-			  }
-                      | FPFINDZEROSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeFPFindZeros($3, $5);
-			  }
-                      | DIRTYINFNORMTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDirtyInfnorm($3, $5);
-			  }
-                      | GCDTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeGcd($3, $5);
-			  }
-                      | EUCLDIVTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeEuclDiv($3, $5);
-			  }
-                      | EUCLMODTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeEuclMod($3, $5);
-			  }
-                      | NUMBERROOTSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeNumberRoots($3, $5);
-			  }
-                      | INTEGRALTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeIntegral($3, $5);
-			  }
-                      | DIRTYINTEGRALTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDirtyIntegral($3, $5);
-			  }
-                      | IMPLEMENTPOLYTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeImplementPoly(addElement(addElement(addElement(addElement(addElement($13, $11), $9), $7), $5), $3));
-			  }
-                      | INTERPOLATETOKEN LPARTOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeInterpolate(addElement($5, $3));
-			  }
-                      | CHECKINFNORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCheckInfnorm($3, $5, $7);
-			  }
-                      | ZERODENOMINATORSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeZeroDenominators($3, $5);
-			  }
-                      | ISEVALUABLETOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeIsEvaluable($3, $5);
-			  }
-                      | SEARCHGALTOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeSearchGal($3);
-			  }
-                      | GUESSDEGREETOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeGuessDegree(addElement(addElement($7, $5), $3));
-			  }
-                      | DIRTYFINDZEROSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDirtyFindZeros($3, $5);
-			  }
-                      | HEADTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeHead($3);
-			  }
-                      | ROUNDCORRECTLYTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeRoundCorrectly($3);
-			  }
-                      | READFILETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeReadFile($3);
-			  }
-                      | REVERTTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeRevert($3);
-			  }
-                      | SORTTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSort($3);
-			  }
-                      | MANTISSATOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeMantissa($3);
-			  }
-                      | EXPONENTTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeExponent($3);
-			  }
-                      | PRECISIONTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrecision($3);
-			  }
-                      | TAILTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeTail($3);
-			  }
-                      | SQRTTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSqrt($3);
-			  }
-                      | EXPTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeExp($3);
-			  }
-                      | FREEVARTOKEN LPARTOKEN thing RPARTOKEN
+headfunction:           FREEVARTOKEN LPARTOKEN thing RPARTOKEN
                           {
 			    $$ = makeApply(makeVariable(),addElement(NULL,$3));
-			  }                      
+			  }
                       | FUNCTIONTOKEN LPARTOKEN thing RPARTOKEN
                           {
 			    $$ = makeProcedureFunction($3);
@@ -1993,134 +1366,6 @@ headfunction:           DIFFTOKEN LPARTOKEN thing RPARTOKEN
                       | FUNCTIONTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
                           {
 			    $$ = makeSubstitute(makeProcedureFunction($3),$5);
-			  }
-                      | LOGTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeLog($3);
-			  }
-                      | LOG2TOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeLog2($3);
-			  }
-                      | LOG10TOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeLog10($3);
-			  }
-                      | SINTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSin($3);
-			  }
-                      | COSTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCos($3);
-			  }
-                      | TANTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeTan($3);
-			  }
-                      | ASINTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAsin($3);
-			  }
-                      | ACOSTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAcos($3);
-			  }
-                      | ATANTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAtan($3);
-			  }
-                      | SINHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSinh($3);
-			  }
-                      | COSHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCosh($3);
-			  }
-                      | TANHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeTanh($3);
-			  }
-                      | ASINHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAsinh($3);
-			  }
-                      | ACOSHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAcosh($3);
-			  }
-                      | ATANHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAtanh($3);
-			  }
-                      | ABSTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAbs($3);
-			  }
-                      | ERFTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeErf($3);
-			  }
-                      | ERFCTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeErfc($3);
-			  }
-                      | LOG1PTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeLog1p($3);
-			  }
-                      | EXPM1TOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeExpm1($3);
-			  }
-                      | DOUBLETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDouble($3);
-			  }
-                      | SINGLETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSingle($3);
-			  }
-                      | QUADTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeQuad($3);
-			  }
-                      | HALFPRECISIONTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeHalfPrecision($3);
-			  }
-                      | DOUBLEDOUBLETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDoubledouble($3);
-			  }
-                      | TRIPLEDOUBLETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeTripledouble($3);
-			  }
-                      | DOUBLEEXTENDEDTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDoubleextended($3);
-			  }
-                      | CEILTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCeil($3);
-			  }
-                      | FLOORTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeFloor($3);
-			  }
-                      | NEARESTINTTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeNearestInt($3);
-			  }
-                      | LENGTHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeLength($3);
-			  }
-                      | OBJECTNAMETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeObjectName($3);
 			  }
 ;
 
@@ -2357,6 +1602,11 @@ help:                   CONSTANTTOKEN
 #endif
                           }
                       | IDENTIFIERTOKEN
+                          {
+			    outputMode(); sollyaPrintf("\"%s\" is an identifier.\n",$1);
+			    safeFree($1);
+                          }
+                      | LHSIDENTIFIERTOKEN
                           {
 			    outputMode(); sollyaPrintf("\"%s\" is an identifier.\n",$1);
 			    safeFree($1);
@@ -2650,28 +1900,6 @@ help:                   CONSTANTTOKEN
 #endif
 #endif
                           }
-                      | SQRTTOKEN
-                          {
-#ifdef HELP_SQRT_TEXT
-			    outputMode(); sollyaPrintf(HELP_SQRT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Square root.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SQRT"
-#endif
-#endif
-                          }
-                      | EXPTOKEN
-                          {
-#ifdef HELP_EXP_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXP_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Exponential.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXP"
-#endif
-#endif
-                          }
                       | FREEVARTOKEN
                           {
 #ifdef HELP_XFREEVARIABLE_TEXT
@@ -2680,403 +1908,6 @@ help:                   CONSTANTTOKEN
 			    outputMode(); sollyaPrintf("Reserved default free variable _x_.\n");
 #if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
 #warning "No help text for XFREEVARIABLE"
-#endif
-#endif
-                          }
-                      | LOGTOKEN
-                          {
-#ifdef HELP_LOG_TEXT
-			    outputMode(); sollyaPrintf(HELP_LOG_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Natural logarithm.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LOG"
-#endif
-#endif
-                          }
-                      | LOG2TOKEN
-                          {
-#ifdef HELP_LOG2_TEXT
-			    outputMode(); sollyaPrintf(HELP_LOG2_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Logarithm in base 2.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LOG2"
-#endif
-#endif
-                          }
-                      | LOG10TOKEN
-                          {
-#ifdef HELP_LOG10_TEXT
-			    outputMode(); sollyaPrintf(HELP_LOG10_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Logarithm in base 10.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LOG10"
-#endif
-#endif
-                          }
-                      | SINTOKEN
-                          {
-#ifdef HELP_SIN_TEXT
-			    outputMode(); sollyaPrintf(HELP_SIN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Sine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SIN"
-#endif
-#endif
-                          }
-                      | COSTOKEN
-                          {
-#ifdef HELP_COS_TEXT
-			    outputMode(); sollyaPrintf(HELP_COS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Cosine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for COS"
-#endif
-#endif
-                          }
-                      | TANTOKEN
-                          {
-#ifdef HELP_TAN_TEXT
-			    outputMode(); sollyaPrintf(HELP_TAN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Tangent.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TAN"
-#endif
-#endif
-                          }
-                      | ASINTOKEN
-                          {
-#ifdef HELP_ASIN_TEXT
-			    outputMode(); sollyaPrintf(HELP_ASIN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Arcsine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ASIN"
-#endif
-#endif
-                          }
-                      | ACOSTOKEN
-                          {
-#ifdef HELP_ACOS_TEXT
-			    outputMode(); sollyaPrintf(HELP_ACOS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Arcosine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ACOS"
-#endif
-#endif
-                          }
-                      | ATANTOKEN
-                          {
-#ifdef HELP_ATAN_TEXT
-			    outputMode(); sollyaPrintf(HELP_ATAN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Arctangent.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ATAN"
-#endif
-#endif
-                          }
-                      | SINHTOKEN
-                          {
-#ifdef HELP_SINH_TEXT
-			    outputMode(); sollyaPrintf(HELP_SINH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Hyperbolic sine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SINH"
-#endif
-#endif
-                          }
-                      | COSHTOKEN
-                          {
-#ifdef HELP_COSH_TEXT
-			    outputMode(); sollyaPrintf(HELP_COSH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Hyperbolic cosine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for COSH"
-#endif
-#endif
-                          }
-                      | TANHTOKEN
-                          {
-#ifdef HELP_TANH_TEXT
-			    outputMode(); sollyaPrintf(HELP_TANH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Hyperbolic tangent.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TANH"
-#endif
-#endif
-                          }
-                      | ASINHTOKEN
-                          {
-#ifdef HELP_ASINH_TEXT
-			    outputMode(); sollyaPrintf(HELP_ASINH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Area sine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ASINH"
-#endif
-#endif
-                          }
-                      | ACOSHTOKEN
-                          {
-#ifdef HELP_ACOSH_TEXT
-			    outputMode(); sollyaPrintf(HELP_ACOSH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Area cosine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ACOSH"
-#endif
-#endif
-                          }
-                      | ATANHTOKEN
-                          {
-#ifdef HELP_ATANH_TEXT
-			    outputMode(); sollyaPrintf(HELP_ATANH_TEXT);
-#else
-
-			    outputMode(); sollyaPrintf("Area tangent.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ATANH"
-#endif
-#endif
-                          }
-                      | ABSTOKEN
-                          {
-#ifdef HELP_ABS_TEXT
-			    outputMode(); sollyaPrintf(HELP_ABS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Absolute value.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ABS"
-#endif
-#endif
-                          }
-                      | ERFTOKEN
-                          {
-#ifdef HELP_ERF_TEXT
-			    outputMode(); sollyaPrintf(HELP_ERF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Error function.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ERF"
-#endif
-#endif
-                          }
-                      | ERFCTOKEN
-                          {
-#ifdef HELP_ERFC_TEXT
-			    outputMode(); sollyaPrintf(HELP_ERFC_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Complementary error function.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ERFC"
-#endif
-#endif
-                          }
-                      | LOG1PTOKEN
-                          {
-#ifdef HELP_LOG1P_TEXT
-			    outputMode(); sollyaPrintf(HELP_LOG1P_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Natural logarithm of 1 plus argument.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LOG1P"
-#endif
-#endif
-                          }
-                      | EXPM1TOKEN
-                          {
-#ifdef HELP_EXPM1_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXPM1_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Exponential of argument minus 1.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXPM1"
-#endif
-#endif
-                          }
-                      | DOUBLETOKEN
-                          {
-#ifdef HELP_DOUBLE_TEXT
-			    outputMode(); sollyaPrintf(HELP_DOUBLE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Double precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DOUBLE"
-#endif
-#endif
-                          }
-                      | SINGLETOKEN
-                          {
-#ifdef HELP_SINGLE_TEXT
-			    outputMode(); sollyaPrintf(HELP_SINGLE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Single precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SINGLE"
-#endif
-#endif
-                          }
-                      | QUADTOKEN
-                          {
-#ifdef HELP_QUAD_TEXT
-			    outputMode(); sollyaPrintf(HELP_QUAD_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Quad precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for QUAD"
-#endif
-#endif
-                          }
-                      | HALFPRECISIONTOKEN
-                          {
-#ifdef HELP_HALFPRECISION_TEXT
-			    outputMode(); sollyaPrintf(HELP_HALFPRECISION_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Half-precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for HALFPRECISION"
-#endif
-#endif
-                          }
-                      | DOUBLEDOUBLETOKEN
-                          {
-#ifdef HELP_DOUBLEDOUBLE_TEXT
-			    outputMode(); sollyaPrintf(HELP_DOUBLEDOUBLE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Double-double precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DOUBLEDOUBLE"
-#endif
-#endif
-                          }
-                      | TRIPLEDOUBLETOKEN
-                          {
-#ifdef HELP_TRIPLEDOUBLE_TEXT
-			    outputMode(); sollyaPrintf(HELP_TRIPLEDOUBLE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Triple-double precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TRIPLEDOUBLE"
-#endif
-#endif
-                          }
-                      | DOUBLEEXTENDEDTOKEN
-                          {
-#ifdef HELP_DOUBLEEXTENDED_TEXT
-			    outputMode(); sollyaPrintf(HELP_DOUBLEEXTENDED_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Double-extended precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DOUBLEEXTENDED"
-#endif
-#endif
-                          }
-                      | CEILTOKEN
-                          {
-#ifdef HELP_CEIL_TEXT
-			    outputMode(); sollyaPrintf(HELP_CEIL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Ceiling.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for CEIL"
-#endif
-#endif
-                          }
-                      | FLOORTOKEN
-                          {
-#ifdef HELP_FLOOR_TEXT
-			    outputMode(); sollyaPrintf(HELP_FLOOR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Floor.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FLOOR"
-#endif
-#endif
-                          }
-                      | NEARESTINTTOKEN
-                          {
-#ifdef HELP_NEARESTINT_TEXT
-			    outputMode(); sollyaPrintf(HELP_NEARESTINT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Nearest integer with even tie cases rule.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for NEARESTINT"
-#endif
-#endif
-                          }
-                      | HEADTOKEN
-                          {
-#ifdef HELP_HEAD_TEXT
-			    outputMode(); sollyaPrintf(HELP_HEAD_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Head of a list.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for HEAD"
-#endif
-#endif
-                          }
-                      | ROUNDCORRECTLYTOKEN
-                          {
-#ifdef HELP_ROUNDCORRECTLY_TEXT
-			    outputMode(); sollyaPrintf(HELP_ROUNDCORRECTLY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round a bounding to the nearest floating-point value such that correct rounding is possible.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ROUNDCORRECTLY"
-#endif
-#endif
-                          }
-                      | READFILETOKEN
-                          {
-#ifdef HELP_READFILE_TEXT
-			    outputMode(); sollyaPrintf(HELP_READFILE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Reads a file into a string.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for READFILE"
-#endif
-#endif
-                          }
-                      | REVERTTOKEN
-                          {
-#ifdef HELP_REVERT_TEXT
-			    outputMode(); sollyaPrintf(HELP_REVERT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Reverts a list that is not finally elliptic.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for REVERT"
-#endif
-#endif
-                          }
-                      | SORTTOKEN
-                          {
-#ifdef HELP_SORT_TEXT
-			    outputMode(); sollyaPrintf(HELP_SORT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Sorts a list of constants in ascending order.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SORT"
-#endif
-#endif
-                          }
-                      | TAILTOKEN
-                          {
-#ifdef HELP_TAIL_TEXT
-			    outputMode(); sollyaPrintf(HELP_TAIL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Tail of a list.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TAIL"
 #endif
 #endif
                           }
@@ -3267,204 +2098,6 @@ help:                   CONSTANTTOKEN
 #endif
 #endif
                           }
-                      | ONTOKEN
-                          {
-#ifdef HELP_ON_TEXT
-			    outputMode(); sollyaPrintf(HELP_ON_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Something is switched on.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ON"
-#endif
-#endif
-                          }
-                      | OFFTOKEN
-                          {
-#ifdef HELP_OFF_TEXT
-			    outputMode(); sollyaPrintf(HELP_OFF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Something is switched off.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for OFF"
-#endif
-#endif
-                          }
-                      | DYADICTOKEN
-                          {
-#ifdef HELP_DYADIC_TEXT
-			    outputMode(); sollyaPrintf(HELP_DYADIC_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Display mode is dyadic output.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DYADIC"
-#endif
-#endif
-                          }
-                      | POWERSTOKEN
-                          {
-#ifdef HELP_POWERS_TEXT
-			    outputMode(); sollyaPrintf(HELP_POWERS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Display mode is dyadic output with powers.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for POWERS"
-#endif
-#endif
-                          }
-                      | BINARYTOKEN
-                          {
-#ifdef HELP_BINARY_TEXT
-			    outputMode(); sollyaPrintf(HELP_BINARY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Display mode is binary.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for BINARY"
-#endif
-#endif
-                          }
-                      | HEXADECIMALTOKEN
-                          {
-#ifdef HELP_HEXADECIMAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_HEXADECIMAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Display mode is hexadecimal.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for HEXADECIMAL"
-#endif
-#endif
-                          }
-                      | FILETOKEN
-                          {
-#ifdef HELP_FILE_TEXT
-			    outputMode(); sollyaPrintf(HELP_FILE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("A file will be specified.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FILE"
-#endif
-#endif
-                          }
-                      | POSTSCRIPTTOKEN
-                          {
-#ifdef HELP_POSTSCRIPT_TEXT
-			    outputMode(); sollyaPrintf(HELP_POSTSCRIPT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("A postscript file will be specified.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for POSTSCRIPT"
-#endif
-#endif
-                          }
-                      | POSTSCRIPTFILETOKEN
-                          {
-#ifdef HELP_POSTSCRIPTFILE_TEXT
-			    outputMode(); sollyaPrintf(HELP_POSTSCRIPTFILE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("A postscript file and a file will be specified.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for POSTSCRIPTFILE"
-#endif
-#endif
-                          }
-                      | PERTURBTOKEN
-                          {
-#ifdef HELP_PERTURB_TEXT
-			    outputMode(); sollyaPrintf(HELP_PERTURB_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Perturbation is demanded.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PERTURB"
-#endif
-#endif
-                          }
-                      | MINUSWORDTOKEN
-                          {
-#ifdef HELP_RD_TEXT
-			    outputMode(); sollyaPrintf(HELP_RD_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round towards minus infinity.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RD"
-#endif
-#endif
-                          }
-                      | PLUSWORDTOKEN
-                          {
-#ifdef HELP_RU_TEXT
-			    outputMode(); sollyaPrintf(HELP_RU_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round towards plus infinity.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RU"
-#endif
-#endif
-                          }
-                      | ZEROWORDTOKEN
-                          {
-#ifdef HELP_RZ_TEXT
-			    outputMode(); sollyaPrintf(HELP_RZ_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round towards zero.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RZ"
-#endif
-#endif
-                          }
-                      | NEARESTTOKEN
-                          {
-#ifdef HELP_RN_TEXT
-			    outputMode(); sollyaPrintf(HELP_RN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round to nearest.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RN"
-#endif
-#endif
-                          }
-                      | HONORCOEFFPRECTOKEN
-                          {
-#ifdef HELP_HONORCOEFFPREC_TEXT
-			    outputMode(); sollyaPrintf(HELP_HONORCOEFFPREC_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Honorate the precision of the coefficients.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for HONORCOEFFPREC"
-#endif
-#endif
-                          }
-                      | TRUETOKEN
-                          {
-#ifdef HELP_TRUE_TEXT
-			    outputMode(); sollyaPrintf(HELP_TRUE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Boolean constant true.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TRUE"
-#endif
-#endif
-                          }
-                      | FALSETOKEN
-                          {
-#ifdef HELP_FALSE_TEXT
-			    outputMode(); sollyaPrintf(HELP_FALSE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Boolean constant false.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FALSE"
-#endif
-#endif
-                          }
-                      | DEFAULTTOKEN
-                          {
-#ifdef HELP_DEFAULT_TEXT
-			    outputMode(); sollyaPrintf(HELP_DEFAULT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Default value.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DEFAULT"
-#endif
-#endif
-                          }
                       | MATCHTOKEN
                           {
 #ifdef HELP_MATCH_TEXT
@@ -3484,72 +2117,6 @@ help:                   CONSTANTTOKEN
 			    outputMode(); sollyaPrintf("match ... with ... construct.\n");
 #if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
 #warning "No help text for WITH"
-#endif
-#endif
-                          }
-                      | ABSOLUTETOKEN
-                          {
-#ifdef HELP_ABSOLUTE_TEXT
-			    outputMode(); sollyaPrintf(HELP_ABSOLUTE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Consider an absolute error.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ABSOLUTE"
-#endif
-#endif
-                          }
-                      | DECIMALTOKEN
-                          {
-#ifdef HELP_DECIMAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_DECIMAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Display mode is decimal.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DECIMAL"
-#endif
-#endif
-                          }
-                      | RELATIVETOKEN
-                          {
-#ifdef HELP_RELATIVE_TEXT
-			    outputMode(); sollyaPrintf(HELP_RELATIVE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Consider a relative error.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RELATIVE"
-#endif
-#endif
-                          }
-                      | FIXEDTOKEN
-                          {
-#ifdef HELP_FIXED_TEXT
-			    outputMode(); sollyaPrintf(HELP_FIXED_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Consider fixed-point numbers.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FIXED"
-#endif
-#endif
-                          }
-                      | FLOATINGTOKEN
-                          {
-#ifdef HELP_FLOATING_TEXT
-			    outputMode(); sollyaPrintf(HELP_FLOATING_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Consider floating-point numbers.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FLOATING"
-#endif
-#endif
-                          }
-                      | ERRORTOKEN
-                          {
-#ifdef HELP_ERROR_TEXT
-			    outputMode(); sollyaPrintf(HELP_ERROR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Type error meta-value.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ERROR"
 #endif
 #endif
                           }
@@ -3608,765 +2175,6 @@ help:                   CONSTANTTOKEN
 #endif
 #endif
                           }
-                      | DIFFTOKEN
-                          {
-#ifdef HELP_DIFF_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIFF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Differentiation: diff(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIFF"
-#endif
-#endif
-                          }
-                      | BASHEVALUATETOKEN
-                          {
-#ifdef HELP_BASHEVALUATE_TEXT
-			    outputMode(); sollyaPrintf(HELP_BASHEVALUATE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Executes a string as a bash command and returns the output as a string.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for BASHEVALUATE"
-#endif
-#endif
-                          }
-                      | GETSUPPRESSEDMESSAGESTOKEN
-                          {
-#ifdef HELP_GETSUPPRESSEDMESSAGES_TEXT
-			    outputMode(); sollyaPrintf(HELP_GETSUPPRESSEDMESSAGES_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Get a list of message numbers that have been suppressed.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for GETSUPPRESSEDMESSAGES"
-#endif
-#endif
-                          }
-                      | GETBACKTRACETOKEN
-                          {
-#ifdef HELP_GETBACKTRACE_TEXT
-			    outputMode(); sollyaPrintf(HELP_GETBACKTRACE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Get a backtrace of the procedure calling stack.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for GETBACKTRACE"
-#endif
-#endif
-                          }
-                      | DIRTYSIMPLIFYTOKEN
-                          {
-#ifdef HELP_DIRTYSIMPLIFY_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIRTYSIMPLIFY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Simplify with floating-point evaluation: dirtysimplify(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIRTYSIMPLIFY"
-#endif
-#endif
-                          }
-                      | REMEZTOKEN
-                          {
-#ifdef HELP_REMEZ_TEXT
-			    outputMode(); sollyaPrintf(HELP_REMEZ_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Remez: remez(func,degree|monoms,range[,weight[,quality]]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for REMEZ"
-#endif
-#endif
-                          }
-                      | ANNOTATEFUNCTIONTOKEN
-                          {
-#ifdef HELP_ANNOTATEFUNCTION_TEXT
-			    outputMode(); sollyaPrintf(HELP_ANNOTATEFUNCTION_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Function annotation: annotatefunction(f,p,dom,delta[,t]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ANNOTATEFUNCTION"
-#endif
-#endif
-                          }
-                      | MINTOKEN
-                          {
-#ifdef HELP_MIN_TEXT
-			    outputMode(); sollyaPrintf(HELP_MIN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("min(val1,val2,...,valn): computes the minimum of the constant expressions vali.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MIN"
-#endif
-#endif
-                          }
-                      | MAXTOKEN
-                          {
-#ifdef HELP_MAX_TEXT
-			    outputMode(); sollyaPrintf(HELP_MAX_TEXT);
-#else
-			    outputMode(); sollyaPrintf("max(val1,val2,...,valn): computes the maximum of the constant expressions vali.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MAX"
-#endif
-#endif
-                          }
-                      | FPMINIMAXTOKEN
-                          {
-#ifdef HELP_FPMINIMAX_TEXT
-			    outputMode(); sollyaPrintf(HELP_FPMINIMAX_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Fpminimax: fpminimax(func,degree|monoms,formats,range|pointslist[,absolute|relative[,fixed|floating[,constrainedPart[, minimaxpoly]]]]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FPMINIMAX"
-#endif
-#endif
-                          }
-                      | HORNERTOKEN
-                          {
-#ifdef HELP_HORNER_TEXT
-			    outputMode(); sollyaPrintf(HELP_HORNER_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Horner: horner(func)\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for HORNER"
-#endif
-#endif
-                          }
-                      | EXPANDTOKEN
-                          {
-#ifdef HELP_EXPAND_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXPAND_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Expand: expand(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXPAND"
-#endif
-#endif
-                          }
-                      | SIMPLIFYSAFETOKEN
-                          {
-#ifdef HELP_SIMPLIFY_TEXT
-			    outputMode(); sollyaPrintf(HELP_SIMPLIFY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Simplification without rounding error: simplify(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SIMPLIFY"
-#endif
-#endif
-                          }
-                      | TAYLORTOKEN
-                          {
-#ifdef HELP_TAYLOR_TEXT
-			    outputMode(); sollyaPrintf(HELP_TAYLOR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Taylor expansion: taylor(func,degree,point).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TAYLOR"
-#endif
-#endif
-                          }
-                      | TAYLORFORMTOKEN
-                          {
-#ifdef HELP_TAYLORFORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_TAYLORFORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Taylor form computation.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TAYLORFORM"
-#endif
-#endif
-                          }
-                      | CHEBYSHEVFORMTOKEN
-                          {
-#ifdef HELP_CHEBYSHEVFORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_CHEBYSHEVFORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Chebyshev form computation.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for CHEBYSHEVFORM"
-#endif
-#endif
-                          }
-                      | AUTODIFFTOKEN
-                          {
-#ifdef HELP_AUTODIFF_TEXT
-			    outputMode(); sollyaPrintf(HELP_AUTODIFF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Automatic differentiation.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for AUTODIFF"
-#endif
-#endif
-                          }
-                      | DEGREETOKEN
-                          {
-#ifdef HELP_DEGREE_TEXT
-			    outputMode(); sollyaPrintf(HELP_DEGREE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Degree of a polynomial: degree(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DEGREE"
-#endif
-#endif
-                          }
-                      | NUMERATORTOKEN
-                          {
-#ifdef HELP_NUMERATOR_TEXT
-			    outputMode(); sollyaPrintf(HELP_NUMERATOR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Numerator of an expression: numerator(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for NUMERATOR"
-#endif
-#endif
-                          }
-                      | DENOMINATORTOKEN
-                          {
-#ifdef HELP_DENOMINATOR_TEXT
-			    outputMode(); sollyaPrintf(HELP_DENOMINATOR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Denominator of an expression: denominator(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DENOMINATOR"
-#endif
-#endif
-                          }
-                      | SUBSTITUTETOKEN
-                          {
-#ifdef HELP_SUBSTITUTE_TEXT
-			    outputMode(); sollyaPrintf(HELP_SUBSTITUTE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Substitute func2 for free variable in func: substitute(func,func2).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SUBSTITUTE"
-#endif
-#endif
-                          }
-                      | COMPOSEPOLYNOMIALSTOKEN
-                          {
-#ifdef HELP_COMPOSEPOLYNOMIALS_TEXT
-			    outputMode(); sollyaPrintf(HELP_COMPOSEPOLYNOMIALS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Compose two polynomials p and q and round coefficients of p(q).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for COMPOSEPOLYNOMIALS"
-#endif
-#endif
-                          }
-                      | COEFFTOKEN
-                          {
-#ifdef HELP_COEFF_TEXT
-			    outputMode(); sollyaPrintf(HELP_COEFF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("i-th coefficient of a polynomial: coeff(func,degree).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for COEFF"
-#endif
-#endif
-                          }
-                      | SUBPOLYTOKEN
-                          {
-#ifdef HELP_SUBPOLY_TEXT
-			    outputMode(); sollyaPrintf(HELP_SUBPOLY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Subpolynomial consisting in monomials: subpoly(func,list of degrees).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SUBPOLY"
-#endif
-#endif
-                          }
-                      | ROUNDCOEFFICIENTSTOKEN
-                          {
-#ifdef HELP_ROUNDCOEFFICIENTS_TEXT
-			    outputMode(); sollyaPrintf(HELP_ROUNDCOEFFICIENTS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round coefficients of a polynomial to format: roundcoefficients(func,list of formats).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ROUNDCOEFFICIENTS"
-#endif
-#endif
-                          }
-                      | RATIONALAPPROXTOKEN
-                          {
-#ifdef HELP_RATIONALAPPROX_TEXT
-			    outputMode(); sollyaPrintf(HELP_RATIONALAPPROX_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Rational approximation: rationalapprox(constant).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RATIONALAPPROX"
-#endif
-#endif
-                          }
-                      | ACCURATEINFNORMTOKEN
-                          {
-#ifdef HELP_ACCURATEINFNORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_ACCURATEINFNORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Faithful rounded infinity norm: accurateinfnorm(func,bits,range,domains to exclude).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ACCURATEINFNORM"
-#endif
-#endif
-                          }
-                      | ROUNDTOFORMATTOKEN
-                          {
-#ifdef HELP_ROUND_TEXT
-			    outputMode(); sollyaPrintf(HELP_ROUND_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round to a given format: round(constant,precision,rounding mode).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ROUND"
-#endif
-#endif
-                          }
-                      | EVALUATETOKEN
-                          {
-#ifdef HELP_EVALUATE_TEXT
-			    outputMode(); sollyaPrintf(HELP_EVALUATE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Evaluate a function in a point or interval: round(func,constant|range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EVALUATE"
-#endif
-#endif
-                          }
-                      | LENGTHTOKEN
-                          {
-#ifdef HELP_LENGTH_TEXT
-			    outputMode(); sollyaPrintf(HELP_LENGTH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Length of a list: length(list).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LENGTH"
-#endif
-#endif
-                          }
-                      | OBJECTNAMETOKEN
-                          {
-#ifdef HELP_OBJECTNAME_TEXT
-			    outputMode(); sollyaPrintf(HELP_OBJECTNAME_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Name of an object: objectname(obj).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for OBJECTNAME"
-#endif
-#endif
-                          }
-                      | PARSETOKEN
-                          {
-#ifdef HELP_PARSE_TEXT
-			    outputMode(); sollyaPrintf(HELP_PARSE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Parse a string to function: parse(string).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PARSE"
-#endif
-#endif
-                          }
-                      | PRINTTOKEN
-                          {
-#ifdef HELP_PRINT_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print something: print(thing1, thing2, ...).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINT"
-#endif
-#endif
-                          }
-                      | PRINTXMLTOKEN
-                          {
-#ifdef HELP_PRINTXML_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINTXML_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print a function in XML: printxml(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINTXML"
-#endif
-#endif
-                          }
-                      | READXMLTOKEN
-                          {
-#ifdef HELP_READXML_TEXT
-			    outputMode(); sollyaPrintf(HELP_READXML_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Reads a function in XML: readxml(filename).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for READXML"
-#endif
-#endif
-                          }
-                      | PLOTTOKEN
-                          {
-#ifdef HELP_PLOT_TEXT
-			    outputMode(); sollyaPrintf(HELP_PLOT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Plot (a) function(s) in a range: plot(func,func2,...,range).\n");
-			    outputMode(); sollyaPrintf("There are further options.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PLOT"
-#endif
-#endif
-                          }
-                      | PRINTHEXATOKEN
-                          {
-#ifdef HELP_PRINTHEXA_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINTHEXA_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print a constant in hexadecimal: printhexa(constant).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINTHEXA"
-#endif
-#endif
-                          }
-                      | PRINTFLOATTOKEN
-                          {
-#ifdef HELP_PRINTFLOAT_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINTFLOAT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print a constant in hexadecimal simple precision: printfloat(constant).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINTFLOAT"
-#endif
-#endif
-                          }
-                      | PRINTBINARYTOKEN
-                          {
-#ifdef HELP_PRINTBINARY_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINTBINARY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print a constant in binary: printbinary(constant).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINTBINARY"
-#endif
-#endif
-                          }
-                      | SUPPRESSMESSAGETOKEN
-                          {
-#ifdef HELP_SUPPRESSMESSAGE_TEXT
-			    outputMode(); sollyaPrintf(HELP_SUPPRESSMESSAGE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Suppress a message with a certain message number.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SUPPRESSMESSAGE"
-#endif
-#endif
-                          }
-                      | UNSUPPRESSMESSAGETOKEN
-                          {
-#ifdef HELP_UNSUPPRESSMESSAGE_TEXT
-			    outputMode(); sollyaPrintf(HELP_UNSUPPRESSMESSAGE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Unsuppress a message with a certain message number.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for UNSUPPRESSMESSAGE"
-#endif
-#endif
-                          }
-                      | PRINTEXPANSIONTOKEN
-                          {
-#ifdef HELP_PRINTEXPANSION_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINTEXPANSION_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print a polynomial as an expansion of double precision numbers: printexpansion(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINTEXPANSION"
-#endif
-#endif
-                          }
-                      | BASHEXECUTETOKEN
-                          {
-#ifdef HELP_BASHEXECUTE_TEXT
-			    outputMode(); sollyaPrintf(HELP_BASHEXECUTE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Execute a command in a shell: bashexecute(string).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for BASHEXECUTE"
-#endif
-#endif
-                          }
-                      | EXTERNALPLOTTOKEN
-                          {
-#ifdef HELP_EXTERNALPLOT_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXTERNALPLOT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Here should be some help text.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXTERNALPLOT"
-#endif
-#endif
-                          }
-                      | WRITETOKEN
-                          {
-#ifdef HELP_WRITE_TEXT
-			    outputMode(); sollyaPrintf(HELP_WRITE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Write something without adding spaces and newlines: write(thing1, thing2, ...).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for WRITE"
-#endif
-#endif
-                          }
-                      | ASCIIPLOTTOKEN
-                          {
-#ifdef HELP_ASCIIPLOT_TEXT
-			    outputMode(); sollyaPrintf(HELP_ASCIIPLOT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Plot a function in a range using an ASCII terminal: asciiplot(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ASCIIPLOT"
-#endif
-#endif
-                          }
-                      | RENAMETOKEN
-                          {
-#ifdef HELP_RENAME_TEXT
-			    outputMode(); sollyaPrintf(HELP_RENAME_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Rename free variable string1 to string2: rename(string1, string2).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RENAME"
-#endif
-#endif
-                          }
-                      | BINDTOKEN
-                          {
-#ifdef HELP_BIND_TEXT
-			    outputMode(); sollyaPrintf(HELP_BIND_TEXT);
-#else
-			    outputMode(); sollyaPrintf("bind(p,ident,term): bind argument ident of procedure p to term, returning a procedure with one argument less.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for BIND"
-#endif
-#endif
-                          }
-                      | INFNORMTOKEN
-                          {
-#ifdef HELP_INFNORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_INFNORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Certified infinity norm: infnorm(func,range[,prooffile[,list of funcs]]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for INFNORM"
-#endif
-#endif
-                          }
-                      | SUPNORMTOKEN
-                          {
-#ifdef HELP_SUPNORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_SUPNORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Validated supremum norm: supnorm(poly,func,range,mode,accuracy).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SUPNORM"
-#endif
-#endif
-                          }
-                      | FINDZEROSTOKEN
-                          {
-#ifdef HELP_FINDZEROS_TEXT
-			    outputMode(); sollyaPrintf(HELP_FINDZEROS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Certified bounding of zeros: findzeros(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FINDZEROS"
-#endif
-#endif
-                          }
-                      | FPFINDZEROSTOKEN
-                          {
-#ifdef HELP_FPFINDZEROS_TEXT
-			    outputMode(); sollyaPrintf(HELP_FPFINDZEROS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Approximate zeros of a function: fpfindzeros(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FPFINDZEROS"
-#endif
-#endif
-                          }
-                      | DIRTYINFNORMTOKEN
-                          {
-#ifdef HELP_DIRTYINFNORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIRTYINFNORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Floating-point infinity norm: dirtyinfnorm(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIRTYINFNORM"
-#endif
-#endif
-			  }
-                      | GCDTOKEN
-                          {
-#ifdef HELP_GCD_TEXT
-			    outputMode(); sollyaPrintf(HELP_GCD_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Greatest common divisor: gcd(a, b).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for GCD"
-#endif
-#endif
-			  }
-                      | EUCLDIVTOKEN
-                          {
-#ifdef HELP_DIVEUCL_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIVEUCL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Euclidian division (quotient): div(a, b).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EUCLDIV"
-#endif
-#endif
-			  }
-                      | EUCLMODTOKEN
-                          {
-#ifdef HELP_MODEUCL_TEXT
-			    outputMode(); sollyaPrintf(HELP_MODEUCL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Euclidian division (rest): mod(a, b).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EUCLMOD"
-#endif
-#endif
-			  }
-                      | NUMBERROOTSTOKEN
-                          {
-#ifdef HELP_NUMBERROOTS_TEXT
-			    outputMode(); sollyaPrintf(HELP_NUMBERROOTS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Computes the number of real roots of a polynomial on a domain.\n");
-#endif
-                          }
-                      | INTEGRALTOKEN
-                          {
-#ifdef HELP_INTEGRAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_INTEGRAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Certified integral: integral(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for INTEGRAL"
-#endif
-#endif
-                          }
-                      | DIRTYINTEGRALTOKEN
-                          {
-#ifdef HELP_DIRTYINTEGRAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIRTYINTEGRAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Floating-point integral: dirtyintegral(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIRTYINTEGRAL"
-#endif
-#endif
-                          }
-                      | WORSTCASETOKEN
-                          {
-#ifdef HELP_WORSTCASE_TEXT
-			    outputMode(); sollyaPrintf(HELP_WORSTCASE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print all worst-cases under a certain bound: worstcase(func,constant,range,constant,constant[,file]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for WORSTCASE"
-#endif
-#endif
-                          }
-                      | IMPLEMENTPOLYTOKEN
-                          {
-#ifdef HELP_IMPLEMENTPOLY_TEXT
-			    outputMode(); sollyaPrintf(HELP_IMPLEMENTPOLY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Implement a polynomial in C: implementpoly(func,range,constant,format,string,string2[,honorcoeffprec[,string3]]).\n");
-			    outputMode(); sollyaPrintf("Implements func in range with error constant with entering format named in function\nstring writing to file string2 honoring the precision of the coefficients or not with a proof in file string3.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for IMPLEMENTPOLY"
-#endif
-#endif
-			  }
-                      | INTERPOLATETOKEN
-                          {
-#ifdef HELP_INTERPOLATE_TEXT
-			    outputMode(); sollyaPrintf(HELP_INTERPOLATE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Interpolate with a polynomial: interpolate(abscissa list, ordinate list or function, delta, interval).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for INTERPOLATE"
-#endif
-#endif
-			  }
-                      | IMPLEMENTCONSTTOKEN
-                          {
-#ifdef HELP_IMPLEMENTCONSTANT_TEXT
-			    outputMode(); sollyaPrintf(HELP_IMPLEMENTCONSTANT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Implement a constant expression in arbitrary precision with MPFR: implementconstant(constant)\n");
-			    outputMode(); sollyaPrintf("Generates code able to evaluate the given constant at any precision, with a guaranteed error.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for IMPLEMENTCONST"
-#endif
-#endif
-                          }
-                      | CHECKINFNORMTOKEN
-                          {
-#ifdef HELP_CHECKINFNORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_CHECKINFNORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Checks whether an infinity norm is bounded: checkinfnorm(func,range,constant).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for CHECKINFNORM"
-#endif
-#endif
-                          }
-                      | ZERODENOMINATORSTOKEN
-                          {
-#ifdef HELP_ZERODENOMINATORS_TEXT
-			    outputMode(); sollyaPrintf(HELP_ZERODENOMINATORS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Searches floating-point approximations to zeros of denominators: zerodenominators(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ZERODENOMINATORS"
-#endif
-#endif
-                          }
-                      | ISEVALUABLETOKEN
-                          {
-#ifdef HELP_ISEVALUABLE_TEXT
-			    outputMode(); sollyaPrintf(HELP_ISEVALUABLE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Tests if func is evaluable on range: isevaluable(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ISEVALUABLE"
-#endif
-#endif
-                          }
-                      | SEARCHGALTOKEN
-                          {
-#ifdef HELP_SEARCHGAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_SEARCHGAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Searches Gal values for func (or list of func): searchgal(func|list of func, constant, integer, integer, format|list of formats, constant|list of constants).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SEARCHGAL"
-#endif
-#endif
-                          }
-                      | GUESSDEGREETOKEN
-                          {
-#ifdef HELP_GUESSDEGREE_TEXT
-			    outputMode(); sollyaPrintf(HELP_GUESSDEGREE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Guesses the degree needed for approximating func: guessdegree(func,range,constant[,weight]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for GUESSDEGREE"
-#endif
-#endif
-                          }
-                      | DIRTYFINDZEROSTOKEN
-                          {
-#ifdef HELP_DIRTYFINDZEROS_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIRTYFINDZEROS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Finds zeros of a function dirtily: dirtyfindzeros(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIRTYFINDZEROS"
-#endif
-#endif
-                          }
                       | IFTOKEN
                           {
 			    outputMode(); sollyaPrintf("If construct: if condition then command or if condition then command else command.\n");
@@ -4422,83 +2230,6 @@ help:                   CONSTANTTOKEN
                       | WHILETOKEN
                           {
 			    outputMode(); sollyaPrintf("While construct: while condition do command.\n");
-                          }
-                      | INFTOKEN
-                          {
-#ifdef HELP_INF_TEXT
-			    outputMode(); sollyaPrintf(HELP_INF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Dereferencing the infimum of a range: inf(range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for INF"
-#endif
-#endif
-                          }
-                      | MIDTOKEN
-                          {
-#ifdef HELP_MID_TEXT
-			    outputMode(); sollyaPrintf(HELP_MID_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Dereferencing the midpoint of a range: mid(range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MID"
-#endif
-#endif
-                          }
-                      | SUPTOKEN
-                          {
-#ifdef HELP_SUP_TEXT
-			    outputMode(); sollyaPrintf(HELP_SUP_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Dereferencing the supremum of a range: sup(range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SUP"
-#endif
-#endif
-                          }
-                      | EXPONENTTOKEN
-                          {
-#ifdef HELP_EXPONENT_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXPONENT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("exponent(constant): returns an integer such that constant scaled by the power of 2\nof this integer is an odd or zero integer.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXPONENT"
-#endif
-#endif
-                          }
-                      | MANTISSATOKEN
-                          {
-#ifdef HELP_MANTISSA_TEXT
-			    outputMode(); sollyaPrintf(HELP_MANTISSA_TEXT);
-#else
-			    outputMode(); sollyaPrintf("mantissa(constant): returns an odd or zero integer equal to constant scaled by an integer power of 2.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MANTISSA"
-#endif
-#endif
-                          }
-                      | PRECISIONTOKEN
-                          {
-#ifdef HELP_PRECISION_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRECISION_TEXT);
-#else
-			    outputMode(); sollyaPrintf("precision(constant): returns the least number of bits constant can be written on.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRECISION"
-#endif
-#endif
-                          }
-                      | EXECUTETOKEN
-                          {
-#ifdef HELP_EXECUTE_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXECUTE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("execute(string): executes an %s script contained in a file named string.\n",PACKAGE_NAME);
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXECUTE"
-#endif
-#endif
                           }
                       | ISBOUNDTOKEN
                           {
@@ -4645,16 +2376,6 @@ help:                   CONSTANTTOKEN
 #endif
 #endif
                           }
-                      | NOPTOKEN                          {
-#ifdef HELP_NOP_TEXT
-			    outputMode(); sollyaPrintf(HELP_NOP_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Does nothing.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for NOP"
-#endif
-#endif
-                          }
                       | PROCTOKEN                          {
 #ifdef HELP_PROC_TEXT
 			    outputMode(); sollyaPrintf(HELP_PROC_TEXT);
@@ -4685,6 +2406,17 @@ help:                   CONSTANTTOKEN
 #endif
 #endif
                           }
+                      | RENAMETOKEN
+                           {
+#ifdef HELP_RENAME_TEXT
+                           outputMode(); sollyaPrintf(HELP_RENAME_TEXT);
+#else
+                           outputMode(); sollyaPrintf("Rename free variable string1 to string2: rename(string1, string2).\n");
+#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
+#warning "No help text for RENAME"
+#endif
+#endif
+                           }
                       | HELPTOKEN
                           {
 			    outputMode(); sollyaPrintf("Type \"help <keyword>;\" for help on the keyword <keyword>.\nFor example type \"help implementpoly;\" for help on the command \"implementpoly\".\n\n");
@@ -4704,7 +2436,7 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- /\n");
 			    sollyaPrintf("- :.\n");
 			    sollyaPrintf("- :=\n");
-			    sollyaPrintf("- ; (separator in ranges)\n");
+			    sollyaPrintf("- ;\n");
 			    sollyaPrintf("- <\n");
 			    sollyaPrintf("- =\n");
 			    sollyaPrintf("- ==\n");
@@ -4720,210 +2452,48 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- ]\n");
 			    sollyaPrintf("- ^\n");
 			    sollyaPrintf("- _x_\n");
-			    sollyaPrintf("- D\n");
-			    sollyaPrintf("- DD\n");
-			    sollyaPrintf("- DE\n");
-			    sollyaPrintf("- HP\n");
-			    sollyaPrintf("- QD\n");
-			    sollyaPrintf("- Pi\n");
-			    sollyaPrintf("- RD\n");
-			    sollyaPrintf("- RN\n");
-			    sollyaPrintf("- RU\n");
-			    sollyaPrintf("- RZ\n");
-			    sollyaPrintf("- SG\n");
-			    sollyaPrintf("- TD\n");
-			    sollyaPrintf("- abs\n");
-			    sollyaPrintf("- absolute\n");
-			    sollyaPrintf("- accurateinfnorm\n");
-			    sollyaPrintf("- acos\n");
-			    sollyaPrintf("- acosh\n");
-			    sollyaPrintf("- annotatefunction\n");
-			    sollyaPrintf("- asciiplot\n");
-			    sollyaPrintf("- asin\n");
-			    sollyaPrintf("- asinh\n");
-			    sollyaPrintf("- atan\n");
-			    sollyaPrintf("- atanh\n");
-			    sollyaPrintf("- autodiff\n");
-			    sollyaPrintf("- autosimplify\n");
-			    sollyaPrintf("- bashevaluate\n");
-			    sollyaPrintf("- bashexecute\n");
-			    sollyaPrintf("- begin\n");
-			    sollyaPrintf("- binary\n");
-			    sollyaPrintf("- bind\n");
-			    sollyaPrintf("- boolean\n");
 			    sollyaPrintf("- by\n");
-			    sollyaPrintf("- canonical\n");
-			    sollyaPrintf("- ceil\n");
-			    sollyaPrintf("- chebyshevform\n");
-			    sollyaPrintf("- checkinfnorm\n");
-			    sollyaPrintf("- coeff\n");
-			    sollyaPrintf("- composepolynomials\n");
-			    sollyaPrintf("- constant\n");
-			    sollyaPrintf("- cos\n");
-			    sollyaPrintf("- cosh\n");
-			    sollyaPrintf("- decimal\n");
-			    sollyaPrintf("- default\n");
-			    sollyaPrintf("- degree\n");
-			    sollyaPrintf("- denominator\n");
 			    sollyaPrintf("- diam\n");
 			    sollyaPrintf("- dieonerrormode\n");
-			    sollyaPrintf("- diff\n");
-			    sollyaPrintf("- dirtyfindzeros\n");
-			    sollyaPrintf("- dirtyinfnorm\n");
-			    sollyaPrintf("- dirtyintegral\n");
-			    sollyaPrintf("- dirtysimplify\n");
 			    sollyaPrintf("- display\n");
-			    sollyaPrintf("- div\n");
 			    sollyaPrintf("- do\n");
-			    sollyaPrintf("- double\n");
-			    sollyaPrintf("- doubledouble\n");
-			    sollyaPrintf("- doubleextended\n");
-			    sollyaPrintf("- dyadic\n");
 			    sollyaPrintf("- else\n");
 			    sollyaPrintf("- end\n");
-			    sollyaPrintf("- erf\n");
-			    sollyaPrintf("- erfc\n");
-			    sollyaPrintf("- error\n");
-			    sollyaPrintf("- evaluate\n");
-			    sollyaPrintf("- execute\n");
-			    sollyaPrintf("- exp\n");
-			    sollyaPrintf("- expand\n");
-			    sollyaPrintf("- expm1\n");
-			    sollyaPrintf("- exponent\n");
 			    sollyaPrintf("- externaldata\n");
-			    sollyaPrintf("- externalplot\n");
 			    sollyaPrintf("- externalproc\n");
-			    sollyaPrintf("- false\n");
-			    sollyaPrintf("- file\n");
-			    sollyaPrintf("- findzeros\n");
-			    sollyaPrintf("- fixed\n");
-			    sollyaPrintf("- floating\n");
-			    sollyaPrintf("- floor\n");
 			    sollyaPrintf("- for\n");
-			    sollyaPrintf("- fpfindzeros\n");
-			    sollyaPrintf("- fpminimax\n");
 			    sollyaPrintf("- from\n");
 			    sollyaPrintf("- fullparentheses\n");
 			    sollyaPrintf("- function\n");
-			    sollyaPrintf("- gcd\n");
-			    sollyaPrintf("- getsuppressedmessages\n");
-			    sollyaPrintf("- getbacktrace\n");
-			    sollyaPrintf("- guessdegree\n");
-			    sollyaPrintf("- halfprecision\n");
-			    sollyaPrintf("- head\n");
 			    sollyaPrintf("- help\n");
-			    sollyaPrintf("- hexadecimal\n");
-			    sollyaPrintf("- honorcoeffprec\n");
-			    sollyaPrintf("- hopitalrecursions\n");
-			    sollyaPrintf("- horner\n");
 			    sollyaPrintf("- if\n");
-			    sollyaPrintf("- interpolate\n");
-			    sollyaPrintf("- implementpoly\n");
-			    sollyaPrintf("- implementconstant\n");
 			    sollyaPrintf("- in\n");
-			    sollyaPrintf("- inf\n");
-			    sollyaPrintf("- infnorm\n");
-			    sollyaPrintf("- integer\n");
-			    sollyaPrintf("- integral\n");
-			    sollyaPrintf("- isbound\n");
-			    sollyaPrintf("- isevaluable\n");
-			    sollyaPrintf("- length\n");
 			    sollyaPrintf("- library\n");
 			    sollyaPrintf("- libraryconstant\n");
 			    sollyaPrintf("- list\n");
-			    sollyaPrintf("- log\n");
-			    sollyaPrintf("- log10\n");
-			    sollyaPrintf("- log1p\n");
-			    sollyaPrintf("- log2\n");
-			    sollyaPrintf("- mantissa\n");
 			    sollyaPrintf("- match\n");
-			    sollyaPrintf("- max\n");
-			    sollyaPrintf("- mid\n");
-			    sollyaPrintf("- midpointmode\n");
-			    sollyaPrintf("- min\n");
-			    sollyaPrintf("- mod\n");
-			    sollyaPrintf("- nearestint\n");
-			    sollyaPrintf("- numberroots\n");
-			    sollyaPrintf("- nop\n");
-			    sollyaPrintf("- numerator\n");
 			    sollyaPrintf("- object\n");
-			    sollyaPrintf("- objectname\n");
 			    sollyaPrintf("- of\n");
-			    sollyaPrintf("- off\n");
-			    sollyaPrintf("- on\n");
-			    sollyaPrintf("- parse\n");
-			    sollyaPrintf("- perturb\n");
-			    sollyaPrintf("- pi\n");
-			    sollyaPrintf("- plot\n");
 			    sollyaPrintf("- points\n");
-			    sollyaPrintf("- postscript\n");
-			    sollyaPrintf("- postscriptfile\n");
-			    sollyaPrintf("- powers\n");
 			    sollyaPrintf("- prec\n");
-			    sollyaPrintf("- precision\n");
-			    sollyaPrintf("- print\n");
-			    sollyaPrintf("- printbinary\n");
-			    sollyaPrintf("- printdouble\n");
-			    sollyaPrintf("- printexpansion\n");
-			    sollyaPrintf("- printfloat\n");
-			    sollyaPrintf("- printhexa\n");
-			    sollyaPrintf("- printsingle\n");
-			    sollyaPrintf("- printxml\n");
 			    sollyaPrintf("- proc\n");
 			    sollyaPrintf("- procedure\n");
-			    sollyaPrintf("- quad\n");
 			    sollyaPrintf("- quit\n");
-			    sollyaPrintf("- range\n");
-			    sollyaPrintf("- rationalapprox\n");
-			    sollyaPrintf("- rationalmode\n");
-			    sollyaPrintf("- readfile\n");
-			    sollyaPrintf("- readxml\n");
-			    sollyaPrintf("- relative\n");
-			    sollyaPrintf("- remez\n");
 			    sollyaPrintf("- rename\n");
 			    sollyaPrintf("- restart\n");
 			    sollyaPrintf("- return\n");
-			    sollyaPrintf("- revert\n");
-			    sollyaPrintf("- round\n");
-			    sollyaPrintf("- roundcoefficients\n");
-			    sollyaPrintf("- roundcorrectly\n");
 			    sollyaPrintf("- roundingwarnings\n");
-			    sollyaPrintf("- searchgal\n");
 			    sollyaPrintf("- showmessagenumbers\n");
-			    sollyaPrintf("- simplify\n");
-			    sollyaPrintf("- sin\n");
-			    sollyaPrintf("- single\n");
-			    sollyaPrintf("- sinh\n");
-			    sollyaPrintf("- sort\n");
-			    sollyaPrintf("- sqrt\n");
-			    sollyaPrintf("- string\n");
-			    sollyaPrintf("- subpoly\n");
-			    sollyaPrintf("- substitute\n");
-			    sollyaPrintf("- sup\n");
-			    sollyaPrintf("- supnorm\n");
-			    sollyaPrintf("- suppressmessage\n");
-			    sollyaPrintf("- tail\n");
-			    sollyaPrintf("- tan\n");
-			    sollyaPrintf("- tanh\n");
-			    sollyaPrintf("- taylor\n");
-			    sollyaPrintf("- taylorform\n");
-			    sollyaPrintf("- taylorrecursions\n");
 			    sollyaPrintf("- then\n");
 			    sollyaPrintf("- time\n");
 			    sollyaPrintf("- timing\n");
 			    sollyaPrintf("- to\n");
-			    sollyaPrintf("- tripledouble\n");
-			    sollyaPrintf("- true\n");
-			    sollyaPrintf("- unsuppressmessage\n");
 			    sollyaPrintf("- var\n");
 			    sollyaPrintf("- verbosity\n");
 			    sollyaPrintf("- version\n");
 			    sollyaPrintf("- void\n");
 			    sollyaPrintf("- while\n");
 			    sollyaPrintf("- with\n");
-			    sollyaPrintf("- worstcase\n");
-			    sollyaPrintf("- write\n");
-			    sollyaPrintf("- zerodenominators\n");
 			    sollyaPrintf("\n");
                           }
 ;

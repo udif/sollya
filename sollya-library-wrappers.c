@@ -384,6 +384,8 @@ int sollya_lib_cmp_objs_structurally(sollya_obj_t obj1, sollya_obj_t obj2) {
 void sollya_lib_name_free_variable(const char *str) {
   if (str == NULL) return;
   if (str[0] == '\0') return;
+  if (str[0] == '$') return;
+  /* TODO: Shouldn't there be more checks on the possible characters in an identifier? */
   if (variablename != NULL) {
     safeFree(variablename);
     variablename = NULL;

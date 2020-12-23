@@ -1687,13 +1687,6 @@ char *getNameOfVariable() {
   return str;
 }
 
-int setNameOfVariable(char *str) {
-  if (variablename != NULL) return 0;
-  variablename = (char *) safeCalloc(strlen(str)+1,sizeof(char));
-  strcpy(variablename,str);
-  return 1;
-}
-
 char *initTempDir() {
   char *res;
   char *staticRes;

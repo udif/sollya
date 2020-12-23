@@ -25378,8 +25378,13 @@ node *evaluateThingInnerst(node *tree) {
     if (timingString != NULL) pushTimeCounter();
     if ((tempNode = getThingFromTable(tree->string, 1, NULL)) == NULL) {
       if (variablename == NULL) {
-	variablename = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
-	strcpy(variablename, tree->string);
+	if (tree->string[0] != '$') {
+	  variablename = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
+	  strcpy(variablename, tree->string);
+	} else {
+	  printMessage(1,SOLLYA_MSG_IDENTIFIER_NOT_ASSIGNED_TO,"Warning: the identifier \"%s\" is neither assigned to, nor bound to a library function nor external procedure, nor equal to the current free variable.\n",tree->string);
+	  printMessage(1,SOLLYA_MSG_CONTINUATION,"Will interpret \"%s\" as \"%s\".\n",tree->string,"_x_");
+	}
       } else {
 	printMessage(1,SOLLYA_MSG_IDENTIFIER_NOT_ASSIGNED_TO,"Warning: the identifier \"%s\" is neither assigned to, nor bound to a library function nor external procedure, nor equal to the current free variable.\n",tree->string);
 	printMessage(1,SOLLYA_MSG_CONTINUATION,"Will interpret \"%s\" as \"%s\".\n",tree->string,variablename);
@@ -25425,8 +25430,13 @@ node *evaluateThingInnerst(node *tree) {
 	undoVariableTrick = 0;
       }
       if (variablename == NULL) {
-	variablename = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
-	strcpy(variablename, tree->string);
+	if (tree->string[0] != '$') {
+	  variablename = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
+	  strcpy(variablename, tree->string);
+	} else {
+	  printMessage(1,SOLLYA_MSG_IDENTIFIER_NOT_ASSIGNED_TO,"Warning: the identifier \"%s\" is neither assigned to, nor bound to a library function nor external procedure, nor equal to the current free variable.\n",tree->string);
+	  printMessage(1,SOLLYA_MSG_CONTINUATION,"Will interpret \"%s\" as \"%s\".\n",tree->string,"_x_");
+	}
       } else {
 	printMessage(1,SOLLYA_MSG_IDENTIFIER_NOT_ASSIGNED_TO,"Warning: the identifier \"%s\" is neither assigned to, nor bound to a library function nor external procedure, nor equal to the current free variable.\n",tree->string);
 	printMessage(1,SOLLYA_MSG_CONTINUATION,"Will interpret \"%s\" as \"%s\".\n",tree->string,variablename);
@@ -25545,6 +25555,7 @@ node *evaluateThingInnerst(node *tree) {
 	    freeChain(tempChain, freeThingOnVoid);
 	  }
 	} else {
+	  /* TODO */
 	  copy->arguments = copyChainWithoutReversal(tree->arguments, copyThingOnVoid);
 	  copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
 	  strcpy(copy->string,tree->string);
