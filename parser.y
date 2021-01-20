@@ -1087,6 +1087,10 @@ basicthing:             VOIDTOKEN
                           {
 			    $$ = makeUnit();
 			  }
+                      | FREEVARTOKEN
+                          {
+			    $$ = makeVariable();
+			  }
                       | STRINGTOKEN
                           {
 			    tempString = safeCalloc(strlen($1) + 1, sizeof(char));

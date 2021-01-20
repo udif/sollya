@@ -135,6 +135,7 @@ CHAR		[a-zA-Z]
 NUMBER		[0-9]
 HEXNUMBER       (([0-9])|([ABCDEFabcdef]))
 SPECIAL         [_$§]
+LHSSPECIAL      [_§]
 
 ACONSTANT        ((({NUMBER}+|({NUMBER}*"."{NUMBER}+))(((((" ")*)(([eE]))([+-])?{NUMBER}+)?)))|("infty"|"nan"|"NAN"|"NaN"|"@Inf@"|"@NaN@"))
 CONSTANT        ({ACONSTANT})|((("%")({NUMBER})({NUMBER}+)("%"))({ACONSTANT}))
@@ -149,6 +150,7 @@ AMIDPOINTCONSTANT        (({NUMBER}+|({NUMBER}*"."{NUMBER}+))(("~"({NUMBER})+("/
 MIDPOINTCONSTANT         (({AMIDPOINTCONSTANT})|(("-")((" ")*)({AMIDPOINTCONSTANT})))
 
 IDENTIFIER        ({CHAR}|{SPECIAL})({CHAR}|{NUMBER}|{SPECIAL})*
+LHSIDENTIFIER     ({CHAR}|{LHSSPECIAL})({CHAR}|{NUMBER}|{SPECIAL})*
 
 DOT             "."
 
@@ -166,29 +168,7 @@ APPROX          "~"
 MUL             "*"
 DIV             "/"
 POW             "^"
-SQRT            "sqrt"
-EXP             "exp"
 FREEVAR         "_x_"
-LOG             "log"
-LOG2            "log2"
-LOG10           "log10"
-SIN             "sin"
-COS             "cos"
-TAN             "tan"
-ASIN            "asin"
-ACOS            "acos"
-ATAN            "atan"
-SINH            "sinh"
-COSH            "cosh"
-TANH            "tanh"
-ASINH           "asinh"
-ACOSH           "acosh"
-ATANH           "atanh"
-ABS             "abs"
-ERF             "erf"
-ERFC            "erfc"
-LOG1P           "log1p"
-EXPM1           "expm1"
 
 EQUAL           "="
 COMMA           ","
@@ -202,85 +182,14 @@ COLONDOT        ":."
 ASSIGNEQUAL     ":="
 
 SEMICOLON       ";"
-QUIT            "quit"
-PRINT           "print"
-SUPPRESSMESSAGE "suppressmessage"
-UNSUPPRESSMESSAGE "unsuppressmessage"
-DIFF            "diff"
-DIRTYSIMPLIFY   "dirtysimplify"
 CANONICAL       "canonical"
-PLOT            "plot"
-REMEZ           "remez"
-ANNOTATEFUNCTION "annotatefunction"
-FPMINIMAX       "fpminimax"
-INFNORM         "infnorm"
-SUPNORM         "supnorm"
+AUTOSIMPLIFY    "autosimplify"
+TAYLORRECURSIONS "taylorrecursions"
+QUIT            "quit"
 DIAM            "diam"
-
-DOUBLELONG       "double"
-SINGLELONG       "single"
-QUADLONG         "quad"
-HALFPRECISIONLONG "halfprecision"
-DOUBLEDOUBLELONG "doubledouble"
-TRIPLEDOUBLELONG "tripledouble"
-DOUBLEEXTENDEDLONG "doubleextended"
-
-
-DOUBLESHORT      "D"
-SINGLESHORT      "SG"
-QUADSHORT        "QD"
-HALFPRECISIONSHORT "HP"
-DOUBLEDOUBLESHORT "DD"
-TRIPLEDOUBLESHORT "TD"
-DOUBLEEXTENDEDSHORT "DE"
-
-
-DOUBLE          ({DOUBLELONG}|{DOUBLESHORT})
-SINGLE          ({SINGLELONG}|{SINGLESHORT})
-QUAD            ({QUADLONG}|{QUADSHORT})
-HALFPRECISION   ({HALFPRECISIONLONG}|{HALFPRECISIONSHORT})
-DOUBLEDOUBLE    ({DOUBLEDOUBLELONG}|{DOUBLEDOUBLESHORT})
-TRIPLEDOUBLE    ({TRIPLEDOUBLELONG}|{TRIPLEDOUBLESHORT})
-DOUBLEEXTENDED  ({DOUBLEEXTENDEDLONG}|{DOUBLEEXTENDEDSHORT})
-
-HORNER          "horner"
-DEGREE          "degree"
-EXPAND          "expand"
-
-SIMPLIFYSAFE1   "simplify"
-SIMPLIFYSAFE2   "simplifysafe"
-
-SIMPLIFYSAFE    ({SIMPLIFYSAFE1}|{SIMPLIFYSAFE2})
-
-TAYLOR          "taylor"
-TAYLORFORM      "taylorform"
-CHEBYSHEVFORM   "chebyshevform"
-AUTODIFF        "autodiff"
-
-FINDZEROS       "findzeros"
-FPFINDZEROS     "fpfindzeros"
-DIRTYINFNORM    "dirtyinfnorm"
-GCD             "gcd"
-EUCLDIV         "div"
-EUCLMOD         "mod"
-NUMBERROOTS     "numberroots"
-
-EVALUATE        "evaluate"
-
-
-NUMERATOR       "numerator"
-DENOMINATOR     "denominator"
 
 DYADIC          "dyadic"
 DISPLAY         "display"
-ON              "on"
-OFF             "off"
-POWERS          "powers"
-BINARY          "binary"
-HEXADECIMAL     "hexadecimal"
-
-INTEGRAL        "integral"
-DIRTYINTEGRAL   "dirtyintegral"
 
 STRINGDELIMITER [\"]
 OCTALCHAR       [01234567]
@@ -292,8 +201,6 @@ STRING          ({STRINGDELIMITER})((("\\\\")|(("\\")[\"\'\?ntabfrv])|(("\\")({O
 
 VERBOSITY       "verbosity"
 SHOWMESSAGENUMBERS "showmessagenumbers"
-
-WORSTCASE       "worstcase"
 
 LEFTANGLE       "<"
 RIGHTANGLEUNDERSCORE ">_"
@@ -308,84 +215,16 @@ EXCLAMATIONEQUAL "!="
 AND             "&&"
 OR              "||"
 
-SUBSTITUTE      "substitute"
-COMPOSEPOLYNOMIALS "composepolynomials"
-
 DOTS            "..."
-
-IMPLEMENTPOLY   "implementpoly"
-IMPLEMENTCONST  "implementconstant"
-
-INTERPOLATE     "interpolate"
-
-CHECKINFNORM    "checkinfnorm"
-
-TAYLORRECURSIONS "taylorrecursions"
-
-PRINTHEXA       ("printhexa"|"printdouble")
-PRINTFLOAT      ("printfloat"|"printsingle")
-PRINTBINARY     "printbinary"
-
-ROUNDCOEFFICIENTS "roundcoefficients"
-
 
 RESTART         "restart"
 
-
-ZERODENOMINATORS "zerodenominators"
-ISEVALUABLE     "isevaluable"
-HONORCOEFFPREC  "honorcoeffprec"
-
-ACCURATEINFNORM  "accurateinfnorm"
-
-
-FILE            "file"
-POSTSCRIPT      "postscript"
-POSTSCRIPTFILE  "postscriptfile"
-
-PRINTEXPANSION  "printexpansion"
-
-BASHEXECUTE     "bashexecute"
-BASHEVALUATE    "bashevaluate"
-GETSUPPRESSEDMESSAGES "getsuppressedmessages"
-GETBACKTRACE    "getbacktrace"
-EXTERNALPLOT    "externalplot"
-PERTURB         "perturb"
-
-COEFF           "coeff"
-SUBPOLY         "subpoly"
-
 QUESTIONMARK    "?"
-
-SEARCHGAL       "searchgal"
-
-
-RATIONALAPPROX  "rationalapprox"
-
-READ            "read"
 
 COMMENTSTART    "/*"
 COMMENTEND      "*/"
 
 ONELINECOMMENT  ("//")([^\n])*"\n"
-
-WRITE           "write"
-
-ASCIIPLOT       "asciiplot"
-
-
-ROUNDTOFORMAT   "round"
-MINUSWORD       "RD"
-PLUSWORD        "RU"
-ZEROWORD        "RZ"
-NEAREST         "RN"
-
-
-GUESSDEGREE     "guessdegree"
-
-PARSE           "parse"
-
-AUTOSIMPLIFY    "autosimplify"
 
 TIMING          "timing"
 TIME            "time"
@@ -402,14 +241,6 @@ HOPITALRECURSIONS "hopitalrecursions"
 
 HELP            "help"
 
-DIRTYFINDZEROS  "dirtyfindzeros"
-
-CEIL            "ceil"
-FLOOR           "floor"
-NEARESTINT      "nearestint"
-
-HEAD            "head"
-TAIL            "tail"
 
 VERTBAR         "|"
 AT              "@"
@@ -430,50 +261,10 @@ RBRACE          "}"
 
 WHILEDEF        "while"
 
-TRUE            "true"
-FALSE           "false"
-DEFAULT         "default"
-
 MATCH           "match"
 WITH            "with"
 
 RENAME          "rename"
-OBJECTNAME      "objectname"
-BIND            "bind"
-
-LENGTH          "length"
-
-ABSOLUTE        "absolute"
-RELATIVE        "relative"
-DECIMAL         "decimal"
-FIXED           "fixed"
-FLOATING        "floating"
-
-ERROR           "error"
-
-PRINTXML        "printxml"
-
-INF             "inf"
-MID             "mid"
-SUP             "sup"
-
-MIN             "min"
-MAX             "max"
-
-READXML         "readxml"
-
-MANTISSA        "mantissa"
-EXPONENT        "exponent"
-PRECISION       "precision"
-
-REVERT          "revert"
-SORT            "sort"
-
-READFILE        "readfile"
-
-ROUNDCORRECTLY  "roundcorrectly"
-
-EXECUTE         "execute"
 
 ISBOUND         "isbound"
 
@@ -606,7 +397,6 @@ NOP             "nop"
 {PROC}					    {  miniparserCharactersRead += yyleng; return PROCTOKEN; }
 {PROCEDURE}				    {  miniparserCharactersRead += yyleng; return PROCEDURETOKEN; }
 {RETURN}				    {  miniparserCharactersRead += yyleng; return RETURNTOKEN; }
-{NOP}	         			    {  miniparserCharactersRead += yyleng; return NOPTOKEN; }
 {AT}					    {  miniparserCharactersRead += yyleng; return ATTOKEN; }
 {DOUBLECOLON}				    {  miniparserCharactersRead += yyleng; return DOUBLECOLONTOKEN; }
 {COLON}  				    {  miniparserCharactersRead += yyleng; return COLONTOKEN; }
@@ -620,38 +410,7 @@ NOP             "nop"
 {DIV}            			    {  miniparserCharactersRead += yyleng; return DIVTOKEN; }
 {POW}            			    {  miniparserCharactersRead += yyleng; return POWTOKEN; }
 
-{SQRT}            			    {  miniparserCharactersRead += yyleng; return SQRTTOKEN; }
-{EXP}             			    {  miniparserCharactersRead += yyleng; return EXPTOKEN; }
 {FREEVAR}             			    {  miniparserCharactersRead += yyleng; return FREEVARTOKEN; }
-{LOG}             			    {  miniparserCharactersRead += yyleng; return LOGTOKEN; }
-{LOG2}            			    {  miniparserCharactersRead += yyleng; return LOG2TOKEN; }
-{LOG10}           			    {  miniparserCharactersRead += yyleng; return LOG10TOKEN; }
-{SIN}             			    {  miniparserCharactersRead += yyleng; return SINTOKEN; }
-{COS}             			    {  miniparserCharactersRead += yyleng; return COSTOKEN; }
-{TAN}             			    {  miniparserCharactersRead += yyleng; return TANTOKEN; }
-{ASIN}            			    {  miniparserCharactersRead += yyleng; return ASINTOKEN; }
-{ACOS}            			    {  miniparserCharactersRead += yyleng; return ACOSTOKEN; }
-{ATAN}            			    {  miniparserCharactersRead += yyleng; return ATANTOKEN; }
-{SINH}            			    {  miniparserCharactersRead += yyleng; return SINHTOKEN; }
-{COSH}            			    {  miniparserCharactersRead += yyleng; return COSHTOKEN; }
-{TANH}            			    {  miniparserCharactersRead += yyleng; return TANHTOKEN; }
-{ASINH}           			    {  miniparserCharactersRead += yyleng; return ASINHTOKEN; }
-{ACOSH}           			    {  miniparserCharactersRead += yyleng; return ACOSHTOKEN; }
-{ATANH}           			    {  miniparserCharactersRead += yyleng; return ATANHTOKEN; }
-{ABS}             			    {  miniparserCharactersRead += yyleng; return ABSTOKEN; }
-{ERF}             			    {  miniparserCharactersRead += yyleng; return ERFTOKEN; }
-{ERFC}            			    {  miniparserCharactersRead += yyleng; return ERFCTOKEN; }
-{LOG1P}           			    {  miniparserCharactersRead += yyleng; return LOG1PTOKEN; }
-{EXPM1}           			    {  miniparserCharactersRead += yyleng; return EXPM1TOKEN; }
-{DOUBLE}          			    {  miniparserCharactersRead += yyleng; return DOUBLETOKEN; }
-{SINGLE}          			    {  miniparserCharactersRead += yyleng; return SINGLETOKEN; }
-{QUAD}          			    {  miniparserCharactersRead += yyleng; return QUADTOKEN; }
-{HALFPRECISION}          		    {  miniparserCharactersRead += yyleng; return HALFPRECISIONTOKEN; }
-{DOUBLEDOUBLE}				    {  miniparserCharactersRead += yyleng; return DOUBLEDOUBLETOKEN; }
-{TRIPLEDOUBLE}    			    {  miniparserCharactersRead += yyleng; return TRIPLEDOUBLETOKEN; }
-{DOUBLEEXTENDED}  			    {  miniparserCharactersRead += yyleng; return DOUBLEEXTENDEDTOKEN; }
-{CEIL}            			    {  miniparserCharactersRead += yyleng; return CEILTOKEN; }
-{FLOOR}           			    {  miniparserCharactersRead += yyleng; return FLOORTOKEN; }
 
 {PREC}            			    {  miniparserCharactersRead += yyleng; return PRECTOKEN; }
 {POINTS}          			    {  miniparserCharactersRead += yyleng; return POINTSTOKEN; }
@@ -671,50 +430,10 @@ NOP             "nop"
 {RATIONALMODE}			            {  miniparserCharactersRead += yyleng; return RATIONALMODETOKEN; }
 {HOPITALRECURSIONS}			    {  miniparserCharactersRead += yyleng; return HOPITALRECURSIONSTOKEN; }
 
-{ON}              			    {  miniparserCharactersRead += yyleng; return ONTOKEN; }
-{OFF}             			    {  miniparserCharactersRead += yyleng; return OFFTOKEN; }
-{DYADIC}				    {  miniparserCharactersRead += yyleng; return DYADICTOKEN; }
-{POWERS}          			    {  miniparserCharactersRead += yyleng; return POWERSTOKEN; }
-{BINARY}          			    {  miniparserCharactersRead += yyleng; return BINARYTOKEN; }
-{HEXADECIMAL}          			    {  miniparserCharactersRead += yyleng; return HEXADECIMALTOKEN; }
-{FILE}            			    {  miniparserCharactersRead += yyleng; return FILETOKEN; }
-{POSTSCRIPT}      			    {  miniparserCharactersRead += yyleng; return POSTSCRIPTTOKEN; }
-{POSTSCRIPTFILE}  			    {  miniparserCharactersRead += yyleng; return POSTSCRIPTFILETOKEN; }
-{PERTURB}         			    {  miniparserCharactersRead += yyleng; return PERTURBTOKEN; }
-{MINUSWORD}       			    {  miniparserCharactersRead += yyleng; return MINUSWORDTOKEN; }
-{PLUSWORD}        			    {  miniparserCharactersRead += yyleng; return PLUSWORDTOKEN; }
-{ZEROWORD}        			    {  miniparserCharactersRead += yyleng; return ZEROWORDTOKEN; }
-{NEAREST}         			    {  miniparserCharactersRead += yyleng; return NEARESTTOKEN; }
-{HONORCOEFFPREC} 			    {  miniparserCharactersRead += yyleng; return HONORCOEFFPRECTOKEN; }
-{TRUE}					    {  miniparserCharactersRead += yyleng; return TRUETOKEN; }
-{FALSE}					    {  miniparserCharactersRead += yyleng; return FALSETOKEN; }
-{DEFAULT}				    {  miniparserCharactersRead += yyleng; return DEFAULTTOKEN; }
 {MATCH} 				    {  miniparserCharactersRead += yyleng; return MATCHTOKEN; }
 {WITH}  				    {  miniparserCharactersRead += yyleng; return WITHTOKEN; }
-{HEAD}   				    {  miniparserCharactersRead += yyleng; return HEADTOKEN; }
-{ROUNDCORRECTLY}   		       	    {  miniparserCharactersRead += yyleng; return ROUNDCORRECTLYTOKEN; }
-{REVERT}   				    {  miniparserCharactersRead += yyleng; return REVERTTOKEN; }
-{SORT}   				    {  miniparserCharactersRead += yyleng; return SORTTOKEN; }
-{MANTISSA}   				    {  miniparserCharactersRead += yyleng; return MANTISSATOKEN; }
-{EXPONENT}   				    {  miniparserCharactersRead += yyleng; return EXPONENTTOKEN; }
-{PRECISION}   				    {  miniparserCharactersRead += yyleng; return PRECISIONTOKEN; }
-{TAIL}   				    {  miniparserCharactersRead += yyleng; return TAILTOKEN; }
-{INF}   				    {  miniparserCharactersRead += yyleng; return INFTOKEN; }
-{MID}   				    {  miniparserCharactersRead += yyleng; return MIDTOKEN; }
-{SUP}   				    {  miniparserCharactersRead += yyleng; return SUPTOKEN; }
-{MIN}   				    {  miniparserCharactersRead += yyleng; return MINTOKEN; }
-{MAX}   				    {  miniparserCharactersRead += yyleng; return MAXTOKEN; }
-{READXML}   				    {  miniparserCharactersRead += yyleng; return READXMLTOKEN; }
-{LENGTH}   				    {  miniparserCharactersRead += yyleng; return LENGTHTOKEN; }
-{ABSOLUTE}   				    {  miniparserCharactersRead += yyleng; return ABSOLUTETOKEN; }
-{RELATIVE}   				    {  miniparserCharactersRead += yyleng; return RELATIVETOKEN; }
-{DECIMAL}   				    {  miniparserCharactersRead += yyleng; return DECIMALTOKEN; }
-{FIXED}   				    {  miniparserCharactersRead += yyleng; return FIXEDTOKEN; }
-{FLOATING}   				    {  miniparserCharactersRead += yyleng; return FLOATINGTOKEN; }
-
-{ERROR}   				    {  miniparserCharactersRead += yyleng; return ERRORTOKEN; }
-{READFILE}   				    {  miniparserCharactersRead += yyleng; return READFILETOKEN; }
 {ISBOUND}   				    {  miniparserCharactersRead += yyleng; return ISBOUNDTOKEN; }
+{RENAME}         			    {  miniparserCharactersRead += yyleng; return RENAMETOKEN; }
 
 {QUIT}             			    {
 			                        miniparserCharactersRead += yyleng; return FALSEQUITTOKEN;
@@ -723,78 +442,6 @@ NOP             "nop"
 
 {LIBRARY}         			    {  miniparserCharactersRead += yyleng; return LIBRARYTOKEN; }
 {LIBRARYCONSTANT}         		    {  miniparserCharactersRead += yyleng; return LIBRARYCONSTANTTOKEN; }
-
-{DIFF}            			    {  miniparserCharactersRead += yyleng; return DIFFTOKEN; }
-{DIRTYSIMPLIFY}				    {  miniparserCharactersRead += yyleng; return DIRTYSIMPLIFYTOKEN; }
-{REMEZ}           			    {  miniparserCharactersRead += yyleng; return REMEZTOKEN; }
-{ANNOTATEFUNCTION}           		    {  miniparserCharactersRead += yyleng; return ANNOTATEFUNCTIONTOKEN; }
-{FPMINIMAX}           			    {  miniparserCharactersRead += yyleng; return FPMINIMAXTOKEN; }
-{HORNER}          			    {  miniparserCharactersRead += yyleng; return HORNERTOKEN; }
-{EXPAND}          			    {  miniparserCharactersRead += yyleng; return EXPANDTOKEN; }
-{SIMPLIFYSAFE}				    {  miniparserCharactersRead += yyleng; return SIMPLIFYSAFETOKEN; }
-{TAYLOR}         			    {  miniparserCharactersRead += yyleng; return TAYLORTOKEN; }
-{TAYLORFORM}         			    {  miniparserCharactersRead += yyleng; return TAYLORFORMTOKEN; }
-{CHEBYSHEVFORM}         		    {  miniparserCharactersRead += yyleng; return CHEBYSHEVFORMTOKEN; }
-{AUTODIFF}         			    {  miniparserCharactersRead += yyleng; return AUTODIFFTOKEN; }
-{DEGREE}          			    {  miniparserCharactersRead += yyleng; return DEGREETOKEN; }
-{NUMERATOR}       			    {  miniparserCharactersRead += yyleng; return NUMERATORTOKEN; }
-{DENOMINATOR}     			    {  miniparserCharactersRead += yyleng; return DENOMINATORTOKEN; }
-{SUBSTITUTE}      			    {  miniparserCharactersRead += yyleng; return SUBSTITUTETOKEN; }
-{COMPOSEPOLYNOMIALS}      		    {  miniparserCharactersRead += yyleng; return COMPOSEPOLYNOMIALSTOKEN; }
-{COEFF}           			    {  miniparserCharactersRead += yyleng; return COEFFTOKEN; }
-{SUBPOLY}         			    {  miniparserCharactersRead += yyleng; return SUBPOLYTOKEN; }
-{ROUNDCOEFFICIENTS} 			    {  miniparserCharactersRead += yyleng; return ROUNDCOEFFICIENTSTOKEN; }
-{RATIONALAPPROX}  			    {  miniparserCharactersRead += yyleng; return RATIONALAPPROXTOKEN; }
-{APPROX}           			    {  miniparserCharactersRead += yyleng; return APPROXTOKEN; }
-{ACCURATEINFNORM}  			    {  miniparserCharactersRead += yyleng; return ACCURATEINFNORMTOKEN; }
-{ROUNDTOFORMAT}   			    {  miniparserCharactersRead += yyleng; return ROUNDTOFORMATTOKEN; }
-{EVALUATE}        			    {  miniparserCharactersRead += yyleng; return EVALUATETOKEN; }
-
-{PARSE}           			    {  miniparserCharactersRead += yyleng; return PARSETOKEN; }
-
-{PRINT}           			    {  miniparserCharactersRead += yyleng; return PRINTTOKEN; }
-{SUPPRESSMESSAGE}           		    {  miniparserCharactersRead += yyleng; return SUPPRESSMESSAGETOKEN; }
-{UNSUPPRESSMESSAGE}           		    {  miniparserCharactersRead += yyleng; return UNSUPPRESSMESSAGETOKEN; }
-{PRINTXML}           			    {  miniparserCharactersRead += yyleng; return PRINTXMLTOKEN; }
-{EXECUTE}           			    {  miniparserCharactersRead += yyleng; return EXECUTETOKEN; }
-{PLOT}            			    {  miniparserCharactersRead += yyleng; return PLOTTOKEN; }
-{PRINTHEXA}       			    {  miniparserCharactersRead += yyleng; return PRINTHEXATOKEN; }
-{PRINTFLOAT}       			    {  miniparserCharactersRead += yyleng; return PRINTFLOATTOKEN; }
-{PRINTBINARY}     			    {  miniparserCharactersRead += yyleng; return PRINTBINARYTOKEN; }
-{PRINTEXPANSION}  			    {  miniparserCharactersRead += yyleng; return PRINTEXPANSIONTOKEN; }
-{BASHEXECUTE}     			    {  miniparserCharactersRead += yyleng; return BASHEXECUTETOKEN; }
-{BASHEVALUATE}     			    {  miniparserCharactersRead += yyleng; return BASHEVALUATETOKEN; }
-{GETSUPPRESSEDMESSAGES}     		    {  miniparserCharactersRead += yyleng; return GETSUPPRESSEDMESSAGESTOKEN; }
-{GETBACKTRACE}         		            {  miniparserCharactersRead += yyleng; return GETBACKTRACETOKEN; }
-{EXTERNALPLOT}    			    {  miniparserCharactersRead += yyleng; return EXTERNALPLOTTOKEN; }
-{WRITE}           			    {  miniparserCharactersRead += yyleng; return WRITETOKEN; }
-{ASCIIPLOT}       			    {  miniparserCharactersRead += yyleng; return ASCIIPLOTTOKEN; }
-{RENAME}         			    {  miniparserCharactersRead += yyleng; return RENAMETOKEN; }
-{OBJECTNAME}         			    {  miniparserCharactersRead += yyleng; return OBJECTNAMETOKEN; }
-{BIND}         			            {  miniparserCharactersRead += yyleng; return BINDTOKEN; }
-
-
-{INFNORM}         			    {  miniparserCharactersRead += yyleng; return INFNORMTOKEN; }
-{SUPNORM}         			    {  miniparserCharactersRead += yyleng; return SUPNORMTOKEN; }
-{FINDZEROS}       			    {  miniparserCharactersRead += yyleng; return FINDZEROSTOKEN; }
-{FPFINDZEROS}     			    {  miniparserCharactersRead += yyleng; return FPFINDZEROSTOKEN; }
-{DIRTYINFNORM}    			    {  miniparserCharactersRead += yyleng; return DIRTYINFNORMTOKEN; }
-{GCD}       			            {  miniparserCharactersRead += yyleng; return GCDTOKEN; }
-{EUCLDIV}       			    {  miniparserCharactersRead += yyleng; return EUCLDIVTOKEN; }
-{EUCLMOD}       			    {  miniparserCharactersRead += yyleng; return EUCLMODTOKEN; }
-{NUMBERROOTS}    			    {  miniparserCharactersRead += yyleng; return NUMBERROOTSTOKEN; }
-{INTEGRAL}        			    {  miniparserCharactersRead += yyleng; return INTEGRALTOKEN; }
-{DIRTYINTEGRAL}				    {  miniparserCharactersRead += yyleng; return DIRTYINTEGRALTOKEN; }
-{WORSTCASE}       			    {  miniparserCharactersRead += yyleng; return WORSTCASETOKEN; }
-{IMPLEMENTPOLY}				    {  miniparserCharactersRead += yyleng; return IMPLEMENTPOLYTOKEN; }
-{IMPLEMENTCONST}                            {  miniparserCharactersRead += yyleng; return IMPLEMENTCONSTTOKEN; }
-{INTERPOLATE}				    {  miniparserCharactersRead += yyleng; return INTERPOLATETOKEN; }
-{CHECKINFNORM}    			    {  miniparserCharactersRead += yyleng; return CHECKINFNORMTOKEN; }
-{ZERODENOMINATORS}			    {  miniparserCharactersRead += yyleng; return ZERODENOMINATORSTOKEN; }
-{ISEVALUABLE}     			    {  miniparserCharactersRead += yyleng; return ISEVALUABLETOKEN; }
-{SEARCHGAL}       			    {  miniparserCharactersRead += yyleng; return SEARCHGALTOKEN; }
-{GUESSDEGREE}     			    {  miniparserCharactersRead += yyleng; return GUESSDEGREETOKEN; }
-{DIRTYFINDZEROS}  			    {  miniparserCharactersRead += yyleng; return DIRTYFINDZEROSTOKEN; }
 
 {IF}					    {  miniparserCharactersRead += yyleng; return IFTOKEN; }
 {THEN}					    {  miniparserCharactersRead += yyleng; return THENTOKEN; }
@@ -837,6 +484,12 @@ NOP             "nop"
 [\n]		{
                   miniparserCharactersRead += yyleng;
 		}
+
+{LHSIDENTIFIER}        			    { miniparserCharactersRead += yyleng;
+                                              constBuffer = (char *) safeCalloc(yyleng+1,sizeof(char));
+					      strncpy(constBuffer,yytext,yyleng);
+					      yylval->value = constBuffer;
+					       return LHSIDENTIFIERTOKEN; }
 
 {IDENTIFIER}        			    { miniparserCharactersRead += yyleng;
                                               constBuffer = (char *) safeCalloc(yyleng+1,sizeof(char));

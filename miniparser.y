@@ -137,6 +137,7 @@ void miniyyerror(void *myScanner, const char *message) {
 %token  PITOKEN "pi"
 
 %token  <value> IDENTIFIERTOKEN "identifier"
+%token  <value> LHSIDENTIFIERTOKEN "identifier"
 
 %token  <value> STRINGTOKEN "character string"
 
@@ -175,49 +176,7 @@ void miniyyerror(void *myScanner, const char *message) {
 %token  MULTOKEN "*"
 %token  DIVTOKEN "/"
 %token  POWTOKEN "^"
-
-%token  SQRTTOKEN "sqrt"
-%token  EXPTOKEN "exp"
 %token  FREEVARTOKEN "_x_"
-%token  LOGTOKEN "log"
-%token  LOG2TOKEN "log2"
-%token  LOG10TOKEN "log10"
-%token  SINTOKEN "sin"
-%token  COSTOKEN "cos"
-%token  TANTOKEN "tan"
-%token  ASINTOKEN "asin"
-%token  ACOSTOKEN "acos"
-%token  ATANTOKEN "atan"
-%token  SINHTOKEN "sinh"
-%token  COSHTOKEN "cosh"
-%token  TANHTOKEN "tanh"
-%token  ASINHTOKEN "asinh"
-%token  ACOSHTOKEN "acosh"
-%token  ATANHTOKEN "atanh"
-%token  ABSTOKEN "abs"
-%token  ERFTOKEN "erf"
-%token  ERFCTOKEN "erfc"
-%token  LOG1PTOKEN "log1p"
-%token  EXPM1TOKEN "expm1"
-%token  DOUBLETOKEN "D"
-%token  SINGLETOKEN "SG"
-%token  HALFPRECISIONTOKEN "HP"
-%token  QUADTOKEN "QD"
-%token  DOUBLEDOUBLETOKEN "DD"
-%token  TRIPLEDOUBLETOKEN "TD"
-%token  DOUBLEEXTENDEDTOKEN "DE"
-%token  CEILTOKEN "ceil"
-%token  FLOORTOKEN "floor"
-%token  NEARESTINTTOKEN "nearestint"
-
-%token  HEADTOKEN "head"
-%token  REVERTTOKEN "revert"
-%token  SORTTOKEN "sort"
-%token  TAILTOKEN "tail"
-%token  MANTISSATOKEN "mantissa"
-%token  EXPONENTTOKEN "exponent"
-%token  PRECISIONTOKEN "precision"
-%token  ROUNDCORRECTLYTOKEN "roundcorrectly"
 
 %token  PRECTOKEN "prec"
 %token  POINTSTOKEN "points"
@@ -237,33 +196,8 @@ void miniyyerror(void *myScanner, const char *message) {
 %token  RATIONALMODETOKEN "rationalmode"
 %token  HOPITALRECURSIONSTOKEN "hopitalrecursions"
 
-%token  ONTOKEN "on"
-%token  OFFTOKEN "off"
-%token  DYADICTOKEN "dyadic"
-%token  POWERSTOKEN "powers"
-%token  BINARYTOKEN "binary"
-%token  HEXADECIMALTOKEN "hexadecimal"
-%token  FILETOKEN "file"
-%token  POSTSCRIPTTOKEN "postscript"
-%token  POSTSCRIPTFILETOKEN "postscriptfile"
-%token  PERTURBTOKEN "perturb"
-%token  MINUSWORDTOKEN "RD"
-%token  PLUSWORDTOKEN "RU"
-%token  ZEROWORDTOKEN "RZ"
-%token  NEARESTTOKEN "RN"
-%token  HONORCOEFFPRECTOKEN "honorcoeffprec"
-%token  TRUETOKEN "true"
-%token  FALSETOKEN "false"
-%token  DEFAULTTOKEN "default"
 %token  MATCHTOKEN "match"
 %token  WITHTOKEN "with"
-%token  ABSOLUTETOKEN "absolute"
-%token  DECIMALTOKEN "decimal"
-%token  RELATIVETOKEN "relative"
-%token  FIXEDTOKEN "fixed"
-%token  FLOATINGTOKEN "floating"
-
-%token  ERRORTOKEN "error"
 
 %token  QUITTOKEN "quit"
 %token  FALSEQUITTOKEN "quit in an included file"
@@ -271,83 +205,8 @@ void miniyyerror(void *myScanner, const char *message) {
 
 %token  LIBRARYTOKEN "library"
 %token  LIBRARYCONSTANTTOKEN "libraryconstant"
-
-%token  DIFFTOKEN "diff"
-%token  DIRTYSIMPLIFYTOKEN "dirtysimplify"
-%token  REMEZTOKEN "remez"
-%token  ANNOTATEFUNCTIONTOKEN "annotatefunction"
-%token  BASHEVALUATETOKEN "bashevaluate"
-%token  GETSUPPRESSEDMESSAGESTOKEN "getsuppressedmessages"
-%token  GETBACKTRACETOKEN "getbacktrace"
-%token  FPMINIMAXTOKEN "fpminimax"
-%token  HORNERTOKEN "horner"
-%token  EXPANDTOKEN "expand"
-%token  SIMPLIFYSAFETOKEN "simplify"
-
-%token  TAYLORTOKEN "taylor"
-%token  TAYLORFORMTOKEN "taylorform"
-%token  CHEBYSHEVFORMTOKEN "chebyshevform"
-%token  AUTODIFFTOKEN "autodiff"
-%token  DEGREETOKEN "degree"
-%token  NUMERATORTOKEN "numerator"
-%token  DENOMINATORTOKEN "denominator"
-%token  SUBSTITUTETOKEN "substitute"
-%token  COMPOSEPOLYNOMIALSTOKEN "composepolynomials"
-%token  COEFFTOKEN "coeff"
-%token  SUBPOLYTOKEN "subpoly"
-%token  ROUNDCOEFFICIENTSTOKEN "roundcoefficients"
-%token  RATIONALAPPROXTOKEN "rationalapprox"
-%token  ACCURATEINFNORMTOKEN "accurateinfnorm"
-%token  ROUNDTOFORMATTOKEN "round"
-%token  EVALUATETOKEN "evaluate"
-%token  LENGTHTOKEN "length"
-%token  OBJECTNAMETOKEN "objectname"
-%token  INFTOKEN "inf"
-%token  MIDTOKEN "mid"
-%token  SUPTOKEN "sup"
-%token  MINTOKEN "min"
-%token  MAXTOKEN "max"
-
-%token  READXMLTOKEN "readxml"
-%token  PARSETOKEN "parse"
-
-%token  PRINTTOKEN "print"
-%token  PRINTXMLTOKEN "printxml"
-%token  PLOTTOKEN "plot"
-%token  PRINTHEXATOKEN "printhexa"
-%token  PRINTFLOATTOKEN "printfloat"
-%token  PRINTBINARYTOKEN "printbinary"
-%token  SUPPRESSMESSAGETOKEN "suppressmessage"
-%token  UNSUPPRESSMESSAGETOKEN "unsuppressmessage"
-%token  PRINTEXPANSIONTOKEN "printexpansion"
-%token  BASHEXECUTETOKEN "bashexecute"
-%token  EXTERNALPLOTTOKEN "externalplot"
-%token  WRITETOKEN "write"
-%token  ASCIIPLOTTOKEN "asciiplot"
 %token  RENAMETOKEN "rename"
-%token  BINDTOKEN "bind"
-
-%token  INFNORMTOKEN "infnorm"
-%token  SUPNORMTOKEN "supnorm"
-%token  FINDZEROSTOKEN "findzeros"
-%token  FPFINDZEROSTOKEN "fpfindzeros"
-%token  DIRTYINFNORMTOKEN "dirtyinfnorm"
-%token  GCDTOKEN "gcd"
-%token  EUCLDIVTOKEN "div"
-%token  EUCLMODTOKEN "mod"
-%token  NUMBERROOTSTOKEN "numberroots"
-%token  INTEGRALTOKEN "integral"
-%token  DIRTYINTEGRALTOKEN "dirtyintegral"
-%token  WORSTCASETOKEN "worstcase"
-%token  IMPLEMENTPOLYTOKEN "implementpoly"
-%token  IMPLEMENTCONSTTOKEN "implementconst"
-%token  INTERPOLATETOKEN "interpolate"
-%token  CHECKINFNORMTOKEN "checkinfnorm"
-%token  ZERODENOMINATORSTOKEN "zerodenominators"
-%token  ISEVALUABLETOKEN "isevaluable"
-%token  SEARCHGALTOKEN "searchgal"
-%token  GUESSDEGREETOKEN "guessdegree"
-%token  DIRTYFINDZEROSTOKEN "dirtyfindzeros"
+%token  ISBOUNDTOKEN "isbound"
 
 %token  IFTOKEN "if"
 %token  THENTOKEN "then"
@@ -363,12 +222,6 @@ void miniyyerror(void *myScanner, const char *message) {
 %token  LEFTCURLYBRACETOKEN "{"
 %token  RIGHTCURLYBRACETOKEN "}"
 %token  WHILETOKEN "while"
-
-%token  READFILETOKEN "readfile"
-
-%token  ISBOUNDTOKEN "isbound"
-
-%token  EXECUTETOKEN "execute"
 
 %token  EXTERNALPROCTOKEN "externalproc"
 %token  EXTERNALDATATOKEN "externaldata"
@@ -387,7 +240,6 @@ void miniyyerror(void *myScanner, const char *message) {
 %token  PROCTOKEN "proc"
 %token  PROCEDURETOKEN "procedure"
 %token  RETURNTOKEN "return"
-%token  NOPTOKEN "nop"
 
 
 %type <other> startsymbol;
@@ -529,17 +381,17 @@ ifcommand:              thing THENTOKEN command
 
 
 
-forcommand:             IDENTIFIERTOKEN FROMTOKEN thing TOTOKEN thing DOTOKEN command
+forcommand:             LHSIDENTIFIERTOKEN FROMTOKEN thing TOTOKEN thing DOTOKEN command
                           {
 			    $$ = makeFor($1, $3, $5, makeConstantDouble(1.0), $7);
 			    safeFree($1);
                           }
-                      | IDENTIFIERTOKEN FROMTOKEN thing TOTOKEN thing BYTOKEN thing DOTOKEN command
+                      | LHSIDENTIFIERTOKEN FROMTOKEN thing TOTOKEN thing BYTOKEN thing DOTOKEN command
                           {
 			    $$ = makeFor($1, $3, $5, $7, $9);
 			    safeFree($1);
                           }
-                      | IDENTIFIERTOKEN INTOKEN thing DOTOKEN command
+                      | LHSIDENTIFIERTOKEN INTOKEN thing DOTOKEN command
                           {
 			    $$ = makeForIn($1, $3, $5);
 			    safeFree($1);
@@ -574,11 +426,11 @@ variabledeclaration:    VARTOKEN identifierlist
 ;
 
 
-identifierlist:         IDENTIFIERTOKEN
+identifierlist:         LHSIDENTIFIERTOKEN
                           {
 			    $$ = addElement(NULL, $1);
 			  }
-                      | IDENTIFIERTOKEN COMMATOKEN identifierlist
+                      | LHSIDENTIFIERTOKEN COMMATOKEN identifierlist
                           {
 			    $$ = addElement($3, $1);
 			  }
@@ -648,35 +500,35 @@ procbody:               LPARTOKEN RPARTOKEN beginsymbol commandlist endsymbol
                           {
 			    $$ = makeProc($2, makeCommandList(addElement(NULL, makeNop())), $6);
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol commandlist endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol commandlist endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList($7), makeUnit());
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist commandlist endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist commandlist endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList(concatChains($7, $8)), makeUnit());
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList($7), makeUnit());
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList(addElement(NULL,makeNop())), makeUnit());
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol commandlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol commandlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList($7), $9);
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist commandlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist commandlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList(concatChains($7, $8)), $10);
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol variabledeclarationlist RETURNTOKEN thing SEMICOLONTOKEN endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList($7), $9);
                           }
-                      | LPARTOKEN IDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol RETURNTOKEN thing SEMICOLONTOKEN endsymbol
+                      | LPARTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN DOTSTOKEN RPARTOKEN beginsymbol RETURNTOKEN thing SEMICOLONTOKEN endsymbol
                           {
 			    $$ = makeProcIllim($2, makeCommandList(addElement(NULL, makeNop())), $8);
                           }
@@ -692,114 +544,18 @@ simplecommand:          FALSEQUITTOKEN
                           {
 			    $$ = makeFalseRestart();
 			  }
-                      | NOPTOKEN
-                          {
-			    $$ = makeNop();
-			  }
-                      | NOPTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeNopArg($3);
-			  }
-                      | NOPTOKEN LPARTOKEN RPARTOKEN
-                          {
-			    $$ = makeNopArg(makeDefault());
-			  }
-		      | PRINTTOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makePrint($3);
-			  }
-                      | PRINTTOKEN LPARTOKEN thinglist RPARTOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makeNewFilePrint($6, $3);
-			  }
-                      | PRINTTOKEN LPARTOKEN thinglist RPARTOKEN RIGHTANGLETOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makeAppendFilePrint($7, $3);
-			  }
-                      | PLOTTOKEN LPARTOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makePlot(addElement($5, $3));
-			  }
-                      | PRINTHEXATOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrintHexa($3);
-			  }
-                      | PRINTFLOATTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrintFloat($3);
-			  }
-                      | PRINTBINARYTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrintBinary($3);
-			  }
-                      | SUPPRESSMESSAGETOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeSuppressMessage($3);
-			  }
-                      | UNSUPPRESSMESSAGETOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeUnsuppressMessage($3);
-			  }
-                      | PRINTEXPANSIONTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrintExpansion($3);
-			  }
-                      | BASHEXECUTETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeBashExecute($3);
-			  }
-                      | EXTERNALPLOTTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeExternalPlot(addElement(addElement(addElement(addElement($11,$9),$7),$5),$3));
-			  }
-                      | WRITETOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeWrite($3);
-			  }
-                      | WRITETOKEN LPARTOKEN thinglist RPARTOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makeNewFileWrite($6, $3);
-			  }
-                      | WRITETOKEN LPARTOKEN thinglist RPARTOKEN RIGHTANGLETOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makeAppendFileWrite($7, $3);
-			  }
-                      | ASCIIPLOTTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAsciiPlot($3, $5);
-			  }
-                      | PRINTXMLTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrintXml($3);
-			  }
-                      | EXECUTETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeExecute($3);
-			  }
-                      | PRINTXMLTOKEN LPARTOKEN thing RPARTOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makePrintXmlNewFile($3,$6);
-			  }
-                      | PRINTXMLTOKEN LPARTOKEN thing RPARTOKEN RIGHTANGLETOKEN RIGHTANGLETOKEN thing
-                          {
-			    $$ = makePrintXmlAppendFile($3,$7);
-			  }
-                      | WORSTCASETOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeWorstCase(addElement(addElement(addElement(addElement($11, $9), $7), $5), $3));
-			  }
-                      | RENAMETOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN IDENTIFIERTOKEN RPARTOKEN
+                      | RENAMETOKEN LPARTOKEN LHSIDENTIFIERTOKEN COMMATOKEN LHSIDENTIFIERTOKEN RPARTOKEN
                           {
 			    $$ = makeRename($3, $5);
 			    safeFree($3);
 			    safeFree($5);
 			  }
-                      | RENAMETOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN FREEVARTOKEN RPARTOKEN
+                      | RENAMETOKEN LPARTOKEN LHSIDENTIFIERTOKEN COMMATOKEN FREEVARTOKEN RPARTOKEN
                           {
 			    $$ = makeRename($3, "_x_");
 			    safeFree($3);
 			  }
-                      | RENAMETOKEN LPARTOKEN FREEVARTOKEN COMMATOKEN IDENTIFIERTOKEN RPARTOKEN
+                      | RENAMETOKEN LPARTOKEN FREEVARTOKEN COMMATOKEN LHSIDENTIFIERTOKEN RPARTOKEN
                           {
 			    $$ = makeRename("_x_", $5);
 			    safeFree($5);
@@ -808,12 +564,12 @@ simplecommand:          FALSEQUITTOKEN
                           {
 			    $$ = makeRename("_x_", "_x_");
 			  }
-                      | EXTERNALPROCTOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN thing COMMATOKEN externalproctypelist MINUSTOKEN RIGHTANGLETOKEN extendedexternalproctype RPARTOKEN
+                      | EXTERNALPROCTOKEN LPARTOKEN LHSIDENTIFIERTOKEN COMMATOKEN thing COMMATOKEN externalproctypelist MINUSTOKEN RIGHTANGLETOKEN extendedexternalproctype RPARTOKEN
                           {
 			    $$ = makeExternalProc($3, $5, addElement($7, $10));
 			    safeFree($3);
 			  }
-                      | EXTERNALDATATOKEN LPARTOKEN IDENTIFIERTOKEN COMMATOKEN thing RPARTOKEN
+                      | EXTERNALDATATOKEN LPARTOKEN LHSIDENTIFIERTOKEN COMMATOKEN thing RPARTOKEN
                           {
 			    $$ = makeExternalData($3, $5);
 			    safeFree($3);
@@ -826,7 +582,7 @@ simplecommand:          FALSEQUITTOKEN
                           {
 			    $$ = makeAutoprint($1);
 			  }
-                      | PROCEDURETOKEN IDENTIFIERTOKEN procbody
+                      | PROCEDURETOKEN LHSIDENTIFIERTOKEN procbody
                           {
 			    $$ = makeAssignment($2, $3);
 			    safeFree($2);
@@ -851,22 +607,22 @@ assignment:             stateassignment
 			  }
 ;
 
-simpleassignment:       IDENTIFIERTOKEN EQUALTOKEN thing
+simpleassignment:       LHSIDENTIFIERTOKEN EQUALTOKEN thing
                           {
 			    $$ = makeAssignment($1, $3);
 			    safeFree($1);
 			  }
-                      | IDENTIFIERTOKEN ASSIGNEQUALTOKEN thing
+                      | LHSIDENTIFIERTOKEN ASSIGNEQUALTOKEN thing
                           {
 			    $$ = makeFloatAssignment($1, $3);
 			    safeFree($1);
 			  }
-                      | IDENTIFIERTOKEN EQUALTOKEN LIBRARYTOKEN LPARTOKEN thing RPARTOKEN
+                      | LHSIDENTIFIERTOKEN EQUALTOKEN LIBRARYTOKEN LPARTOKEN thing RPARTOKEN
                           {
 			    $$ = makeLibraryBinding($1, $5);
 			    safeFree($1);
 			  }
-                      | IDENTIFIERTOKEN EQUALTOKEN LIBRARYCONSTANTTOKEN LPARTOKEN thing RPARTOKEN
+                      | LHSIDENTIFIERTOKEN EQUALTOKEN LIBRARYCONSTANTTOKEN LPARTOKEN thing RPARTOKEN
                           {
 			    $$ = makeLibraryConstantBinding($1, $5);
 			    safeFree($1);
@@ -891,7 +647,7 @@ simpleassignment:       IDENTIFIERTOKEN EQUALTOKEN thing
 			  }
 ;
 
-structuring:            basicthing DOTTOKEN IDENTIFIERTOKEN 
+structuring:            basicthing DOTTOKEN LHSIDENTIFIERTOKEN 
 		          {
 			    $$ = makeStructAccess($1,$3);
 			    safeFree($3);
@@ -1060,7 +816,7 @@ structelementseparator: COMMATOKEN
 			  }
 ;
 
-structelement:          DOTTOKEN IDENTIFIERTOKEN EQUALTOKEN thing
+structelement:          DOTTOKEN LHSIDENTIFIERTOKEN EQUALTOKEN thing
                           {
 			    $$ = (entry *) safeMalloc(sizeof(entry));
 			    $$->name = (char *) safeCalloc(strlen($2) + 1, sizeof(char));
@@ -1263,137 +1019,13 @@ subterm:                basicthing
 ;
 
 
-basicthing:             ONTOKEN
-                          {
-			    $$ = makeOn();
-			  }
-                      | OFFTOKEN
-                          {
-			    $$ = makeOff();
-			  }
-                      | DYADICTOKEN
-                          {
-			    $$ = makeDyadic();
-			  }
-                      | POWERSTOKEN
-                          {
-			    $$ = makePowers();
-			  }
-                      | BINARYTOKEN
-                          {
-			    $$ = makeBinaryThing();
-			  }
-                      | HEXADECIMALTOKEN
-                          {
-			    $$ = makeHexadecimalThing();
-			  }
-                      | FILETOKEN
-                          {
-			    $$ = makeFile();
-			  }
-                      | POSTSCRIPTTOKEN
-                          {
-			    $$ = makePostscript();
-			  }
-                      | POSTSCRIPTFILETOKEN
-                          {
-			    $$ = makePostscriptFile();
-			  }
-                      | PERTURBTOKEN
-                          {
-			    $$ = makePerturb();
-			  }
-                      | MINUSWORDTOKEN
-                          {
-			    $$ = makeRoundDown();
-			  }
-                      | PLUSWORDTOKEN
-                          {
-			    $$ = makeRoundUp();
-			  }
-                      | ZEROWORDTOKEN
-                          {
-			    $$ = makeRoundToZero();
-			  }
-                      | NEARESTTOKEN
-                          {
-			    $$ = makeRoundToNearest();
-			  }
-                      | HONORCOEFFPRECTOKEN
-                          {
-			    $$ = makeHonorCoeff();
-			  }
-                      | TRUETOKEN
-                          {
-			    $$ = makeTrue();
-			  }
-                      | VOIDTOKEN
+basicthing:             VOIDTOKEN
                           {
 			    $$ = makeUnit();
-			  }
-                      | FALSETOKEN
-                          {
-			    $$ = makeFalse();
-			  }
-                      | DEFAULTTOKEN
-                          {
-			    $$ = makeDefault();
-			  }
-                      | DECIMALTOKEN
-                          {
-			    $$ = makeDecimal();
-			  }
-                      | ABSOLUTETOKEN
-                          {
-			    $$ = makeAbsolute();
-			  }
-                      | RELATIVETOKEN
-                          {
-			    $$ = makeRelative();
-			  }
-                      | FIXEDTOKEN
-                          {
-			    $$ = makeFixed();
-			  }
-                      | FLOATINGTOKEN
-                          {
-			    $$ = makeFloating();
-			  }
-                      | ERRORTOKEN
-                          {
-			    $$ = makeError();
-			  }
-                      | DOUBLETOKEN
-                          {
-			    $$ = makeDoubleSymbol();
-			  }
-                      | SINGLETOKEN
-                          {
-			    $$ = makeSingleSymbol();
-			  }
-                      | QUADTOKEN
-                          {
-			    $$ = makeQuadSymbol();
-			  }
-                      | HALFPRECISIONTOKEN
-                          {
-			    $$ = makeHalfPrecisionSymbol();
-			  }
-                      | DOUBLEEXTENDEDTOKEN
-                          {
-			    $$ = makeDoubleextendedSymbol();
 			  }
                       | FREEVARTOKEN
                           {
 			    $$ = makeVariable();
-			  }
-                      | DOUBLEDOUBLETOKEN
-                          {
-			    $$ = makeDoubleDoubleSymbol();
-			  }
-                      | TRIPLEDOUBLETOKEN
-                          {
-			    $$ = makeTripleDoubleSymbol();
 			  }
                       | STRINGTOKEN
                           {
@@ -1426,6 +1058,26 @@ basicthing:             ONTOKEN
 			    safeFree($1);
 			  }
                       | IDENTIFIERTOKEN LPARTOKEN RPARTOKEN
+                          {
+			    $$ = makeTableAccessWithSubstitute($1, NULL);
+			    safeFree($1);
+			  }
+                      | LHSIDENTIFIERTOKEN
+                          {
+			    $$ = makeTableAccess($1);
+			    safeFree($1);
+			  }
+                      | ISBOUNDTOKEN LPARTOKEN LHSIDENTIFIERTOKEN RPARTOKEN
+                          {
+			    $$ = makeIsBound($3);
+			    safeFree($3);
+			  }
+                      | LHSIDENTIFIERTOKEN LPARTOKEN thinglist RPARTOKEN
+                          {
+			    $$ = makeTableAccessWithSubstitute($1, $3);
+			    safeFree($1);
+			  }
+                      | LHSIDENTIFIERTOKEN LPARTOKEN RPARTOKEN
                           {
 			    $$ = makeTableAccessWithSubstitute($1, NULL);
 			    safeFree($1);
@@ -1463,17 +1115,17 @@ basicthing:             ONTOKEN
 			    $$ = makeIndex($1->a, $1->b);
 			    safeFree($1);
 			  }
-                      | basicthing DOTTOKEN IDENTIFIERTOKEN 
+                      | basicthing DOTTOKEN LHSIDENTIFIERTOKEN 
 		          {
 			    $$ = makeStructAccess($1,$3);
 			    safeFree($3);
 			  }
-                      | basicthing DOTTOKEN IDENTIFIERTOKEN LPARTOKEN RPARTOKEN
+                      | basicthing DOTTOKEN LHSIDENTIFIERTOKEN LPARTOKEN RPARTOKEN
 		          {
 			    $$ = makeApply(makeStructAccess($1,$3),addElement(NULL, makeUnit()));
 			    safeFree($3);
 			  }
-                      | basicthing DOTTOKEN IDENTIFIERTOKEN LPARTOKEN thinglist RPARTOKEN
+                      | basicthing DOTTOKEN LHSIDENTIFIERTOKEN LPARTOKEN thinglist RPARTOKEN
 		          {
 			    $$ = makeApply(makeStructAccess($1,$3),$5);
 			    safeFree($3);
@@ -1640,282 +1292,9 @@ debound:                STARLEFTANGLETOKEN thing RIGHTANGLESTARTOKEN
                           {
 			    $$ = makeDeboundMin($2);
 			  }
-                      | SUPTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDeboundMax($3);
-			  }
-                      | MIDTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDeboundMid($3);
-			  }
-                      | INFTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDeboundMin($3);
-			  }
 ;
 
-headfunction:           DIFFTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDiff($3);
-			  }
-                      | BASHEVALUATETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeBashevaluate(addElement(NULL,$3));
-			  }
-                      | GETSUPPRESSEDMESSAGESTOKEN LPARTOKEN RPARTOKEN
-                          {
-			    $$ = makeGetSuppressedMessages();
-			  }
-                      | GETBACKTRACETOKEN LPARTOKEN RPARTOKEN
-                          {
-			    $$ = makeGetBacktrace();
-			  }
-                      | BASHEVALUATETOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeBashevaluate(addElement(addElement(NULL,$5),$3));
-			  }
-                      | DIRTYSIMPLIFYTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDirtysimplify($3);
-			  }
-                      | REMEZTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeRemez(addElement(addElement($7, $5), $3));
-			  }
-                      | ANNOTATEFUNCTIONTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeAnnotateFunction(addElement(addElement(addElement($9, $7), $5), $3));
-			  }
-                      | BINDTOKEN LPARTOKEN thing COMMATOKEN IDENTIFIERTOKEN COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeBind($3, $5, $7);
-			    safeFree($5);
-			  }
-                      | MINTOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeMin($3);
-			  }
-                      | MAXTOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeMax($3);
-			  }
-                      | FPMINIMAXTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeFPminimax(addElement(addElement(addElement($9, $7), $5), $3));
-			  }
-                      | HORNERTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeHorner($3);
-			  }
-                      | CANONICALTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCanonicalThing($3);
-			  }
-                      | EXPANDTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeExpand($3);
-			  }
-                      | SIMPLIFYSAFETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSimplifySafe($3);
-			  }
-                      | TAYLORTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeTaylor($3, $5, $7);
-			  }
-                      | TAYLORFORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-                            $$ = makeTaylorform(addElement(addElement($7, $5), $3));
-			  }
-                      | CHEBYSHEVFORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-                            $$ = makeChebyshevform(addElement(addElement(addElement(NULL, $7), $5), $3));
-			  }
-                      | AUTODIFFTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-                            $$ = makeAutodiff(addElement(addElement(addElement(NULL, $7), $5), $3));
-			  }
-                      | DEGREETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDegree($3);
-			  }
-                      | NUMERATORTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeNumerator($3);
-			  }
-                      | DENOMINATORTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDenominator($3);
-			  }
-                      | SUBSTITUTETOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSubstitute($3, $5);
-			  }
-                      | COMPOSEPOLYNOMIALSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeComposePolynomials($3, $5);
-			  }
-                      | COEFFTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCoeff($3, $5);
-			  }
-                      | SUBPOLYTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSubpoly($3, $5);
-			  }
-                      | ROUNDCOEFFICIENTSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeRoundcoefficients($3, $5);
-			  }
-                      | RATIONALAPPROXTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeRationalapprox($3, $5);
-			  }
-                      | ACCURATEINFNORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeAccurateInfnorm(addElement(addElement($7, $5), $3));
-			  }
-                      | ROUNDTOFORMATTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeRoundToFormat($3, $5, $7);
-			  }
-                      | EVALUATETOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeEvaluate($3, $5);
-			  }
-                      | PARSETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeParse($3);
-			  }
-                      | READXMLTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeReadXml($3);
-			  }
-                      | INFNORMTOKEN LPARTOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeInfnorm(addElement($5, $3));
-			  }
-                      | SUPNORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSupnorm(addElement(addElement(addElement(addElement(addElement(NULL,$11),$9),$7),$5),$3));
-			  }
-                      | FINDZEROSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeFindZeros($3, $5);
-			  }
-                      | FPFINDZEROSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeFPFindZeros($3, $5);
-			  }
-                      | DIRTYINFNORMTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDirtyInfnorm($3, $5);
-			  }
-                      | GCDTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeGcd($3, $5);
-			  }
-                      | EUCLDIVTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeEuclDiv($3, $5);
-			  }
-                      | EUCLMODTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeEuclMod($3, $5);
-			  }
-                      | NUMBERROOTSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeNumberRoots($3, $5);
-			  }
-                      | INTEGRALTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeIntegral($3, $5);
-			  }
-                      | DIRTYINTEGRALTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDirtyIntegral($3, $5);
-			  }
-                      | IMPLEMENTPOLYTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeImplementPoly(addElement(addElement(addElement(addElement(addElement($13, $11), $9), $7), $5), $3));
-			  }
-                      | IMPLEMENTCONSTTOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeImplementConst($3);
-			  }
-                      | INTERPOLATETOKEN LPARTOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeInterpolate(addElement($5, $3));
-			  }
-                      | CHECKINFNORMTOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCheckInfnorm($3, $5, $7);
-			  }
-                      | ZERODENOMINATORSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeZeroDenominators($3, $5);
-			  }
-                      | ISEVALUABLETOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeIsEvaluable($3, $5);
-			  }
-                      | SEARCHGALTOKEN LPARTOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeSearchGal($3);
-			  }
-                      | GUESSDEGREETOKEN LPARTOKEN thing COMMATOKEN thing COMMATOKEN thinglist RPARTOKEN
-                          {
-			    $$ = makeGuessDegree(addElement(addElement($7, $5), $3));
-			  }
-                      | DIRTYFINDZEROSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDirtyFindZeros($3, $5);
-			  }
-                      | HEADTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeHead($3);
-			  }
-                      | ROUNDCORRECTLYTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeRoundCorrectly($3);
-			  }
-                      | READFILETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeReadFile($3);
-			  }
-                      | REVERTTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeRevert($3);
-			  }
-                      | SORTTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSort($3);
-			  }
-                      | MANTISSATOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeMantissa($3);
-			  }
-                      | EXPONENTTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeExponent($3);
-			  }
-                      | PRECISIONTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makePrecision($3);
-			  }
-                      | TAILTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeTail($3);
-			  }
-                      | SQRTTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSqrt($3);
-			  }
-                      | EXPTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeExp($3);
-			  }
-                      | FREEVARTOKEN LPARTOKEN thing RPARTOKEN
+headfunction:           FREEVARTOKEN LPARTOKEN thing RPARTOKEN
                           {
 			    $$ = makeApply(makeVariable(),addElement(NULL,$3));
 			  }                      
@@ -1926,134 +1305,6 @@ headfunction:           DIFFTOKEN LPARTOKEN thing RPARTOKEN
                       | FUNCTIONTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
                           {
 			    $$ = makeSubstitute(makeProcedureFunction($3),$5);
-			  }
-                      | LOGTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeLog($3);
-			  }
-                      | LOG2TOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeLog2($3);
-			  }
-                      | LOG10TOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeLog10($3);
-			  }
-                      | SINTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSin($3);
-			  }
-                      | COSTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCos($3);
-			  }
-                      | TANTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeTan($3);
-			  }
-                      | ASINTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAsin($3);
-			  }
-                      | ACOSTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAcos($3);
-			  }
-                      | ATANTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAtan($3);
-			  }
-                      | SINHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSinh($3);
-			  }
-                      | COSHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCosh($3);
-			  }
-                      | TANHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeTanh($3);
-			  }
-                      | ASINHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAsinh($3);
-			  }
-                      | ACOSHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAcosh($3);
-			  }
-                      | ATANHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAtanh($3);
-			  }
-                      | ABSTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeAbs($3);
-			  }
-                      | ERFTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeErf($3);
-			  }
-                      | ERFCTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeErfc($3);
-			  }
-                      | LOG1PTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeLog1p($3);
-			  }
-                      | EXPM1TOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeExpm1($3);
-			  }
-                      | DOUBLETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDouble($3);
-			  }
-                      | SINGLETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeSingle($3);
-			  }
-                      | QUADTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeQuad($3);
-			  }
-                      | HALFPRECISIONTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeHalfPrecision($3);
-			  }
-                      | DOUBLEDOUBLETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDoubledouble($3);
-			  }
-                      | TRIPLEDOUBLETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeTripledouble($3);
-			  }
-                      | DOUBLEEXTENDEDTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeDoubleextended($3);
-			  }
-                      | CEILTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeCeil($3);
-			  }
-                      | FLOORTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeFloor($3);
-			  }
-                      | NEARESTINTTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeNearestInt($3);
-			  }
-                      | LENGTHTOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeLength($3);
-			  }
-                      | OBJECTNAMETOKEN LPARTOKEN thing RPARTOKEN
-                          {
-			    $$ = makeObjectName($3);
 			  }
 ;
 
