@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2007-2019 by
+  Copyright 2007-2021 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -119,6 +119,163 @@
 #include "config.h"
 #endif
 
+/* List of Sollya general operators (former keywords).
+
+   The last entry must be NULL.
+
+   All entries must start with "$".
+
+   The entries in this table should be marked const, but for legacy
+   reasons (how our node type works) we cannot make the entries const.
+
+*/
+static char* sollyaGeneralOperators[] = { "$abs",
+					  "$absolute",
+					  "$accurateinfnorm",
+					  "$acos",
+					  "$acosh",
+					  "$annotatefunction",
+					  "$asciiplot",
+					  "$asin",
+					  "$asinh",
+					  "$atan",
+					  "$atanh",
+					  "$autodiff",
+					  "$autosimplify",
+					  "$bashevaluate",
+					  "$bashexecute",
+					  "$binary",
+					  "$bind",
+					  "$ceil",
+					  "$chebyshevform",
+					  "$checkinfnorm",
+					  "$coeff",
+					  "$composepolynomials",
+					  "$cos",
+					  "$cosh",
+					  "$D",
+					  "$DD",
+					  "$DE",
+					  "$decimal",
+					  "$default",
+					  "$degree",
+					  "$denominator",
+					  "$diff",
+					  "$dirtyfindzeros",
+					  "$dirtyinfnorm",
+					  "$dirtyintegral",
+					  "$dirtysimplify",
+					  "$div",
+					  "$double",
+					  "$doubledouble",
+					  "$doubleextended",
+					  "$erf",
+					  "$erfc",
+					  "$error",
+					  "$evaluate",
+					  "$exp",
+					  "$expand",
+					  "$expm1",
+					  "$exponent",
+					  "$externalplot",
+					  "$false",
+					  "$file",
+					  "$findzeros",
+					  "$fixed",
+					  "$floating",
+					  "$floor",
+					  "$fpfindzeros",
+					  "$fpminimax",
+					  "$gcd",
+					  "$getbacktrace",
+					  "$getsuppressedmessages",
+					  "$guessdegree",
+					  "$halfprecision",
+					  "$head",
+					  "$hexadecimal",
+					  "$honorcoeffprec",
+					  "$horner",
+					  "$HP",
+					  "$implementconstant",
+					  "$implementpoly",
+					  "$inf",
+					  "$infnorm",
+					  "$integral",
+					  "$interpolate",
+					  "$isevaluable",
+					  "$length",
+					  "$log",
+					  "$log10",
+					  "$log1p",
+					  "$log2",
+					  "$mantissa",
+					  "$max",
+					  "$mid",
+					  "$min",
+					  "$mod",
+					  "$nearestint",
+					  "$numberroots",
+					  "$numerator",
+					  "$objectname",
+					  "$off",
+					  "$on",
+					  "$parse",
+					  "$perturb",
+					  "$plot",
+					  "$postscript",
+					  "$postscriptfile",
+					  "$powers",
+					  "$precision",
+					  "$printbinary",
+					  "$printdouble",
+					  "$printexpansion",
+					  "$printfloat",
+					  "$printhexa",
+					  "$printsingle",
+					  "$QD",
+					  "$quad",
+					  "$rationalapprox",
+					  "$RD",
+					  "$readfile",
+					  "$readxml",
+					  "$relative",
+					  "$remez",
+					  "$revert",
+					  "$RN",
+					  "$round",
+					  "$roundcoefficients",
+					  "$roundcorrectly",
+					  "$RU",
+					  "$RZ",
+					  "$searchgal",
+					  "$SG",
+					  "$simplify",
+					  "$simplifysafe",
+					  "$sin",
+					  "$single",
+					  "$sinh",
+					  "$sort",
+					  "$sqrt",
+					  "$subpoly",
+					  "$substitute",
+					  "$sup",
+					  "$supnorm",
+					  "$suppressmessage",
+					  "$tail",
+					  "$tan",
+					  "$tanh",
+					  "$taylor",
+					  "$taylorform",
+					  "$taylorrecursions",
+					  "$TD",
+					  "$tripledouble",
+					  "$true",
+					  "$unsuppressmessage",
+					  "$worstcase",
+					  "$zerodenominators",
+					  NULL };
+
+
 #define READBUFFERSIZE 16000
 
 
@@ -157,6 +314,17 @@ struct __backtrace_frame_struct_t {
   chain *arguments;
   int argsAreEndElliptic;
 };
+
+char *lookupGeneralOperator(char *str) {
+  int i;
+
+  if (str[0] != '$') return NULL;
+  for (i=0; sollyaGeneralOperators[i] != NULL; i++) {
+    if (strcmp(str, sollyaGeneralOperators[i]) == 0)
+      return sollyaGeneralOperators[i];
+  }
+  return NULL;
+}
 
 /* Performs a fast check if a < b or a > b
 //
@@ -13868,7 +14036,22 @@ node *makeTableAccess(char *string) {
   strcpy(res->string, string);
 
   return res;
+}
 
+node *makeGeneralOperator(char *str) {
+  node *res;
+  char *staticString;
+
+  staticString = lookupGeneralOperator(str);
+
+  if (staticString != NULL) {
+    res = allocateNode();
+    res->nodeType = GENERALOPERATOR;
+    res->string = staticString;
+    return res;
+  } else {
+    return makeError();
+  }
 }
 
 node *makeIsBound(char *string) {
