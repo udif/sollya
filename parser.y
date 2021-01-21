@@ -1,6 +1,6 @@
 /*
 
-Copyright 2006-2018 by
+Copyright 2006-2021 by
 
 Laboratoire de l'Informatique du Parallelisme,
 UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -1370,6 +1370,10 @@ headfunction:           FREEVARTOKEN LPARTOKEN thing RPARTOKEN
                       | FUNCTIONTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
                           {
 			    $$ = makeSubstitute(makeProcedureFunction($3),$5);
+			  }
+                      | CANONICALTOKEN LPARTOKEN thing RPARTOKEN
+                          {
+			    $$ = makeCanonicalThing($3);
 			  }
 ;
 
