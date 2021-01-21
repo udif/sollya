@@ -226,12 +226,14 @@ static char* sollyaGeneralOperators[] = { "$abs",
 					  "$postscriptfile",
 					  "$powers",
 					  "$precision",
+					  "$print",
 					  "$printbinary",
 					  "$printdouble",
 					  "$printexpansion",
 					  "$printfloat",
 					  "$printhexa",
 					  "$printsingle",
+					  "$printxml",
 					  "$QD",
 					  "$quad",
 					  "$rationalapprox",
@@ -272,6 +274,7 @@ static char* sollyaGeneralOperators[] = { "$abs",
 					  "$true",
 					  "$unsuppressmessage",
 					  "$worstcase",
+					  "$write",
 					  "$zerodenominators",
 					  NULL };
 
@@ -324,6 +327,10 @@ char *lookupGeneralOperator(char *str) {
       return sollyaGeneralOperators[i];
   }
   return NULL;
+}
+
+int isGeneralOperatorString(char *str) {
+  return (lookupGeneralOperator(str) != NULL);
 }
 
 /* Performs a fast check if a < b or a > b
@@ -905,6 +912,7 @@ uint64_t hashThingInnerst(node *tree) {
     /* "Strings" : hashing the string */
   case STRING:
   case TABLEACCESS:
+  case GENERALOPERATOR:
   case ISBOUND:
   case DECIMALCONSTANT:
   case MIDPOINTCONSTANT:
@@ -1349,6 +1357,7 @@ uint64_t hashThingNoPolynomialHandling(node *tree) {
     /* "Strings" : hashing the string */
   case STRING:
   case TABLEACCESS:
+  case GENERALOPERATOR:
   case ISBOUND:
   case DECIMALCONSTANT:
   case MIDPOINTCONSTANT:
@@ -1911,6 +1920,9 @@ node *copyThingInner(node *tree) {
   case TABLEACCESS:
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
     strcpy(copy->string,tree->string);
+    break;
+  case GENERALOPERATOR:
+    copy->string = tree->string;
     break;
   case ISBOUND:
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
@@ -2735,6 +2747,9 @@ node *deepCopyThing(node *tree) {
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
     strcpy(copy->string,tree->string);
     break;
+  case GENERALOPERATOR:
+    copy->string = tree->string;
+    break;
   case ISBOUND:
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
     strcpy(copy->string,tree->string);
@@ -3243,6 +3258,7 @@ node *tryFindMemRefOccurrence(node *subtree, node *tree) {
   case TRIPLEDOUBLESYMBOL:
   case STRING:
   case TABLEACCESS:
+  case GENERALOPERATOR:
   case ISBOUND:
   case DECIMALCONSTANT:
   case MIDPOINTCONSTANT:
@@ -3965,6 +3981,9 @@ node *copyThingWithMemRefReuseInner(node *tree, node *reuse, int *didReuse) {
   case TABLEACCESS:
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
     strcpy(copy->string,tree->string);
+    break;
+  case GENERALOPERATOR:
+    copy->string = tree->string;
     break;
   case ISBOUND:
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
@@ -4788,6 +4807,9 @@ char *getTimingStringForThing(node *tree) {
     break;
   case TABLEACCESS:
     constString = "dereferencing an identifier";
+    break;
+  case GENERALOPERATOR:
+    constString = "using a general operator";
     break;
   case ISBOUND:
     constString = "testing if an identifier is bound";
@@ -7046,16 +7068,28 @@ char *concatAndFree(char *str1, char *str2) {
   return newStr;
 }
 
+char *getObjectNameInner(node *thing);
+char *getGeneralOperatorName(node *thing);
+
 char *sRawPrintThingInner(node *tree, int forceDyadic) {
   int i;
   chain *curr;
   char *res;
+  char *temp;
 
   if (tree == NULL) {
     res = (char *) safeCalloc(1, sizeof(char));
     return res;
   }
 
+  if (accessThruMemRef(tree)->nodeType == GENERALOPERATOR) {
+    temp = getGeneralOperatorName(tree);
+    if (temp != NULL) return temp;    
+    temp = getObjectNameInner(tree);
+    if (temp != NULL) return temp;
+    return newString(accessThruMemRef(tree)->string);
+  }
+  
   if (tree->nodeType == MEMREF) {
     return sRawPrintThingInner(getMemRefChild(tree), forceDyadic);
   }
@@ -7958,6 +7992,9 @@ char *sRawPrintThingInner(node *tree, int forceDyadic) {
     res = concatAndFree(newString("\""),concatAndFree(maskString(tree->string),newString("\"")));
     break;
   case TABLEACCESS:
+    res = newString(tree->string);
+    break;
+  case GENERALOPERATOR:
     res = newString(tree->string);
     break;
   case ISBOUND:
@@ -9119,6 +9156,11 @@ node *getThingFromTable(char *identifier, int doCopy, int *didCopy) {
   myDoCopy = doCopy;
   if (didCopy == NULL) myDoCopy = 1;
 
+  if (isGeneralOperatorString(identifier)) {
+    if (didCopy != NULL) *didCopy = 1;
+    return addMemRef(makeGeneralOperator(identifier));
+  }
+  
   if ((variablename != NULL) && (strcmp(variablename,identifier) == 0)) {
     if (didCopy != NULL) *didCopy = 1;
     return addMemRef(makeVariable());
@@ -15991,6 +16033,9 @@ void freeThing(node *tree) {
     safeFree(tree->string);
     freeNode(tree);
     break;
+  case GENERALOPERATOR:
+    freeNode(tree);
+    break;
   case ISBOUND:
     safeFree(tree->string);
     freeNode(tree);
@@ -17064,6 +17109,8 @@ static inline int isEqualThingLibraryInner(node *tree, node *tree2) {
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case TABLEACCESS:
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case GENERALOPERATOR:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case ISBOUND:
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case TABLEACCESSWITHSUBSTITUTE:
@@ -17894,6 +17941,8 @@ int isEqualThing(node *tree, node *tree2) {
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case TABLEACCESS:
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case GENERALOPERATOR:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case ISBOUND:
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case TABLEACCESSWITHSUBSTITUTE:
@@ -18704,6 +18753,8 @@ int isEqualThingNoPoly(node *tree, node *tree2) {
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case TABLEACCESS:
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
+  case GENERALOPERATOR:
+    if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case ISBOUND:
     if (strcmp(tree->string,tree2->string) != 0) return 0;    break;
   case TABLEACCESSWITHSUBSTITUTE:
@@ -19178,6 +19229,22 @@ int isCorrectlyTypedBaseSymbol(node *tree) {
   return 0;
 }
 
+int isGeneralOperator(node *tree) {
+
+  if (tree == NULL) return 0;
+  switch (tree->nodeType) {
+  case MEMREF:
+    return isGeneralOperator(getMemRefChild(tree));
+    break;
+  case GENERALOPERATOR:
+    return 1;
+    break;
+  default:
+    return 0;
+  }
+  return 0;
+}
+
 int associationContainsDoubleEntries(chain *assoc) {
   chain *curri, *currj;
 
@@ -19198,6 +19265,7 @@ int isCorrectlyTyped(node *tree) {
   if ((tree->nodeType == MEMREF) && (tree->cache->isCorrectlyTyped)) return 1;
   if ((tree->nodeType == MEMREF) && (tree->cache->polynomialRepresentation != NULL)) return 1;
 
+  if (isGeneralOperator(tree)) return 1;
   if (isPureTree(tree)) return 1;
   if (isCorrectlyTypedBaseSymbol(tree)) return 1;
   if (isRange(tree)) return 1;
@@ -20871,6 +20939,9 @@ int variableUsePreventsPreevaluation(node *tree) {
       return 1;
     }
     break;
+  case GENERALOPERATOR:
+    return 0;
+    break;
   case TABLEACCESSWITHSUBSTITUTE:
     if ((variablename != NULL) &&
 	(!strcmp(variablename, tree->string))) {
@@ -21776,6 +21847,9 @@ node *preevaluateMatcher(node *tree) {
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
     strcpy(copy->string,tree->string);
     break;
+  case GENERALOPERATOR:
+    copy->string = tree->string;
+    break;
   case ISBOUND:
     copy->string = (char *) safeCalloc(strlen(tree->string)+1,sizeof(char));
     strcpy(copy->string,tree->string);
@@ -22243,6 +22317,55 @@ char *getObjectNameInner(node *thing) {
   }
 
   /* The thing is bound to the identifier in res and not shadowed */
+  return res;
+}
+
+char *getGeneralOperatorName(node *thing) {
+  char *res;
+  node *otherThing;
+  int didCopy, sameThing;
+  char *temp;
+
+  /* This function works only for general operator nodes */
+  if (accessThruMemRef(thing)->nodeType != GENERALOPERATOR)
+    return NULL;
+  
+  /* Get a possible default alternate name for the operator */
+  res = accessThruMemRef(thing)->string;
+  if (res == NULL) return NULL;
+  if (res[0] != '$') return NULL;
+  res++;
+  if (res[0] == '\n') return NULL;
+  
+  /* We figured out a possible symbol. Check if it doesn't get
+     shadowed by something else.
+  */
+  didCopy = 0;
+  otherThing = getThingFromTable(res, 0, &didCopy);
+  if (otherThing == NULL) {
+    /* We did not find the symbol. */
+    return NULL;
+  }
+
+  /* Check if we just found the same thing */
+  sameThing = isEqualThing(thing, otherThing);
+
+  /* Free the memory for the other thing, if we need to free it. */
+  if (didCopy) {
+    freeThing(otherThing);
+  }
+
+  /* If we didn't find the same thing, the thing is bound but shadowed. */
+  if (!sameThing) {
+    return NULL;
+  }
+
+  /* The thing is bound to the identifier in res and not shadowed. We
+     need to copy it into a new string. 
+  */
+  temp = (char *) safeCalloc(strlen(res)+1,sizeof(char));
+  strcpy(temp, res);
+  res = temp;
   return res;
 }
 
@@ -25578,6 +25701,9 @@ node *evaluateThingInnerst(node *tree) {
     copy = evaluateThingInner(tempNode);
     freeThing(tempNode);
     if (timingString != NULL) popTimeCounter(timingString);
+    break;
+  case GENERALOPERATOR:
+    copy->string = tree->string;
     break;
   case ISBOUND:
     if (timingString != NULL) pushTimeCounter();
