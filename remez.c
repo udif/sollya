@@ -2080,11 +2080,122 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
   return res;
 }
 
+/* if tree is an expression of the form x^k, sets k in the address pointed to by i and returns 1. Otherwise returns 0 and let i unchanged */
+int isPureMonomial(int *i, node *tree) {
+  if (tree == NULL) return 0;
+  if (isConstant(tree)) {
+    *i = 0;
+    return 1;
+  }
+  switch (tree->nodeType) {
+  case MEMREF:
+    isPureMonomial(i, getMemRefChild(tree));
+    break;
+  case VARIABLE:
+    *i = 1;
+    return 1;
+    break;
+  case POW:
+    if ( (accessThruMemRef(tree->child1)->nodeType == VARIABLE) &&
+         evaluateThingToInteger(i, accessThruMemRef(tree->child2), NULL) ) {
+      return 1;
+    }
+    else return 0;
+    break;
+  default:
+    return 0;
+  }
+}
+
+/* Test if a chain of monomial expressions only contains pure monomials (of the
+   form x^i). If so, let n denotes the maximum degree of them; the function
+   allocates an array T of n+1 int such that T[i] equals 1 if and only if x^i
+   is present in the list and sets n in the address pointed to by
+   deg. Otherwise let deg unchanged and returns NULL.
+*/
+int *isPureListOfTrueMonomials(int *deg, chain *monomials) {
+  chain *curr;
+  int max = -1;
+  int i;
+  int test = 1;
+  int *L;
+  for(curr=monomials; curr!=NULL; curr=curr->next) {
+    if (isPureMonomial(&i, curr->value)) {
+      max = (max>i)?max:i;
+    }
+    else {
+      test = 0;
+    }
+  }
+  if (!test) return NULL;
+  /* else... */
+  L = (int *)safeCalloc(max+1 ,sizeof(int)); /* full of zeros */
+  for(curr=monomials; curr!=NULL; curr=curr->next) {
+    isPureMonomial(&i, curr->value);
+    L[i] = 1;
+  }
+  *deg = max;
+  return L;
+}
+
+/* returns 1 if tree is provably the expression equal to 0 */
+int isZero(node *tree) {
+  sollya_mpfi_t y, x;
+  int test;
+
+  sollya_mpfi_init2(x, 64);
+  sollya_mpfi_set_full_range(x);
+  sollya_mpfi_init2(y, 64);
+  evaluateInterval(y, tree, NULL, x);
+  test = sollya_mpfi_is_zero(y);
+  sollya_mpfi_clear(x);
+  sollya_mpfi_clear(y);
+  return test;
+}
+
+/* If monomials only contains true monomials (of the form x^i), returns true iff tree is provably a linear combination of them. */
+int isTrivialRemezCase(node *tree, chain *monomials) {
+  int *L = NULL;
+  int n;
+  int i;
+  int deg;
+  int test = 1;
+  node *temp_tree;
+  
+  if (!isPolynomial(tree)) return 0;
+  deg = getDegreeSilent(tree);
+  if (deg < 0) return 0;
+  L = isPureListOfTrueMonomials(&n, monomials);
+  if (L) {
+    if (deg > n) test = 0;
+    else {
+      for(i=0;i<=n;i++) {
+        if (!L[i]) {
+          temp_tree = getIthCoefficient(tree, i);
+          if (!isZero(temp_tree)) test = 0;
+          free_memory(temp_tree);
+        }
+      }
+    }
+    safeFree(L);
+    return test;
+  }
+}
 
 node *remez(node *func, node *weight, chain *monomials, mpfr_t a, mpfr_t b, mpfr_t quality, mpfr_t satisfying_error, mpfr_t target_error, mp_prec_t prec) {
   if (mpfr_equal_p(a,b))
     printMessage(1,SOLLYA_MSG_REMEZ_MAY_HAPPEN_NOT_TO_CONVRG_AS_DOM_IS_POINT,"Warning: the input interval is reduced to a single point. The algorithm may happen not to converge.\n");
 
+  node *temp = makeDiv(copyTree(func), copyTree(weight));
+  node *temp_simplified = simplifyTreeErrorfree(temp);
+  free_memory(temp);
+  /* If temp_simplified is a linear combination of monomials, then it is itself its best approximation. We could try to detect it in full generality, but for simplicity, for now, we only consider the case when monomials is a list of true monomials (of the form x^i) */
+  if (isTrivialRemezCase(temp_simplified, monomials)) {
+    return temp_simplified;
+  }
+  else {
+    free_memory(temp_simplified);
+  }
   return remezAux(func, weight, monomials, a, b, prec, quality, satisfying_error, target_error);
 }
 

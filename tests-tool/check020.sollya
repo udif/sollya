@@ -508,3 +508,17 @@ restart;
 verbosity=0!;
 p = remez(1,[|1,3,5|],[0;pi/8],1/sin(x));
 if (p==p) then print("Removable singularity correctly detected") else print("Regression with respect to revision 9f9d12d");
+
+/* The following tests check that remez is able to correctly return the function itself when it turns out to be a polynomial of the correct degree */
+print("=============== Check remez #46 ================");
+restart;
+verbosity=0!;
+test = proc(p,q) { return horner(p-q)==0;};
+p = pi+x+x^2; q = remez(p, 2, [0,1]); test(p,q);
+p = pi+x+x^4; q = remez(p, 2, [0,1]); test(p,q); /* false */
+p = x^6 + pi+x; q = remez(p, 8, [0,1]); test(p,q);
+p = 1+pi*x^4; q = remez(1, 8, [0,1], 1/p); test(p,q);
+p = 1+pi*x^4; q = remez(1, 3, [0,1], 1/p); test(p,q); /* false */
+p = 1+pi*x^4; q = remez(1, [|0,1,5|], [0,1], 1/p); test(p,q); /* false */
+p = 1+pi*x^4; q = remez(1, [|0,1,4,5|], [0,1], 1/p); test(p,q);
+p = (1+pi*x^4)^2; q = remez(p, 10, [0,1]); test(p,q);

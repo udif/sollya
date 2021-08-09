@@ -596,6 +596,7 @@ int isExternalProcedureUsage(node *tree);
 int isExternalDataUsage(node *tree);
 int isLibraryConstant(node *tree);
 int isError(node *);
+int evaluateThingToInteger(int *res, node *tree, int *defaultVal);
 int evaluateThingToConstant(mpfr_t result, node *tree, mpfr_t *defaultVal, int silent, int superSilent);
 int evaluateThingToRange(mpfr_t a, mpfr_t b, node *tree);
 int evaluateThingToString(char **result, node *tree);
