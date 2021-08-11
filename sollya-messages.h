@@ -555,5 +555,5 @@
 #define SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_PROC_CANNOT_BE_EXT_DATA  471
 #define SOLLYA_MSG_CANNOT_PERFORM_BIND                             472
 #define SOLLYA_MSG_FPMINIMAX_FORMAT_IS_ELLIPTIC_WITH_INT           473
-
+#define SOLLYA_MSG_REMEZ_IS_TRIVIAL                                474
 #endif /* ifdef SOLLYA_MESSAGES_H*/

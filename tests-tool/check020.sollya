@@ -522,3 +522,8 @@ p = 1+pi*x^4; q = remez(1, 3, [0,1], 1/p); test(p,q); /* false */
 p = 1+pi*x^4; q = remez(1, [|0,1,5|], [0,1], 1/p); test(p,q); /* false */
 p = 1+pi*x^4; q = remez(1, [|0,1,4,5|], [0,1], 1/p); test(p,q);
 p = (1+pi*x^4)^2; q = remez(p, 10, [0,1]); test(p,q);
+p = pi*exp(x)-3*sin(x); q = remez(p, [|exp(x), sin(x), x^2|], [0,1]); test(p,q);
+p = pi*exp(x)-3*sin(x); q = remez(p, [|exp(x), cos(x)|], [0,1]); test(p,q); /* false */
+verbosity=1!;
+p = fpminimax(3*x, [|1,2|], [|double...|], [0, 1], relative, floating, 0, 3*x); /* Should not fail to recognize the coefficients of 3*x in the basis (x, x^2) */
+verbosity=0!;

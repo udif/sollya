@@ -300,107 +300,6 @@ chain *ChebychevPoints(mpfr_t a, mpfr_t b, int n) {
   return res;
 }
 
-/* Assuming that poly = sum a_i *gi(x), find a_i such that gi(x) = g(x) and store it as a constant expression in c */
-/* Returns 1 in case of success and 0 in case of failure. In this case, c is unchanged */
-/* Nothing is done for trying to recognize equivalent expressions: for instance, if g(x) = (x+1) and poly = 2*(1+x)
-   the algorithm fails. The algorithm fails also if g(x) = (x+1) and poly = 2*(x+1)*3, whatever the way you
-   put parentheses.
-*/
-int findCoeffInPseudoPolynomial(node **c, node *poly, node *g) {
-  node *a, *b;
-  node *temp;
-  int r1, r2;
-
-  if (poly == NULL)  return 0;
-  switch (accessThruMemRef(poly)->nodeType) {
-  case ADD:
-    r1 = findCoeffInPseudoPolynomial(&a, accessThruMemRef(poly)->child1, g);
-    r2 = findCoeffInPseudoPolynomial(&b, accessThruMemRef(poly)->child2, g);
-    if (r1) {
-      if (r2) *c = makeAdd(a,b);
-      else *c = a;
-      return 1;
-    }
-    else {
-      if (r2) { *c = b; return 1; }
-    }
-    break;
-  case SUB:
-    r1 = findCoeffInPseudoPolynomial(&a, accessThruMemRef(poly)->child1, g);
-    r2 = findCoeffInPseudoPolynomial(&b, accessThruMemRef(poly)->child2, g);
-    if (r1) {
-      if (r2) *c = makeSub(a,b);
-      else *c = a;
-      return 1;
-    }
-    else {
-      if (r2) { *c = makeNeg(b); return 1; }
-    }
-    break;
-  case NEG:
-    r1 = findCoeffInPseudoPolynomial(&a, accessThruMemRef(poly)->child1, g);
-    if (r1) { *c = makeNeg(a); return 1; }
-    break;
-  case MUL:
-    if ( isSyntacticallyEqual(accessThruMemRef(poly)->child2, g) && isConstant(accessThruMemRef(poly)->child1) ) {
-      *c = copyTree(accessThruMemRef(poly)->child1); return 1;
-    }
-    if ( isSyntacticallyEqual(accessThruMemRef(poly)->child1, g) && isConstant(accessThruMemRef(poly)->child2) ) {
-      *c = copyTree(accessThruMemRef(poly)->child2); return 1;
-    }
-    break;
-  case DIV:
-    if ( isSyntacticallyEqual(accessThruMemRef(poly)->child1, g) && isConstant(accessThruMemRef(poly)->child2) ) {
-      *c = makeDiv(makeConstantDouble(1.0), copyTree(accessThruMemRef(poly)->child2)); return 1;
-    }
-    temp = makeDiv(makeConstantDouble(1.0), copyTree(accessThruMemRef(poly)->child2));
-    if ( isSyntacticallyEqual(temp, g) && isConstant(accessThruMemRef(poly)->child1) ) {
-      *c = copyTree(poly->child1);
-      free_memory(temp); return 1;
-    }
-    free_memory(temp);
-    break;
-  }
-
-  /* Nothing worked. Maybe, poly = g, in which case, the coefficient is implicitly 1,
-     or poly = constant and g = constant, in which case the coefficient is implicitly poly/g,
-     or poly = 0, in which case the coefficient is implicitly 0.  */
-  if (isSyntacticallyEqual(poly, g)) { *c = makeConstantDouble(1.0); return 1; }
-
-  if ( (isConstant(poly)) && (isConstant(g)) ) {
-    *c = makeDiv(copyTree(poly), copyTree(g)); return 1;
-  }
-
-  temp = makeConstantDouble(0.0);
-  if (isSyntacticallyEqual(poly, temp)) { *c = temp; return 1; }
-
-  /* Otherwise, we fail */
-  free_memory(temp);
-  return 0;
-}
-
-/* Assuming that poly = sum a_i * monomials[i](x), this function computes the array of the a_i
-   and store it in coefficients. Enough room must be available in coefficients to store them all,
-   and the mpfr_t must already be initialized.
-   Note that the same restrictions hold as with function findCoeffInPseudoPolynomial.
-   Returns 1 in case of success and 0 in case of failure (in this case nothing can be said about
-   the content of coefficients)
-*/
-int getCoefficientsInPseudoPolynomial(mpfr_t *coefficients, node *poly, chain *monomials) {
-  chain *curr;
-  node *coeff;
-  int i = 0;
-  for (curr = monomials; curr != NULL; curr = curr->next) {
-    if (findCoeffInPseudoPolynomial(&coeff, poly, (node *)(curr->value))) {
-      evaluateThingToConstant(coefficients[i], coeff, NULL, 1, 0);
-      free_memory(coeff);
-      i++;
-    }
-    else { return 0;}
-  }
-  return 1;
-}
-
 
 chain *computeExponents(chain *formats, mpfr_t* coefficients, int dim) {
   chain *curr;
@@ -483,7 +382,8 @@ node *FPminimax(node *f,
   chain *curr;
   int i, test, count;
   mpfr_t zero, infinity, quality;
-  mpfr_t *coefficients;
+  node **coefficients;
+  mpfr_t *coefficients_approx;
   int dim = lengthChain(monomials);
 
   newFormats = NULL;
@@ -591,17 +491,22 @@ node *FPminimax(node *f,
   else {   // Floating-point coefficients: we must compute good exponents
     test=1; count=0;
 
-    coefficients = (mpfr_t *)safeCalloc(dim, sizeof(mpfr_t));
-    for(i=0; i<dim; i++) mpfr_init2(coefficients[i], tools_precision);
+    coefficients = (node **)safeCalloc(dim, sizeof(node *));
+    coefficients_approx = (mpfr_t *)safeCalloc(dim, sizeof(mpfr_t));
+    for(i=0; i<dim; i++) mpfr_init2(coefficients_approx[i], tools_precision);
 
-    if (!getCoefficientsInPseudoPolynomial(coefficients, pstar, monomials)) {
+    if (!isTrivialRemezCase(coefficients, pstar, monomials, a, b)) {
       printMessage(1, SOLLYA_MSG_FPMINIMAX_FAILED_TO_RECOVER_COEFFS_FROM_POLY, (const char *) "Warning: fpminimax failed to recover the coefficients from the minimax pseudo-polynomial\n");
       res = NULL;
       test = 0;
       correctedFormats = NULL;
     }
     else {
-      correctedFormats = computeExponents(formats, coefficients, dim);
+      for(i=0;i<dim; i++) evaluateThingToConstant(coefficients_approx[i], coefficients[i], NULL, 1, 0);
+      correctedFormats = computeExponents(formats, coefficients_approx, dim);
+    }
+    for(i=0; i<dim; i++) {
+      if (coefficients[i] != NULL) free_memory(coefficients[i]);
     }
 
     while(test) {
@@ -619,18 +524,24 @@ node *FPminimax(node *f,
 
       if(res==NULL) test=0;
       else {
-	if (!getCoefficientsInPseudoPolynomial(coefficients, res, monomials)) {
+	if (!isTrivialRemezCase(coefficients, res, monomials, a, b)) {
 	  printMessage(1, SOLLYA_MSG_FPMINIMAX_FAILED_TO_RECOVER_COEFFS_FROM_POLY, (const char *) "Warning: fpminimax failed to recover the coefficients from the minimax pseudo-polynomial\n");
 	  res = NULL;
 	  test = 0;
 	  correctedFormats = NULL;
 	  newFormats = NULL;
 	}
-	else newFormats =  computeExponents(formats, coefficients, dim);
+	else {
+          for(i=0;i<dim; i++) evaluateThingToConstant(coefficients_approx[i], coefficients[i], NULL, 1, 0);
+          newFormats =  computeExponents(formats, coefficients_approx, dim);
+        }
+        for(i=0; i<dim; i++) {
+          if (coefficients[i] != NULL) free_memory(coefficients[i]);
+        }
 
 	if( isEqualChain(newFormats,correctedFormats, isEqualIntPtrOnVoid) ) test=0;
 	else {
-	  if( (count > MAXLOOP) && (fitInFormat(formats, coefficients, dim)) ) test=0;
+	  if( (count > MAXLOOP) && (fitInFormat(formats, coefficients_approx, dim)) ) test=0;
 	  else {
 	    if( (count > 2*MAXLOOP) ) {
 	      res=NULL;
@@ -648,7 +559,8 @@ node *FPminimax(node *f,
     }
     freeChain(correctedFormats, freeIntPtr);
     if (res!=NULL) freeChain(newFormats, freeIntPtr);
-    for(i=0; i<dim; i++) mpfr_clear(coefficients[i]);
+    for(i=0; i<dim; i++) mpfr_clear(coefficients_approx[i]);
+    safeFree(coefficients_approx);
     safeFree(coefficients);
   }
 

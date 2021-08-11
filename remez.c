@@ -251,17 +251,30 @@ void sollya_mpfr_sort(mpfr_t *vect, int n, mp_prec_t prec) {
 }
 
 
+/* Constructs the tree corresponding to p = sum(coeff(i) monomials[i])
+   The array coeff is supposed to have at least as many elements as monomials
+*/
+node *constructPolynomialFromExpressions(node **coeffs, chain *monomials) {
+  chain *curr;
+  node *poly;
+  int i = 0;
+
+  poly =  makeConstantDouble(0.0);
+  for(curr = monomials;curr != NULL;curr=curr->next) {
+    poly = makeAdd(poly, makeMul(copyTree(coeffs[i]), copyTree(curr->value)));
+    i++;
+  }
+  return addMemRef(poly);
+}
 
 /* Constructs the tree corresponding to p = sum(coeff(i) X^monomials[i])
    The array coeff is supposed to have at least as many elements as monomials
 */
-node *constructPolynomial(mpfr_t *coeff, chain *monomials, mp_prec_t prec) {
+node *constructPolynomial(mpfr_t *coeff, chain *monomials) {
   int i=1;
   int n;
   chain *curr;
   node *poly;
-
-  UNUSED_PARAM(prec);
 
   poly =  makeConstantDouble(0.0);
 
@@ -2109,14 +2122,17 @@ int isPureMonomial(int *i, node *tree) {
 
 /* Test if a chain of monomial expressions only contains pure monomials (of the
    form x^i). If so, let n denotes the maximum degree of them; the function
-   allocates an array T of n+1 int such that T[i] equals 1 if and only if x^i
-   is present in the list and sets n in the address pointed to by
-   deg. Otherwise let deg unchanged and returns NULL.
+   allocates an array T of n+1 int and sets it so that:
+     T[i] equals -1 if x^i is not present in monomials
+     T[i] equals k if x^i is monomials[k]
+   Finally, we set n in the address pointed to by deg.
+   If it does not contain only pure monomials, let deg unchanged and returns NULL.
 */
 int *isPureListOfTrueMonomials(int *deg, chain *monomials) {
   chain *curr;
   int max = -1;
   int i;
+  int index = 0;
   int test = 1;
   int *L;
   for(curr=monomials; curr!=NULL; curr=curr->next) {
@@ -2129,17 +2145,20 @@ int *isPureListOfTrueMonomials(int *deg, chain *monomials) {
   }
   if (!test) return NULL;
   /* else... */
-  L = (int *)safeCalloc(max+1 ,sizeof(int)); /* full of zeros */
+  L = (int *)safeCalloc(max+1 ,sizeof(int));
+  for(i=0;i<max;i++) L[i] = -1;
+  index = 0;
   for(curr=monomials; curr!=NULL; curr=curr->next) {
     isPureMonomial(&i, curr->value);
-    L[i] = 1;
+    L[i] = index;
+    index++;
   }
   *deg = max;
   return L;
 }
 
 /* returns 1 if tree is provably the expression equal to 0 */
-int isZero(node *tree) {
+int isProvablyZero(node *tree) {
   sollya_mpfi_t y, x;
   int test;
 
@@ -2153,44 +2172,223 @@ int isZero(node *tree) {
   return test;
 }
 
-/* If monomials only contains true monomials (of the form x^i), returns true iff tree is provably a linear combination of them. */
-int isTrivialRemezCase(node *tree, chain *monomials) {
+/* Returns 1 if f numerically evaluates to something very close to 0 on several points of [a,b] */
+int seemsToBeZero(node *f, node *f_diff, mpfr_t a, mpfr_t b) {
+  gmp_randstate_t random_state;
+  int p = 3; /* Number of points on which we evaluate the function */
+  int i;
+  mp_prec_t prec;
+  mpfr_t x, y, tmp, zero_mpfr;
+  int test = 1;
+  int r;
+
+  gmp_randinit_default(random_state);
+  gmp_randseed_ui(random_state, 65845285);
+
+  prec = (mpfr_get_prec(a)>mpfr_get_prec(b))?mpfr_get_prec(a):mpfr_get_prec(b);
+  prec = (prec>tools_precision)?prec:tools_precision;
+  
+  mpfr_init2(x, prec);
+  mpfr_init2(y, prec);
+  mpfr_init2(tmp, prec);
+  mpfr_init2(zero_mpfr, 12);
+  mpfr_set_ui(zero_mpfr, 0, GMP_RNDN);
+  mpfr_sub(tmp, b, a, GMP_RNDD);
+  for(i=0;i<p;i++) {
+    /* Random point in [a,b] */
+    mpfr_urandomb(x, random_state); /* in [0,1) */
+    mpfr_mul(x, x, tmp, GMP_RNDN); /* in [0, b-a) */
+    mpfr_add(x, x, a, GMP_RNDN); /* in [a,b) */
+    r = evaluateFaithfulWithCutOffFast(y, f, f_diff, x, zero_mpfr, tools_precision);
+    if(r!=0) {
+      test=0;
+      break;
+    }
+  }
+  mpfr_clear(x);
+  mpfr_clear(y);
+  mpfr_clear(tmp);
+  mpfr_clear(zero_mpfr);
+  gmp_randclear(random_state);
+  return test;
+}
+
+/* Assuming that poly = sum a_i *gi(x), find a_i such that gi(x) = g(x) and store it as a constant expression in c */
+/* Nothing is done for trying to recognize equivalent expressions: for
+   instance, if g(x) = (x+1) and poly = 2*(1+x) the algorithm fails. The
+   algorithm fails also if g(x) = (x+1) and poly = 2*(x+1)*3, whatever the way
+   you put parentheses.  Returns 1 when it found a non trivial coefficient and
+   0 otherwise. Notice that, in both cases, c is filled with a valid expression
+   (the tree "0" in the case the function returns 0).
+*/
+int findCoeffInPseudoPolynomial(node **c, node *poly, node *g) {
+  node *a, *b;
+  node *temp;
+  int r1, r2;
+
+  if (poly == NULL)  return 0;
+  switch (accessThruMemRef(poly)->nodeType) {
+  case ADD:
+    r1 = findCoeffInPseudoPolynomial(&a, accessThruMemRef(poly)->child1, g);
+    r2 = findCoeffInPseudoPolynomial(&b, accessThruMemRef(poly)->child2, g);
+    if (r1) {
+      if (r2) *c = makeAdd(a,b);
+      else { *c = a; free_memory(b); }
+      return 1;
+    }
+    else {
+      free_memory(a);
+      if (r2) { *c = b; return 1; }
+      free_memory(b);
+    }
+    break;
+  case SUB:
+    r1 = findCoeffInPseudoPolynomial(&a, accessThruMemRef(poly)->child1, g);
+    r2 = findCoeffInPseudoPolynomial(&b, accessThruMemRef(poly)->child2, g);
+    if (r1) {
+      if (r2) *c = makeSub(a,b);
+      else { *c = a; free_memory(b); }
+      return 1;
+    }
+    else {
+      free_memory(a);
+      if (r2) { *c = makeNeg(b); return 1; }
+      free_memory(b);
+    }
+    break;
+  case NEG:
+    r1 = findCoeffInPseudoPolynomial(&a, accessThruMemRef(poly)->child1, g);
+    if (r1) { *c = makeNeg(a); return 1; }
+    free_memory(a);
+    break;
+  case MUL:
+    if ( isSyntacticallyEqual(accessThruMemRef(poly)->child2, g) && isConstant(accessThruMemRef(poly)->child1) ) {
+      *c = copyTree(accessThruMemRef(poly)->child1); return 1;
+    }
+    if ( isSyntacticallyEqual(accessThruMemRef(poly)->child1, g) && isConstant(accessThruMemRef(poly)->child2) ) {
+      *c = copyTree(accessThruMemRef(poly)->child2); return 1;
+    }
+    break;
+  case DIV:
+    if ( isSyntacticallyEqual(accessThruMemRef(poly)->child1, g) && isConstant(accessThruMemRef(poly)->child2) ) {
+      *c = makeDiv(makeConstantDouble(1.0), copyTree(accessThruMemRef(poly)->child2)); return 1;
+    }
+    temp = makeDiv(makeConstantDouble(1.0), copyTree(accessThruMemRef(poly)->child2));
+    if ( isSyntacticallyEqual(temp, g) && isConstant(accessThruMemRef(poly)->child1) ) {
+      *c = copyTree(poly->child1);
+      free_memory(temp); return 1;
+    }
+    free_memory(temp);
+    break;
+  }
+
+  /* Nothing worked. Maybe, poly = g, in which case, the coefficient is implicitly 1,
+     or poly = constant and g = constant, in which case the coefficient is implicitly poly/g,
+     or poly = 0, in which case the coefficient is implicitly 0.  */
+  if (isSyntacticallyEqual(poly, g)) { *c = makeConstantDouble(1.0); return 1; }
+
+  if ( (isConstant(poly)) && (isConstant(g)) ) {
+    *c = makeDiv(copyTree(poly), copyTree(g)); return 1;
+  }
+
+  /* Otherwise, we fail to recover the coeff: hence we set it to 0. */
+  *c = makeConstantDouble(0.0);
+  return 0;
+}
+
+/* Assuming that poly = sum a_i * monomials[i](x), this function tries to
+   compute the array of the a_i and store it in coefficients. Enough room must
+   be available in coefficients to store them all.
+*/
+void getCoefficientsInPseudoPolynomial(node **coefficients, node *poly, chain *monomials) {
+  chain *curr;
+  node *coeff;
+  int i = 0;
+  for (curr = monomials; curr != NULL; curr = curr->next) {
+    findCoeffInPseudoPolynomial(&coeff, poly, (node *)(curr->value));
+    coefficients[i] = coeff;
+    i++;
+  }
+}
+
+/* Heuristic to detect if a given tree is already a linear combination of
+   monomials.  If monomials only contains true monomials (of the form x^i),
+   returns true iff tree is provably a linear combination of them.  If
+   monomials contains other kind of functions, returns true when it seems
+   highly plausible that tree is a linear combination of them, based on several
+   evaluations on the interval [a,b]. In the case it is a linear combination of
+   the proper form, the coefficients are stored in coeffs. Enough room must be
+   available in coeffs to store them all, and the mpfr_t must already be
+   initialized.  BEWARE: if the tree is not a linear combination of monomials,
+   some element of coeffs might nonetheless be modified by the function.
+   Returns 1 in case of success and 0 in case of failure (in this case nothing
+   can be said about the content of coefficients)
+*/
+int isTrivialRemezCase(node **coeffs, node *tree, chain *monomials, mpfr_t a, mpfr_t b) {
   int *L = NULL;
   int n;
   int i;
   int deg;
   int test = 1;
   node *temp_tree;
-  
-  if (!isPolynomial(tree)) return 0;
-  deg = getDegreeSilent(tree);
-  if (deg < 0) return 0;
-  L = isPureListOfTrueMonomials(&n, monomials);
-  if (L) {
-    if (deg > n) test = 0;
+  node *temp_tree_diff;
+
+  if ( (isPolynomial(tree)) && (L = isPureListOfTrueMonomials(&n, monomials)) ) {
+    test = 1;
+    deg = getDegreeSilent(tree);
+    if ( (deg < 0) || (deg > n)) test = 0;
     else {
       for(i=0;i<=n;i++) {
-        if (!L[i]) {
           temp_tree = getIthCoefficient(tree, i);
-          if (!isZero(temp_tree)) test = 0;
-          free_memory(temp_tree);
-        }
+          if (L[i] != -1) {
+            coeffs[L[i]] = temp_tree;
+          }
+          else {
+            if (!isProvablyZero(temp_tree)) test = 0;
+            free_memory(temp_tree);
+          }
       }
     }
     safeFree(L);
-    return test;
   }
+  else {
+    getCoefficientsInPseudoPolynomial(coeffs, tree, monomials);
+    temp_tree = makeSub(copyTree(tree), constructPolynomialFromExpressions(coeffs, monomials));
+    temp_tree_diff = differentiate(temp_tree);
+    test = seemsToBeZero(temp_tree, temp_tree_diff, a, b);
+    free_memory(temp_tree);
+    free_memory(temp_tree_diff);
+  }
+  return test;
 }
 
 node *remez(node *func, node *weight, chain *monomials, mpfr_t a, mpfr_t b, mpfr_t quality, mpfr_t satisfying_error, mpfr_t target_error, mp_prec_t prec) {
   if (mpfr_equal_p(a,b))
     printMessage(1,SOLLYA_MSG_REMEZ_MAY_HAPPEN_NOT_TO_CONVRG_AS_DOM_IS_POINT,"Warning: the input interval is reduced to a single point. The algorithm may happen not to converge.\n");
 
+  node **coeffs;
+  int i,n;
+  chain *curr;
+  int test;
+
   node *temp = makeDiv(copyTree(func), copyTree(weight));
   node *temp_simplified = simplifyTreeErrorfree(temp);
   free_memory(temp);
+
+  n = 0;
+  for(curr=monomials;curr!=NULL; curr=curr->next) {
+    n++;
+  }
+  coeffs = (node **)safeCalloc(n, sizeof(node *));
+
   /* If temp_simplified is a linear combination of monomials, then it is itself its best approximation. We could try to detect it in full generality, but for simplicity, for now, we only consider the case when monomials is a list of true monomials (of the form x^i) */
-  if (isTrivialRemezCase(temp_simplified, monomials)) {
+  test = isTrivialRemezCase(coeffs, temp_simplified, monomials, a, b);
+  for(i=0;i<n;i++) {
+    if (coeffs[i] != NULL) free_memory(coeffs[i]);
+  }
+  safeFree(coeffs);
+  if (test) {
+    printMessage(1, SOLLYA_MSG_REMEZ_IS_TRIVIAL, "Information (remez): the function to approximate is its own best approximation.\n");
     return temp_simplified;
   }
   else {
