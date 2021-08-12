@@ -76,5 +76,7 @@ node *constructPolynomial(mpfr_t *coeff, chain *monomials);
 node *constructPolynomialFromArray(mpfr_t *coeff, node **monomials, int n);
 
 void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, mpfr_t *x0, int n, mp_prec_t prec);
+int isProvablyZero(node *tree);
+int seemsToBeZero(node *f, mpfr_t a, mpfr_t b);
 int isTrivialRemezCase(node **coeffs, node *tree, chain *monomials, mpfr_t a, mpfr_t b);
 #endif /* ifdef REMEZ_H*/

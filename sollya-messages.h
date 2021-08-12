@@ -556,4 +556,5 @@
 #define SOLLYA_MSG_CANNOT_PERFORM_BIND                             472
 #define SOLLYA_MSG_FPMINIMAX_FORMAT_IS_ELLIPTIC_WITH_INT           473
 #define SOLLYA_MSG_REMEZ_IS_TRIVIAL                                474
+#define SOLLYA_MSG_FPMINIMAX_CHEBPOINTS_BECAUSE_EXACT              475
 #endif /* ifdef SOLLYA_MESSAGES_H*/

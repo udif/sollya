@@ -2173,7 +2173,7 @@ int isProvablyZero(node *tree) {
 }
 
 /* Returns 1 if f numerically evaluates to something very close to 0 on several points of [a,b] */
-int seemsToBeZero(node *f, node *f_diff, mpfr_t a, mpfr_t b) {
+int seemsToBeZero(node *f, mpfr_t a, mpfr_t b) {
   gmp_randstate_t random_state;
   int p = 3; /* Number of points on which we evaluate the function */
   int i;
@@ -2181,13 +2181,16 @@ int seemsToBeZero(node *f, node *f_diff, mpfr_t a, mpfr_t b) {
   mpfr_t x, y, tmp, zero_mpfr;
   int test = 1;
   int r;
+  node *f_diff;
 
   gmp_randinit_default(random_state);
   gmp_randseed_ui(random_state, 65845285);
 
+  f_diff = differentiate(f);
+
   prec = (mpfr_get_prec(a)>mpfr_get_prec(b))?mpfr_get_prec(a):mpfr_get_prec(b);
   prec = (prec>tools_precision)?prec:tools_precision;
-  
+
   mpfr_init2(x, prec);
   mpfr_init2(y, prec);
   mpfr_init2(tmp, prec);
@@ -2209,6 +2212,7 @@ int seemsToBeZero(node *f, node *f_diff, mpfr_t a, mpfr_t b) {
   mpfr_clear(y);
   mpfr_clear(tmp);
   mpfr_clear(zero_mpfr);
+  free_memory(f_diff);
   gmp_randclear(random_state);
   return test;
 }
@@ -2331,7 +2335,6 @@ int isTrivialRemezCase(node **coeffs, node *tree, chain *monomials, mpfr_t a, mp
   int deg;
   int test = 1;
   node *temp_tree;
-  node *temp_tree_diff;
 
   if ( (isPolynomial(tree)) && (L = isPureListOfTrueMonomials(&n, monomials)) ) {
     test = 1;
@@ -2354,10 +2357,8 @@ int isTrivialRemezCase(node **coeffs, node *tree, chain *monomials, mpfr_t a, mp
   else {
     getCoefficientsInPseudoPolynomial(coeffs, tree, monomials);
     temp_tree = makeSub(copyTree(tree), constructPolynomialFromExpressions(coeffs, monomials));
-    temp_tree_diff = differentiate(temp_tree);
-    test = seemsToBeZero(temp_tree, temp_tree_diff, a, b);
+    test = seemsToBeZero(temp_tree, a, b);
     free_memory(temp_tree);
-    free_memory(temp_tree_diff);
   }
   return test;
 }

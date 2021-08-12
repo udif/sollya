@@ -439,7 +439,13 @@ node *FPminimax(node *f,
     free_memory(tempTree);
 
     pushTimeCounter();
-    pointslist = uncertifiedFindZeros(err, a, b, defaultpoints, tools_precision);
+    if (isProvablyZero(err) || seemsToBeZero(err,a,b)) {
+      printMessage(2, SOLLYA_MSG_FPMINIMAX_CHEBPOINTS_BECAUSE_EXACT, (const char *) "Information: FPminimax: the minimax is the function itself, so we choose Chebyshev points.\n");
+      pointslist = ChebychevPoints(a,b, dim);
+    }
+    else {
+      pointslist = uncertifiedFindZeros(err, a, b, defaultpoints, tools_precision);
+    }
     popTimeCounter((char *)"FPminimax: finding valuable interpolation points.");
 
     // Tests if there is enough points
