@@ -301,7 +301,7 @@ chain *ChebychevPoints(mpfr_t a, mpfr_t b, int n) {
 }
 
 
-chain *computeExponents(chain *formats, mpfr_t* coefficients, int dim) {
+chain *computeExponents(chain *formats, mpfr_t* coefficients, int dim, int silent) {
   chain *curr;
   chain *res = NULL;
   int *intptr;
@@ -313,8 +313,10 @@ chain *computeExponents(chain *formats, mpfr_t* coefficients, int dim) {
     intptr = (int *)safeMalloc(sizeof(int));
 
     if(mpfr_zero_p(coefficients[i])) {
-      printMessage(1, SOLLYA_MSG_FPMINIMAX_A_CERTAIN_COEFF_IS_EXACT_ZERO, (const char *) "Information: fpminimax: the %dth coefficient of the minimax is an exact zero\n", i);
-      printMessage(1, SOLLYA_MSG_CONTINUATION, (const char *) "You should probably take this into account\n");
+      if (!silent) {
+        printMessage(1, SOLLYA_MSG_FPMINIMAX_A_CERTAIN_COEFF_IS_EXACT_ZERO, (const char *) "Information: fpminimax: the %dth coefficient of the minimax is an exact zero\n", i);
+        printMessage(1, SOLLYA_MSG_CONTINUATION, (const char *) "You should probably take this into account\n");
+      }
       *intptr=*(int *)(curr->value);
     }
     else *intptr = *(int *)(curr->value) - mpfr_get_exp(coefficients[i]);
@@ -509,7 +511,7 @@ node *FPminimax(node *f,
     }
     else {
       for(i=0;i<dim; i++) evaluateThingToConstant(coefficients_approx[i], coefficients[i], NULL, 1, 0);
-      correctedFormats = computeExponents(formats, coefficients_approx, dim);
+      correctedFormats = computeExponents(formats, coefficients_approx, dim, 0);
     }
     for(i=0; i<dim; i++) {
       if (coefficients[i] != NULL) free_memory(coefficients[i]);
@@ -539,7 +541,7 @@ node *FPminimax(node *f,
 	}
 	else {
           for(i=0;i<dim; i++) evaluateThingToConstant(coefficients_approx[i], coefficients[i], NULL, 1, 0);
-          newFormats =  computeExponents(formats, coefficients_approx, dim);
+          newFormats =  computeExponents(formats, coefficients_approx, dim, 1);
         }
         for(i=0; i<dim; i++) {
           if (coefficients[i] != NULL) free_memory(coefficients[i]);

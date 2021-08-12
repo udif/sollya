@@ -1582,6 +1582,7 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
   mpfr_t perturb;
   gmp_randstate_t random_state;
   int quality_prec;
+  int degenerated_warning_already_displayed = 0;
 
   /* Make compiler happy */
   res = NULL;
@@ -1837,7 +1838,10 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
 	  if (mpfr_sgn(lambdai_vect[i-1])<0)
 	    mpfr_set_si(M[coeff(i, freeDegrees+1, freeDegrees+1)], -1 ,GMP_RNDN);
 	  else {
-	    printMessage(1,SOLLYA_MSG_REMEZ_DEGENERATED_SYSTEM_IN_NON_HAAR_CONTEXT,"Warning: degenerated system in a non Haar context. The algorithm may be incorrect.\n");
+            if (!degenerated_warning_already_displayed) {
+              degenerated_warning_already_displayed = 1;
+              printMessage(1,SOLLYA_MSG_REMEZ_DEGENERATED_SYSTEM_IN_NON_HAAR_CONTEXT,"Warning: degenerated system in a non Haar context. The algorithm may be incorrect.\n");
+            }
 	    mpfr_set_si(M[coeff(i, freeDegrees+1, freeDegrees+1)], 1 ,GMP_RNDN);
 	  }
 	}
