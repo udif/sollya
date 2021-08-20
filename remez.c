@@ -1567,6 +1567,65 @@ int qualityOfError(mpfr_t computedQuality, mpfr_t infinityNorm, mpfr_t *x,
   return 0;
 }
 
+/* x being an array of n points, randomly perturbs the points of the
+   array. More precisely, for each i in [1,n-2], using the notations below and
+   noting d=min(d1,d2), x[i] is replaced by x[i] + s where s belongs to
+   [-d,d]/2^k.
+
+    x[i-1]      x[i]                  x[i+1]
+       |----------|---------------------|
+        <-- d1 --> <-------- d2 ------->
+
+     For the point x[0], s belongs to [0, d2]/2^k, and and for the point x[n-1],
+     s belongs to [-d1, 0]/2^k, but only if perturb_bounds evaluates to
+     true. If it evaluates to false, x[0] and x[n-1] are not perturbed. */
+void perturbPoints(mpfr_t *x, int n, int k, int perturb_bounds, mp_prec_t prec) {
+  gmp_randstate_t random_state;
+  mpfr_t s, d1, d2;
+  int i;
+
+  gmp_randinit_default(random_state);
+  gmp_randseed_ui(random_state, 65845285);
+
+
+  /* Random pertubration of the points... */
+  mpfr_init2(d1, prec);
+  mpfr_init2(d2, prec);
+  mpfr_init2(s, prec);
+
+  for(i=0;i<=n-1;i++) {
+    if (perturb_bounds || ((i>0) && (i<n-1)))
+      mpfr_urandomb(s, random_state);
+    else
+      mpfr_set_ui(s, 0, GMP_RNDN);
+
+    if ((i>=1) && (i<=n-2)) {
+      mpfr_mul_2ui(s, s, 1, GMP_RNDN);
+      mpfr_sub_ui(s, s, 1, GMP_RNDN);
+    }
+    else if (i==n-1) {
+      mpfr_mul_si(s, s, -1, GMP_RNDN);
+    }
+    mpfr_div_2ui(s, s, k, GMP_RNDN); /* s in {[-1,1] or [-1,0] or [0,1]}/2^k */
+
+    if (i>0) mpfr_sub(d1, x[i], x[i-1], GMP_RNDN);
+    else mpfr_set_inf(d1, 1);
+
+    if (i<n-1) mpfr_sub(d2, x[i+1], x[i], GMP_RNDN);
+    else mpfr_set_inf(d2, 1);
+
+    if (mpfr_cmpabs(d1,d2)>0) mpfr_mul(s, d2, s, GMP_RNDN);
+    else mpfr_mul(s, d1, s, GMP_RNDN);
+
+    mpfr_add(x[i], x[i], s, GMP_RNDN);
+  }
+
+  mpfr_clear(d1);
+  mpfr_clear(d2);
+  mpfr_clear(s);
+  gmp_randclear(random_state);
+}
+
 /*
   Normally, we have satisfying_error < target_error.
   If we manage to prove that target_error is unreachable, we stop the algorithm, returning error.
@@ -1598,8 +1657,6 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
   mpfr_t *lambdai_vect;
   mpfr_t *previous_lambdai_vect;
   mpfr_t previous_epsilon;
-  mpfr_t perturb;
-  gmp_randstate_t random_state;
   int quality_prec;
   int degenerated_warning_already_displayed = 0;
 
@@ -1610,9 +1667,6 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
   forEverNotHaarCompliant = 0;
 
   quality_prec = (mpfr_regular_p(quality)?(10 - mpfr_get_exp(quality)):prec);
-
-  gmp_randinit_default(random_state);
-  gmp_randseed_ui(random_state, 65845285);
 
   HaarCompliant=1;
 
@@ -1702,22 +1756,7 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
   mpfr_set(x[freeDegrees], v, GMP_RNDD);
 
   /* Random pertubration of the points... */
-  mpfr_init2(perturb, prec);
-  for(i=2;i<=freeDegrees;i++) {
-    mpfr_urandomb(perturb, random_state);
-    mpfr_mul_2ui(perturb, perturb, 1, GMP_RNDN);
-    mpfr_sub_ui(perturb, perturb, 1, GMP_RNDN);
-    mpfr_div_2ui(perturb, perturb, 2, GMP_RNDN); /* perturb \in [-1/4; 1/4] */
-    /* If no perturbation is desired, set: mpfr_set_d(perturb,0.,GMP_RNDN); */
-
-    mpfr_sub(var1, x[i-1], x[i-2], GMP_RNDN);
-    mpfr_sub(var2, x[i], x[i-1], GMP_RNDN);
-    if (mpfr_cmpabs(var1,var2)>0) mpfr_mul(var3, var2, perturb, GMP_RNDN);
-    else mpfr_mul(var3, var1, perturb, GMP_RNDN);
-    mpfr_add(x[i-1], x[i-1], var3, GMP_RNDN);
-  }
-  mpfr_clear(perturb);
-
+  perturbPoints(x, freeDegrees+1, 2, 0, prec);
 
   /*************************************************************/
 
@@ -1984,8 +2023,6 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
 	safeFree(lambdai_vect);
 	safeFree(previous_lambdai_vect);
 
-	gmp_randclear(random_state);
-
 	/* Christoph: replacing a recoverFromError with a construction
 	   of the error special symbol and a return.  I am not 100%
 	   sure that all memory has been freed at this point, as it
@@ -2104,7 +2141,6 @@ node *remezAux(node *f, node *w, chain *monomials, mpfr_t u, mpfr_t v, mp_prec_t
   safeFree(lambdai_vect);
   safeFree(previous_lambdai_vect);
 
-  gmp_randclear(random_state);
   mpfr_clear(computedQuality);
   mpfr_clear(infinityNorm);
 
@@ -2473,43 +2509,6 @@ mpfr_t *chebychevsPoints(mpfr_t u, mpfr_t v, int p, mp_prec_t *currentPrec) {
 }
 
 
-/* Random pertubration of the points... */
-/* There is p points : x0 ... x(p-1)    */
-void perturbPoints(mpfr_t *x, int p, mp_prec_t *currentPrec) {
-  mpfr_t perturb;
-  mpfr_t var1, var2, var3;
-  int i;
-  gmp_randstate_t random_state;
-
-  gmp_randinit_default(random_state);
-  gmp_randseed_ui(random_state, 65845285);
-
-  mpfr_init2(perturb, *currentPrec);
-  mpfr_init2(var1, *currentPrec);
-  mpfr_init2(var2, *currentPrec);
-  mpfr_init2(var3, *currentPrec);
-
-  for(i=1;i<=p-2;i++) {
-    mpfr_urandomb(perturb, random_state);
-    mpfr_mul_2ui(perturb, perturb, 1, GMP_RNDN);
-    mpfr_sub_ui(perturb, perturb, 1, GMP_RNDN);
-    mpfr_div_2ui(perturb, perturb, 2, GMP_RNDN); /* perturb \in [-1/4; 1/4] */
-
-    mpfr_sub(var1, x[i], x[i-1], GMP_RNDN);
-    mpfr_sub(var2, x[i+1], x[i], GMP_RNDN);
-    if (mpfr_cmpabs(var1,var2)>0) mpfr_mul(var3, var2, perturb, GMP_RNDN);
-    else mpfr_mul(var3, var1, perturb, GMP_RNDN);
-    mpfr_add(x[i], x[i], var3, GMP_RNDN);
-  }
-
-  gmp_randclear(random_state);
-  mpfr_clear(perturb);
-  mpfr_clear(var1);
-  mpfr_clear(var2);
-  mpfr_clear(var3);
-  return;
-}
-
 mpfr_t *remezMatrix(node *w, mpfr_t *x, node **monomials_tree, int n, mp_prec_t *currentPrec) {
   mpfr_t var1, var2, var3, zero_mpfr;
   mpfr_t *M;
@@ -2634,7 +2633,7 @@ void radiusBasicMinimaxChebychevsPoints(mpfr_t *h, node *func, node *weight, mpf
 
 
   x = chebychevsPoints(a,b,n+1,currentPrec);
-  perturbPoints(x, n+1, currentPrec);
+  perturbPoints(x, n+1, 2, 0, *currentPrec);
   poly = elementaryStepRemezAlgorithm(h, func, weight, x, monomials_tree, n, currentPrec);
   mpfr_abs(*h, *h, GMP_RNDN);
 
@@ -2663,7 +2662,7 @@ void firstStepContinuousMinimaxChebychevsPoints(mpfr_t *h, node *func, node *wei
   for(i=1;i<n;i++) monomials_tree[i] = addMemRef(makePow(makeVariable(), makeConstantInt(i)));
 
   x = chebychevsPoints(a,b,n+1,currentPrec);
-  perturbPoints(x, n+1, currentPrec);
+  perturbPoints(x, n+1, 2, 0, *currentPrec);
   poly = addMemRef(elementaryStepRemezAlgorithm(NULL, func, weight, x, monomials_tree, n, currentPrec));
 
   error = addMemRef(makeSub(makeMul(copyTree(poly), copyTree(weight)), copyTree(func)));

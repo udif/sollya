@@ -76,6 +76,7 @@ node *constructPolyFromMpfrChain(chain *coeffs, chain *monomials);
 node *constructPolynomial(mpfr_t *coeff, chain *monomials);
 node *constructPolynomialFromArray(mpfr_t *coeff, node **monomials, int n);
 
+void perturbPoints(mpfr_t *x, int n, int k, int perturb_bounds, mp_prec_t prec);
 void findZero(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, mpfr_t *x0, int n, mp_prec_t prec);
 int isProvablyZero(node *tree);
 int seemsToBeZero(node *f, mpfr_t a, mpfr_t b);

@@ -270,6 +270,7 @@ chain *ChebychevPoints(mpfr_t a, mpfr_t b, int n) {
   chain *res=NULL;
   mpfr_t temp, temp2, u;
   mpfr_t *mpfrptr;
+  mpfr_t *L;
   int i;
 
   mpfr_init2(temp, tools_precision);
@@ -279,10 +280,10 @@ chain *ChebychevPoints(mpfr_t a, mpfr_t b, int n) {
   mpfr_sub(u, b, a, GMP_RNDN);
   mpfr_div_2ui(u, u, 1, GMP_RNDN);
 
-  for(i=1; i<=n; i++) {
-    mpfrptr = (mpfr_t *)safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*mpfrptr, tools_precision);
+  L = (mpfr_t *)safeMalloc(n*sizeof(mpfr_t));
 
+  for(i=1; i<=n; i++) {
+    mpfr_init2(L[i-1], tools_precision);
     mpfr_set_ui(temp, 2*i-1, GMP_RNDN);
     mpfr_const_pi(temp2, GMP_RNDN);
     mpfr_mul(temp, temp, temp2, GMP_RNDN);
@@ -290,10 +291,20 @@ chain *ChebychevPoints(mpfr_t a, mpfr_t b, int n) {
     mpfr_cos(temp, temp, GMP_RNDN);
     mpfr_add_ui(temp, temp, 1, GMP_RNDN);
     mpfr_mul(temp, temp, u, GMP_RNDN);
-    mpfr_add(*mpfrptr, temp, a, GMP_RNDN);
+    mpfr_add(L[i-1], temp, a, GMP_RNDN);
+  }
+
+  perturbPoints(L, n, 3, 1, tools_precision);
+
+  for(i=1; i<=n; i++) {
+    mpfrptr = (mpfr_t *)safeMalloc(sizeof(mpfr_t));
+    mpfr_init2(*mpfrptr, tools_precision);
+    mpfr_set(*mpfrptr, L[i-1], GMP_RNDN);
+    mpfr_clear(L[i-1]);
     res = addElement(res, mpfrptr);
   }
 
+  safeFree(L);
   mpfr_clear(temp);
   mpfr_clear(temp2);
   mpfr_clear(u);

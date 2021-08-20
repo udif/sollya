@@ -1335,3 +1335,11 @@ for i from 0 to n do {
 };
 pf = fpminimax(acos(1-x), monomials, [|D...|], d, relative, floating, 0, bestpoly);
 -log2(dirtyinfnorm(pf/acos(1-x)-1,d)) >= 537/10;
+
+
+/* Non-regression test for feature https://gitlab.inria.fr/sollya/sollya/-/issues/30135 */
+restart;
+print("=============== Test number 26 ================");
+I=[-0.6875* 2^(-14) ; 0.6875* 2^(-14)];
+P =  fpminimax(exp(x), [|1,2,3|], [|D...|], I, 1,  absolute); /* should not fail */
+-log2(dirtyinfnorm(P-exp(x), I)) >= 65;
