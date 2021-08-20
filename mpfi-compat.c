@@ -95,6 +95,15 @@ static inline int sollya_mpfi_has_nan_opt(sollya_mpfi_t op) {
            );
 }
 
+static inline int sollya_mpfi_has_nonnormal_nan_opt(sollya_mpfi_t op) {
+  /* HACK ALERT: For performance reasons, we will access the internals
+     of an mpfi_t !!!
+  */
+  return ( mpfr_nan_p(&(op->left))
+           != mpfr_nan_p(&(op->right))
+           );
+}
+
 int sollya_mpfi_has_nan(sollya_mpfi_t op) {
   return sollya_mpfi_has_nan_opt(op);
 }
@@ -117,7 +126,7 @@ int sollya_mpfi_set_nan(sollya_mpfi_t rop) {
 }
 
 static inline void sollya_mpfi_nan_normalize_opt(sollya_mpfi_t rop) {
-  if (sollya_mpfi_has_nan_opt(rop)) sollya_mpfi_set_nan_opt(rop);
+  if (sollya_mpfi_has_nonnormal_nan_opt(rop)) sollya_mpfi_set_nan_opt(rop);
 }
 
 void sollya_mpfi_nan_normalize(sollya_mpfi_t rop) {
@@ -170,6 +179,28 @@ static inline void sollya_mpfi_empty_normalize_opt(sollya_mpfi_t rop) {
 
 void sollya_mpfi_empty_normalize(sollya_mpfi_t rop) {
   sollya_mpfi_empty_normalize_opt(rop);
+}
+
+static inline void sollya_mpfi_nan_or_empty_normalize_opt(sollya_mpfi_t rop) {
+  /* HACK ALERT: For performance reasons, we will access the internals
+     of an mpfi_t !!!
+  */
+
+  int left_is_nan = mpfr_nan_p(&(rop->left));
+  int right_is_nan = mpfr_nan_p(&(rop->right));
+
+  if (left_is_nan != right_is_nan) {
+    sollya_mpfi_set_nan_opt(rop);
+    return;
+  }
+
+  /* left_is_nan equals right_is_nan at this point.
+
+     Thus !left_is_nan means that none are NaN.
+  */
+  if (!left_is_nan &&
+      mpfr_greater_p(&(rop->left), &(rop->right)))
+    sollya_mpfi_set_empty_opt(rop);
 }
 
 int sollya_mpfi_set_full_range(sollya_mpfi_t rop) {
@@ -327,8 +358,7 @@ int sollya_mpfi_inf_p(sollya_mpfi_t op) {
 int sollya_mpfi_set(sollya_mpfi_t rop, sollya_mpfi_srcptr op) {
   int res;
   res = mpfi_set(rop,op);
-  sollya_mpfi_nan_normalize_opt(rop);
-  sollya_mpfi_empty_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
   return res;
 }
 
@@ -352,16 +382,14 @@ int sollya_mpfi_set_z_2exp(sollya_mpfi_t rop, mpz_t op1, mp_exp_t op2) {
       }
     }
   }
-  sollya_mpfi_nan_normalize_opt(rop);
-  sollya_mpfi_empty_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
   return res;
 }
 
 int mpfi_to_sollya_mpfi(sollya_mpfi_t rop, mpfi_t op) {
   int res;
   res = mpfi_set(rop,op);
-  sollya_mpfi_nan_normalize_opt(rop);
-  sollya_mpfi_empty_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
   return res;
 }
 
@@ -406,8 +434,7 @@ int sollya_mpfi_set_fr(sollya_mpfi_t rop, mpfr_t op) {
 int sollya_mpfi_set_q(sollya_mpfi_t rop, mpq_t op) {
   int res;
   res = mpfi_set_q(rop,op);
-  sollya_mpfi_nan_normalize_opt(rop);
-  sollya_mpfi_empty_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
   return res;
 }
 
@@ -422,16 +449,14 @@ int sollya_mpfi_set_ui(sollya_mpfi_t rop, unsigned long op) {
 int sollya_mpfi_interv_d(sollya_mpfi_t rop, double op1, double op2) {
   int res;
   res = mpfi_interv_d(rop,op1,op2);
-  sollya_mpfi_nan_normalize_opt(rop);
-  sollya_mpfi_empty_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
   return res;
 }
 
 int sollya_mpfi_interv_fr(sollya_mpfi_t rop, mpfr_t op1, mpfr_t op2) {
   int res;
   res = mpfi_interv_fr(rop,op1,op2);
-  sollya_mpfi_nan_normalize_opt(rop);
-  sollya_mpfi_empty_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
   return res;
 }
 
@@ -456,8 +481,7 @@ int sollya_mpfi_interv_symmetrical_fr(sollya_mpfi_t rop, mpfr_t op1) {
 int sollya_mpfi_interv_si(sollya_mpfi_t rop, long op1, long op2) {
   int res;
   res = mpfi_interv_si(rop,op1,op2);
-  sollya_mpfi_nan_normalize_opt(rop);
-  sollya_mpfi_empty_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
   return res;
 }
 
@@ -508,8 +532,7 @@ int sollya_mpfi_interv_si_2exp(sollya_mpfi_t rop, long op1, mp_exp_t op2, long o
       }
     }
   }
-  sollya_mpfi_nan_normalize_opt(rop);
-  sollya_mpfi_empty_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
   return res;
 }
 
@@ -900,8 +923,7 @@ int sollya_mpfi_div_z(sollya_mpfi_t rop, sollya_mpfi_t op1, mpz_t op2) {
       }
     }
   }
-  sollya_mpfi_nan_normalize_opt(rop);
-  sollya_mpfi_empty_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
 
   return res;
 }
@@ -1031,8 +1053,7 @@ int sollya_mpfi_intersect(sollya_mpfi_t rop, sollya_mpfi_t op1, sollya_mpfi_t op
     return sollya_mpfi_set_nan_opt(rop);
 
   res = mpfi_intersect(rop,op1,op2);
-  sollya_mpfi_empty_normalize_opt(rop);
-  sollya_mpfi_nan_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
 
   return res;
 }
@@ -1092,8 +1113,7 @@ int sollya_mpfi_prec_round(sollya_mpfi_t rop, mp_prec_t op) {
       }
     }
   }
-  sollya_mpfi_nan_normalize_opt(rop);
-  sollya_mpfi_empty_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
 
   return res;
 }
@@ -1110,8 +1130,7 @@ int sollya_mpfi_union(sollya_mpfi_t rop, sollya_mpfi_t op1, sollya_mpfi_t op2) {
     else res = mpfi_union(rop, op1, op2);
   }
 
-  sollya_mpfi_nan_normalize_opt(rop);
-  sollya_mpfi_empty_normalize_opt(rop);
+  sollya_mpfi_nan_or_empty_normalize_opt(rop);
   return res;
 }
 
