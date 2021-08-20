@@ -372,7 +372,8 @@ node *FPminimax(node *f,
 		mpfr_t a, mpfr_t b,
 		int fp, int absrel,
 		node *consPart,
-		node *minimax) {
+		node *minimax,
+                chain *minimaxCoeffs) {
 
   node *g, *w;
   node *pstar;
@@ -411,14 +412,17 @@ node *FPminimax(node *f,
   mpfr_init2(infinity, 53); mpfr_set_inf(infinity, 1);
   pstar = NULL;
   if( (fp==FLOATING) || (points==NULL) ) {
-    if (minimax == NULL) {
+    if ((minimax == NULL) && (minimaxCoeffs == NULL)) {
       pushTimeCounter();
       mpfr_init2(quality, 53); mpfr_set_d(quality, 0.00001, GMP_RNDN);
       pstar = remez(g, w, monomials, a, b, quality, zero, infinity, tools_precision);
       mpfr_clear(quality);
       popTimeCounter((char *) "FPminimax: computing minimax approximation");
     }
-    else pstar = copyTree(minimax);
+    else {
+      if (minimaxCoeffs == NULL) pstar = copyTree(minimax);
+    }
+    if (pstar == NULL) { pstar = constructPolyFromMpfrChain(minimaxCoeffs, monomials); }
   }
 
   if ((pstar != NULL) && isError(pstar)) {

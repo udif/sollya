@@ -595,7 +595,8 @@ static const messageEntry messageTextsTable[] = {
   { SOLLYA_MSG_FPMINIMAX_FORMAT_IS_ELLIPTIC_WITH_INT                  , "fpminimax: the list of formats is an numerical end-elliptic list. This is deprecated" },
   { SOLLYA_MSG_REMEZ_IS_TRIVIAL                                        , "remez: the function is its own best approximation" },
   { SOLLYA_MSG_FPMINIMAX_CHEBPOINTS_BECAUSE_EXACT                      , "fpminimax: the minimax is the function itself, so we choose Chebyshev points" },
-/* Add your new warning message texts above here. */
+  { SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_COEFFICIENTS                       , "fpminimax: not enough coefficients provided for the real minimax"},
+  /* Add your new warning message texts above here. */
 
   { -1, "Unknown message number -1" }   /* Do not ever change the text in this default entry, which must be the last entry in the list */
 };

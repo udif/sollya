@@ -13,6 +13,17 @@
 #CALLING $COMMAND(<f>, <monomials>, <formats>, <L>, <indic1>, <indic2>, <indic3>, <P>)
 #TYPE ($FUNCTION_TYPE, $LIST_TYPE, $LIST_TYPE, $LIST_TYPE,  $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $FUNCTION_TYPE) -> $FUNCTION_TYPE
 
+#CALLING $COMMAND(<f>, <n>, <formats>, <range>, <indic1>, <indic2>, <indic3>, <Lcoeffs>)
+#TYPE ($FUNCTION_TYPE, $INTEGER_TYPE, $LIST_TYPE, $RANGE_TYPE, $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $LIST_TYPE) -> $FUNCTION_TYPE
+
+#CALLING $COMMAND(<f>, <monomials>, <formats>, <range>, <indic1>, <indic2>, <indic3>, <Lcoeffs>)
+#TYPE ($FUNCTION_TYPE, $LIST_TYPE, $LIST_TYPE, $RANGE_TYPE,  $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $LIST_TYPE) -> $FUNCTION_TYPE
+
+#CALLING $COMMAND(<f>, <n>, <formats>, <L>, <indic1>, <indic2>, <indic3>, <Lcoeffs>)
+#TYPE ($FUNCTION_TYPE, $INTEGER_TYPE, $LIST_TYPE, $LIST_TYPE,  $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $LIST_TYPE) -> $FUNCTION_TYPE
+
+#CALLING $COMMAND(<f>, <monomials>, <formats>, <L>, <indic1>, <indic2>, <indic3>, <Lcoeffs>)
+#TYPE ($FUNCTION_TYPE, $LIST_TYPE, $LIST_TYPE, $LIST_TYPE,  $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $APPROXERROR_TYPE §§|§$|$§§ $FPFORMAT_TYPE §§|§$|$§§ $FUNCTION_TYPE, $LIST_TYPE) -> $FUNCTION_TYPE
 
 #LIBRARYNAME sollya_obj_t sollya_lib_fpminimax(sollya_obj_t, sollya_obj_t, sollya_obj_t,
 #LIBRARYNAME (CONTINUED)                       sollya_obj_t, ...)
@@ -29,6 +40,7 @@
 #PARAMETERS <indic2> (optional) is one of the optional indication parameters. See the detailed description below.
 #PARAMETERS <indic3> (optional) is one of the optional indication parameters. See the detailed description below.
 #PARAMETERS <P> (optional) is the minimax polynomial to be considered for solving the problem.
+#PARAMETERS <Lcoeffs> (optional) is a list containing the coefficients of the minimax polynomial to be considered for solving the problem.
 
 
 #DESCRIPTION
@@ -197,6 +209,12 @@ message.
 Please also note that recovering the coefficients of §§P§$P$§§ in an arbitrary
 basis is performed heuristically and no verification is performed to check
 that §§P§$P$§§ does not contain other functions than the functions of the basis.
+§§ §\\§§
+For all these reasons, it is sometimes useful to provide a list of
+coefficients §§Lcoeffs§$\emph{Lcoeffs}$§§ instead of §§P§$P$§§. In this case, the convention is that the
+§§i-th§$i$-th§§ element of §§Lcoeffs§$\emph{Lcoeffs}$§§ is the coefficient of the §§i-th§$i$-th§§ basis function in the
+minimax polynomial. §§Lcoeffs§$\emph{Lcoeffs}$§§ might contain more elements than there are basis
+functions, in which case the extra elements will be ignored.
 
 #DESCRIPTION
 Note that $COMMAND internally computes a minimax polynomial (using
@@ -255,6 +273,19 @@ g = (2^x-1)/x;
 PCheb = fpminimax(g, T, [|DD,DE...|], [-1/16;1/16],absolute);
 display = dyadic!;
 print(PCheb);
+
+#EXAMPLE
+d = [46768052394588893382517914646921056628989841b-165;1b-7];
+n = 4; f = 1; w = sqrt(x)/acos(1-x);
+p = remez(f, n, d, w);
+monomials = [||]; Lcoeffs = [||];
+for i from 0 to n do {
+   monomials = monomials :. x^i*sqrt(x);
+   Lcoeffs = Lcoeffs :. coeff(p, i);
+};
+pf = fpminimax(acos(1-x), monomials, [|D...|], d, relative, floating, 0, Lcoeffs);
+display = dyadic!;
+print(pf);
 
 #SEEALSO $REMEZ
 #SEEALSO $DIRTYFINDZEROS

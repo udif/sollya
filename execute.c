@@ -22273,6 +22273,7 @@ node *evaluateThingInnerFpminimax(node *tree, char *timingString) {
   chain *monomials = NULL;
   chain *formats = NULL;
   chain *pointsList = NULL;
+  chain *pstarCoeffs = NULL;
   node *firstArg, *secondArg, *thirdArg, *fourthArg, *fifthArg, *sixthArg, *seventhArg, *eighthArg;
   int relabsArg, fpfixedArg;
   node *pstarArg, *constrainedPartArg;
@@ -22292,8 +22293,8 @@ node *evaluateThingInnerFpminimax(node *tree, char *timingString) {
    * the fifth, sixth and seventh arguments are optional and can be
    - RELATIVE | ABSOLUTE (default is  RELATIVE)
    - FIXED | FLOATING (default is FLOATING)
-   - a function (default is 0)
-   * the eighth argument is optional and is a function q (constrained part)
+   - a function (constrained part, default is 0)
+   * the eighth argument is optional and is a function q (real minimax) or a list of constant expressions
 
    Note: the parser has already ensured that the first four arguments exist.
   */
@@ -22430,7 +22431,28 @@ node *evaluateThingInnerFpminimax(node *tree, char *timingString) {
   }
 
   /* Eighth argument */
-  if ( (pstarArg != NULL) && (!isPureTree(pstarArg)) )  failure = 1;
+  if (pstarArg != NULL) { /* eight argument is provided */
+    /* it may be a list of coefficients */
+    if( (accessThruMemRef(pstarArg)->nodeType == LIST) || (accessThruMemRef(pstarArg)->nodeType == FINALELLIPTICLIST) ) {
+      if (evaluateThingToConstantList(&pstarCoeffs, pstarArg)) {
+        if (lengthChain(monomials) > lengthChain(pstarCoeffs)) {
+          printMessage(1, SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_COEFFICIENTS,  "Error in fpminimax: not enough coefficients provided for the real minimax\n");
+          failure = 1;
+        }
+        else {
+          freeThing(pstarArg);
+          pstarArg = NULL;
+        }
+      }
+      else {
+        failure = 1;
+      }
+    }
+    /* or a function expression */
+    else {
+      if (!isPureTree(pstarArg)) failure = 1;
+    }
+  }
 
   /* Now, if (failure), we cannot run the algorithm, otherwise we can */
   if (failure) {
@@ -22438,7 +22460,7 @@ node *evaluateThingInnerFpminimax(node *tree, char *timingString) {
   }
   else {
     if (timingString != NULL) pushTimeCounter();
-    result = FPminimax(firstArg, monomials, formats, pointsList, a, b, fpfixedArg, relabsArg, constrainedPartArg, pstarArg);
+    result = FPminimax(firstArg, monomials, formats, pointsList, a, b, fpfixedArg, relabsArg, constrainedPartArg, pstarArg, pstarCoeffs);
 
     /* FPminimax can return NULL if does not succeed, either because not enough points or format inidications were
        prrovided, or because it did not manage to find correct exponents (for floating-point formats).
@@ -22452,6 +22474,7 @@ node *evaluateThingInnerFpminimax(node *tree, char *timingString) {
   freeChain(arguments,freeThingOnVoid);
   freeChain(formats, freeIntPtr);
   freeChain(pointsList, freeMpfrPtr);
+  freeChain(pstarCoeffs, freeMpfrPtr);
   freeThing(firstArg);
   freeThing(secondArg);
   freeThing(thirdArg);

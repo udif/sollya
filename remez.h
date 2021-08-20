@@ -72,6 +72,7 @@ chain *uncertifiedFindZeros(node *tree, mpfr_t a, mpfr_t b, unsigned long int po
 node *remez(node *func, node *weight, chain *monomials, mpfr_t a, mpfr_t b, mpfr_t quality, mpfr_t satisfying_error, mpfr_t target_error, mp_prec_t prec);
 
 rangetype guessDegree(node *func, node *weight, mpfr_t a, mpfr_t b, mpfr_t eps, int bound);
+node *constructPolyFromMpfrChain(chain *coeffs, chain *monomials);
 node *constructPolynomial(mpfr_t *coeff, chain *monomials);
 node *constructPolynomialFromArray(mpfr_t *coeff, node **monomials, int n);
 

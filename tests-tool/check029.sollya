@@ -1306,3 +1306,32 @@ match (zauberei) with
       m       : { var res; if (m == magic) then res = "volshebstvo!" else res = "chert!"; return res; }
       default : ("chego?");
 
+restart;
+print("=============== Test number 25 ================");
+/* Tests the feature of providing a list of coeffs instead of pstar as last argument for fpminimax */
+p = fpminimax(exp(x), 4, [|D...|], [0,1], floating, relative, 0, [|1|]); /* fail */
+
+p = fpminimax(exp(x), 4, [|D...|], [0,1], floating, relative, 0, [|1, 2, 3, 4, 5|]); /* takes it for granted -> fpminimax is abused */
+p == 1 + x * (2 + x * (3 + x * (4 + x * 5)));
+
+p = fpminimax(exp(x), 4, [|D...|], [0,1], floating, relative, 0, [|1, 2, 3, 4, 5, 6|]); /* ignores extra coefficients */
+p == 1 + x * (2 + x * (3 + x * (4 + x * 5)));
+
+p = remez(1, 4, [0,1], 1/exp(x));
+p1 = fpminimax(exp(x), 4, [|D...|], [0,1], floating, relative, 0, [|coeff(p,0), coeff(p,1), coeff(p,2), coeff(p,3), coeff(p,4)|]);
+p2 = fpminimax(exp(x), 4, [|D...|], [0,1], floating, relative, 0, p);
+p3 = fpminimax(exp(x), 4, [|D...|], [0,1], floating, relative, 0);
+p1 == p2;
+p1 == p3;
+
+p = fpminimax(exp(x), 4, [|D...|], [0,1], floating, relative, 0, [|1000...|]); /* end-elliptic list is non-sense -> error */
+
+d=[46768052394588893382517914646921056628989841b-165;1b-7];
+f = 1; w = sqrt(x)/acos(1-x); n = 4; p =  remez(f, n, d, w);
+monomials = [||]; bestpoly = [||];
+for i from 0 to n do {
+   monomials = monomials :. x^i*sqrt(x);
+   bestpoly = bestpoly :. coeff(p, i);
+};
+pf = fpminimax(acos(1-x), monomials, [|D...|], d, relative, floating, 0, bestpoly);
+-log2(dirtyinfnorm(pf/acos(1-x)-1,d)) >= 537/10;

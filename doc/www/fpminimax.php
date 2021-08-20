@@ -17,6 +17,10 @@
 <span class="commandline"><?php linkTo("command","fpminimax","fpminimax");?>(<span class="arg">f</span>, <span class="arg">monomials</span>, <span class="arg">formats</span>, <span class="arg">range</span>, <span class="arg">indic1</span>, <span class="arg">indic2</span>, <span class="arg">indic3</span>, <span class="arg">P</span>) : (<span class="type">function</span>, <span class="type">list</span>, <span class="type">list</span>, <span class="type">range</span>,  <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">function</span>) -&gt; <span class="type">function</span></span> 
 <span class="commandline"><?php linkTo("command","fpminimax","fpminimax");?>(<span class="arg">f</span>, <span class="arg">n</span>, <span class="arg">formats</span>, <span class="arg">L</span>, <span class="arg">indic1</span>, <span class="arg">indic2</span>, <span class="arg">indic3</span>, <span class="arg">P</span>) : (<span class="type">function</span>, <span class="type">integer</span>, <span class="type">list</span>, <span class="type">list</span>,  <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">function</span>) -&gt; <span class="type">function</span></span> 
 <span class="commandline"><?php linkTo("command","fpminimax","fpminimax");?>(<span class="arg">f</span>, <span class="arg">monomials</span>, <span class="arg">formats</span>, <span class="arg">L</span>, <span class="arg">indic1</span>, <span class="arg">indic2</span>, <span class="arg">indic3</span>, <span class="arg">P</span>) : (<span class="type">function</span>, <span class="type">list</span>, <span class="type">list</span>, <span class="type">list</span>,  <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">function</span>) -&gt; <span class="type">function</span></span> 
+<span class="commandline"><?php linkTo("command","fpminimax","fpminimax");?>(<span class="arg">f</span>, <span class="arg">n</span>, <span class="arg">formats</span>, <span class="arg">range</span>, <span class="arg">indic1</span>, <span class="arg">indic2</span>, <span class="arg">indic3</span>, <span class="arg">Lcoeffs</span>) : (<span class="type">function</span>, <span class="type">integer</span>, <span class="type">list</span>, <span class="type">range</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">list</span>) -&gt; <span class="type">function</span></span> 
+<span class="commandline"><?php linkTo("command","fpminimax","fpminimax");?>(<span class="arg">f</span>, <span class="arg">monomials</span>, <span class="arg">formats</span>, <span class="arg">range</span>, <span class="arg">indic1</span>, <span class="arg">indic2</span>, <span class="arg">indic3</span>, <span class="arg">Lcoeffs</span>) : (<span class="type">function</span>, <span class="type">list</span>, <span class="type">list</span>, <span class="type">range</span>,  <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">list</span>) -&gt; <span class="type">function</span></span> 
+<span class="commandline"><?php linkTo("command","fpminimax","fpminimax");?>(<span class="arg">f</span>, <span class="arg">n</span>, <span class="arg">formats</span>, <span class="arg">L</span>, <span class="arg">indic1</span>, <span class="arg">indic2</span>, <span class="arg">indic3</span>, <span class="arg">Lcoeffs</span>) : (<span class="type">function</span>, <span class="type">integer</span>, <span class="type">list</span>, <span class="type">list</span>,  <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">list</span>) -&gt; <span class="type">function</span></span> 
+<span class="commandline"><?php linkTo("command","fpminimax","fpminimax");?>(<span class="arg">f</span>, <span class="arg">monomials</span>, <span class="arg">formats</span>, <span class="arg">L</span>, <span class="arg">indic1</span>, <span class="arg">indic2</span>, <span class="arg">indic3</span>, <span class="arg">Lcoeffs</span>) : (<span class="type">function</span>, <span class="type">list</span>, <span class="type">list</span>, <span class="type">list</span>,  <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">absolute|relative</span> | <span class="type">fixed|floating</span> | <span class="type">function</span>, <span class="type">list</span>) -&gt; <span class="type">function</span></span> 
  
 </div> 
 <div class="divParameters"> 
@@ -32,6 +36,7 @@
 <li><span class="arg">indic2</span> (optional) is one of the optional indication parameters. See the detailed description below.</li> 
 <li><span class="arg">indic3</span> (optional) is one of the optional indication parameters. See the detailed description below.</li> 
 <li><span class="arg">P</span> (optional) is the minimax polynomial to be considered for solving the problem.</li> 
+<li><span class="arg">Lcoeffs</span> (optional) is a list containing the coefficients of the minimax polynomial to be considered for solving the problem.</li> 
 </ul> 
 </div> 
 <div class="divDescription"> 
@@ -183,6 +188,12 @@ message.
 Please also note that recovering the coefficients of P in an arbitrary 
 basis is performed heuristically and no verification is performed to check 
 that P does not contain other functions than the functions of the basis. 
+<br> 
+For all these reasons, it is sometimes useful to provide a list of 
+coefficients Lcoeffs instead of P. In this case, the convention is that the 
+i-th element of Lcoeffs is the coefficient of the i-th basis function in the 
+minimax polynomial. Lcoeffs might contain more elements than there are basis 
+functions, in which case the extra elements will be ignored. 
 </li><li>Note that <?php linkTo("command","fpminimax","fpminimax");?> internally computes a minimax polynomial (using 
 the same algorithm as <?php linkTo("command","remez","remez");?> command). Thus <?php linkTo("command","fpminimax","fpminimax");?> may encounter 
 the same problems as <?php linkTo("command","remez","remez");?>. In particular, it may be very slow 
@@ -264,7 +275,22 @@ currently <?php linkTo("command","fpminimax","fpminimax");?> has to be run with 
 &nbsp;&nbsp;&nbsp;&gt; PCheb = fpminimax(g, T, [|DD,DE...|], [-1/16;1/16],absolute);<br> 
 &nbsp;&nbsp;&nbsp;&gt; display = dyadic!;<br> 
 &nbsp;&nbsp;&nbsp;&gt; print(PCheb);<br> 
-&nbsp;&nbsp;&nbsp;8733930098894247371b-98 * (9 * x + -120 * x^3 + 432 * x^5 + -576 * x^7 + 256 * x^9) + 15750497046710770365b-94 * (1 + -32 * x^2 + 160 * x^4 + -256 * x^6 + 128 * x^8) + 6467380330985872933b-88 * (-7 * x + 56 * x^3 + -112 * x^5 + 64 * x^7) + 9342762606926218927b-84 * (-1 + 18 * x^2 + -48 * x^4 + 32 * x^6) + 11814521367456461131b-80 * (5 * x + -20 * x^3 + 16 * x^5) + 6405479474328570593b-75 * (1 + -8 * x^2 + 8 * x^4) + 11584457324781949889b-72 * (-3 * x + 4 * x^3) + 16779705312447201161b-69 * (-1 + 2 * x^2) + 18265014280997359319b-66 * x + 117054497448175143902009975397253b-107<br> 
+&nbsp;&nbsp;&nbsp;error<br> 
+</div> 
+<div class="divExample"> 
+<h2 class="category">Example 8: </h2> 
+&nbsp;&nbsp;&nbsp;&gt; d = [46768052394588893382517914646921056628989841b-165;1b-7];<br> 
+&nbsp;&nbsp;&nbsp;&gt; n = 4; f = 1; w = sqrt(x)/acos(1-x);<br> 
+&nbsp;&nbsp;&nbsp;&gt; p = remez(f, n, d, w);<br> 
+&nbsp;&nbsp;&nbsp;&gt; monomials = [||]; Lcoeffs = [||];<br> 
+&nbsp;&nbsp;&nbsp;&gt; for i from 0 to n do {<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;monomials = monomials :. x^i*sqrt(x);<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Lcoeffs = Lcoeffs :. coeff(p, i);<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; };<br> 
+&nbsp;&nbsp;&nbsp;&gt; pf = fpminimax(acos(1-x), monomials, [|D...|], d, relative, floating, 0, Lcoeffs);<br> 
+&nbsp;&nbsp;&nbsp;&gt; display = dyadic!;<br> 
+&nbsp;&nbsp;&nbsp;&gt; print(pf);<br> 
+&nbsp;&nbsp;&nbsp;6237591828287231b-61 * x^4 * sqrt(x) + 1137310727877715b-57 * x^3 * sqrt(x) + 7642862123083659b-58 * x^2 * sqrt(x) + 1061508612083747b-53 * x * sqrt(x) + 6369051672525773b-52 * x^0 * sqrt(x)<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

@@ -267,6 +267,25 @@ node *constructPolynomialFromExpressions(node **coeffs, chain *monomials) {
   return addMemRef(poly);
 }
 
+/* Constructs the tree corresponding to p = sum(coeff(i) * monomials[i])
+   where both coeffs and monomials are given as chained lists.
+   The array coeff is supposed to have at least as many elements as monomials.
+*/
+node *constructPolyFromMpfrChain(chain *coeffs, chain *monomials) {
+  chain *curr;
+  chain *c;
+  node *poly;
+  int i = 0;
+
+  poly =  makeConstantDouble(0.0);
+  c = coeffs;
+  for(curr = monomials;curr != NULL;curr=curr->next) {
+    poly = makeAdd(poly, makeMul(makeConstant(*(mpfr_t *)(c->value)), copyTree(curr->value)));
+    c = c->next;
+  }
+  return addMemRef(poly);
+}
+
 /* Constructs the tree corresponding to p = sum(coeff(i) X^monomials[i])
    The array coeff is supposed to have at least as many elements as monomials
 */

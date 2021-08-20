@@ -1031,3 +1031,15 @@ magic
 The magic is 25
 magic
 volshebstvo!
+The tool has been restarted.
+=============== Test number 25 ================
+Error in fpminimax: not enough coefficients provided for the real minimax
+Warning: at least one of the given expressions or a subexpression is not correctly typed
+or its evaluation has failed because of some error on a side-effect.
+true
+true
+true
+true
+Warning: at least one of the given expressions or a subexpression is not correctly typed
+or its evaluation has failed because of some error on a side-effect.
+true

@@ -13,6 +13,10 @@
 \textbf{fpminimax}(\emph{f}, \emph{monomials}, \emph{formats}, \emph{range}, \emph{indic1}, \emph{indic2}, \emph{indic3}, \emph{P}) : (\textsf{function}, \textsf{list}, \textsf{list}, \textsf{range},  \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{function}) $\rightarrow$ \textsf{function}\\
 \textbf{fpminimax}(\emph{f}, \emph{n}, \emph{formats}, \emph{L}, \emph{indic1}, \emph{indic2}, \emph{indic3}, \emph{P}) : (\textsf{function}, \textsf{integer}, \textsf{list}, \textsf{list},  \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{function}) $\rightarrow$ \textsf{function}\\
 \textbf{fpminimax}(\emph{f}, \emph{monomials}, \emph{formats}, \emph{L}, \emph{indic1}, \emph{indic2}, \emph{indic3}, \emph{P}) : (\textsf{function}, \textsf{list}, \textsf{list}, \textsf{list},  \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{function}) $\rightarrow$ \textsf{function}\\
+\textbf{fpminimax}(\emph{f}, \emph{n}, \emph{formats}, \emph{range}, \emph{indic1}, \emph{indic2}, \emph{indic3}, \emph{Lcoeffs}) : (\textsf{function}, \textsf{integer}, \textsf{list}, \textsf{range}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{list}) $\rightarrow$ \textsf{function}\\
+\textbf{fpminimax}(\emph{f}, \emph{monomials}, \emph{formats}, \emph{range}, \emph{indic1}, \emph{indic2}, \emph{indic3}, \emph{Lcoeffs}) : (\textsf{function}, \textsf{list}, \textsf{list}, \textsf{range},  \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{list}) $\rightarrow$ \textsf{function}\\
+\textbf{fpminimax}(\emph{f}, \emph{n}, \emph{formats}, \emph{L}, \emph{indic1}, \emph{indic2}, \emph{indic3}, \emph{Lcoeffs}) : (\textsf{function}, \textsf{integer}, \textsf{list}, \textsf{list},  \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{list}) $\rightarrow$ \textsf{function}\\
+\textbf{fpminimax}(\emph{f}, \emph{monomials}, \emph{formats}, \emph{L}, \emph{indic1}, \emph{indic2}, \emph{indic3}, \emph{Lcoeffs}) : (\textsf{function}, \textsf{list}, \textsf{list}, \textsf{list},  \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{absolute$|$relative} $|$ \textsf{fixed$|$floating} $|$ \textsf{function}, \textsf{list}) $\rightarrow$ \textsf{function}\\
 \end{center}
 Parameters: 
 \begin{itemize}
@@ -26,6 +30,7 @@ Parameters:
 \item \emph{indic2} (optional) is one of the optional indication parameters. See the detailed description below.
 \item \emph{indic3} (optional) is one of the optional indication parameters. See the detailed description below.
 \item \emph{P} (optional) is the minimax polynomial to be considered for solving the problem.
+\item \emph{Lcoeffs} (optional) is a list containing the coefficients of the minimax polynomial to be considered for solving the problem.
 \end{itemize}
 \noindent Description: \begin{itemize}
 
@@ -185,6 +190,12 @@ Parameters:
    Please also note that recovering the coefficients of $P$ in an arbitrary
    basis is performed heuristically and no verification is performed to check
    that $P$ does not contain other functions than the functions of the basis.
+   \\
+   For all these reasons, it is sometimes useful to provide a list of
+   coefficients $\emph{Lcoeffs}$ instead of $P$. In this case, the convention is that the
+   $i$-th element of $\emph{Lcoeffs}$ is the coefficient of the $i$-th basis function in the
+   minimax polynomial. $\emph{Lcoeffs}$ might contain more elements than there are basis
+   functions, in which case the extra elements will be ignored.
 
 \item Note that \textbf{fpminimax} internally computes a minimax polynomial (using
    the same algorithm as \textbf{remez} command). Thus \textbf{fpminimax} may encounter
@@ -278,14 +289,26 @@ Error of P3:     1.08454277156993282593701156841863009789063333951055e-15
 > PCheb = fpminimax(g, T, [|DD,DE...|], [-1/16;1/16],absolute);
 > display = dyadic!;
 > print(PCheb);
-8733930098894247371b-98 * (9 * x + -120 * x^3 + 432 * x^5 + -576 * x^7 + 256 * x
-^9) + 15750497046710770365b-94 * (1 + -32 * x^2 + 160 * x^4 + -256 * x^6 + 128 *
- x^8) + 6467380330985872933b-88 * (-7 * x + 56 * x^3 + -112 * x^5 + 64 * x^7) + 
-9342762606926218927b-84 * (-1 + 18 * x^2 + -48 * x^4 + 32 * x^6) + 1181452136745
-6461131b-80 * (5 * x + -20 * x^3 + 16 * x^5) + 6405479474328570593b-75 * (1 + -8
- * x^2 + 8 * x^4) + 11584457324781949889b-72 * (-3 * x + 4 * x^3) + 167797053124
-47201161b-69 * (-1 + 2 * x^2) + 18265014280997359319b-66 * x + 11705449744817514
-3902009975397253b-107
+error
+\end{Verbatim}
+\end{minipage}\end{center}
+\noindent Example 8: 
+\begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
+> d = [46768052394588893382517914646921056628989841b-165;1b-7];
+> n = 4; f = 1; w = sqrt(x)/acos(1-x);
+> p = remez(f, n, d, w);
+> monomials = [||]; Lcoeffs = [||];
+> for i from 0 to n do {
+     monomials = monomials :. x^i*sqrt(x);
+     Lcoeffs = Lcoeffs :. coeff(p, i);
+  };
+> pf = fpminimax(acos(1-x), monomials, [|D...|], d, relative, floating, 0, Lcoef
+fs);
+> display = dyadic!;
+> print(pf);
+6237591828287231b-61 * x^4 * sqrt(x) + 1137310727877715b-57 * x^3 * sqrt(x) + 76
+42862123083659b-58 * x^2 * sqrt(x) + 1061508612083747b-53 * x * sqrt(x) + 636905
+1672525773b-52 * x^0 * sqrt(x)
 \end{Verbatim}
 \end{minipage}\end{center}
 See also: \textbf{remez} (\ref{labremez}), \textbf{dirtyfindzeros} (\ref{labdirtyfindzeros}), \textbf{absolute} (\ref{lababsolute}), \textbf{relative} (\ref{labrelative}), \textbf{fixed} (\ref{labfixed}), \textbf{floating} (\ref{labfloating}), \textbf{default} (\ref{labdefault}), \textbf{halfprecision} (\ref{labhalfprecision}), \textbf{single} (\ref{labsingle}), \textbf{double} (\ref{labdouble}), \textbf{doubleextended} (\ref{labdoubleextended}), \textbf{doubledouble} (\ref{labdoubledouble}), \textbf{quad} (\ref{labquad}), \textbf{tripledouble} (\ref{labtripledouble}), \textbf{implementpoly} (\ref{labimplementpoly}), \textbf{coeff} (\ref{labcoeff}), \textbf{degree} (\ref{labdegree}), \textbf{roundcoefficients} (\ref{labroundcoefficients}), \textbf{guessdegree} (\ref{labguessdegree})
