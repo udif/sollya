@@ -10,7 +10,7 @@ The tool has been restarted.
 [|1.00000000000159494639717649988597258925437927246094|]
 The tool has been restarted.
 =============== Test number 204 ================
-8 + 6 * x
+8 + x * 6
 The tool has been restarted.
 =============== Test number 205 ================
 (pi) / 2

@@ -3497,7 +3497,8 @@ node* simplifyTreeErrorfreeInnerNoHookHandling(node *tree, int rec, int doRation
 
   if ((tree != NULL) && (res != NULL) &&
       (tree->nodeType == MEMREF)) {
-    if (isSyntacticallyEqualCheap(tree,res)) {
+    if (((res->nodeType != MEMREF) || ((res->child1 != NULL) || ((res->cache == NULL) || (res->cache->polynomialRepresentation == NULL)))) &&
+	isSyntacticallyEqualCheap(tree,res)) {
       free_memory(res);
       res = copyTree(tree);
       tree->cache->simplifyCacheDoesNotSimplify = 1;
