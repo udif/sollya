@@ -138,11 +138,10 @@ void sollya_mpfi_zero_sign_normalize(sollya_mpfi_t op) {
      of an mpfi_t !!!
   */
   if (mpfr_zero_p(&(op->left))) {
-    mpfr_mul(&(op->left), &(op->left), &(op->left), GMP_RNDN); /* (+/- 0)^2 = +0 */
-  } 
-  if (mpfr_zero_p(&(op->right))) { 
-    mpfr_mul(&(op->right), &(op->right), &(op->right), GMP_RNDN); /* (+/- 0)^2 = +0 */   
-    mpfr_neg(&(op->right), &(op->right), GMP_RNDN); /* - (+0) = -0 */
+    mpfr_set_zero(&(op->left), 1);
+  }
+  if (mpfr_zero_p(&(op->right))) {
+    mpfr_set_zero(&(op->right), -1);
   }
 }
 
