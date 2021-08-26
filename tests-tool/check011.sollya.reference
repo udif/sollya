@@ -70,3 +70,7 @@ The tool has been restarted.
 The tool has been restarted.
 =============== Test number 220 ================
 x * (1 + x^2 * (1 / 6 + x^2 * (3 / 40 + x^2 * 5 / 112)))
+The tool has been restarted.
+=============== Test number 221 ================
+true
+true

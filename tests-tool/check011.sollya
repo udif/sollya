@@ -126,3 +126,11 @@ print(taylor(exp(x),5,0));
 restart;
 print("=============== Test number 220 ================");
 print(taylor(asin(x),7,0));
+
+/*********************************************************************************/
+restart;
+print("=============== Test number 221 ================");
+/* Non-regression test for the bug of simplification revealed by the tests suite at commit c7104e01 and fixed at commit d842a1d3 */
+autosimplify=off!; fullparentheses=on!;
+simplify(0 + x)@"" == "x";
+simplify(0 + 1 + x^2 +x^3)@"" == "1 + ((x^2) * (1 + x))";
