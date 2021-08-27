@@ -194,6 +194,23 @@ coefficients Lcoeffs instead of P. In this case, the convention is that the
 i-th element of Lcoeffs is the coefficient of the i-th basis function in the 
 minimax polynomial. Lcoeffs might contain more elements than there are basis 
 functions, in which case the extra elements will be ignored. 
+</li><li>For historical reasons, <?php linkTo("command","fpminimax","fpminimax");?> and <?php linkTo("command","remez","remez");?> have different syntaxes. 
+Indeed, the syntax of <?php linkTo("command","fpminimax","fpminimax");?> has been designed to be higher level and 
+closer to usual customer needs. However, the reader's attention is drawn on 
+the fact that this could be confusing: the argument f in <?php linkTo("command","fpminimax","fpminimax");?> is always 
+the function to be approximated, regardless of the mode (<?php linkTo("command","absolute","absolute");?> or 
+<?php linkTo("command","relative","relative");?>) which is passed as a separate argument, while <?php linkTo("command","remez","remez");?> takes two 
+arguments f and w and looks for the approximation p that minimizes f-p*w 
+(with w=1 by default). Therefore, in <?php linkTo("command","remez","remez");?> looking for the approximation p 
+that minimizes the relative error with respect to a given function g is 
+performed by taking f=1 and w=1/g. 
+<br> 
+It may seem at first sight that the syntax of <?php linkTo("command","remez","remez");?> is more powerful 
+than <?php linkTo("command","fpminimax","fpminimax");?> as one can imagine to simultaneously use a non trivial f and a 
+non trivial w, hence performing a weighted approximation. The same result can 
+actually be achieved with <?php linkTo("command","fpminimax","fpminimax");?> (to the price of a slightly more involved 
+syntax) by approximating f in the customed monomial basis formed of w, 
+w(x)*x, w(x)*x^2, ..., w(x)*x^j, etc. 
 </li><li>Note that <?php linkTo("command","fpminimax","fpminimax");?> internally computes a minimax polynomial (using 
 the same algorithm as <?php linkTo("command","remez","remez");?> command). Thus <?php linkTo("command","fpminimax","fpminimax");?> may encounter 
 the same problems as <?php linkTo("command","remez","remez");?>. In particular, it may be very slow 
@@ -224,6 +241,42 @@ currently <?php linkTo("command","fpminimax","fpminimax");?> has to be run with 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 4: </h2> 
+&nbsp;&nbsp;&nbsp;&gt; print("Weighted approximation: look for p such that (p-f)*w is small");<br> 
+&nbsp;&nbsp;&nbsp;Weighted approximation: look for p such that (p-f)*w is small<br> 
+&nbsp;&nbsp;&nbsp;&gt; n = 3;<br> 
+&nbsp;&nbsp;&nbsp;&gt; f = exp(x);<br> 
+&nbsp;&nbsp;&nbsp;&gt; w = sqrt(1-x^2);<br> 
+&nbsp;&nbsp;&nbsp;&gt; monomials = [||];<br> 
+&nbsp;&nbsp;&nbsp;&gt; for i from 0 to n do { monomials = monomials :. x^i*sqrt(1-x^2); };<br> 
+&nbsp;&nbsp;&nbsp;&gt; q = fpminimax(f*w, monomials, [|D...|], [-99/100,99/100],absolute);<br> 
+&nbsp;&nbsp;&nbsp;&gt; display = dyadic!;<br> 
+&nbsp;&nbsp;&nbsp;&gt; print(q);<br> 
+&nbsp;&nbsp;&nbsp;3194834406077049b-54 * x^3 * sqrt(1 - x^2) + 4792048811386295b-53 * x^2 * sqrt(1 - x^2) + 8982938415377717b-53 * x * sqrt(1 - x^2) + 561436817847349b-49 * sqrt(1 - x^2)<br> 
+&nbsp;&nbsp;&nbsp;&gt; leadingcoeff = proc(expr) {<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;var res;<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;match(expr) with<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;a*b+c : {res = [|a,c|]; }<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;a*b : {res = [|a,0|]; }<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;default: {res = error; };<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;return res;<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; };<br> 
+&nbsp;&nbsp;&nbsp;&gt; p = 0;<br> 
+&nbsp;&nbsp;&nbsp;&gt; for i from n to 0 by -1 do {<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;L = leadingcoeff(q);<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;p = p + L[0]*x^i;<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;q = L[1];<br> 
+&nbsp;&nbsp;&nbsp;&nbsp; };<br> 
+&nbsp;&nbsp;&nbsp;&gt; print(p);<br> 
+&nbsp;&nbsp;&nbsp;3194834406077049b-54 * x^3 + 4792048811386295b-53 * x^2 + 8982938415377717b-53 * x + 561436817847349b-49 * x^0<br> 
+&nbsp;&nbsp;&nbsp;&gt; display=decimal!;<br> 
+&nbsp;&nbsp;&nbsp;&gt; dirtyinfnorm((p-f)*w, [-1,1]);<br> 
+&nbsp;&nbsp;&nbsp;2.7416001717508988167160223812127007458632536307517e-3<br> 
+&nbsp;&nbsp;&nbsp;&gt; r = remez(f*w,n,[-99/100,99/100],w);<br> 
+&nbsp;&nbsp;&nbsp;&gt; dirtyinfnorm((r-f)*w, [-1,1]);<br> 
+&nbsp;&nbsp;&nbsp;2.7416001717508734413506680717675258974378965304354e-3<br> 
+</div> 
+<div class="divExample"> 
+<h2 class="category">Example 5: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; I = [-1b-20,&nbsp;&nbsp;1b-22];<br> 
 &nbsp;&nbsp;&nbsp;&gt; P0 = fpminimax(exp(x), 4, [|DD,DD,DD,D,SG|], I);<br> 
 &nbsp;&nbsp;&nbsp;&gt; P1 = fpminimax(exp(x), 4, [|D,D,D,D,SG|], I, 1+x+x^2/2);<br> 
@@ -241,7 +294,7 @@ currently <?php linkTo("command","fpminimax","fpminimax");?> has to be run with 
 &nbsp;&nbsp;&nbsp;5.8284777124834959383794298527146965060524845952998e-35<br> 
 </div> 
 <div class="divExample"> 
-<h2 class="category">Example 5: </h2> 
+<h2 class="category">Example 6: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; f = cos(exp(x));<br> 
 &nbsp;&nbsp;&nbsp;&gt; pstar = remez(f, 5, [-1b-7;1b-7]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; listpoints = dirtyfindzeros(f-pstar, [-1b-7; 1b-7]);<br> 
@@ -258,7 +311,7 @@ currently <?php linkTo("command","fpminimax","fpminimax");?> has to be run with 
 &nbsp;&nbsp;&nbsp;Error of P3:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.08454277156993282593701156841863009789063333951055e-15<br> 
 </div> 
 <div class="divExample"> 
-<h2 class="category">Example 6: </h2> 
+<h2 class="category">Example 7: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; L = [|exp(x), sin(x), cos(x)-1, sin(x^3)|];<br> 
 &nbsp;&nbsp;&nbsp;&gt; g = (2^x-1)/x;<br> 
 &nbsp;&nbsp;&nbsp;&gt; p = fpminimax(g, L, [|D...|], [-1/16;1/16],absolute);<br> 
@@ -267,7 +320,7 @@ currently <?php linkTo("command","fpminimax","fpminimax");?> has to be run with 
 &nbsp;&nbsp;&nbsp;-3267884797436153 * 2^(-54) * sin(x^3) + 5247089102535885 * 2^(-53) * (cos(x) - 1) + -8159095033730771 * 2^(-54) * sin(x) + 6243315658446641 * 2^(-53) * exp(x)<br> 
 </div> 
 <div class="divExample"> 
-<h2 class="category">Example 7: </h2> 
+<h2 class="category">Example 8: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; n = 9;<br> 
 &nbsp;&nbsp;&nbsp;&gt; T = [|1, x|];<br> 
 &nbsp;&nbsp;&nbsp;&gt; for i from 2 to n do T[i] = canonical(2*x*T[i-1]-T[i-2]);<br> 
@@ -275,10 +328,10 @@ currently <?php linkTo("command","fpminimax","fpminimax");?> has to be run with 
 &nbsp;&nbsp;&nbsp;&gt; PCheb = fpminimax(g, T, [|DD,DE...|], [-1/16;1/16],absolute);<br> 
 &nbsp;&nbsp;&nbsp;&gt; display = dyadic!;<br> 
 &nbsp;&nbsp;&nbsp;&gt; print(PCheb);<br> 
-&nbsp;&nbsp;&nbsp;error<br> 
+&nbsp;&nbsp;&nbsp;112469560253864905423137861008261b-107 + x * (76130818934358736339243350051b-98 + x * (34355379230514621195759363b-89 + x * (381013348011182609334519067b-95 + x * (825307274780189286345649b-89 + x * (3050983523250669954220137b-94 + x * (1180123116639845252291b-86 + x * (6543992088039485657053b-92 + x * (15750497046710770365b-87 + x * 8733930098894247371b-90))))))))<br> 
 </div> 
 <div class="divExample"> 
-<h2 class="category">Example 8: </h2> 
+<h2 class="category">Example 9: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; d = [46768052394588893382517914646921056628989841b-165;1b-7];<br> 
 &nbsp;&nbsp;&nbsp;&gt; n = 4; f = 1; w = sqrt(x)/acos(1-x);<br> 
 &nbsp;&nbsp;&nbsp;&gt; p = remez(f, n, d, w);<br> 
@@ -290,7 +343,7 @@ currently <?php linkTo("command","fpminimax","fpminimax");?> has to be run with 
 &nbsp;&nbsp;&nbsp;&gt; pf = fpminimax(acos(1-x), monomials, [|D...|], d, relative, floating, 0, Lcoeffs);<br> 
 &nbsp;&nbsp;&nbsp;&gt; display = dyadic!;<br> 
 &nbsp;&nbsp;&nbsp;&gt; print(pf);<br> 
-&nbsp;&nbsp;&nbsp;6237591828287231b-61 * x^4 * sqrt(x) + 1137310727877715b-57 * x^3 * sqrt(x) + 7642862123083659b-58 * x^2 * sqrt(x) + 1061508612083747b-53 * x * sqrt(x) + 6369051672525773b-52 * x^0 * sqrt(x)<br> 
+&nbsp;&nbsp;&nbsp;6237591828287231b-61 * x^4 * sqrt(x) + 1137310727877715b-57 * x^3 * sqrt(x) + 7642862123083659b-58 * x^2 * sqrt(x) + 1061508612083747b-53 * x * sqrt(x) + 6369051672525773b-52 * sqrt(x)<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 
