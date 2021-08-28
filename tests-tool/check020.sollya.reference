@@ -130,3 +130,4 @@ true
 false
 Information: fpminimax: the 1th coefficient of the minimax is an exact zero
 You should probably take this into account
+true

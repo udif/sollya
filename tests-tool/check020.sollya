@@ -527,3 +527,4 @@ p = pi*exp(x)-3*sin(x); q = remez(p, [|exp(x), cos(x)|], [0,1]); test(p,q); /* f
 verbosity=1!;
 p = fpminimax(3*x, [|1,2|], [|double...|], [0, 1], relative, floating, 0, 3*x); /* Should not fail to recognize the coefficients of 3*x in the basis (x, x^2) */
 verbosity=0!;
+p = 3*(x+x^2)-7*(x^3); q = remez(p, [|x+x^2, x^3|], [0,1]); test(p,q);

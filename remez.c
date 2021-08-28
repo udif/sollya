@@ -2262,7 +2262,11 @@ int seemsToBeZero(node *f, mpfr_t a, mpfr_t b) {
     mpfr_mul(x, x, tmp, GMP_RNDN); /* in [0, b-a) */
     mpfr_add(x, x, a, GMP_RNDN); /* in [a,b) */
     r = evaluateFaithfulWithCutOffFast(y, f, f_diff, x, zero_mpfr, tools_precision);
-    if(r!=0) {
+    /* r=0 -> interval [-eps,eps] after increasing the precision -> practical 0
+       r=1,4,6 -> faithful or correctly rounded result -> if result is 0, it is an exact 0 */
+    if (! ( (r==0) ||
+            ( ((r==1)||(r==4)||(r==6)) && mpfr_zero_p(y) )
+            )) {
       test=0;
       break;
     }
