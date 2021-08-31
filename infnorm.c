@@ -381,6 +381,24 @@ static inline int sollya_sign_unify(int s) {
   if (s < 0) return -1;
 }
 
+static inline int __evaluateIRec_aux_prove_is_zero_at_point_interval(node *tree, sollya_mpfi_t X) {
+  mpfr_t x;
+  node *xx, *c;
+  int res, s;
+  
+  if (!sollya_mpfi_is_point_and_real(X)) return 0;
+  mpfr_init2(x, sollya_mpfi_get_prec(X));
+  sollya_mpfi_get_left(x, X); /* exact, X is point */
+  xx = addMemRef(makeConstant(x));
+  mpfr_clear(x);
+  c = substitute(tree, xx);
+  free_memory(xx);
+  res = evaluateSign(&s, c);
+  free_memory(c);
+  if (!res) return 0;
+  return (s == 0);
+}
+
 static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t prec, int simplifiesA, int simplifiesB, mpfr_t *hopitalPoint, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThinArg, int noLazyHooks, mp_exp_t *cutoff, int *lazyHookUsed) {
   sollya_mpfi_t stack1, stack2, tempI, tempI2;
   sollya_mpfi_t stack3, zI, numeratorInZI, denominatorInZI, newExcludeTemp, xMXZ, temp1, temp2, tempA, tempB;
@@ -1201,9 +1219,43 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 	    internalTheo->boundRight = NULL;
 	  }
 	} else {
-	  /* TODO: can we improve upon this situation? We are ending up with NaN here */
-	  sollya_mpfi_div(stack3, stack1, stack2);
-	  excludes = concatChains(leftExcludes,rightExcludes);
+	  if ((simplifiesB > 0) &&
+	      __evaluateIRec_aux_prove_is_zero_at_point_interval(tree->child1, x) &&
+	      __evaluateIRec_aux_prove_is_zero_at_point_interval(tree->child2, x)) {
+	    	printMessage(12,SOLLYA_MSG_DIFFERENTIATING_FOR_HOPITALS_RULE,"Information: Differentiating while evaluating for Hopital's rule.\n");
+		derivNumerator = differentiate(tree->child1);
+		derivDenominator = differentiate(tree->child2);
+
+		freeChain(leftExcludes,freeMpfiPtr);
+		freeChain(rightExcludes,freeMpfiPtr);
+
+		printMessage(8,SOLLYA_MSG_USING_HOPITALS_RULE_ON_POINT_DIVISION,"Information: using Hopital's rule on point division.\n");
+
+		if (internalTheo != NULL) {
+		  internalTheo->simplificationUsed = HOPITAL_ON_POINT;
+		  internalTheo->leftDerivative = copyTree(derivNumerator);
+		  internalTheo->rightDerivative = copyTree(derivDenominator);
+		  leftTheoLinear = (exprBoundTheo *) safeCalloc(1,sizeof(exprBoundTheo));
+		  rightTheoLinear = (exprBoundTheo *) safeCalloc(1,sizeof(exprBoundTheo));
+		  internalTheo->theoLeftLinear = leftTheoLinear;
+		  internalTheo->theoRightLinear = rightTheoLinear;
+		} else {
+		  leftTheoLinear = NULL;
+		  rightTheoLinear = NULL;
+		}
+
+		leftExcludes = evaluateIRec(stack1, derivNumerator, x, prec, simplifiesA, simplifiesB-1, NULL, leftTheoLinear,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+		rightExcludes = evaluateIRec(stack2, derivDenominator, x, prec, simplifiesA, simplifiesB-1, NULL, rightTheoLinear,noExcludes, fastAddSub, workForThin, noLazyHooks, cutoff, lazyHookUsed);
+
+		free_memory(derivNumerator);
+		free_memory(derivDenominator);
+		sollya_mpfi_div(stack3, stack1, stack2);
+		excludes = concatChains(leftExcludes,rightExcludes);
+	  } else {
+	    /* TODO: can we improve upon this situation? We are ending up with NaN here */
+	    sollya_mpfi_div(stack3, stack1, stack2);
+	    excludes = concatChains(leftExcludes,rightExcludes);
+	  }
 	}
       }
     } else {
