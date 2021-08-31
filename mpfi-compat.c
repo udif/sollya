@@ -628,11 +628,7 @@ define_log_func(log1p, -1)
    # op1 = NaN or op2 = NaN -> NaN
    # op1 empty or op2 empty -> empty
    # If op1 = [0] :
-   # If op2 = [0] -> NaN
-   # Else -> [0]    the argument here is: even if op2 contains 0,
-   the function op1/y is 0 everywhere
-   so we define it at y=0 by
-   continuity.
+   # If op2 contains 0 -> NaN
    # If op1 = [+Inf] or op1 = [-Inf] :
    # If op2 = [+Inf] or op2 = [-Inf] -> NaN
    # If 0 is inside op2 or op2=[0] -> [-Inf, Inf]    The argument when op2=[0] is:
@@ -677,7 +673,7 @@ int sollya_mpfi_div(sollya_mpfi_t rop, sollya_mpfi_t op1, sollya_mpfi_t op2) {
     return sollya_mpfi_set_nan_opt(rop);
 
   if (sollya_mpfi_is_zero(op1)) {
-    if (sollya_mpfi_is_zero(op2)) return sollya_mpfi_set_nan_opt(rop);
+    if (sollya_mpfi_has_zero(op2)) return sollya_mpfi_set_nan_opt(rop);
     else return sollya_mpfi_set_si(rop, 0);
   }
 
@@ -754,41 +750,23 @@ int sollya_mpfi_div(sollya_mpfi_t rop, sollya_mpfi_t op1, sollya_mpfi_t op2) {
 int sollya_mpfi_mul(sollya_mpfi_t rop, sollya_mpfi_t op1, sollya_mpfi_t op2) {
   /*
     # op1 = NaN or op2 = NaN -> NaN
-    # op1 empty or op2 empty -> empty
-    # If op1 = [+Inf] or op1 = [-Inf] :
-    # If op2 = [0] -> NaN
-    # If op2 has 0 inside -> [-Inf, Inf]    The argument here is: Inf*y is an +/-Inf for
-    every y. Since y can have both signs, we
-    can have bot +Inf and -Inf.
-    # Else -> sgn(op2)*op1
-    # If op2 = [-Inf] or [+Inf] :
-    # If op1 = [0] -> NaN
-    # If op1 has 0 inside -> [-Inf, +Inf]
-    # Else -> sgn(op1)*op2
 
-    Now, we know that neither op1 or op2 is [-Inf] or [Inf].
-    # If op1 = [0] or op2 = [0] -> [0] the argument here is: even if the other contains an Inf,
-    the function 0*y is 0 everywhere
-    so we define it at y=Inf by
-    continuity.
+    # TODO 
 
-    Now, we know that neither op1 nor op2 are singular point intervals
-    # Else -> mpfi_mul(op1, op2)
+
   */
 
   if (sollya_mpfi_is_empty_opt(op1) || sollya_mpfi_is_empty_opt(op2)) return sollya_mpfi_set_empty_opt(rop);
   if (sollya_mpfi_has_nan_opt(op1) || sollya_mpfi_has_nan_opt(op2))  return sollya_mpfi_set_nan_opt(rop);
 
+  if (sollya_mpfi_has_infinity(op1) && sollya_mpfi_has_zero(op2)) return sollya_mpfi_set_nan_opt(rop);
+  if (sollya_mpfi_has_infinity(op2) && sollya_mpfi_has_zero(op1)) return sollya_mpfi_set_nan_opt(rop);
   if (sollya_mpfi_is_infinity(op1)) {
-    if (sollya_mpfi_is_zero(op2)) return sollya_mpfi_set_nan_opt(rop);
-    if (sollya_mpfi_has_zero_inside(op2)) return sollya_mpfi_set_full_range(rop);
     if (sollya_mpfi_is_nonneg(op2)) return sollya_mpfi_set(rop, op1);
     /* else: op2<=0 */
     return sollya_mpfi_neg(rop, op1);
   }
   if (sollya_mpfi_is_infinity(op2)) {
-    if (sollya_mpfi_is_zero(op1)) return sollya_mpfi_set_nan_opt(rop);
-    if (sollya_mpfi_has_zero_inside(op1)) return sollya_mpfi_set_full_range(rop);
     if (sollya_mpfi_is_nonneg(op1)) return sollya_mpfi_set(rop, op2);
     /* else: op1<=0 */
     return sollya_mpfi_neg(rop, op2);

@@ -375,6 +375,12 @@ static inline void clearChosenMpfiPtr(sollya_mpfi_t *ptr, sollya_mpfi_t *localPt
   returnReusedGlobalMPIVars(1);
 }
 
+static inline int sollya_sign_unify(int s) {
+  if (s == 0) return 0;
+  if (s > 0) return 1;
+  if (s < 0) return -1;
+}
+
 static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_t x, mp_prec_t prec, int simplifiesA, int simplifiesB, mpfr_t *hopitalPoint, exprBoundTheo *theo, int noExcludes, int fastAddSub, int workForThinArg, int noLazyHooks, mp_exp_t *cutoff, int *lazyHookUsed) {
   sollya_mpfi_t stack1, stack2, tempI, tempI2;
   sollya_mpfi_t stack3, zI, numeratorInZI, denominatorInZI, newExcludeTemp, xMXZ, temp1, temp2, tempA, tempB;
@@ -1173,23 +1179,31 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 	excludes = concatChains(leftExcludes,rightExcludes);
       } else {
 	/* [0;0] / [bl;br], bl,br != 0 */
-	freeChain(rightExcludes,freeMpfiPtr);
+	if (mpfr_number_p(bl) &&
+	    mpfr_number_p(br) &&
+	    (sollya_sign_unify(mpfr_sgn(bl)) == sollya_sign_unify(mpfr_sgn(br)))) {
+	  freeChain(rightExcludes,freeMpfiPtr);
 
-	printMessage(8,SOLLYA_MSG_SIMPLIFYING_INTERVAL_DIV_WITH_ZERO_POINT_NUMERA, "Information: simplifying an interval division with 0 point numerator.\n");
-	printMessage(12,SOLLYA_MSG_CONTINUATION,"Simplification on function\n%b\n",tree);
+	  printMessage(8,SOLLYA_MSG_SIMPLIFYING_INTERVAL_DIV_WITH_ZERO_POINT_NUMERA, "Information: simplifying an interval division with 0 point numerator.\n");
+	  printMessage(12,SOLLYA_MSG_CONTINUATION,"Simplification on function\n%b\n",tree);
 
-	if (sollya_mpfi_has_nan(stack2)) {
-	  sollya_mpfi_set(stack3, stack2);
+	  if (sollya_mpfi_has_nan(stack2)) {
+	    sollya_mpfi_set(stack3, stack2);
+	  } else {
+	    sollya_mpfi_interv_d(stack3,0.0,0.0);
+	  }
+	  excludes = leftExcludes;
+	  if (internalTheo != NULL) {
+	    internalTheo->simplificationUsed = NUMERATOR_IS_ZERO;
+	    freeExprBoundTheo(internalTheo->theoRight);
+	    internalTheo->theoRight = NULL;
+	    freeMpfiPtr(internalTheo->boundRight);
+	    internalTheo->boundRight = NULL;
+	  }
 	} else {
-	  sollya_mpfi_interv_d(stack3,0.0,0.0);
-	}
-	excludes = leftExcludes;
-	if (internalTheo != NULL) {
-	  internalTheo->simplificationUsed = NUMERATOR_IS_ZERO;
-	  freeExprBoundTheo(internalTheo->theoRight);
-	  internalTheo->theoRight = NULL;
-	  freeMpfiPtr(internalTheo->boundRight);
-	  internalTheo->boundRight = NULL;
+	  /* TODO: can we improve upon this situation? We are ending up with NaN here */
+	  sollya_mpfi_div(stack3, stack1, stack2);
+	  excludes = concatChains(leftExcludes,rightExcludes);
 	}
       }
     } else {
