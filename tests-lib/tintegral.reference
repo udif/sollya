@@ -7,4 +7,4 @@ Caught the message: the given domain is not a closed subset of the reals.
 The integral "int exp(_x_) d _x_ over [-infty;1]" is bounded with the integral command by [-infty;infty]
 Caught the message: the given domain is not a closed subset of the reals.
 The integral "int exp(_x_) d _x_ over [1;infty]" is bounded with the integral command by [-infty;infty]
-The integral "int 1 / sqrt(_x_) d _x_ over [0;1]" is bounded with the integral command by [1.9854452517529608491714134404460853498918274160764;infty]
+The integral "int 1 / sqrt(_x_) d _x_ over [0;1]" is bounded with the integral command by [-infty;infty]

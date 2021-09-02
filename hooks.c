@@ -1446,7 +1446,9 @@ int addPolyEvaluationHook(eval_hook_t **hookPtr, node *func, sollya_mpfi_t dom, 
       coeffsOkay = coeffsOkay && mpfr_number_p(evaluatedCoeffs[i]);
       sollya_mpfi_sub_fr(c, c, evaluatedCoeffs[i]);
     }
-    sollya_mpfi_mul(globalDelta, globalDelta, shiftedDom);
+    if (!sollya_mpfi_is_zero(globalDelta)) {
+      sollya_mpfi_mul(globalDelta, globalDelta, shiftedDom);
+    }
     sollya_mpfi_add(globalDelta, globalDelta, c);
   }
   safeFree(coeffs);

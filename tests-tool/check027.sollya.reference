@@ -96,7 +96,7 @@ Warning: Rounding occurred when converting the constant "0.1" to floating-point 
 The inclusion property is nevertheless satisfied.
 The tool has been restarted.
 =============== Test number 5 ================
-[-infty;infty]
+[NaN;NaN]
 [NaN;NaN]
 [NaN;NaN]
 0 / 0
