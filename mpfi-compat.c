@@ -625,75 +625,76 @@ define_log_func(log1p, -1)
 
 
 /* Cases for the division:
-
-   TODO
-
+   the indeterminate cases are 0/0 and infty/infty;
+   for all other cases when one divides by 0, one gets [-infty,+infty] because 0 may be of any sign so we must include [-infty] and [+infty] in the final result, only leaving the full range as a possibility.
 */
 int sollya_mpfi_div(sollya_mpfi_t rop, sollya_mpfi_t op1, sollya_mpfi_t op2) {
-  int res;
-  int sign;
+  int sign = 0;
 
   if (sollya_mpfi_is_empty_opt(op1) || sollya_mpfi_is_empty_opt(op2))
     return sollya_mpfi_set_empty_opt(rop);
-  if (sollya_mpfi_has_nan_opt(op1) || sollya_mpfi_has_nan_opt(op2))
+  if  ( sollya_mpfi_has_nan_opt(op1) ||
+        sollya_mpfi_has_nan_opt(op2) ||
+        (sollya_mpfi_has_zero(op1) && sollya_mpfi_has_zero(op2)) ||
+        (sollya_mpfi_has_infinity(op1) && sollya_mpfi_has_infinity(op2))
+        )
     return sollya_mpfi_set_nan_opt(rop);
 
-  if (sollya_mpfi_has_zero(op1)) {
-    if (sollya_mpfi_has_zero(op2)) return sollya_mpfi_set_nan_opt(rop);
-    else {
-      if (sollya_mpfi_is_zero(op1)) return sollya_mpfi_set_si(rop, 0);
-    }
+  if (sollya_mpfi_has_zero(op2)) return sollya_mpfi_set_full_range(rop);
+  /* From now on, we know that op2 has constant sign */
+
+  if ( sollya_mpfi_is_zero(op1) || sollya_mpfi_is_infinity(op2))
+    return sollya_mpfi_set_si(rop, 0);
+
+  if (sollya_mpfi_is_infinity(op1)) {
+    /* Now the case op1=[+/-Inf], and op2 has constant sign */
+    sign = (sollya_mpfi_has_positive_numbers(op2) ? +1 : -1);
+    if (sollya_mpfi_is_negative_infinity(op1)) sign = -sign;
+    if (sign > 0) return sollya_mpfi_set_positive_inf(rop);
+    else return sollya_mpfi_set_negative_inf(rop);
   }
 
-  if (sollya_mpfi_has_infinity(op1)) {
-    if (sollya_mpfi_has_infinity(op2)) return sollya_mpfi_set_nan_opt(rop);
-    if (sollya_mpfi_has_zero(op2))
-      return sollya_mpfi_set_full_range(rop);
-
-    if (sollya_mpfi_is_infinity(op1)) {
-      /* Now the case op1=[+/-Inf], and op2 has constant sign */
-      sign = (sollya_mpfi_has_positive_numbers(op2) ? +1 : -1);
-      if (sollya_mpfi_is_negative_infinity(op1)) sign = -sign;
-      if (sign > 0) return sollya_mpfi_set_positive_inf(rop);
-      else return sollya_mpfi_set_negative_inf(rop);
-    }
-  }
-
-  if (sollya_mpfi_is_zero(op2)) return sollya_mpfi_set_full_range(rop);
-  if (sollya_mpfi_is_infinity(op2)) return sollya_mpfi_set_si(rop, 0);
-
-  if (!sollya_mpfi_has_zero(op2)) return mpfi_div(rop, op1, op2);
-  return sollya_mpfi_set_full_range(rop);
+  /* If we are still here, there is nothing smart to do anymore */
+  return mpfi_div(rop, op1, op2);
 }
 
 
+/* Cases for the multiplication:
+   the only indeterminate cases are 0*infty and infty*0
+*/
 int sollya_mpfi_mul(sollya_mpfi_t rop, sollya_mpfi_t op1, sollya_mpfi_t op2) {
-  /*
-    # op1 = NaN or op2 = NaN -> NaN
+  int sign = 0;
 
-    # TODO 
+  if (sollya_mpfi_is_empty_opt(op1) || sollya_mpfi_is_empty_opt(op2))
+    return sollya_mpfi_set_empty_opt(rop);
+  if ( sollya_mpfi_has_nan_opt(op1) ||
+       sollya_mpfi_has_nan_opt(op2) ||
+       (sollya_mpfi_has_infinity(op1) && sollya_mpfi_has_zero(op2)) ||
+       (sollya_mpfi_has_zero(op1) && sollya_mpfi_has_infinity(op2))
+       )
+    return sollya_mpfi_set_nan_opt(rop);
 
+  if (sollya_mpfi_is_zero(op1) || sollya_mpfi_is_zero(op2))
+    return sollya_mpfi_set_ui(rop, 0);
 
-  */
-
-  if (sollya_mpfi_is_empty_opt(op1) || sollya_mpfi_is_empty_opt(op2)) return sollya_mpfi_set_empty_opt(rop);
-  if (sollya_mpfi_has_nan_opt(op1) || sollya_mpfi_has_nan_opt(op2))  return sollya_mpfi_set_nan_opt(rop);
-
-  if (sollya_mpfi_has_infinity(op1) && sollya_mpfi_has_zero(op2)) return sollya_mpfi_set_nan_opt(rop);
-  if (sollya_mpfi_has_infinity(op2) && sollya_mpfi_has_zero(op1)) return sollya_mpfi_set_nan_opt(rop);
   if (sollya_mpfi_is_infinity(op1)) {
-    if (sollya_mpfi_is_nonneg(op2)) return sollya_mpfi_set(rop, op1);
-    /* else: op2<=0 */
-    return sollya_mpfi_neg(rop, op1);
+    /* Here, since op1 has infinity, op2 cannot contain 0 */
+    sign = (sollya_mpfi_has_positive_numbers(op2) ? +1 : -1);
+    if (sollya_mpfi_is_negative_infinity(op1)) sign = -sign;
+    if (sign > 0) return sollya_mpfi_set_positive_inf(rop);
+    else return sollya_mpfi_set_negative_inf(rop);
   }
-  if (sollya_mpfi_is_infinity(op2)) {
-    if (sollya_mpfi_is_nonneg(op1)) return sollya_mpfi_set(rop, op2);
-    /* else: op1<=0 */
-    return sollya_mpfi_neg(rop, op2);
-  }
-  if (sollya_mpfi_is_zero(op1) || sollya_mpfi_is_zero(op2)) return sollya_mpfi_set_ui(rop, 0);
 
-  /* else: default case: */
+  /* Symmetric case */
+  if (sollya_mpfi_is_infinity(op2)) {
+    /* Here, since op2 has infinity, op1 cannot contain 0 */
+    sign = (sollya_mpfi_has_positive_numbers(op1) ? +1 : -1);
+    if (sollya_mpfi_is_negative_infinity(op2)) sign = -sign;
+    if (sign > 0) return sollya_mpfi_set_positive_inf(rop);
+    else return sollya_mpfi_set_negative_inf(rop);
+  }
+
+  /* If we are still here, there is nothing smart to do anymore */
   return mpfi_mul(rop,op1,op2);
 }
 
