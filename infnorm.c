@@ -1304,11 +1304,26 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 
 	    freeChain(t1,freeMpfiPtr);
 	    freeChain(t2,freeMpfiPtr);
-
+	    
 	    sollya_mpfi_get_left(al,numeratorInZI);
 	    sollya_mpfi_get_right(ar,numeratorInZI);
 	    sollya_mpfi_get_left(bl,denominatorInZI);
 	    sollya_mpfi_get_right(br,denominatorInZI);
+
+	    if (internalTheo == NULL) {
+	      if (!(mpfr_zero_p(al) && mpfr_zero_p(ar))) {
+		if (__evaluateIRec_aux_prove_is_zero_at_point_interval(tree->child1, zI)) {
+		  mpfr_set_si(al, 0, GMP_RNDN);
+		  mpfr_set_si(ar, 0, GMP_RNDN);
+		}
+	      }
+	      if (!(mpfr_zero_p(bl) && mpfr_zero_p(br))) {
+		if (__evaluateIRec_aux_prove_is_zero_at_point_interval(tree->child2, zI)) {
+		  mpfr_set_si(bl, 0, GMP_RNDN);
+		  mpfr_set_si(br, 0, GMP_RNDN);
+		}
+	      }
+	    }
 
 	    if (mpfr_zero_p(al) && mpfr_zero_p(ar) && mpfr_zero_p(bl) && mpfr_zero_p(br)) {
 	      /* Hopital's rule can be applied */
@@ -1396,11 +1411,26 @@ static inline chain* evaluateIRec(sollya_mpfi_t result, node *tree, sollya_mpfi_
 
 		freeChain(t1,freeMpfiPtr);
 		freeChain(t2,freeMpfiPtr);
-
+		
 		sollya_mpfi_get_left(al,numeratorInZI);
 		sollya_mpfi_get_right(ar,numeratorInZI);
 		sollya_mpfi_get_left(bl,denominatorInZI);
 		sollya_mpfi_get_right(br,denominatorInZI);
+
+		if (internalTheo == NULL) {
+		  if (!(mpfr_zero_p(al) && mpfr_zero_p(ar))) {
+		    if (__evaluateIRec_aux_prove_is_zero_at_point_interval(tree->child1, zI)) {
+		      mpfr_set_si(al, 0, GMP_RNDN);
+		      mpfr_set_si(ar, 0, GMP_RNDN);
+		    }
+		  }
+		  if (!(mpfr_zero_p(bl) && mpfr_zero_p(br))) {
+		    if (__evaluateIRec_aux_prove_is_zero_at_point_interval(tree->child2, zI)) {
+		      mpfr_set_si(bl, 0, GMP_RNDN);
+		      mpfr_set_si(br, 0, GMP_RNDN);
+		    }
+		  }
+		}
 
 		if (mpfr_zero_p(al) && mpfr_zero_p(ar) && mpfr_zero_p(bl) && mpfr_zero_p(br)) {
 
