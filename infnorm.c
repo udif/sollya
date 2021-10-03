@@ -7182,7 +7182,7 @@ int evaluateSignFast(int *s, node *constFunc) {
   }
 
   okay = 0;
-  sollya_mpfi_init2(y, 12);
+  sollya_mpfi_init2(y, ((tools_precision > 12) ? (tools_precision) : (12)));
   evaluateConstantExpressionToInterval(y, constFunc);
   if (!sollya_mpfi_has_nan(y)) {
     if (sollya_mpfi_is_zero(y)) {

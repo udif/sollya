@@ -8079,6 +8079,16 @@ static inline sparse_polynomial_t sparsePolynomialDeriv(sparse_polynomial_t p) {
   return res;
 }
 
+static inline sparse_polynomial_t __sparsePolynomialGcdDifficultCase(sparse_polynomial_t p, sparse_polynomial_t q) {
+
+  /* Handle stupid inputs */
+  if (p == NULL) return NULL;
+  if (q == NULL) return NULL;
+
+  /* STUB */
+  return sparsePolynomialFromIntConstant(1);
+}
+
 static inline sparse_polynomial_t __sparsePolynomialGcdBaseCase(sparse_polynomial_t p, sparse_polynomial_t q) {
   sparse_polynomial_t u, v, t, z;
 
@@ -8097,8 +8107,10 @@ static inline sparse_polynomial_t __sparsePolynomialGcdBaseCase(sparse_polynomia
     v = t;
   }
   if (!sparsePolynomialIsConstantZero(v, 0)) {
+    t = __sparsePolynomialGcdDifficultCase(u, v);
     sparsePolynomialFree(u);
-    u = sparsePolynomialFromIntConstant(1);
+    sparsePolynomialFree(v);
+    return t;
   }
   sparsePolynomialFree(v);
 
