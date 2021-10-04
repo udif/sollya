@@ -8,7 +8,7 @@ AC_CONFIG_MACRO_DIR([m4])  # To please autoconf. See c8fd07aa1d2bd54f8c1b5190528
 AC_CONFIG_AUX_DIR([build-aux]) # Put auxiliary files of autoconf into a specific directory
 AC_CONFIG_SRCDIR([sollya-library-wrappers.h]) # Checks that we are really trying to configure Sollya and not something else...
 AC_CONFIG_HEADER([config.h])
-AM_INIT_AUTOMAKE([1.6 no-define dist-zip dist-bzip2])
+AM_INIT_AUTOMAKE([1.6 no-define dist-zip dist-bzip2 -Wall -Werror])
 AM_MAINTAINER_MODE([]) # Disables automatic call to ./configure after a modification has been made to configure.ac, Makefile.am, etc.
                        # This simplifies the life of Debian maintainers when they apply patches.
                        # The default behavior (automatic call to ./configure when necessary), that is probably desired for every-day developers is achieved by passing the option --enable-maintainer-mode to configure.
@@ -23,6 +23,7 @@ AC_PROG_CXX
 AC_PROG_AWK  # Used by ltmain.sh
 AC_PROG_SED  # Used in some tests (although we do not currently use its replacement variable $SED)
 AM_PROG_CC_C_O  # To please autoconf. See 68da652992422c073b8bd2fe0814cd1cf37ee1fc
+AM_PROG_AR # To please automake when used with -Wall
 
 AC_LANG_PUSH([C++])
 AC_MSG_CHECKING([whether C++ compiler works])
