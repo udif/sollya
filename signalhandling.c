@@ -132,15 +132,10 @@ void signalHandler(int i) {
   }
 }
 
-RETSIGTYPE signalHandlerForSignal(int i) {
+void signalHandlerForSignal(int i) {
   if (!emulatedBlockedSignalCounter) {
     signalHandler(i);
   }
-  return (RETSIGTYPE) 1; /* RETSIGTYPE is either int or void. When it
-			    is int, nothing happens. When it is void,
-			    C supports that cast and returns
-			    nothing. 
-			 */
 }
 
 static inline void deferSignalHandlingInner() {
