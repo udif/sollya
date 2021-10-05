@@ -593,9 +593,10 @@ static const messageEntry messageTextsTable[] = {
   { SOLLYA_MSG_IDENTIFIER_IS_EXTERNAL_PROC_CANNOT_BE_EXT_DATA         , "An identifier is already bound to an external procedure. It cannot be bound to an external data symbol" },
   { SOLLYA_MSG_CANNOT_PERFORM_BIND                                    , "An requested binding cannot be performed. The procedure is returned unchanged." },
   { SOLLYA_MSG_FPMINIMAX_FORMAT_IS_ELLIPTIC_WITH_INT                  , "fpminimax: the list of formats is an numerical end-elliptic list. This is deprecated" },
-  { SOLLYA_MSG_REMEZ_IS_TRIVIAL                                        , "remez: the function is its own best approximation" },
-  { SOLLYA_MSG_FPMINIMAX_CHEBPOINTS_BECAUSE_EXACT                      , "fpminimax: the minimax is the function itself, so we choose Chebyshev points" },
-  { SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_COEFFICIENTS                       , "fpminimax: not enough coefficients provided for the real minimax"},
+  { SOLLYA_MSG_REMEZ_IS_TRIVIAL                                       , "remez: the function is its own best approximation" },
+  { SOLLYA_MSG_FPMINIMAX_CHEBPOINTS_BECAUSE_EXACT                     , "fpminimax: the minimax is the function itself, so we choose Chebyshev points" },
+  { SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_COEFFICIENTS                      , "fpminimax: not enough coefficients provided for the real minimax"},
+  { SOLLYA_MSG_POLYNOMIAL_GCD_CANNOT_BE_DECIDED                       , "In a gcd computation for polynomials, the tool could not decide if the gcd is 1 or a polynomial of a higher degree" }, 
   /* Add your new warning message texts above here. */
 
   { -1, "Unknown message number -1" }   /* Do not ever change the text in this default entry, which must be the last entry in the list */

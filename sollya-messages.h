@@ -558,4 +558,7 @@
 #define SOLLYA_MSG_REMEZ_IS_TRIVIAL                                474
 #define SOLLYA_MSG_FPMINIMAX_CHEBPOINTS_BECAUSE_EXACT              475
 #define SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_COEFFICIENTS               476
+#define SOLLYA_MSG_POLYNOMIAL_GCD_CANNOT_BE_DECIDED                477
+
+
 #endif /* ifdef SOLLYA_MESSAGES_H*/

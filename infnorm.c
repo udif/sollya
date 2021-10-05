@@ -6250,7 +6250,6 @@ static inline int firstTryEvaluateFaithfulWithCutOffFastInternalImplementation(i
     }
     maxPrecUsed = 0;
     if (__tryFaithEvaluationOptimized(retVal, y, func, x, myCutoff, startprec, &maxPrecUsed)) {
-
       return 1;
     }
   }
@@ -7016,9 +7015,20 @@ node *convertConstantToFunctionInPi(node *tree) {
 
 
 int containsPi(node *tree) {
-  int a;
+  int a, res;
 
-  if (tree->nodeType == MEMREF) return containsPi(getMemRefChild(tree));
+  if (tree->nodeType == MEMREF) {
+    if (tree->cache->containsPiCached) {
+      return tree->cache->containsPiResult;
+    }
+    
+    res = containsPi(getMemRefChild(tree));
+
+    tree->cache->containsPiCached = 1;
+    tree->cache->containsPiResult = res;
+
+    return res;
+  }
 
   if (tree->nodeType == PI_CONST) return 1;
 
@@ -7174,6 +7184,15 @@ int compareConstant(int *cmp, node *func1, node *func2, node *difference, int do
 int evaluateSignFast(int *s, node *constFunc) {
   int okay;
   sollya_mpfi_t y;
+  mp_prec_t p, pp;
+
+  if (constFunc->nodeType == MEMREF) {
+    if (constFunc->cache->evaluateSignCached) {
+      *s = constFunc->cache->evaluateSignResultSign;
+      return constFunc->cache->evaluateSignResultOkay;
+    }
+  }
+  
   if (!isConstant(constFunc)) return 0;
   if (accessThruMemRef(constFunc)->nodeType == CONSTANT) {
     if (!mpfr_number_p(*(accessThruMemRef(constFunc)->value))) return 0;
@@ -7182,7 +7201,14 @@ int evaluateSignFast(int *s, node *constFunc) {
   }
 
   okay = 0;
-  sollya_mpfi_init2(y, ((tools_precision > 12) ? (tools_precision) : (12)));
+  p = 12;
+  pp = (mp_prec_t) treeSize(constFunc);
+  if (pp > p) p = pp;
+  pp = tools_precision << 3;
+  if (p > pp) p = pp;
+  p = 53 * ((p + (53 - 1)) / 53);
+  if (p < 12) p = 12;
+  sollya_mpfi_init2(y, p);
   evaluateConstantExpressionToInterval(y, constFunc);
   if (!sollya_mpfi_has_nan(y)) {
     if (sollya_mpfi_is_zero(y)) {
@@ -7204,12 +7230,126 @@ int evaluateSignFast(int *s, node *constFunc) {
   return okay;
 }
 
-int evaluateSign(int *s, node *rawFunc) {
-  int sign, okay, okayA, okayB;
-  mpfr_t value, dummyX;
-  sollya_mpfi_t valueI;
-  int signA, signB;
+static inline int __evaluateSignInnerAux(int *s, node *func) {
+  int sign, okay, okayA, okayB, signA, signB;
   node *tempNode;
+  sollya_mpfi_t valueI;
+
+  if (func->nodeType == MEMREF) {
+    if (func->cache->evaluateSignAuxCached) {
+      if (func->cache->evaluateSignAuxResultOkay) {
+	*s = func->cache->evaluateSignAuxResultSign;
+      }
+      return func->cache->evaluateSignAuxResultOkay;
+    }
+  }
+
+  switch (accessThruMemRef(func)->nodeType) {
+  case CONSTANT:
+    sign = mpfr_sgn(*(accessThruMemRef(func)->value));
+    okay = !mpfr_nan_p(*(accessThruMemRef(func)->value));
+    break;
+  case ADD:
+    tempNode = makeNeg(copyTree(accessThruMemRef(func)->child2));
+    okay = compareConstant(&sign, accessThruMemRef(func)->child1, tempNode, NULL, 0);
+    free_memory(tempNode);
+    break;
+  case SUB:
+    okay = compareConstant(&sign, accessThruMemRef(func)->child1, accessThruMemRef(func)->child2, func, 0);
+    break;
+  case MUL:
+    signA = 0;
+    signB = 0;
+    okay = (evaluateSign(&signA, accessThruMemRef(func)->child1) && evaluateSign(&signB, accessThruMemRef(func)->child2));
+    sign = signA * signB;
+    break;
+  case DIV:
+    okayA = (evaluateSign(&signA, accessThruMemRef(func)->child1) && evaluateSign(&signB, accessThruMemRef(func)->child2));
+    if (okayA && (signB != 0)) {
+      okay = 1;
+      sign = signA * signB;
+    }
+    break;
+  case NEG:
+    okay = evaluateSign(&signA, accessThruMemRef(func)->child1);
+    sign = -1 * signA;
+    break;
+  case UNARY_BASE_FUNC:
+    okay = accessThruMemRef(func)->baseFun->evalsign(&sign, accessThruMemRef(func)->child1);
+    break;
+  case POW:
+    okayA = evaluateSign(&signA, accessThruMemRef(func)->child1);
+    okayB = evaluateSign(&signB, accessThruMemRef(func)->child2);
+    if (okayA && okayB) {
+      if (signB == 0) {
+	okay = 1;
+	sign = 1;
+      } else {
+	if (signA == 0) {
+	  if (signB > 0) {
+	    okay = 1;
+	    sign = 0;
+	  }
+	} else {
+	  if ((signA > 0) &&
+	      (signB >= 0)) {
+	    okay = 1;
+	    sign = 1;
+	  }
+	}
+      }
+    }
+    break;
+  case LIBRARYFUNCTION:
+    break;
+  case PROCEDUREFUNCTION:
+    break;
+  case PI_CONST:
+    okay = 1;
+    sign = 1;
+    break;
+  case LIBRARYCONSTANT:
+    /* By definition, a library constant is known with a relative error
+       smaller that ~ 2^(-prec). So we can decide the sign, based on low
+       approximation of the constant. */
+    sollya_mpfi_init2(valueI, 12);
+    libraryConstantToInterval(valueI, accessThruMemRef(func));
+    if (sollya_mpfi_is_zero(valueI)) {
+      okay = 1;
+      sign = 0;
+    }
+    else {
+      if (sollya_mpfi_has_zero(valueI)) {
+	okay = 0;
+	sign = 0;
+      }
+      else {
+	okay = 1;
+	sign = (sollya_mpfi_is_nonneg(valueI))?1:(-1);
+      }
+    }
+    sollya_mpfi_clear(valueI);
+    break;
+  default:
+    sollyaFprintf(stderr,"Error: __evaluateSignInnerAux: unknown identifier (%d) in the tree\n",func->nodeType);
+    exit(1);
+  }
+
+  if (func->nodeType == MEMREF) {
+    func->cache->evaluateSignAuxCached = 1;
+    if (okay) {
+      func->cache->evaluateSignAuxResultSign = sign;
+    }
+    func->cache->evaluateSignAuxResultOkay = okay;
+  }
+  
+  if (okay) *s = sign;
+  return okay;
+}
+
+static inline int __evaluateSignInner(int *s, node *rawFunc) {
+  int sign, okay;
+  mpfr_t value, dummyX;
   node *func, *rawFunc2;
 
   okay = 0;
@@ -7234,95 +7374,8 @@ int evaluateSign(int *s, node *rawFunc) {
       sign = mpfr_sgn(value);
       okay = 1;
     } else {
-      switch (accessThruMemRef(func)->nodeType) {
-      case CONSTANT:
-	sign = mpfr_sgn(*(accessThruMemRef(func)->value));
-	okay = 1;
-	break;
-      case ADD:
-	tempNode = makeNeg(copyTree(accessThruMemRef(func)->child2));
-	okay = compareConstant(&sign, accessThruMemRef(func)->child1, tempNode, NULL, 0);
-	free_memory(tempNode);
-	break;
-      case SUB:
-	okay = compareConstant(&sign, accessThruMemRef(func)->child1, accessThruMemRef(func)->child2, func, 0);
-	break;
-      case MUL:
-	signA = 0;
-	signB = 0;
-	okay = (evaluateSign(&signA, accessThruMemRef(func)->child1) && evaluateSign(&signB, accessThruMemRef(func)->child2));
-	sign = signA * signB;
-	break;
-      case DIV:
-	okayA = (evaluateSign(&signA, accessThruMemRef(func)->child1) && evaluateSign(&signB, accessThruMemRef(func)->child2));
-	if (okayA && (signB != 0)) {
-	  okay = 1;
-	  sign = signA * signB;
-	}
-	break;
-      case NEG:
-	okay = evaluateSign(&signA, accessThruMemRef(func)->child1);
-	sign = -1 * signA;
-	break;
-      case UNARY_BASE_FUNC:
-        okay = accessThruMemRef(func)->baseFun->evalsign(&sign, accessThruMemRef(func)->child1);
-        break;
-      case POW:
-	okayA = evaluateSign(&signA, accessThruMemRef(func)->child1);
-	okayB = evaluateSign(&signB, accessThruMemRef(func)->child2);
-	if (okayA && okayB) {
-	  if (signB == 0) {
-	    okay = 1;
-	    sign = 1;
-	  } else {
-	    if (signA == 0) {
-	      if (signB > 0) {
-		okay = 1;
-		sign = 0;
-	      }
-	    } else {
-	      if ((signA > 0) &&
-		  (signB >= 0)) {
-		okay = 1;
-		sign = 1;
-	      }
-	    }
-	  }
-	}
-	break;
-      case LIBRARYFUNCTION:
-	break;
-      case PROCEDUREFUNCTION:
-	break;
-      case PI_CONST:
-	okay = 1;
-	sign = 1;
-	break;
-      case LIBRARYCONSTANT:
-        /* By definition, a library constant is known with a relative error
-           smaller that ~ 2^(-prec). So we can decide the sign, based on low
-           approximation of the constant. */
-        sollya_mpfi_init2(valueI, 12);
-        libraryConstantToInterval(valueI, accessThruMemRef(func));
-        if (sollya_mpfi_is_zero(valueI)) {
-          okay = 1;
-          sign = 0;
-        }
-        else {
-          if (sollya_mpfi_has_zero(valueI)) {
-            okay = 0;
-            sign = 0;
-          }
-          else {
-            okay = 1;
-            sign = (sollya_mpfi_is_nonneg(valueI))?1:(-1);
-          }
-        }
-        break;
-      default:
-	sollyaFprintf(stderr,"Error: evaluateSign: unknown identifier (%d) in the tree\n",func->nodeType);
-	exit(1);
-      }
+      sign = 0;
+      okay = __evaluateSignInnerAux(&sign, func);
     }
     free_memory(func);
   }
@@ -7331,4 +7384,29 @@ int evaluateSign(int *s, node *rawFunc) {
 
   if (okay) *s = sign;
   return okay;
+}
+
+int evaluateSign(int *s, node *func) {
+  int res, sign;
+
+  if (func->nodeType == MEMREF) {
+    if (func->cache->evaluateSignCached) {
+      if (func->cache->evaluateSignResultOkay) {
+	*s = func->cache->evaluateSignResultSign;
+      }
+      return func->cache->evaluateSignResultOkay;
+    }
+  }
+  
+  sign = 0;
+  res = __evaluateSignInner(&sign, func);
+
+  if (func->nodeType == MEMREF) {
+    func->cache->evaluateSignCached = 1;
+    func->cache->evaluateSignResultSign = sign;
+    func->cache->evaluateSignResultOkay = res;
+  }
+
+  if (res) *s = sign;
+  return res;
 }

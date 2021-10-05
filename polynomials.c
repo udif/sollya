@@ -8079,16 +8079,6 @@ static inline sparse_polynomial_t sparsePolynomialDeriv(sparse_polynomial_t p) {
   return res;
 }
 
-static inline sparse_polynomial_t __sparsePolynomialGcdDifficultCase(sparse_polynomial_t p, sparse_polynomial_t q) {
-
-  /* Handle stupid inputs */
-  if (p == NULL) return NULL;
-  if (q == NULL) return NULL;
-
-  /* STUB */
-  return sparsePolynomialFromIntConstant(1);
-}
-
 static inline sparse_polynomial_t __sparsePolynomialGcdBaseCase(sparse_polynomial_t p, sparse_polynomial_t q) {
   sparse_polynomial_t u, v, t, z;
 
@@ -8107,7 +8097,8 @@ static inline sparse_polynomial_t __sparsePolynomialGcdBaseCase(sparse_polynomia
     v = t;
   }
   if (!sparsePolynomialIsConstantZero(v, 0)) {
-    t = __sparsePolynomialGcdDifficultCase(u, v);
+    printMessage(1, SOLLYA_MSG_POLYNOMIAL_GCD_CANNOT_BE_DECIDED, "Warning: In a gcd computation for polynomials, the tool could not decide if the gcd is 1 or a polynomial of a higher degree.\n");
+    t = sparsePolynomialFromIntConstant(1);
     sparsePolynomialFree(u);
     sparsePolynomialFree(v);
     return t;
