@@ -8,7 +8,7 @@ AC_CONFIG_MACRO_DIR([m4])  # To please autoconf. See c8fd07aa1d2bd54f8c1b5190528
 AC_CONFIG_AUX_DIR([build-aux]) # Put auxiliary files of autoconf into a specific directory
 AC_CONFIG_SRCDIR([sollya-library-wrappers.h]) # Checks that we are really trying to configure Sollya and not something else...
 AC_CONFIG_HEADERS([config.h])
-AM_INIT_AUTOMAKE([1.6 no-define dist-zip dist-bzip2 -Wall -Werror])
+AM_INIT_AUTOMAKE([1.6 no-define dist-zip dist-bzip2]) # -Wall -Werror
 AM_MAINTAINER_MODE([]) # Disables automatic call to ./configure after a modification has been made to configure.ac, Makefile.am, etc.
                        # This simplifies the life of Debian maintainers when they apply patches.
                        # The default behavior (automatic call to ./configure when necessary), that is probably desired for every-day developers is achieved by passing the option --enable-maintainer-mode to configure.
@@ -32,7 +32,7 @@ AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]], [[exit(0);]])],
                [AC_MSG_RESULT(no)
                 AC_MSG_ERROR([C++ compiler does not work])])
 AC_LANG_POP([C++])
-AC_PROG_LEX
+AC_PROG_LEX(yywrap)
 if test "$missing_dir" = ""; then
    missing_dir="."
 fi
