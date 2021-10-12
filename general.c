@@ -120,6 +120,7 @@
 #include <time.h>
 
 #include "version.h"
+#include "lto-compat.h"
 
 /* A constant for the global reused MPFI and MPFR variables */
 #define GLOBAL_REUSED_VARS_MAX_ALLOC 2048
@@ -2930,7 +2931,7 @@ static int general(int argc, char *argv[]) {
   }
 }
 
-int sollya_tool_main(int argc, char *argv[]) {
+EXPORTED_FUNC_DEF(int, sollya_tool_main, int argc, char *argv[]) {
   return general(argc, argv);
 }
 

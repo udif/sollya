@@ -699,6 +699,65 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]],
                  LDFLAGS="$AM_LDFLAGS $USER_LDFLAGS"
               ])
 
+CFLAGS="$AM_CFLAGS -flto $USER_CFLAGS"
+AC_MSG_CHECKING([for -flto support])
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+                  [
+		      AC_LANG_PUSH([C++])
+		      CXXFLAGS="$AM_CXXFLAGS -flto $USER_CXXFLAGS"
+                      AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+                      [
+                         AC_MSG_RESULT(yes)
+                         AM_CFLAGS="$AM_CFLAGS -flto"
+			 AM_CXXFLAGS="$AM_CXXFLAGS -flto"
+		         CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+			 CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
+                      ],
+                      [
+                         AC_MSG_RESULT(no)
+                         CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+			 CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
+                      ])
+		      AC_LANG_POP([C++])		      
+                  ],
+                  [
+                     AC_MSG_RESULT(no)
+                     CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+                  ])
+
+CFLAGS="$AM_CFLAGS -fvisibility=hidden $USER_CFLAGS"
+AC_MSG_CHECKING([for support for visibility attributes])
+AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>
+			         __attribute__((__visibility__("default"))) int f(void) { return 17; }]],
+                               [[if (f() == 17) exit(0); else exit(1);]]
+                              )],
+              [
+		 AC_LANG_PUSH([C++])
+		 CXXFLAGS="$AM_CXXFLAGS -fvisibility=hidden $USER_CXXFLAGS"
+		 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>
+		 			          __attribute__((__visibility__("default"))) int f(void) { return 17; }]],
+                                                [[if (f() == 17) exit(0); else exit(1);]]
+                                               )],
+                               [
+                                   AC_MSG_RESULT(yes)
+				   AC_DEFINE([HAVE_VISIBILITY_ATTRIBUTE],[1],[Define for the support of the visibility attribute])
+                                   AM_CFLAGS="$AM_CFLAGS -fvisibility=hidden"
+			           AM_CXXFLAGS="$AM_CXXFLAGS -fvisibility=hidden"
+		                   CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+			           CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
+	                       ],
+                               [
+                                   AC_MSG_RESULT(no)
+		                   CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+				   CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
+                               ])
+		 AC_LANG_POP([C++])		      
+	      ],
+              [
+                 AC_MSG_RESULT(no)
+		 CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+              ])
+
 AC_MSG_CHECKING([if compiler activates FTZ by default])
 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdint.h>]],
                                [[

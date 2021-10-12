@@ -3,8 +3,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sollya.h>
+#include "lto-compat.h"
 
-int foo(mpfi_t rop, mpfi_t op, int n) {
+EXPORTED_FUNC_DEF(int, foo, mpfi_t rop, mpfi_t op, int n) {
   (void) n;
   (void) op;
   mpfi_interv_ui(rop, 0, 1);
@@ -12,7 +13,7 @@ int foo(mpfi_t rop, mpfi_t op, int n) {
 }
 
 /* Externalproc designed to test non-regression of bug #21283 */
-int takeyourtime() {
+EXPORTED_FUNC_DEF(int, takeyourtime) {
   if (fork() == 0) {
     sleep(5);
     printf("After\n");
@@ -23,7 +24,7 @@ int takeyourtime() {
 
 /* Symbols and a function to test externaldata */
 
-int magic = 17;
+EXPORTED_SYMB_DEF(int magic = 17);
 
 static int __printMagicDoit(sollya_obj_t obj) {
   void *data;
@@ -38,6 +39,6 @@ static int __printMagicDoit(sollya_obj_t obj) {
   return 1;
 }
 
-int printMagic(void **args) {
+EXPORTED_FUNC_DEF(int, printMagic, void **args) {
   return __printMagicDoit((sollya_obj_t) (args[0]));
 }

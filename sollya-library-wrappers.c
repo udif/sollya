@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2011-2018 by
+  Copyright 2011-2021 by
 
   Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
   UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
@@ -87,6 +87,7 @@
 #include "infnorm.h"
 #include "double.h"
 #include "hash.h"
+#include "lto-compat.h"
 
 /* Internal initialization state */
 
@@ -137,13 +138,13 @@ int __sollya_lib_initialized = 0;
    
 */
 
-static void __sollya_lib_internal_mpfr_zero_sign_normalize(mpfr_t op) {
+static inline void __sollya_lib_internal_mpfr_zero_sign_normalize(mpfr_t op) {
   if (mpfr_zero_p(op)) {
     mpfr_mul(op,op,op,GMP_RNDN); /* (+/- 0)^2 = +0 */
   }
 }
 
-static void __sollya_lib_internal_double_zero_sign_normalize(double *op) {
+static inline void __sollya_lib_internal_double_zero_sign_normalize(double *op) {
   if (*op == 0.0) {
     *op = *op * *op; /* (+/- 0)^2 = +0 */
   }
@@ -151,20 +152,20 @@ static void __sollya_lib_internal_double_zero_sign_normalize(double *op) {
 
 /* Actual wrapper functions */
 
-static int __sollya_lib_init_with_custom_memory_functions_with_arguments_with_custom_memory_function_modifiers(void *(*myMalloc)(size_t),
-													       void *(*myCalloc)(size_t, size_t),
-													       void *(*myRealloc)(void *, size_t),
-													       void (*myFree)(void*),
-													       void *(*myReallocWithSize)(void *, size_t, size_t),
-													       void (*myFreeWithSize)(void *, size_t),
-													       int argc,
-													       char **argv,
-													       void (*my_mp_set_func)(void *(*)(size_t),
-																      void *(*)(void *, size_t, size_t),
-																      void (*)(void *, size_t)),
-													       void (*my_mp_get_func)(void *(**)(size_t),
-																      void *(**)(void *, size_t, size_t),
-																      void (**)(void *, size_t))) {
+static inline int __sollya_lib_init_with_custom_memory_functions_with_arguments_with_custom_memory_function_modifiers(void *(*myMalloc)(size_t),
+														      void *(*myCalloc)(size_t, size_t),
+														      void *(*myRealloc)(void *, size_t),
+														      void (*myFree)(void*),
+														      void *(*myReallocWithSize)(void *, size_t, size_t),
+														      void (*myFreeWithSize)(void *, size_t),
+														      int argc,
+														      char **argv,
+														      void (*my_mp_set_func)(void *(*)(size_t),
+																	     void *(*)(void *, size_t, size_t),
+																	     void (*)(void *, size_t)),
+														      void (*my_mp_get_func)(void *(**)(size_t),
+																	     void *(**)(void *, size_t, size_t),
+																	     void (**)(void *, size_t))) {
   if (executingExternalCode > 0) return 0;
   if (__sollya_lib_initialized < 0) __sollya_lib_initialized = 0;
   __sollya_lib_initialized++;
@@ -172,71 +173,74 @@ static int __sollya_lib_init_with_custom_memory_functions_with_arguments_with_cu
   return initializeLibraryMode(myMalloc, myCalloc, myRealloc, myFree, myReallocWithSize, myFreeWithSize, argc, argv, my_mp_set_func, my_mp_get_func);
 }
 
-int sollya_lib_init_with_custom_memory_functions_with_custom_memory_function_modifiers(void *(*myMalloc)(size_t),
-										       void *(*myCalloc)(size_t, size_t),
-										       void *(*myRealloc)(void *, size_t),
-										       void (*myFree)(void*),
-										       void *(*myReallocWithSize)(void *, size_t, size_t),
-										       void (*myFreeWithSize)(void *, size_t),
-										       void (*my_mp_set_func)(void *(*)(size_t),
-													      void *(*)(void *, size_t, size_t),
-													      void (*)(void *, size_t)),
-										       void (*my_mp_get_func)(void *(**)(size_t),
-													      void *(**)(void *, size_t, size_t),
-													      void (**)(void *, size_t))) {
+EXPORTED_FUNC_DEF(int, sollya_lib_init_with_custom_memory_functions_with_custom_memory_function_modifiers,
+		  void *(*myMalloc)(size_t),
+		  void *(*myCalloc)(size_t, size_t),
+		  void *(*myRealloc)(void *, size_t),
+		  void (*myFree)(void*),
+		  void *(*myReallocWithSize)(void *, size_t, size_t),
+		  void (*myFreeWithSize)(void *, size_t),
+		  void (*my_mp_set_func)(void *(*)(size_t),
+					 void *(*)(void *, size_t, size_t),
+					 void (*)(void *, size_t)),
+		  void (*my_mp_get_func)(void *(**)(size_t),
+					 void *(**)(void *, size_t, size_t),
+					 void (**)(void *, size_t))) {
   return __sollya_lib_init_with_custom_memory_functions_with_arguments_with_custom_memory_function_modifiers(myMalloc, myCalloc, myRealloc, myFree, myReallocWithSize, myFreeWithSize,
 													     0, NULL,
 													     my_mp_set_func, my_mp_get_func);
 }
 
-static int __sollya_lib_init_with_arguments_with_custom_memory_function_modifiers(int argc, char **argv,
-										  void (*my_mp_set_func)(void *(*)(size_t),
-													 void *(*)(void *, size_t, size_t),
-													 void (*)(void *, size_t)),
-										  void (*my_mp_get_func)(void *(**)(size_t),
-													 void *(**)(void *, size_t, size_t),
-													 void (**)(void *, size_t))) {
+static inline int __sollya_lib_init_with_arguments_with_custom_memory_function_modifiers(int argc, char **argv,
+											 void (*my_mp_set_func)(void *(*)(size_t),
+														void *(*)(void *, size_t, size_t),
+														void (*)(void *, size_t)),
+											 void (*my_mp_get_func)(void *(**)(size_t),
+														void *(**)(void *, size_t, size_t),
+														void (**)(void *, size_t))) {
   return __sollya_lib_init_with_custom_memory_functions_with_arguments_with_custom_memory_function_modifiers(NULL, NULL, NULL, NULL, NULL, NULL, argc, argv, my_mp_set_func, my_mp_get_func);
 }
 
-int sollya_lib_init_with_custom_memory_function_modifiers(void (*my_mp_set_func)(void *(*)(size_t),
-										 void *(*)(void *, size_t, size_t),
-										 void (*)(void *, size_t)),
-							  void (*my_mp_get_func)(void *(**)(size_t),
-										 void *(**)(void *, size_t, size_t),
-										 void (**)(void *, size_t))) {
+EXPORTED_FUNC_DEF(int, sollya_lib_init_with_custom_memory_function_modifiers,
+		  void (*my_mp_set_func)(void *(*)(size_t),
+					 void *(*)(void *, size_t, size_t),
+					 void (*)(void *, size_t)),
+		  void (*my_mp_get_func)(void *(**)(size_t),
+					 void *(**)(void *, size_t, size_t),
+					 void (**)(void *, size_t))) {
   return __sollya_lib_init_with_arguments_with_custom_memory_function_modifiers(0, NULL, my_mp_set_func, my_mp_get_func);
 }
 
-static int __sollya_lib_init_with_custom_memory_functions_with_arguments(void *(*myMalloc)(size_t),
-									 void *(*myCalloc)(size_t, size_t),
-									 void *(*myRealloc)(void *, size_t),
-									 void (*myFree)(void*),
-									 void *(*myReallocWithSize)(void *, size_t, size_t),
-									 void (*myFreeWithSize)(void *, size_t),
-									 int argc,
-									 char **argv) {
+static inline int __sollya_lib_init_with_custom_memory_functions_with_arguments(void *(*myMalloc)(size_t),
+										void *(*myCalloc)(size_t, size_t),
+										void *(*myRealloc)(void *, size_t),
+										void (*myFree)(void*),
+										void *(*myReallocWithSize)(void *, size_t, size_t),
+										void (*myFreeWithSize)(void *, size_t),
+										int argc,
+										char **argv) {
   return __sollya_lib_init_with_custom_memory_functions_with_arguments_with_custom_memory_function_modifiers(myMalloc, myCalloc, myRealloc, myFree, myReallocWithSize, myFreeWithSize, argc, argv, NULL, NULL);
 }
 
-int sollya_lib_init_with_custom_memory_functions(void *(*myMalloc)(size_t),
-						 void *(*myCalloc)(size_t, size_t),
-						 void *(*myRealloc)(void *, size_t),
-						 void (*myFree)(void*),
-						 void *(*myReallocWithSize)(void *, size_t, size_t),
-						 void (*myFreeWithSize)(void *, size_t)) {
+EXPORTED_FUNC_DEF(int, sollya_lib_init_with_custom_memory_functions,
+		  void *(*myMalloc)(size_t),
+		  void *(*myCalloc)(size_t, size_t),
+		  void *(*myRealloc)(void *, size_t),
+		  void (*myFree)(void*),
+		  void *(*myReallocWithSize)(void *, size_t, size_t),
+		  void (*myFreeWithSize)(void *, size_t)) {
   return __sollya_lib_init_with_custom_memory_functions_with_arguments(myMalloc, myCalloc, myRealloc, myFree, myReallocWithSize, myFreeWithSize, 0, NULL);
 }
 
-static int __sollya_lib_init_with_arguments(int argc, char **argv) {
+static inline int __sollya_lib_init_with_arguments(int argc, char **argv) {
   return __sollya_lib_init_with_arguments_with_custom_memory_function_modifiers(argc, argv, NULL, NULL);
 }
-
-int sollya_lib_init() {
+ 
+EXPORTED_FUNC_DEF(int, sollya_lib_init) {
   return __sollya_lib_init_with_arguments(0, NULL);
 }
 
-int sollya_lib_close() {
+EXPORTED_FUNC_DEF(int, sollya_lib_close) {
   if (executingExternalCode > 0) return 0;
   __sollya_lib_initialized--;
   if (__sollya_lib_initialized < 0) __sollya_lib_initialized = 0;
@@ -244,15 +248,15 @@ int sollya_lib_close() {
   return finalizeLibraryMode();
 }
 
-int sollya_lib_install_msg_callback(int (*callback_func) (sollya_msg_t, void *), void *data) {
+EXPORTED_FUNC_DEF(int, sollya_lib_install_msg_callback, int (*callback_func) (sollya_msg_t, void *), void *data) {
   return installMessageCallback(callback_func, data);
 }
 
-int sollya_lib_uninstall_msg_callback() {
+EXPORTED_FUNC_DEF(int, sollya_lib_uninstall_msg_callback) {
   return uninstallMessageCallback();
 }
 
-void sollya_lib_get_msg_callback(int (**fptr)(sollya_msg_t, void *), void **data) {
+EXPORTED_FUNC_DEF(void, sollya_lib_get_msg_callback, int (**fptr)(sollya_msg_t, void *), void **data) {
   int (*myfptr)(sollya_msg_t, void *);
   void *mydata;
   getMessageCallback(&myfptr, &mydata);
@@ -260,15 +264,15 @@ void sollya_lib_get_msg_callback(int (**fptr)(sollya_msg_t, void *), void **data
   if (data != NULL) *data = mydata;
 }
 
-int sollya_lib_get_msg_id(sollya_msg_t msg) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_msg_id, sollya_msg_t msg) {
   return getMessageId(msg);
 }
 
-char *sollya_lib_msg_to_text(sollya_msg_t msg) {
+EXPORTED_FUNC_DEF(char *, sollya_lib_msg_to_text, sollya_msg_t msg) {
   return messageNumberToText(getMessageId(msg));
 }
 
-int sollya_lib_printf(const char *format, ...) {
+EXPORTED_FUNC_DEF(int, sollya_lib_printf, const char *format, ...) {
   va_list varlist;
   int res;
 
@@ -281,7 +285,7 @@ int sollya_lib_printf(const char *format, ...) {
   return res;
 }
 
-int sollya_lib_v_printf(const char *format, va_list varlist) {
+EXPORTED_FUNC_DEF(int, sollya_lib_v_printf, const char *format, va_list varlist) {
   int res;
 
   res = sollyaVfprintf(stdout,format,varlist);
@@ -289,7 +293,7 @@ int sollya_lib_v_printf(const char *format, va_list varlist) {
   return res;
 }
 
-int sollya_lib_fprintf(FILE *fd, const char *format, ...) {
+EXPORTED_FUNC_DEF(int, sollya_lib_fprintf, FILE *fd, const char *format, ...) {
   va_list varlist;
   int res;
 
@@ -302,7 +306,7 @@ int sollya_lib_fprintf(FILE *fd, const char *format, ...) {
   return res;
 }
 
-int sollya_lib_v_fprintf(FILE *fd, const char *format, va_list varlist) {
+EXPORTED_FUNC_DEF(int, sollya_lib_v_fprintf, FILE *fd, const char *format, va_list varlist) {
   int res;
 
   res = sollyaVfprintf(fd,format,varlist);
@@ -310,7 +314,7 @@ int sollya_lib_v_fprintf(FILE *fd, const char *format, va_list varlist) {
   return res;
 }
 
-int sollya_lib_sprintf(char *str, const char *format, ...) {
+EXPORTED_FUNC_DEF(int, sollya_lib_sprintf, char *str, const char *format, ...) {
   va_list varlist;
   int res;
 
@@ -323,11 +327,11 @@ int sollya_lib_sprintf(char *str, const char *format, ...) {
   return res;
 }
 
-int sollya_lib_v_sprintf(char *str, const char *format, va_list varlist) {
+EXPORTED_FUNC_DEF(int, sollya_lib_v_sprintf, char *str, const char *format, va_list varlist) {
   return sollyaInternalVsprintf(str, format, varlist);
 }
 
-int sollya_lib_snprintf(char *str, size_t size, const char *format, ...) {
+EXPORTED_FUNC_DEF(int, sollya_lib_snprintf, char *str, size_t size, const char *format, ...) {
   va_list varlist;
   int res;
 
@@ -340,48 +344,48 @@ int sollya_lib_snprintf(char *str, size_t size, const char *format, ...) {
   return res;
 }
 
-int sollya_lib_v_snprintf(char *str, size_t size, const char *format, va_list varlist) {
+EXPORTED_FUNC_DEF(int, sollya_lib_v_snprintf, char *str, size_t size, const char *format, va_list varlist) {
   return sollyaInternalVsnprintf(str, size, format, varlist);
 }
 
-void sollya_lib_printlibrarymessage(int verb, const char *str) {
+EXPORTED_FUNC_DEF(void, sollya_lib_printlibrarymessage, int verb, const char *str) {
   sollyaLibPrintmessage((verb < 0 ? 0 : verb), 0, "%s", str);
 }
 
-void sollya_lib_clear_obj(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_clear_obj, sollya_obj_t obj1) {
   freeThing(obj1);
 }
 
-void sollya_lib_free(void *ptr) {
+EXPORTED_FUNC_DEF(void, sollya_lib_free, void *ptr) {
   if (ptr == NULL) return;
   safeFree(ptr);
 }
 
-void *sollya_lib_malloc(size_t size) {
+EXPORTED_FUNC_DEF(void *, sollya_lib_malloc, size_t size) {
   return safeMalloc(size);
 }
 
-void *sollya_lib_calloc(size_t nmemb, size_t size) {
+EXPORTED_FUNC_DEF(void *, sollya_lib_calloc, size_t nmemb, size_t size) {
   return safeCalloc(nmemb, size);
 }
 
-void *sollya_lib_realloc(void *ptr, size_t size) {
+EXPORTED_FUNC_DEF(void *, sollya_lib_realloc, void *ptr, size_t size) {
   return safeRealloc(ptr, size);
 }
 
-sollya_obj_t sollya_lib_copy_obj(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_copy_obj, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return copyThing(obj1);
 }
 
-int sollya_lib_cmp_objs_structurally(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(int, sollya_lib_cmp_objs_structurally, sollya_obj_t obj1, sollya_obj_t obj2) {
   if (obj1 == NULL) return 0;
   if (obj2 == NULL) return 0;
   if (obj1 == obj2) return 1;
   return isEqualThingLibrary(obj1, obj2);
 }
 
-void sollya_lib_name_free_variable(const char *str) {
+EXPORTED_FUNC_DEF(void, sollya_lib_name_free_variable, const char *str) {
   if (str == NULL) return;
   if (str[0] == '\0') return;
   if (variablename != NULL) {
@@ -394,7 +398,7 @@ void sollya_lib_name_free_variable(const char *str) {
   }
 }
 
-char *sollya_lib_get_free_variable_name() {
+EXPORTED_FUNC_DEF(char *, sollya_lib_get_free_variable_name) {
   char unnamed[] = "_x_";
   char *staticName, *res;
 
@@ -406,7 +410,7 @@ char *sollya_lib_get_free_variable_name() {
   return res;
 }
 
-void sollya_lib_plot(sollya_obj_t obj1, sollya_obj_t obj2, ...) {
+EXPORTED_FUNC_DEF(void, sollya_lib_plot, sollya_obj_t obj1, sollya_obj_t obj2, ...) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return;
@@ -417,7 +421,7 @@ void sollya_lib_plot(sollya_obj_t obj1, sollya_obj_t obj2, ...) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_v_plot(sollya_obj_t obj1, sollya_obj_t obj2, va_list varlist) {
+EXPORTED_FUNC_DEF(void, sollya_lib_v_plot, sollya_obj_t obj1, sollya_obj_t obj2, va_list varlist) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return;
@@ -428,7 +432,7 @@ void sollya_lib_v_plot(sollya_obj_t obj1, sollya_obj_t obj2, va_list varlist) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_printdouble(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_printdouble, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makePrintHexa(copyThing(obj1)));
@@ -436,7 +440,7 @@ void sollya_lib_printdouble(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_printsingle(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_printsingle, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makePrintFloat(copyThing(obj1)));
@@ -444,7 +448,7 @@ void sollya_lib_printsingle(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_printexpansion(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_printexpansion, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makePrintExpansion(copyThing(obj1)));
@@ -452,7 +456,7 @@ void sollya_lib_printexpansion(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_bashexecute(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_bashexecute, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeBashExecute(copyThing(obj1)));
@@ -460,7 +464,7 @@ void sollya_lib_bashexecute(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_externalplot(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, ...) {
+EXPORTED_FUNC_DEF(void, sollya_lib_externalplot, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, ...) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return;
@@ -474,7 +478,7 @@ void sollya_lib_externalplot(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t 
   freeThing(thingToExecute);
 }
 
-void sollya_lib_v_externalplot(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, va_list varlist) {
+EXPORTED_FUNC_DEF(void, sollya_lib_v_externalplot, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, va_list varlist) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return;
@@ -488,7 +492,7 @@ void sollya_lib_v_externalplot(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_
   freeThing(thingToExecute);
 }
 
-void sollya_lib_asciiplot(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(void, sollya_lib_asciiplot, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   if (obj2 == NULL) return;
@@ -497,7 +501,7 @@ void sollya_lib_asciiplot(sollya_obj_t obj1, sollya_obj_t obj2) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_execute(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_execute, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeExecute(copyThing(obj1)));
@@ -505,7 +509,7 @@ void sollya_lib_execute(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_printxml(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_printxml, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makePrintXml(copyThing(obj1)));
@@ -513,7 +517,7 @@ void sollya_lib_printxml(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_printxml_newfile(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(void, sollya_lib_printxml_newfile, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   if (obj2 == NULL) return;
@@ -522,7 +526,7 @@ void sollya_lib_printxml_newfile(sollya_obj_t obj1, sollya_obj_t obj2) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_printxml_appendfile(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(void, sollya_lib_printxml_appendfile, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   if (obj2 == NULL) return;
@@ -531,7 +535,7 @@ void sollya_lib_printxml_appendfile(sollya_obj_t obj1, sollya_obj_t obj2) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_worstcase(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, ...) {
+EXPORTED_FUNC_DEF(void, sollya_lib_worstcase, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, ...) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return;
@@ -545,7 +549,7 @@ void sollya_lib_worstcase(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj
   freeThing(thingToExecute);
 }
 
-void sollya_lib_v_worstcase(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, va_list varlist) {
+EXPORTED_FUNC_DEF(void, sollya_lib_v_worstcase, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, va_list varlist) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return;
@@ -559,7 +563,7 @@ void sollya_lib_v_worstcase(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t o
   freeThing(thingToExecute);
 }
 
-void sollya_lib_autoprint(sollya_obj_t obj1, ...) {
+EXPORTED_FUNC_DEF(void, sollya_lib_autoprint, sollya_obj_t obj1, ...) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS(thinglist);
  if (obj1 == NULL) return;
@@ -569,7 +573,7 @@ void sollya_lib_autoprint(sollya_obj_t obj1, ...) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_suppressmessage(sollya_obj_t obj1, ...) {
+EXPORTED_FUNC_DEF(void, sollya_lib_suppressmessage, sollya_obj_t obj1, ...) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return;
@@ -579,7 +583,7 @@ void sollya_lib_suppressmessage(sollya_obj_t obj1, ...) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_unsuppressmessage(sollya_obj_t obj1, ...) {
+EXPORTED_FUNC_DEF(void, sollya_lib_unsuppressmessage, sollya_obj_t obj1, ...) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return;
@@ -589,7 +593,7 @@ void sollya_lib_unsuppressmessage(sollya_obj_t obj1, ...) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_implementconstant(sollya_obj_t obj1, ...) {
+EXPORTED_FUNC_DEF(void, sollya_lib_implementconstant, sollya_obj_t obj1, ...) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return;
@@ -599,7 +603,7 @@ void sollya_lib_implementconstant(sollya_obj_t obj1, ...) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_v_implementconstant(sollya_obj_t obj1, va_list varlist) {
+EXPORTED_FUNC_DEF(void, sollya_lib_v_implementconstant, sollya_obj_t obj1, va_list varlist) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return;
@@ -609,7 +613,7 @@ void sollya_lib_v_implementconstant(sollya_obj_t obj1, va_list varlist) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_v_autoprint(sollya_obj_t obj1, va_list varlist) {
+EXPORTED_FUNC_DEF(void, sollya_lib_v_autoprint, sollya_obj_t obj1, va_list varlist) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return;
@@ -619,7 +623,7 @@ void sollya_lib_v_autoprint(sollya_obj_t obj1, va_list varlist) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_v_suppressmessage(sollya_obj_t obj1, va_list varlist) {
+EXPORTED_FUNC_DEF(void, sollya_lib_v_suppressmessage, sollya_obj_t obj1, va_list varlist) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return;
@@ -629,7 +633,7 @@ void sollya_lib_v_suppressmessage(sollya_obj_t obj1, va_list varlist) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_v_unsuppressmessage(sollya_obj_t obj1, va_list varlist) {
+EXPORTED_FUNC_DEF(void, sollya_lib_v_unsuppressmessage, sollya_obj_t obj1, va_list varlist) {
   node *thingToExecute;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return;
@@ -639,7 +643,7 @@ void sollya_lib_v_unsuppressmessage(sollya_obj_t obj1, va_list varlist) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_prec_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_prec_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makePrecAssign(copyThing(obj1)));
@@ -647,7 +651,7 @@ void sollya_lib_set_prec_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_points_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_points_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makePointsAssign(copyThing(obj1)));
@@ -655,7 +659,7 @@ void sollya_lib_set_points_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_diam_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_diam_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeDiamAssign(copyThing(obj1)));
@@ -663,7 +667,7 @@ void sollya_lib_set_diam_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_display_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_display_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeDisplayAssign(copyThing(obj1)));
@@ -671,7 +675,7 @@ void sollya_lib_set_display_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_verbosity_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_verbosity_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeVerbosityAssign(copyThing(obj1)));
@@ -679,7 +683,7 @@ void sollya_lib_set_verbosity_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_canonical_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_canonical_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeCanonicalAssign(copyThing(obj1)));
@@ -687,7 +691,7 @@ void sollya_lib_set_canonical_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_autosimplify_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_autosimplify_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeAutoSimplifyAssign(copyThing(obj1)));
@@ -695,7 +699,7 @@ void sollya_lib_set_autosimplify_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_fullparentheses_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_fullparentheses_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeFullParenAssign(copyThing(obj1)));
@@ -703,7 +707,7 @@ void sollya_lib_set_fullparentheses_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_showmessagenumbers_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_showmessagenumbers_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeShowMessageNumbersAssign(copyThing(obj1)));
@@ -711,7 +715,7 @@ void sollya_lib_set_showmessagenumbers_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_taylorrecursions_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_taylorrecursions_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeTaylorRecursAssign(copyThing(obj1)));
@@ -719,7 +723,7 @@ void sollya_lib_set_taylorrecursions_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_timing_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_timing_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeTimingAssign(copyThing(obj1)));
@@ -727,7 +731,7 @@ void sollya_lib_set_timing_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_midpointmode_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_midpointmode_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeMidpointAssign(copyThing(obj1)));
@@ -735,7 +739,7 @@ void sollya_lib_set_midpointmode_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_dieonerrormode_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_dieonerrormode_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeDieOnErrorAssign(copyThing(obj1)));
@@ -743,7 +747,7 @@ void sollya_lib_set_dieonerrormode_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_rationalmode_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_rationalmode_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeRationalModeAssign(copyThing(obj1)));
@@ -751,7 +755,7 @@ void sollya_lib_set_rationalmode_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_roundingwarnings_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_roundingwarnings_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeSuppressWarningsAssign(copyThing(obj1)));
@@ -759,7 +763,7 @@ void sollya_lib_set_roundingwarnings_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_hopitalrecursions_and_print(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_hopitalrecursions_and_print, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeHopitalRecursAssign(copyThing(obj1)));
@@ -767,7 +771,7 @@ void sollya_lib_set_hopitalrecursions_and_print(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_prec(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_prec, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makePrecStillAssign(copyThing(obj1)));
@@ -775,7 +779,7 @@ void sollya_lib_set_prec(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_points(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_points, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makePointsStillAssign(copyThing(obj1)));
@@ -783,7 +787,7 @@ void sollya_lib_set_points(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_diam(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_diam, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeDiamStillAssign(copyThing(obj1)));
@@ -791,7 +795,7 @@ void sollya_lib_set_diam(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_display(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_display, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeDisplayStillAssign(copyThing(obj1)));
@@ -799,7 +803,7 @@ void sollya_lib_set_display(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_verbosity(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_verbosity, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeVerbosityStillAssign(copyThing(obj1)));
@@ -807,7 +811,7 @@ void sollya_lib_set_verbosity(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_canonical(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_canonical, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeCanonicalStillAssign(copyThing(obj1)));
@@ -815,7 +819,7 @@ void sollya_lib_set_canonical(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_autosimplify(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_autosimplify, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeAutoSimplifyStillAssign(copyThing(obj1)));
@@ -823,7 +827,7 @@ void sollya_lib_set_autosimplify(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_fullparentheses(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_fullparentheses, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeFullParenStillAssign(copyThing(obj1)));
@@ -831,7 +835,7 @@ void sollya_lib_set_fullparentheses(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_showmessagenumbers(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_showmessagenumbers, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeShowMessageNumbersStillAssign(copyThing(obj1)));
@@ -839,7 +843,7 @@ void sollya_lib_set_showmessagenumbers(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_taylorrecursions(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_taylorrecursions, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeTaylorRecursStillAssign(copyThing(obj1)));
@@ -847,7 +851,7 @@ void sollya_lib_set_taylorrecursions(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_timing(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_timing, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeTimingStillAssign(copyThing(obj1)));
@@ -855,7 +859,7 @@ void sollya_lib_set_timing(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_midpointmode(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_midpointmode, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeMidpointStillAssign(copyThing(obj1)));
@@ -863,7 +867,7 @@ void sollya_lib_set_midpointmode(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_dieonerrormode(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_dieonerrormode, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeDieOnErrorStillAssign(copyThing(obj1)));
@@ -871,7 +875,7 @@ void sollya_lib_set_dieonerrormode(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_rationalmode(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_rationalmode, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeRationalModeStillAssign(copyThing(obj1)));
@@ -879,7 +883,7 @@ void sollya_lib_set_rationalmode(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_roundingwarnings(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_roundingwarnings, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeSuppressWarningsStillAssign(copyThing(obj1)));
@@ -887,7 +891,7 @@ void sollya_lib_set_roundingwarnings(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-void sollya_lib_set_hopitalrecursions(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(void, sollya_lib_set_hopitalrecursions, sollya_obj_t obj1) {
   node *thingToExecute;
   if (obj1 == NULL) return;
   thingToExecute = addMemRef(makeHopitalRecursStillAssign(copyThing(obj1)));
@@ -895,7 +899,7 @@ void sollya_lib_set_hopitalrecursions(sollya_obj_t obj1) {
   freeThing(thingToExecute);
 }
 
-sollya_obj_t sollya_lib_free_variable() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_free_variable) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeVariable());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -903,7 +907,7 @@ sollya_obj_t sollya_lib_free_variable() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_and(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_and, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -913,7 +917,7 @@ sollya_obj_t sollya_lib_and(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_or(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_or, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -923,7 +927,7 @@ sollya_obj_t sollya_lib_or(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_negate(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_negate, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeNegation(copyThing(obj1)));
@@ -932,7 +936,7 @@ sollya_obj_t sollya_lib_negate(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_cmp_equal(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_cmp_equal, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -942,7 +946,7 @@ sollya_obj_t sollya_lib_cmp_equal(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_cmp_in(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_cmp_in, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -952,7 +956,7 @@ sollya_obj_t sollya_lib_cmp_in(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_cmp_less(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_cmp_less, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -962,7 +966,7 @@ sollya_obj_t sollya_lib_cmp_less(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_cmp_greater(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_cmp_greater, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -972,7 +976,7 @@ sollya_obj_t sollya_lib_cmp_greater(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_cmp_less_equal(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_cmp_less_equal, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -982,7 +986,7 @@ sollya_obj_t sollya_lib_cmp_less_equal(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_cmp_greater_equal(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_cmp_greater_equal, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -992,7 +996,7 @@ sollya_obj_t sollya_lib_cmp_greater_equal(sollya_obj_t obj1, sollya_obj_t obj2) 
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_cmp_not_equal(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_cmp_not_equal, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1002,7 +1006,7 @@ sollya_obj_t sollya_lib_cmp_not_equal(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_add(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_add, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1012,7 +1016,7 @@ sollya_obj_t sollya_lib_add(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_sub(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_sub, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1022,7 +1026,7 @@ sollya_obj_t sollya_lib_sub(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_concat(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_concat, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1032,7 +1036,7 @@ sollya_obj_t sollya_lib_concat(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_append(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_append, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1042,7 +1046,7 @@ sollya_obj_t sollya_lib_append(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_prepend(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_prepend, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1052,7 +1056,7 @@ sollya_obj_t sollya_lib_prepend(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_apply(sollya_obj_t obj1, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_apply, sollya_obj_t obj1, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1069,7 +1073,7 @@ sollya_obj_t sollya_lib_apply(sollya_obj_t obj1, ...) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_apply(sollya_obj_t obj1, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_apply, sollya_obj_t obj1, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1086,7 +1090,7 @@ sollya_obj_t sollya_lib_v_apply(sollya_obj_t obj1, va_list varlist) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_execute_procedure(sollya_obj_t obj1, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_execute_procedure, sollya_obj_t obj1, ...) {
   node *thingToEvaluate, *evaluatedThing;
   va_list varlist;
   chain *thinglist, *curr;
@@ -1116,7 +1120,7 @@ sollya_obj_t sollya_lib_execute_procedure(sollya_obj_t obj1, ...) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_execute_procedure(sollya_obj_t obj1, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_execute_procedure, sollya_obj_t obj1, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   chain *thinglist, *curr;
   node *elem;
@@ -1143,7 +1147,7 @@ sollya_obj_t sollya_lib_v_execute_procedure(sollya_obj_t obj1, va_list varlist) 
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_approx(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_approx, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeEvalConst(copyThing(obj1)));
@@ -1152,7 +1156,7 @@ sollya_obj_t sollya_lib_approx(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_mul(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_mul, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1162,7 +1166,7 @@ sollya_obj_t sollya_lib_mul(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_div(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_div, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1172,7 +1176,7 @@ sollya_obj_t sollya_lib_div(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_pow(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_pow, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1182,7 +1186,7 @@ sollya_obj_t sollya_lib_pow(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_neg(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_neg, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeNeg(copyThing(obj1)));
@@ -1191,7 +1195,7 @@ sollya_obj_t sollya_lib_neg(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_sup(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_sup, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeDeboundMax(copyThing(obj1)));
@@ -1200,7 +1204,7 @@ sollya_obj_t sollya_lib_sup(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_mid(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_mid, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeDeboundMid(copyThing(obj1)));
@@ -1209,7 +1213,7 @@ sollya_obj_t sollya_lib_mid(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_inf(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_inf, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeDeboundMin(copyThing(obj1)));
@@ -1218,7 +1222,7 @@ sollya_obj_t sollya_lib_inf(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_diff(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_diff, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeDiff(copyThing(obj1)));
@@ -1227,7 +1231,7 @@ sollya_obj_t sollya_lib_diff(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_bashevaluate(sollya_obj_t obj1, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_bashevaluate, sollya_obj_t obj1, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1238,7 +1242,7 @@ sollya_obj_t sollya_lib_bashevaluate(sollya_obj_t obj1, ...) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_bashevaluate(sollya_obj_t obj1, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_bashevaluate, sollya_obj_t obj1, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1249,7 +1253,7 @@ sollya_obj_t sollya_lib_v_bashevaluate(sollya_obj_t obj1, va_list varlist) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_getsuppressedmessages() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_getsuppressedmessages) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeGetSuppressedMessages());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -1257,7 +1261,7 @@ sollya_obj_t sollya_lib_getsuppressedmessages() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_getbacktrace() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_getbacktrace) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeGetBacktrace());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -1265,7 +1269,7 @@ sollya_obj_t sollya_lib_getbacktrace() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_remez(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_remez, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1278,7 +1282,7 @@ sollya_obj_t sollya_lib_remez(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_remez(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_remez, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1291,7 +1295,7 @@ sollya_obj_t sollya_lib_v_remez(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_annotatefunction(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_annotatefunction, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1305,7 +1309,7 @@ sollya_obj_t sollya_lib_annotatefunction(sollya_obj_t obj1, sollya_obj_t obj2, s
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_annotatefunction(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_annotatefunction, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1319,7 +1323,7 @@ sollya_obj_t sollya_lib_v_annotatefunction(sollya_obj_t obj1, sollya_obj_t obj2,
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_min(sollya_obj_t obj1, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_min, sollya_obj_t obj1, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1330,7 +1334,7 @@ sollya_obj_t sollya_lib_min(sollya_obj_t obj1, ...) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_min(sollya_obj_t obj1, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_min, sollya_obj_t obj1, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1341,7 +1345,7 @@ sollya_obj_t sollya_lib_v_min(sollya_obj_t obj1, va_list varlist) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_max(sollya_obj_t obj1, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_max, sollya_obj_t obj1, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1352,7 +1356,7 @@ sollya_obj_t sollya_lib_max(sollya_obj_t obj1, ...) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_max(sollya_obj_t obj1, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_max, sollya_obj_t obj1, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1363,7 +1367,7 @@ sollya_obj_t sollya_lib_v_max(sollya_obj_t obj1, va_list varlist) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_fpminimax(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_fpminimax, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1377,7 +1381,7 @@ sollya_obj_t sollya_lib_fpminimax(sollya_obj_t obj1, sollya_obj_t obj2, sollya_o
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_fpminimax(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_fpminimax, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1391,7 +1395,7 @@ sollya_obj_t sollya_lib_v_fpminimax(sollya_obj_t obj1, sollya_obj_t obj2, sollya
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_horner(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_horner, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeHorner(copyThing(obj1)));
@@ -1400,7 +1404,7 @@ sollya_obj_t sollya_lib_horner(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_canonical(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_canonical, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeCanonicalThing(copyThing(obj1)));
@@ -1409,7 +1413,7 @@ sollya_obj_t sollya_lib_canonical(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_expand(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_expand, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeExpand(copyThing(obj1)));
@@ -1418,7 +1422,7 @@ sollya_obj_t sollya_lib_expand(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_dirtysimplify(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_dirtysimplify, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeDirtysimplify(copyThing(obj1)));
@@ -1427,7 +1431,7 @@ sollya_obj_t sollya_lib_dirtysimplify(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_simplify(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_simplify, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeSimplifySafe(copyThing(obj1)));
@@ -1436,7 +1440,7 @@ sollya_obj_t sollya_lib_simplify(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_taylor(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_taylor, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1447,7 +1451,7 @@ sollya_obj_t sollya_lib_taylor(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_taylorform(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_taylorform, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1460,7 +1464,7 @@ sollya_obj_t sollya_lib_taylorform(sollya_obj_t obj1, sollya_obj_t obj2, sollya_
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_taylorform(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_taylorform, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1473,7 +1477,7 @@ sollya_obj_t sollya_lib_v_taylorform(sollya_obj_t obj1, sollya_obj_t obj2, solly
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_chebyshevform(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_chebyshevform, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1484,7 +1488,7 @@ sollya_obj_t sollya_lib_chebyshevform(sollya_obj_t obj1, sollya_obj_t obj2, soll
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_autodiff(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_autodiff, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1495,7 +1499,7 @@ sollya_obj_t sollya_lib_autodiff(sollya_obj_t obj1, sollya_obj_t obj2, sollya_ob
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_degree(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_degree, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeDegree(copyThing(obj1)));
@@ -1504,7 +1508,7 @@ sollya_obj_t sollya_lib_degree(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_numerator(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_numerator, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeNumerator(copyThing(obj1)));
@@ -1513,7 +1517,7 @@ sollya_obj_t sollya_lib_numerator(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_denominator(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_denominator, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeDenominator(copyThing(obj1)));
@@ -1522,7 +1526,7 @@ sollya_obj_t sollya_lib_denominator(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_substitute(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_substitute, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1532,7 +1536,7 @@ sollya_obj_t sollya_lib_substitute(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_composepolynomials(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_composepolynomials, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1542,7 +1546,7 @@ sollya_obj_t sollya_lib_composepolynomials(sollya_obj_t obj1, sollya_obj_t obj2)
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_coeff(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_coeff, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1552,7 +1556,7 @@ sollya_obj_t sollya_lib_coeff(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_subpoly(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_subpoly, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1562,7 +1566,7 @@ sollya_obj_t sollya_lib_subpoly(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_roundcoefficients(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_roundcoefficients, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1572,7 +1576,7 @@ sollya_obj_t sollya_lib_roundcoefficients(sollya_obj_t obj1, sollya_obj_t obj2) 
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_rationalapprox(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_rationalapprox, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1582,7 +1586,7 @@ sollya_obj_t sollya_lib_rationalapprox(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_round(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_round, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1593,7 +1597,7 @@ sollya_obj_t sollya_lib_round(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_evaluate(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_evaluate, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1603,7 +1607,7 @@ sollya_obj_t sollya_lib_evaluate(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_parse(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_parse, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeParse(copyThing(obj1)));
@@ -1612,7 +1616,7 @@ sollya_obj_t sollya_lib_parse(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_readxml(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_readxml, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeReadXml(copyThing(obj1)));
@@ -1621,7 +1625,7 @@ sollya_obj_t sollya_lib_readxml(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_infnorm(sollya_obj_t obj1, sollya_obj_t obj2, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_infnorm, sollya_obj_t obj1, sollya_obj_t obj2, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1633,7 +1637,7 @@ sollya_obj_t sollya_lib_infnorm(sollya_obj_t obj1, sollya_obj_t obj2, ...) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_infnorm(sollya_obj_t obj1, sollya_obj_t obj2, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_infnorm, sollya_obj_t obj1, sollya_obj_t obj2, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1645,7 +1649,7 @@ sollya_obj_t sollya_lib_v_infnorm(sollya_obj_t obj1, sollya_obj_t obj2, va_list 
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_supnorm(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_supnorm, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1659,7 +1663,7 @@ sollya_obj_t sollya_lib_supnorm(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_findzeros(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_findzeros, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1669,7 +1673,7 @@ sollya_obj_t sollya_lib_findzeros(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_dirtyinfnorm(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_dirtyinfnorm, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1679,7 +1683,7 @@ sollya_obj_t sollya_lib_dirtyinfnorm(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_gcd(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_gcd, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1689,7 +1693,7 @@ sollya_obj_t sollya_lib_gcd(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_euclidian_div(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_euclidian_div, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1699,7 +1703,7 @@ sollya_obj_t sollya_lib_euclidian_div(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_euclidian_mod(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_euclidian_mod, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1709,7 +1713,7 @@ sollya_obj_t sollya_lib_euclidian_mod(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_numberroots(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_numberroots, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1719,7 +1723,7 @@ sollya_obj_t sollya_lib_numberroots(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_integral(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_integral, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1729,7 +1733,7 @@ sollya_obj_t sollya_lib_integral(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_dirtyintegral(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_dirtyintegral, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1739,7 +1743,7 @@ sollya_obj_t sollya_lib_dirtyintegral(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_implementpoly(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, sollya_obj_t obj6, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_implementpoly, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, sollya_obj_t obj6, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1755,7 +1759,7 @@ sollya_obj_t sollya_lib_implementpoly(sollya_obj_t obj1, sollya_obj_t obj2, soll
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_implementpoly(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, sollya_obj_t obj6, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_implementpoly, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, sollya_obj_t obj6, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1771,7 +1775,7 @@ sollya_obj_t sollya_lib_v_implementpoly(sollya_obj_t obj1, sollya_obj_t obj2, so
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_interpolate(sollya_obj_t obj1, sollya_obj_t obj2, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_interpolate, sollya_obj_t obj1, sollya_obj_t obj2, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1783,7 +1787,7 @@ sollya_obj_t sollya_lib_interpolate(sollya_obj_t obj1, sollya_obj_t obj2, ...) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_interpolate(sollya_obj_t obj1, sollya_obj_t obj2, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_interpolate, sollya_obj_t obj1, sollya_obj_t obj2, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1795,7 +1799,7 @@ sollya_obj_t sollya_lib_v_interpolate(sollya_obj_t obj1, sollya_obj_t obj2, va_l
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_checkinfnorm(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_checkinfnorm, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1806,7 +1810,7 @@ sollya_obj_t sollya_lib_checkinfnorm(sollya_obj_t obj1, sollya_obj_t obj2, solly
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_searchgal(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, sollya_obj_t obj6) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_searchgal, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, sollya_obj_t obj4, sollya_obj_t obj5, sollya_obj_t obj6) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1821,7 +1825,7 @@ sollya_obj_t sollya_lib_searchgal(sollya_obj_t obj1, sollya_obj_t obj2, sollya_o
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_guessdegree(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_guessdegree, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, ...) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1834,7 +1838,7 @@ sollya_obj_t sollya_lib_guessdegree(sollya_obj_t obj1, sollya_obj_t obj2, sollya
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_v_guessdegree(sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_guessdegree, sollya_obj_t obj1, sollya_obj_t obj2, sollya_obj_t obj3, va_list varlist) {
   node *thingToEvaluate, *evaluatedThing;
   MAKE_THINGLIST_DECLS_FROM_VA_LIST(thinglist);
   if (obj1 == NULL) return NULL;
@@ -1847,7 +1851,7 @@ sollya_obj_t sollya_lib_v_guessdegree(sollya_obj_t obj1, sollya_obj_t obj2, soll
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_dirtyfindzeros(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_dirtyfindzeros, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1857,7 +1861,7 @@ sollya_obj_t sollya_lib_dirtyfindzeros(sollya_obj_t obj1, sollya_obj_t obj2) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_head(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_head, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeHead(copyThing(obj1)));
@@ -1866,7 +1870,7 @@ sollya_obj_t sollya_lib_head(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_roundcorrectly(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_roundcorrectly, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeRoundCorrectly(copyThing(obj1)));
@@ -1875,7 +1879,7 @@ sollya_obj_t sollya_lib_roundcorrectly(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_revert(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_revert, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeRevert(copyThing(obj1)));
@@ -1884,7 +1888,7 @@ sollya_obj_t sollya_lib_revert(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_sort(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_sort, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeSort(copyThing(obj1)));
@@ -1893,7 +1897,7 @@ sollya_obj_t sollya_lib_sort(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_mantissa(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_mantissa, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeMantissa(copyThing(obj1)));
@@ -1902,7 +1906,7 @@ sollya_obj_t sollya_lib_mantissa(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_precision(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_precision, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makePrecision(copyThing(obj1)));
@@ -1911,7 +1915,7 @@ sollya_obj_t sollya_lib_precision(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_exponent(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_exponent, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeExponent(copyThing(obj1)));
@@ -1920,7 +1924,7 @@ sollya_obj_t sollya_lib_exponent(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_tail(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_tail, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeTail(copyThing(obj1)));
@@ -1929,7 +1933,7 @@ sollya_obj_t sollya_lib_tail(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_range(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_range, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -1939,7 +1943,7 @@ sollya_obj_t sollya_lib_range(sollya_obj_t obj1, sollya_obj_t obj2) {
   return addMemRef(evaluatedThing);
 }
 
-sollya_obj_t sollya_lib_sqrt(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_sqrt, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeSqrt(copyThing(obj1)));
@@ -1948,7 +1952,7 @@ sollya_obj_t sollya_lib_sqrt(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_exp(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_exp, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeExp(copyThing(obj1)));
@@ -1957,7 +1961,7 @@ sollya_obj_t sollya_lib_exp(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_log(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_log, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeLog(copyThing(obj1)));
@@ -1966,7 +1970,7 @@ sollya_obj_t sollya_lib_log(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_log2(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_log2, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeLog2(copyThing(obj1)));
@@ -1975,7 +1979,7 @@ sollya_obj_t sollya_lib_log2(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_log10(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_log10, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeLog10(copyThing(obj1)));
@@ -1984,7 +1988,7 @@ sollya_obj_t sollya_lib_log10(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_sin(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_sin, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeSin(copyThing(obj1)));
@@ -1993,7 +1997,7 @@ sollya_obj_t sollya_lib_sin(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_cos(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_cos, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeCos(copyThing(obj1)));
@@ -2002,7 +2006,7 @@ sollya_obj_t sollya_lib_cos(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_tan(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_tan, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeTan(copyThing(obj1)));
@@ -2011,7 +2015,7 @@ sollya_obj_t sollya_lib_tan(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_asin(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_asin, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeAsin(copyThing(obj1)));
@@ -2020,7 +2024,7 @@ sollya_obj_t sollya_lib_asin(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_acos(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_acos, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeAcos(copyThing(obj1)));
@@ -2029,7 +2033,7 @@ sollya_obj_t sollya_lib_acos(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_atan(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_atan, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeAtan(copyThing(obj1)));
@@ -2038,7 +2042,7 @@ sollya_obj_t sollya_lib_atan(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_sinh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_sinh, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeSinh(copyThing(obj1)));
@@ -2047,7 +2051,7 @@ sollya_obj_t sollya_lib_sinh(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_cosh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_cosh, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeCosh(copyThing(obj1)));
@@ -2056,7 +2060,7 @@ sollya_obj_t sollya_lib_cosh(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_tanh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_tanh, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeTanh(copyThing(obj1)));
@@ -2065,7 +2069,7 @@ sollya_obj_t sollya_lib_tanh(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_asinh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_asinh, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeAsinh(copyThing(obj1)));
@@ -2074,7 +2078,7 @@ sollya_obj_t sollya_lib_asinh(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_acosh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_acosh, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeAcosh(copyThing(obj1)));
@@ -2083,7 +2087,7 @@ sollya_obj_t sollya_lib_acosh(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_atanh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_atanh, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeAtanh(copyThing(obj1)));
@@ -2092,7 +2096,7 @@ sollya_obj_t sollya_lib_atanh(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_abs(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_abs, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeAbs(copyThing(obj1)));
@@ -2101,7 +2105,7 @@ sollya_obj_t sollya_lib_abs(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_erf(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_erf, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeErf(copyThing(obj1)));
@@ -2110,7 +2114,7 @@ sollya_obj_t sollya_lib_erf(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_erfc(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_erfc, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeErfc(copyThing(obj1)));
@@ -2119,7 +2123,7 @@ sollya_obj_t sollya_lib_erfc(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_log1p(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_log1p, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeLog1p(copyThing(obj1)));
@@ -2128,7 +2132,7 @@ sollya_obj_t sollya_lib_log1p(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_expm1(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_expm1, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeExpm1(copyThing(obj1)));
@@ -2137,7 +2141,7 @@ sollya_obj_t sollya_lib_expm1(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_double(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_double, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeDouble(copyThing(obj1)));
@@ -2146,7 +2150,7 @@ sollya_obj_t sollya_lib_double(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_single(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_single, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeSingle(copyThing(obj1)));
@@ -2155,7 +2159,7 @@ sollya_obj_t sollya_lib_single(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_quad(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_quad, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeQuad(copyThing(obj1)));
@@ -2164,7 +2168,7 @@ sollya_obj_t sollya_lib_quad(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_halfprecision(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_halfprecision, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeHalfPrecision(copyThing(obj1)));
@@ -2173,7 +2177,7 @@ sollya_obj_t sollya_lib_halfprecision(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_double_double(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_double_double, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeDoubledouble(copyThing(obj1)));
@@ -2182,7 +2186,7 @@ sollya_obj_t sollya_lib_double_double(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_triple_double(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_triple_double, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeTripledouble(copyThing(obj1)));
@@ -2191,7 +2195,7 @@ sollya_obj_t sollya_lib_triple_double(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_doubleextended(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_doubleextended, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeDoubleextended(copyThing(obj1)));
@@ -2200,7 +2204,7 @@ sollya_obj_t sollya_lib_doubleextended(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_ceil(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_ceil, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeCeil(copyThing(obj1)));
@@ -2209,7 +2213,7 @@ sollya_obj_t sollya_lib_ceil(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_floor(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_floor, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeFloor(copyThing(obj1)));
@@ -2218,7 +2222,7 @@ sollya_obj_t sollya_lib_floor(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_nearestint(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_nearestint, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeNearestInt(copyThing(obj1)));
@@ -2227,7 +2231,7 @@ sollya_obj_t sollya_lib_nearestint(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_libraryconstant(char *name, void (*func)(mpfr_t, mp_prec_t)) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_libraryconstant, char *name, void (*func)(mpfr_t, mp_prec_t)) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = sollya_lib_build_function_libraryconstant(name, func);
   if (thingToEvaluate == NULL) return NULL;
@@ -2237,7 +2241,7 @@ sollya_obj_t sollya_lib_libraryconstant(char *name, void (*func)(mpfr_t, mp_prec
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_libraryfunction(sollya_obj_t obj1, char *name, int (*func)(mpfi_t, mpfi_t, int)) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_libraryfunction, sollya_obj_t obj1, char *name, int (*func)(mpfi_t, mpfi_t, int)) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = sollya_lib_build_function_libraryfunction(copyThing(obj1),name,func);
@@ -2248,7 +2252,7 @@ sollya_obj_t sollya_lib_libraryfunction(sollya_obj_t obj1, char *name, int (*fun
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_libraryconstant_with_data(char *name, void (*func)(mpfr_t, mp_prec_t, void *), void *data, void (*dealloc)(void *)) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_libraryconstant_with_data, char *name, void (*func)(mpfr_t, mp_prec_t, void *), void *data, void (*dealloc)(void *)) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = sollya_lib_build_function_libraryconstant_with_data(name, func, data, dealloc);
   if (thingToEvaluate == NULL) return NULL;
@@ -2258,7 +2262,7 @@ sollya_obj_t sollya_lib_libraryconstant_with_data(char *name, void (*func)(mpfr_
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_libraryfunction_with_data(sollya_obj_t obj1, char *name, int (*func)(mpfi_t, mpfi_t, int, void *), void *data, void (*dealloc)(void *)) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_libraryfunction_with_data, sollya_obj_t obj1, char *name, int (*func)(mpfi_t, mpfi_t, int, void *), void *data, void (*dealloc)(void *)) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = sollya_lib_build_function_libraryfunction_with_data(copyThing(obj1),name,func,data,dealloc);
@@ -2269,7 +2273,7 @@ sollya_obj_t sollya_lib_libraryfunction_with_data(sollya_obj_t obj1, char *name,
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_procedurefunction(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_procedurefunction, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
@@ -2281,7 +2285,7 @@ sollya_obj_t sollya_lib_procedurefunction(sollya_obj_t obj1, sollya_obj_t obj2) 
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_length(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_length, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeLength(copyThing(obj1)));
@@ -2290,7 +2294,7 @@ sollya_obj_t sollya_lib_length(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_objectname(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_objectname, sollya_obj_t obj1) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;
   thingToEvaluate = addMemRef(makeObjectName(copyThing(obj1)));
@@ -2299,7 +2303,7 @@ sollya_obj_t sollya_lib_objectname(sollya_obj_t obj1) {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_prec() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_prec) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makePrecDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2307,7 +2311,7 @@ sollya_obj_t sollya_lib_get_prec() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_points() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_points) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makePointsDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2315,7 +2319,7 @@ sollya_obj_t sollya_lib_get_points() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_diam() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_diam) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeDiamDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2323,7 +2327,7 @@ sollya_obj_t sollya_lib_get_diam() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_display() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_display) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeDisplayDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2331,7 +2335,7 @@ sollya_obj_t sollya_lib_get_display() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_verbosity() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_verbosity) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeVerbosityDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2339,7 +2343,7 @@ sollya_obj_t sollya_lib_get_verbosity() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_canonical() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_canonical) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeCanonicalDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2347,7 +2351,7 @@ sollya_obj_t sollya_lib_get_canonical() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_autosimplify() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_autosimplify) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeAutoSimplifyDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2355,7 +2359,7 @@ sollya_obj_t sollya_lib_get_autosimplify() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_fullparentheses() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_fullparentheses) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeFullParenDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2363,7 +2367,7 @@ sollya_obj_t sollya_lib_get_fullparentheses() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_showmessagenumbers() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_showmessagenumbers) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeShowMessageNumbersDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2371,7 +2375,7 @@ sollya_obj_t sollya_lib_get_showmessagenumbers() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_taylorrecursions() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_taylorrecursions) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeTaylorRecursDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2379,7 +2383,7 @@ sollya_obj_t sollya_lib_get_taylorrecursions() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_timing() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_timing) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeTimingDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2387,7 +2391,7 @@ sollya_obj_t sollya_lib_get_timing() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_midpointmode() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_midpointmode) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeMidpointDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2395,7 +2399,7 @@ sollya_obj_t sollya_lib_get_midpointmode() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_dieonerrormode() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_dieonerrormode) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeDieOnErrorDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2403,7 +2407,7 @@ sollya_obj_t sollya_lib_get_dieonerrormode() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_rationalmode() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_rationalmode) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeRationalModeDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2411,7 +2415,7 @@ sollya_obj_t sollya_lib_get_rationalmode() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_roundingwarnings() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_roundingwarnings) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeSuppressWarningsDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2419,7 +2423,7 @@ sollya_obj_t sollya_lib_get_roundingwarnings() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_get_hopitalrecursions() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_hopitalrecursions) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeHopitalRecursDeref());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2427,7 +2431,7 @@ sollya_obj_t sollya_lib_get_hopitalrecursions() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_on() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_on) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeOn());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2435,7 +2439,7 @@ sollya_obj_t sollya_lib_on() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_off() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_off) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeOff());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2443,7 +2447,7 @@ sollya_obj_t sollya_lib_off() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_dyadic() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_dyadic) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeDyadic());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2451,7 +2455,7 @@ sollya_obj_t sollya_lib_dyadic() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_powers() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_powers) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makePowers());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2459,7 +2463,7 @@ sollya_obj_t sollya_lib_powers() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_binary() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_binary) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeBinaryThing());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2467,7 +2471,7 @@ sollya_obj_t sollya_lib_binary() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_hexadecimal() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_hexadecimal) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeHexadecimalThing());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2475,7 +2479,7 @@ sollya_obj_t sollya_lib_hexadecimal() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_file() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_file) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeFile());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2483,7 +2487,7 @@ sollya_obj_t sollya_lib_file() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_postscript() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_postscript) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makePostscript());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2491,7 +2495,7 @@ sollya_obj_t sollya_lib_postscript() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_postscriptfile() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_postscriptfile) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makePostscriptFile());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2499,7 +2503,7 @@ sollya_obj_t sollya_lib_postscriptfile() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_perturb() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_perturb) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makePerturb());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2507,7 +2511,7 @@ sollya_obj_t sollya_lib_perturb() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_round_down() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_round_down) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeRoundDown());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2515,7 +2519,7 @@ sollya_obj_t sollya_lib_round_down() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_round_up() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_round_up) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeRoundUp());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2523,7 +2527,7 @@ sollya_obj_t sollya_lib_round_up() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_round_towards_zero() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_round_towards_zero) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeRoundToZero());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2531,7 +2535,7 @@ sollya_obj_t sollya_lib_round_towards_zero() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_round_to_nearest() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_round_to_nearest) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeRoundToNearest());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2539,7 +2543,7 @@ sollya_obj_t sollya_lib_round_to_nearest() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_honorcoeffprec() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_honorcoeffprec) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeHonorCoeff());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2547,7 +2551,7 @@ sollya_obj_t sollya_lib_honorcoeffprec() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_true() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_true) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeTrue());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2555,7 +2559,7 @@ sollya_obj_t sollya_lib_true() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_false() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_false) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeFalse());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2563,7 +2567,7 @@ sollya_obj_t sollya_lib_false() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_void() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_void) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeUnit());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2571,7 +2575,7 @@ sollya_obj_t sollya_lib_void() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_default() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_default) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeDefault());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2579,7 +2583,7 @@ sollya_obj_t sollya_lib_default() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_decimal() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_decimal) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeDecimal());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2587,7 +2591,7 @@ sollya_obj_t sollya_lib_decimal() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_absolute() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_absolute) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeAbsolute());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2595,7 +2599,7 @@ sollya_obj_t sollya_lib_absolute() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_relative() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_relative) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeRelative());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2603,7 +2607,7 @@ sollya_obj_t sollya_lib_relative() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_fixed() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_fixed) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeFixed());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2611,7 +2615,7 @@ sollya_obj_t sollya_lib_fixed() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_floating() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_floating) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeFloating());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2619,7 +2623,7 @@ sollya_obj_t sollya_lib_floating() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_error() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_error) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeError());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2627,7 +2631,7 @@ sollya_obj_t sollya_lib_error() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_double_obj() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_double_obj) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeDoubleSymbol());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2635,7 +2639,7 @@ sollya_obj_t sollya_lib_double_obj() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_single_obj() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_single_obj) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeSingleSymbol());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2643,7 +2647,7 @@ sollya_obj_t sollya_lib_single_obj() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_quad_obj() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_quad_obj) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeQuadSymbol());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2651,7 +2655,7 @@ sollya_obj_t sollya_lib_quad_obj() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_halfprecision_obj() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_halfprecision_obj) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeHalfPrecisionSymbol());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2659,7 +2663,7 @@ sollya_obj_t sollya_lib_halfprecision_obj() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_doubleextended_obj() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_doubleextended_obj) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeDoubleextendedSymbol());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2667,7 +2671,7 @@ sollya_obj_t sollya_lib_doubleextended_obj() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_double_double_obj() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_double_double_obj) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeDoubleDoubleSymbol());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2675,7 +2679,7 @@ sollya_obj_t sollya_lib_double_double_obj() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_triple_double_obj() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_triple_double_obj) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makeTripleDoubleSymbol());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2683,7 +2687,7 @@ sollya_obj_t sollya_lib_triple_double_obj() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_pi() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_pi) {
   node *thingToEvaluate, *evaluatedThing;
   thingToEvaluate = addMemRef(makePi());
   evaluatedThing = evaluateThing(thingToEvaluate);
@@ -2691,12 +2695,12 @@ sollya_obj_t sollya_lib_pi() {
   return evaluatedThing;
 }
 
-sollya_obj_t sollya_lib_parse_string(const char *str) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_parse_string, const char *str) {
   if (str == NULL) return addMemRef(parseString(""));
   return addMemRef(parseString((char *) str));
 }
 
-sollya_obj_t sollya_lib_string(char *str) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_string, char *str) {
   char *mystr;
   int dealloc;
   sollya_obj_t res;
@@ -2714,7 +2718,7 @@ sollya_obj_t sollya_lib_string(char *str) {
   return res;
 }
 
-sollya_obj_t sollya_lib_range_from_interval(mpfi_t interval) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_range_from_interval, mpfi_t interval) {
   sollya_obj_t temp, res;
   mp_prec_t prec;
   mpfr_t left, right;
@@ -2736,7 +2740,7 @@ sollya_obj_t sollya_lib_range_from_interval(mpfi_t interval) {
   return addMemRef(res);
 }
 
-sollya_obj_t sollya_lib_range_from_bounds(mpfr_t left, mpfr_t right) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_range_from_bounds, mpfr_t left, mpfr_t right) {
   sollya_obj_t temp, res;
   temp = makeRange(makeConstant(left),makeConstant(right));
   res = evaluateThing(temp);
@@ -2744,11 +2748,11 @@ sollya_obj_t sollya_lib_range_from_bounds(mpfr_t left, mpfr_t right) {
   return addMemRef(res);
 }
 
-sollya_obj_t sollya_lib_constant(mpfr_t value) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_constant, mpfr_t value) {
   return addMemRef(makeConstant(value));
 }
 
-sollya_obj_t sollya_lib_constant_from_double(double value) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_constant_from_double, double value) {
   sollya_obj_t temp;
   mpfr_t valueAsMpfr;
 
@@ -2760,7 +2764,7 @@ sollya_obj_t sollya_lib_constant_from_double(double value) {
   return temp;
 }
 
-sollya_obj_t sollya_lib_constant_from_int(int value) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_constant_from_int, int value) {
   sollya_obj_t temp;
   mpfr_t valueAsMpfr;
 
@@ -2772,7 +2776,7 @@ sollya_obj_t sollya_lib_constant_from_int(int value) {
   return temp;
 }
 
-static int __sollya_lib_helper_mpfr_from_int64(mpfr_t rop, int64_t value, mp_rnd_t rnd) {
+static inline int __sollya_lib_helper_mpfr_from_int64(mpfr_t rop, int64_t value, mp_rnd_t rnd) {
   double valueDoubleHi, valueDoubleLo;
   int64_t valueHi, valueLo, tempInt64;
   mpfr_t valueMpfr, tempMpfr;
@@ -2811,7 +2815,7 @@ static int __sollya_lib_helper_mpfr_from_int64(mpfr_t rop, int64_t value, mp_rnd
   return res;
 }
 
-static int __sollya_lib_helper_mpfr_from_uint64(mpfr_t rop, uint64_t value, mp_rnd_t rnd) {
+static inline int __sollya_lib_helper_mpfr_from_uint64(mpfr_t rop, uint64_t value, mp_rnd_t rnd) {
   double valueDoubleHi, valueDoubleLo;
   uint64_t valueHi, valueLo, tempInt64;
   mpfr_t valueMpfr, tempMpfr;
@@ -2851,7 +2855,7 @@ static int __sollya_lib_helper_mpfr_from_uint64(mpfr_t rop, uint64_t value, mp_r
 }
 
 
-sollya_obj_t sollya_lib_constant_from_int64(int64_t value) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_constant_from_int64, int64_t value) {
   sollya_obj_t temp;
   mpfr_t valueMpfr;
 
@@ -2863,7 +2867,7 @@ sollya_obj_t sollya_lib_constant_from_int64(int64_t value) {
   return temp;
 }
 
-sollya_obj_t sollya_lib_constant_from_uint64(uint64_t value) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_constant_from_uint64, uint64_t value) {
   sollya_obj_t temp;
   mpfr_t valueMpfr;
 
@@ -2875,7 +2879,7 @@ sollya_obj_t sollya_lib_constant_from_uint64(uint64_t value) {
   return temp;
 }
 
-sollya_obj_t sollya_lib_constant_from_mpz(mpz_t value) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_constant_from_mpz, mpz_t value) {
   mpfr_t temp;
   sollya_obj_t res;
 
@@ -2889,7 +2893,7 @@ sollya_obj_t sollya_lib_constant_from_mpz(mpz_t value) {
   return res;
 }
 
-sollya_obj_t sollya_lib_constant_from_mpq(mpq_t value) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_constant_from_mpq, mpq_t value) {
   mpz_t numerator, denominator;
   sollya_obj_t res, simplifiedRes;
 
@@ -2911,7 +2915,7 @@ sollya_obj_t sollya_lib_constant_from_mpq(mpq_t value) {
   return simplifiedRes;
 }
 
-int sollya_lib_get_interval_from_range(mpfi_t interval, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_interval_from_range, mpfi_t interval, sollya_obj_t obj1) {
   mpfr_t a, b;
 
   if (obj1 == NULL) return 0;
@@ -2929,7 +2933,7 @@ int sollya_lib_get_interval_from_range(mpfi_t interval, sollya_obj_t obj1) {
   return 0;
 }
 
-int sollya_lib_get_prec_of_range(mp_prec_t *pr, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_prec_of_range, mp_prec_t *pr, sollya_obj_t obj1) {
   mpfr_t a, b;
   mp_prec_t p, prec;
 
@@ -2951,7 +2955,7 @@ int sollya_lib_get_prec_of_range(mp_prec_t *pr, sollya_obj_t obj1) {
   return 0;
 }
 
-int sollya_lib_get_bounds_from_range(mpfr_t left, mpfr_t right, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_bounds_from_range, mpfr_t left, mpfr_t right, sollya_obj_t obj1) {
   mpfr_t a, b;
   mp_prec_t p, pp;
   sollya_mpfi_t temp;
@@ -2980,7 +2984,7 @@ int sollya_lib_get_bounds_from_range(mpfr_t left, mpfr_t right, sollya_obj_t obj
   return 0;
 }
 
-int sollya_lib_get_string(char **str, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_string, char **str, sollya_obj_t obj1) {
   int res;
   char *mystr;
   if (obj1 == NULL) return 0;
@@ -3151,7 +3155,7 @@ static inline int __sollya_lib_get_constant_inner(mpfr_t value, sollya_obj_t obj
   return 0;
 }
 
-int sollya_lib_get_constant(mpfr_t value, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_constant, mpfr_t value, sollya_obj_t obj1) {
   mpfr_t myValue;
   int res, warning = 1;
 
@@ -3171,7 +3175,7 @@ int sollya_lib_get_constant(mpfr_t value, sollya_obj_t obj1) {
   return res;
 }
 
-int sollya_lib_get_prec_of_constant(mp_prec_t *pr, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_prec_of_constant, mp_prec_t *pr, sollya_obj_t obj1) {
   sollya_obj_t evaluatedObj, simplifiedObj;
   mp_prec_t prec;
 
@@ -3204,7 +3208,7 @@ int sollya_lib_get_prec_of_constant(mp_prec_t *pr, sollya_obj_t obj1) {
   return 0;
 }
 
-int sollya_lib_get_constant_as_double(double *value, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_constant_as_double, double *value, sollya_obj_t obj1) {
   mpfr_t temp, reconvert;
   sollya_obj_t roundOp;
   int warning = 1;
@@ -3240,7 +3244,7 @@ int sollya_lib_get_constant_as_double(double *value, sollya_obj_t obj1) {
   return 0;
 }
 
-int sollya_lib_get_constant_as_mpz(mpz_t value, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_constant_as_mpz, mpz_t value, sollya_obj_t obj1) {
   mpfr_t temp, reconvert;
   sollya_obj_t roundOp;
   int warning = 1;
@@ -3389,7 +3393,7 @@ static inline int64_t __sollya_lib_helper_mpfr_to_int64(mpfr_t op) {
   return res;
 }
 
-int sollya_lib_get_constant_as_uint64_array(int *sign, uint64_t **value, size_t *length, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_constant_as_uint64_array, int *sign, uint64_t **value, size_t *length, sollya_obj_t obj1) {
   int mySign;
   uint64_t *myValue;
   int res;
@@ -3452,7 +3456,7 @@ int sollya_lib_get_constant_as_uint64_array(int *sign, uint64_t **value, size_t 
   return res;
 }
 
-int sollya_lib_get_constant_as_mpq(mpq_t value, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_constant_as_mpq, mpq_t value, sollya_obj_t obj1) {
   sollya_obj_t evaluatedObj, simplifiedObj, rationalSimplifiedObj;
   mpq_t numerator, denominator;
 
@@ -3548,7 +3552,7 @@ static inline int __mpfr_get_si_wrapper(mpfr_t op, mp_rnd_t rnd) {
   return -1; /* Unreachable */
 }
 
-int sollya_lib_get_constant_as_int(int *value, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_constant_as_int, int *value, sollya_obj_t obj1) {
   mpfr_t temp, reconvert;
   sollya_obj_t roundOp;
   int warning = 1;
@@ -3585,7 +3589,7 @@ int sollya_lib_get_constant_as_int(int *value, sollya_obj_t obj1) {
   return 0;
 }
 
-int sollya_lib_get_constant_as_int64(int64_t *value, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_constant_as_int64, int64_t *value, sollya_obj_t obj1) {
   mpfr_t temp, reconvert;
   sollya_obj_t roundOp;
   int warning = 1;
@@ -3622,7 +3626,7 @@ int sollya_lib_get_constant_as_int64(int64_t *value, sollya_obj_t obj1) {
   return 0;
 }
 
-int sollya_lib_get_constant_as_uint64(uint64_t *value, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_constant_as_uint64, uint64_t *value, sollya_obj_t obj1) {
   mpfr_t temp, reconvert;
   sollya_obj_t roundOp;
   int warning = 1;
@@ -3659,7 +3663,7 @@ int sollya_lib_get_constant_as_uint64(uint64_t *value, sollya_obj_t obj1) {
   return 0;
 }
 
-sollya_obj_t sollya_lib_list(sollya_obj_t objects[], int num) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_list, sollya_obj_t objects[], int num) {
   int i;
   chain *tempChain;
   node *unevaluatedList;
@@ -3682,7 +3686,7 @@ sollya_obj_t sollya_lib_list(sollya_obj_t objects[], int num) {
   return evaluatedList;
 }
 
-sollya_obj_t sollya_lib_end_elliptic_list(sollya_obj_t objects[], int num) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_end_elliptic_list, sollya_obj_t objects[], int num) {
   int i;
   chain *tempChain;
   node *unevaluatedList;
@@ -3705,7 +3709,7 @@ sollya_obj_t sollya_lib_end_elliptic_list(sollya_obj_t objects[], int num) {
   return evaluatedList;
 }
 
-int sollya_lib_get_list_elements(sollya_obj_t **objects, int *num, int *end_elliptic, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_list_elements, sollya_obj_t **objects, int *num, int *end_elliptic, sollya_obj_t obj1) {
   sollya_obj_t evaluatedObj;
   int tempVal, i;
   chain *curr;
@@ -3754,7 +3758,7 @@ int sollya_lib_get_list_elements(sollya_obj_t **objects, int *num, int *end_elli
   return 0;
 }
 
-int sollya_lib_get_element_in_list(sollya_obj_t *res, sollya_obj_t obj1, int n) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_element_in_list, sollya_obj_t *res, sollya_obj_t obj1, int n) {
   sollya_obj_t evaluatedObj;
   int tempVal, num;
   sollya_obj_t indexObj, protoObj;
@@ -3799,37 +3803,37 @@ int sollya_lib_get_element_in_list(sollya_obj_t *res, sollya_obj_t obj1, int n) 
   return 0;
 }
 
-int sollya_lib_obj_is_function(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_obj_is_function, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return isPureTree(obj1);
 }
 
-int sollya_lib_obj_is_list(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_obj_is_list, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (isEmptyList(obj1) || isPureList(obj1));
 }
 
-int sollya_lib_obj_is_end_elliptic_list(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_obj_is_end_elliptic_list, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (isEmptyList(obj1) || isPureFinalEllipticList(obj1));
 }
 
-int sollya_lib_obj_is_range(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_obj_is_range, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return isRange(obj1);
 }
 
-int sollya_lib_obj_is_string(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_obj_is_string, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return isString(obj1);
 }
 
-int sollya_lib_obj_is_error(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_obj_is_error, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return isError(obj1);
 }
 
-int sollya_lib_get_function_arity(int *ari, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_function_arity, int *ari, sollya_obj_t obj1) {
   int ar;
   if (obj1 == NULL) return 0;
   if (!isPureTree(obj1)) return 0;
@@ -3840,7 +3844,7 @@ int sollya_lib_get_function_arity(int *ari, sollya_obj_t obj1) {
   return 1;
 }
 
-int sollya_lib_v_decompose_function(sollya_obj_t obj1, sollya_base_function_t *base_func, int *ari, va_list varlist) {
+EXPORTED_FUNC_DEF(int, sollya_lib_v_decompose_function, sollya_obj_t obj1, sollya_base_function_t *base_func, int *ari, va_list varlist) {
   sollya_obj_t *elem;
   int i, funcArity, gottaBreak;
 
@@ -4063,7 +4067,7 @@ int sollya_lib_v_decompose_function(sollya_obj_t obj1, sollya_base_function_t *b
   return 1;
 }
 
-int sollya_lib_decompose_function(sollya_obj_t obj1, sollya_base_function_t *base_func, int *ari, ...) {
+EXPORTED_FUNC_DEF(int, sollya_lib_decompose_function, sollya_obj_t obj1, sollya_base_function_t *base_func, int *ari, ...) {
   va_list varlist;
   int res;
 
@@ -4414,7 +4418,7 @@ static inline int __sollya_lib_v_construct_function_inner(sollya_obj_t *func, so
   return 1;
 }
 
-int sollya_lib_v_construct_function(sollya_obj_t *func, sollya_base_function_t base_func, va_list varlist) {
+EXPORTED_FUNC_DEF(int, sollya_lib_v_construct_function, sollya_obj_t *func, sollya_base_function_t base_func, va_list varlist) {
   int res;
   sollya_obj_t myfunc;
 
@@ -4434,7 +4438,7 @@ int sollya_lib_v_construct_function(sollya_obj_t *func, sollya_base_function_t b
   return 1;
 }
 
-int sollya_lib_construct_function(sollya_obj_t *func, sollya_base_function_t base_func, ...) {
+EXPORTED_FUNC_DEF(int, sollya_lib_construct_function, sollya_obj_t *func, sollya_base_function_t base_func, ...) {
   va_list varlist;
   int res;
 
@@ -4445,12 +4449,12 @@ int sollya_lib_construct_function(sollya_obj_t *func, sollya_base_function_t bas
   return res;
 }
 
-int sollya_lib_v_get_subfunctions(sollya_obj_t obj1, int *ari, va_list varlist) {
+EXPORTED_FUNC_DEF(int, sollya_lib_v_get_subfunctions, sollya_obj_t obj1, int *ari, va_list varlist) {
   if (obj1 == NULL) return 0;
   return sollya_lib_v_decompose_function(obj1, NULL, ari, varlist);
 }
 
-int sollya_lib_get_subfunctions(sollya_obj_t obj1, int *ari, ...) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_subfunctions, sollya_obj_t obj1, int *ari, ...) {
   va_list varlist;
   int res;
 
@@ -4463,7 +4467,7 @@ int sollya_lib_get_subfunctions(sollya_obj_t obj1, int *ari, ...) {
   return res;
 }
 
-int sollya_lib_get_nth_subfunction(sollya_obj_t *subfunc, sollya_obj_t obj, int nIndexOne) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_nth_subfunction, sollya_obj_t *subfunc, sollya_obj_t obj, int nIndexOne) {
   int res, arity, myarity;
   sollya_obj_t c1, c2;
   int n;
@@ -4514,13 +4518,13 @@ int sollya_lib_get_nth_subfunction(sollya_obj_t *subfunc, sollya_obj_t obj, int 
   return 1;
 }
 
-int sollya_lib_get_head_function(sollya_base_function_t *base_func, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_head_function, sollya_base_function_t *base_func, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return sollya_lib_decompose_function(obj1, base_func, NULL, NULL);
 }
 
 
-int sollya_lib_decompose_libraryfunction(int (**func)(mpfi_t, mpfi_t, int), int *deriv, sollya_obj_t *sub_func, sollya_obj_t obj) {
+EXPORTED_FUNC_DEF(int, sollya_lib_decompose_libraryfunction, int (**func)(mpfi_t, mpfi_t, int), int *deriv, sollya_obj_t *sub_func, sollya_obj_t obj) {
 
   if (obj == NULL) return 0;
   
@@ -4543,7 +4547,7 @@ int sollya_lib_decompose_libraryfunction(int (**func)(mpfi_t, mpfi_t, int), int 
   return 1;
 }
 
-int sollya_lib_decompose_libraryfunction_with_data(int (**func)(mpfi_t, mpfi_t, int, void *), int *deriv, sollya_obj_t *sub_func, void **data, void (**dealloc)(void *), sollya_obj_t obj) {
+EXPORTED_FUNC_DEF(int, sollya_lib_decompose_libraryfunction_with_data, int (**func)(mpfi_t, mpfi_t, int, void *), int *deriv, sollya_obj_t *sub_func, void **data, void (**dealloc)(void *), sollya_obj_t obj) {
 
   if (obj == NULL) return 0;
   
@@ -4572,7 +4576,7 @@ int sollya_lib_decompose_libraryfunction_with_data(int (**func)(mpfi_t, mpfi_t, 
   return 1;
 }
 
-int sollya_lib_decompose_libraryconstant(void (**func)(mpfr_t, mp_prec_t), sollya_obj_t obj) {
+EXPORTED_FUNC_DEF(int, sollya_lib_decompose_libraryconstant, void (**func)(mpfr_t, mp_prec_t), sollya_obj_t obj) {
 
   if (obj == NULL) return 0;
   
@@ -4589,7 +4593,7 @@ int sollya_lib_decompose_libraryconstant(void (**func)(mpfr_t, mp_prec_t), solly
   return 1;
 }
 
-int sollya_lib_decompose_libraryconstant_with_data(void (**func)(mpfr_t, mp_prec_t, void *), void **data, void (**dealloc)(void *), sollya_obj_t obj) {
+EXPORTED_FUNC_DEF(int, sollya_lib_decompose_libraryconstant_with_data, void (**func)(mpfr_t, mp_prec_t, void *), void **data, void (**dealloc)(void *), sollya_obj_t obj) {
 
   if (obj == NULL) return 0;
   
@@ -4612,7 +4616,7 @@ int sollya_lib_decompose_libraryconstant_with_data(void (**func)(mpfr_t, mp_prec
   return 1;
 }
 
-int sollya_lib_decompose_externaldata(void **data, void (**dealloc)(void *), sollya_obj_t obj) {
+EXPORTED_FUNC_DEF(int, sollya_lib_decompose_externaldata, void **data, void (**dealloc)(void *), sollya_obj_t obj) {
 
   if (obj == NULL) return 0;
   
@@ -4630,7 +4634,7 @@ int sollya_lib_decompose_externaldata(void **data, void (**dealloc)(void *), sol
   return 1;
 }
 
-int sollya_lib_decompose_externalprocedure(sollya_externalprocedure_type_t *resType, sollya_externalprocedure_type_t **argTypes, int *arity, void **func, sollya_obj_t obj) {
+EXPORTED_FUNC_DEF(int, sollya_lib_decompose_externalprocedure, sollya_externalprocedure_type_t *resType, sollya_externalprocedure_type_t **argTypes, int *arity, void **func, sollya_obj_t obj) {
   sollya_externalprocedure_type_t myResType;
   sollya_externalprocedure_type_t *myArgTypes;
   sollya_externalprocedure_type_t t;
@@ -4779,7 +4783,7 @@ int sollya_lib_decompose_externalprocedure(sollya_externalprocedure_type_t *resT
   return 1;
 }
 
-int sollya_lib_decompose_externalprocedure_with_data(sollya_externalprocedure_type_t *resType, sollya_externalprocedure_type_t **argTypes, int *arity, void **func, void **data, void (**dealloc)(void *), sollya_obj_t obj) {
+EXPORTED_FUNC_DEF(int, sollya_lib_decompose_externalprocedure_with_data, sollya_externalprocedure_type_t *resType, sollya_externalprocedure_type_t **argTypes, int *arity, void **func, void **data, void (**dealloc)(void *), sollya_obj_t obj) {
   sollya_externalprocedure_type_t myResType;
   sollya_externalprocedure_type_t *myArgTypes;
   sollya_externalprocedure_type_t t;
@@ -4934,7 +4938,7 @@ int sollya_lib_decompose_externalprocedure_with_data(sollya_externalprocedure_ty
   return 1;
 }
 
-int sollya_lib_decompose_procedurefunction(sollya_obj_t *proc, int *deriv, sollya_obj_t *sub_func, sollya_obj_t obj) {
+EXPORTED_FUNC_DEF(int, sollya_lib_decompose_procedurefunction, sollya_obj_t *proc, int *deriv, sollya_obj_t *sub_func, sollya_obj_t obj) {
 
   if (obj == NULL) return 0;
   
@@ -4955,187 +4959,187 @@ int sollya_lib_decompose_procedurefunction(sollya_obj_t *proc, int *deriv, solly
   return 1;
 }
 
-int sollya_lib_is_on(sollya_obj_t obj1){
+EXPORTED_FUNC_DEF(int, sollya_lib_is_on, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == ON);
 }
 
-int sollya_lib_is_off(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_off, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == OFF);
 }
 
-int sollya_lib_is_dyadic(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_dyadic, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == DYADIC);
 }
 
-int sollya_lib_is_powers(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_powers, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == POWERS);
 }
 
-int sollya_lib_is_binary(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_binary, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == BINARY);
 }
 
-int sollya_lib_is_hexadecimal(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_hexadecimal, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == HEXADECIMAL);
 }
 
-int sollya_lib_is_file(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_file, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == FILESYM);
 }
 
-int sollya_lib_is_postscript(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_postscript, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == POSTSCRIPT);
 }
 
-int sollya_lib_is_postscriptfile(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_postscriptfile, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == POSTSCRIPTFILE);
 }
 
-int sollya_lib_is_perturb(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_perturb, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == PERTURB);
 }
 
-int sollya_lib_is_round_down(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_round_down, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == ROUNDDOWN);
 }
 
-int sollya_lib_is_round_up(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_round_up, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == ROUNDUP);
 }
 
-int sollya_lib_is_round_towards_zero(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_round_towards_zero, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == ROUNDTOZERO);
 }
 
-int sollya_lib_is_round_to_nearest(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_round_to_nearest, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == ROUNDTONEAREST);
 }
 
-int sollya_lib_is_honorcoeffprec(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_honorcoeffprec, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == HONORCOEFF);
 }
 
-int sollya_lib_is_true(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_true, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == TRUE);
 }
 
-int sollya_lib_is_false(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_false, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == FALSE);
 }
 
-int sollya_lib_is_void(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_void, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == UNIT);
 }
 
-int sollya_lib_is_default(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_default, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == DEFAULT);
 }
 
-int sollya_lib_is_decimal(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_decimal, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == DECIMAL);
 }
 
-int sollya_lib_is_absolute(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_absolute, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == ABSOLUTESYM);
 }
 
-int sollya_lib_is_relative(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_relative, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == RELATIVESYM);
 }
 
-int sollya_lib_is_fixed(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_fixed, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == FIXED);
 }
 
-int sollya_lib_is_floating(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_floating, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == FLOATING);
 }
 
-int sollya_lib_is_double_obj(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_double_obj, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == DOUBLESYMBOL);
 }
 
-int sollya_lib_is_single_obj(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_single_obj, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == SINGLESYMBOL);
 }
 
-int sollya_lib_is_quad_obj(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_quad_obj, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == QUADSYMBOL);
 }
 
-int sollya_lib_is_halfprecision_obj(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_halfprecision_obj, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == HALFPRECISIONSYMBOL);
 }
 
-int sollya_lib_is_doubleextended_obj(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_doubleextended_obj, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == DOUBLEEXTENDEDSYMBOL);
 }
 
-int sollya_lib_is_double_double_obj(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_double_double_obj, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == DOUBLEDOUBLESYMBOL);
 }
 
-int sollya_lib_is_triple_double_obj(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_triple_double_obj, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == TRIPLEDOUBLESYMBOL);
 }
 
-int sollya_lib_is_pi(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_pi, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return (accessThruMemRef(obj1)->nodeType == PI_CONST);
 }
 
-int sollya_lib_obj_is_structure(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_obj_is_structure, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return isStructure(obj1);
 }
 
-int sollya_lib_obj_is_procedure(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_obj_is_procedure, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return isProcedure(obj1);
 }
 
-int sollya_lib_obj_is_externalprocedure(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_obj_is_externalprocedure, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return isExternalProcedureUsage(obj1);
 }
 
-int sollya_lib_obj_is_externaldata(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_obj_is_externaldata, sollya_obj_t obj1) {
   if (obj1 == NULL) return 0;
   return isExternalDataUsage(obj1);
 }
 
-uint64_t sollya_lib_hash(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(uint64_t, sollya_lib_hash, sollya_obj_t obj1) {
   if (obj1 == NULL) return hashPointer(obj1);
   return hashThing(obj1);
 }
@@ -5161,7 +5165,7 @@ static inline int __sollya_lib_get_structure_elements_inner(char ***identifiers,
   return 1;
 }
 
-int sollya_lib_get_structure_elements(char ***identifiers, sollya_obj_t **objects, int *num, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_structure_elements, char ***identifiers, sollya_obj_t **objects, int *num, sollya_obj_t obj1) {
   char **myidentifiers;
   sollya_obj_t *myobjects;
   int mynum;
@@ -5194,7 +5198,7 @@ int sollya_lib_get_structure_elements(char ***identifiers, sollya_obj_t **object
   return res;
 }
 
-int sollya_lib_get_element_in_structure(sollya_obj_t *object, char *identifier, sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_element_in_structure, sollya_obj_t *object, char *identifier, sollya_obj_t obj1) {
   chain *curr;
   sollya_obj_t myobj;
 
@@ -5220,7 +5224,7 @@ int sollya_lib_get_element_in_structure(sollya_obj_t *object, char *identifier, 
   return 0;
 }
 
-int sollya_lib_create_structure(sollya_obj_t *object, sollya_obj_t obj1, char *identifier, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(int, sollya_lib_create_structure, sollya_obj_t *object, sollya_obj_t obj1, char *identifier, sollya_obj_t obj2) {
   entry *tempEntry;
   int added;
   chain *curr;
@@ -5283,7 +5287,7 @@ int sollya_lib_create_structure(sollya_obj_t *object, sollya_obj_t obj1, char *i
   return 1;
 }
 
-sollya_fp_result_t sollya_lib_evaluate_function_at_point(mpfr_t y, sollya_obj_t obj1, mpfr_t x, mpfr_t *cutoff) {
+EXPORTED_FUNC_DEF(sollya_fp_result_t, sollya_lib_evaluate_function_at_point, mpfr_t y, sollya_obj_t obj1, mpfr_t x, mpfr_t *cutoff) {
   int res;
   mpfr_t myCutOff;
   sollya_mpfi_t xInt, yInt;
@@ -5474,7 +5478,7 @@ sollya_fp_result_t sollya_lib_evaluate_function_at_point(mpfr_t y, sollya_obj_t 
   return SOLLYA_FP_NOT_FAITHFUL_ZERO_NOT_CONTAINED;
 }
 
-sollya_fp_result_t sollya_lib_evaluate_function_at_constant_expression(mpfr_t y, sollya_obj_t obj1, sollya_obj_t x, mpfr_t *cutoff) {
+EXPORTED_FUNC_DEF(sollya_fp_result_t, sollya_lib_evaluate_function_at_constant_expression, mpfr_t y, sollya_obj_t obj1, sollya_obj_t x, mpfr_t *cutoff) {
   int res;
   mpfr_t myCutOff;
   sollya_mpfi_t xInt, yInt;
@@ -5675,7 +5679,7 @@ sollya_fp_result_t sollya_lib_evaluate_function_at_constant_expression(mpfr_t y,
   return SOLLYA_FP_NOT_FAITHFUL_ZERO_NOT_CONTAINED;
 }
 
-int sollya_lib_evaluate_function_over_interval(mpfi_t y, sollya_obj_t obj1, mpfi_t op_x) {
+EXPORTED_FUNC_DEF(int, sollya_lib_evaluate_function_over_interval, mpfi_t y, sollya_obj_t obj1, mpfi_t op_x) {
   sollya_mpfi_t myY, myPointY, x;
   mpfr_t xLeft, xRight, yLeft, yRight, myCutOff;
   mp_prec_t prec, p;
@@ -5748,7 +5752,7 @@ int sollya_lib_evaluate_function_over_interval(mpfi_t y, sollya_obj_t obj1, mpfi
   return 1;
 }
 
-sollya_obj_t sollya_lib_externalprocedure(sollya_externalprocedure_type_t res_type, sollya_externalprocedure_type_t *arg_types, int arity, char *name, void *func) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_externalprocedure, sollya_externalprocedure_type_t res_type, sollya_externalprocedure_type_t *arg_types, int arity, char *name, void *func) {
   libraryProcedure *libProc;
   int resType;
   int *argTypes;
@@ -5879,7 +5883,7 @@ sollya_obj_t sollya_lib_externalprocedure(sollya_externalprocedure_type_t res_ty
   return evaluatedExternalProcedure;
 }
 
-sollya_obj_t sollya_lib_externalprocedure_with_data(sollya_externalprocedure_type_t res_type, sollya_externalprocedure_type_t *arg_types, int arity, char *name, void *func, void *data, void (*dealloc)(void *)) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_externalprocedure_with_data, sollya_externalprocedure_type_t res_type, sollya_externalprocedure_type_t *arg_types, int arity, char *name, void *func, void *data, void (*dealloc)(void *)) {
   libraryProcedure *libProc;
   int resType;
   int *argTypes;
@@ -6010,7 +6014,7 @@ sollya_obj_t sollya_lib_externalprocedure_with_data(sollya_externalprocedure_typ
   return evaluatedExternalProcedure;
 }
 
-sollya_obj_t sollya_lib_externaldata(char *name, void *data, void (*dealloc)(void *)) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_externaldata, char *name, void *data, void (*dealloc)(void *)) {
   libraryData *libData;
   sollya_obj_t unevaluatedExternalData, evaluatedExternalData;
 
@@ -6024,104 +6028,104 @@ sollya_obj_t sollya_lib_externaldata(char *name, void *data, void (*dealloc)(voi
   return evaluatedExternalData;
 }
 
-sollya_obj_t sollya_lib_get_object_list_head(sollya_obj_list_t list) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_get_object_list_head, sollya_obj_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_obj_t) (list->value);
 }
 
-sollya_obj_list_t sollya_lib_get_object_list_tail(sollya_obj_list_t list) {
+EXPORTED_FUNC_DEF(sollya_obj_list_t, sollya_lib_get_object_list_tail, sollya_obj_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_obj_list_t) (list->next);
 }
 
-sollya_obj_list_t sollya_lib_construct_object_list(sollya_obj_t obj1, sollya_obj_list_t list) {
+EXPORTED_FUNC_DEF(sollya_obj_list_t, sollya_lib_construct_object_list, sollya_obj_t obj1, sollya_obj_list_t list) {
   if (obj1 == NULL) return list;
   return (sollya_obj_list_t) addElement(list, obj1);
 }
 
-sollya_obj_list_t sollya_lib_copy_object_list(sollya_obj_list_t list) {
+EXPORTED_FUNC_DEF(sollya_obj_list_t, sollya_lib_copy_object_list, sollya_obj_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_obj_list_t) (copyChainWithoutReversal(list, copyThingOnVoid));
 }
 
-void sollya_lib_clear_object_list(sollya_obj_list_t list) {
+EXPORTED_FUNC_DEF(void, sollya_lib_clear_object_list, sollya_obj_list_t list) {
   if (list == NULL) return;
   freeChain(list, freeThingOnVoid);
 }
 
-int sollya_lib_is_empty_object_list(sollya_obj_list_t list) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_empty_object_list, sollya_obj_list_t list) {
   return (list == NULL);
 }
 
-mpfr_t *sollya_lib_get_constant_list_head(sollya_constant_list_t list) {
+EXPORTED_FUNC_DEF(mpfr_t *, sollya_lib_get_constant_list_head, sollya_constant_list_t list) {
   if (list == NULL) return NULL;
   return (mpfr_t *) (list->value);
 }
 
-sollya_constant_list_t sollya_lib_get_constant_list_tail(sollya_constant_list_t list) {
+EXPORTED_FUNC_DEF(sollya_constant_list_t, sollya_lib_get_constant_list_tail, sollya_constant_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_constant_list_t) (list->next);
 }
 
-sollya_constant_list_t sollya_lib_construct_constant_list(mpfr_t *constant, sollya_constant_list_t list) {
+EXPORTED_FUNC_DEF(sollya_constant_list_t, sollya_lib_construct_constant_list, mpfr_t *constant, sollya_constant_list_t list) {
   if (constant == NULL) return list;
   return (sollya_constant_list_t) addElement(list, constant);
 }
 
-sollya_constant_list_t sollya_lib_copy_constant_list(sollya_constant_list_t list) {
+EXPORTED_FUNC_DEF(sollya_constant_list_t, sollya_lib_copy_constant_list, sollya_constant_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_constant_list_t) (copyChainWithoutReversal(list, copyMpfrPtr));
 }
 
-void sollya_lib_clear_constant_list(sollya_constant_list_t list) {
+EXPORTED_FUNC_DEF(void, sollya_lib_clear_constant_list, sollya_constant_list_t list) {
   if (list == NULL) return;
   freeChain(list, freeMpfrPtr);
 }
 
-int sollya_lib_is_empty_constant_list(sollya_constant_list_t list) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_empty_constant_list, sollya_constant_list_t list) {
   return (list == NULL);
 }
 
-mpfi_t *sollya_lib_get_interval_list_head(sollya_interval_list_t list) {
+EXPORTED_FUNC_DEF(mpfi_t *, sollya_lib_get_interval_list_head, sollya_interval_list_t list) {
   if (list == NULL) return NULL;
   return (mpfi_t *) (list->value);
 }
 
-sollya_interval_list_t sollya_lib_get_interval_list_tail(sollya_interval_list_t list) {
+EXPORTED_FUNC_DEF(sollya_interval_list_t, sollya_lib_get_interval_list_tail, sollya_interval_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_interval_list_t) (list->next);
 }
 
-sollya_interval_list_t sollya_lib_construct_interval_list(mpfi_t *interval, sollya_interval_list_t list) {
+EXPORTED_FUNC_DEF(sollya_interval_list_t, sollya_lib_construct_interval_list, mpfi_t *interval, sollya_interval_list_t list) {
   if (interval == NULL) return list;
   return (sollya_interval_list_t) addElement(list, interval);
 }
 
-sollya_interval_list_t sollya_lib_copy_interval_list(sollya_interval_list_t list) {
+EXPORTED_FUNC_DEF(sollya_interval_list_t, sollya_lib_copy_interval_list, sollya_interval_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_interval_list_t) (copyChainWithoutReversal(list, copyMpfiPtr));
 }
 
-void sollya_lib_clear_interval_list(sollya_interval_list_t list) {
+EXPORTED_FUNC_DEF(void, sollya_lib_clear_interval_list, sollya_interval_list_t list) {
   if (list == NULL) return;
   freeChain(list, freeMpfiPtr);
 }
 
-int sollya_lib_is_empty_interval_list(sollya_interval_list_t list) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_empty_interval_list, sollya_interval_list_t list) {
   return (list == NULL);
 }
 
-int sollya_lib_get_int_list_head(sollya_int_list_t list) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_int_list_head, sollya_int_list_t list) {
   if (list == NULL) return 0;
   return *((int *) (list->value));
 }
 
-sollya_int_list_t sollya_lib_get_int_list_tail(sollya_int_list_t list) {
+EXPORTED_FUNC_DEF(sollya_int_list_t, sollya_lib_get_int_list_tail, sollya_int_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_int_list_t) (list->next);
 }
 
-sollya_int_list_t sollya_lib_construct_int_list(int integer, sollya_int_list_t list) {
+EXPORTED_FUNC_DEF(sollya_int_list_t, sollya_lib_construct_int_list, int integer, sollya_int_list_t list) {
   int *intPtr;
 
   intPtr = (int *) safeMalloc(sizeof(int));
@@ -6129,31 +6133,31 @@ sollya_int_list_t sollya_lib_construct_int_list(int integer, sollya_int_list_t l
   return (sollya_int_list_t) addElement(list, intPtr);
 }
 
-sollya_int_list_t sollya_lib_copy_int_list(sollya_int_list_t list) {
+EXPORTED_FUNC_DEF(sollya_int_list_t, sollya_lib_copy_int_list, sollya_int_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_int_list_t) (copyChainWithoutReversal(list, copyIntPtrOnVoid));
 }
 
-void sollya_lib_clear_int_list(sollya_int_list_t list) {
+EXPORTED_FUNC_DEF(void, sollya_lib_clear_int_list, sollya_int_list_t list) {
   if (list == NULL) return;
   freeChain(list, freeIntPtr);
 }
 
-int sollya_lib_is_empty_int_list(sollya_int_list_t list) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_empty_int_list, sollya_int_list_t list) {
   return (list == NULL);
 }
 
-int sollya_lib_get_boolean_list_head(sollya_boolean_list_t list) {
+EXPORTED_FUNC_DEF(int, sollya_lib_get_boolean_list_head, sollya_boolean_list_t list) {
   if (list == NULL) return 0;
   return *((int *) (list->value));
 }
 
-sollya_boolean_list_t sollya_lib_get_boolean_list_tail(sollya_boolean_list_t list) {
+EXPORTED_FUNC_DEF(sollya_boolean_list_t, sollya_lib_get_boolean_list_tail, sollya_boolean_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_boolean_list_t) (list->next);
 }
 
-sollya_boolean_list_t sollya_lib_construct_boolean_list(int boolVal, sollya_boolean_list_t list) {
+EXPORTED_FUNC_DEF(sollya_boolean_list_t, sollya_lib_construct_boolean_list, int boolVal, sollya_boolean_list_t list) {
   int *intPtr;
 
   intPtr = (int *) safeMalloc(sizeof(int));
@@ -6161,50 +6165,50 @@ sollya_boolean_list_t sollya_lib_construct_boolean_list(int boolVal, sollya_bool
   return (sollya_boolean_list_t) addElement(list, intPtr);
 }
 
-sollya_boolean_list_t sollya_lib_copy_boolean_list(sollya_boolean_list_t list) {
+EXPORTED_FUNC_DEF(sollya_boolean_list_t, sollya_lib_copy_boolean_list, sollya_boolean_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_boolean_list_t) (copyChainWithoutReversal(list, copyIntPtrOnVoid));
 }
 
-void sollya_lib_clear_boolean_list(sollya_boolean_list_t list) {
+EXPORTED_FUNC_DEF(void, sollya_lib_clear_boolean_list, sollya_boolean_list_t list) {
   if (list == NULL) return;
   freeChain(list, freeIntPtr);
 }
 
-int sollya_lib_is_empty_boolean_list(sollya_boolean_list_t list) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_empty_boolean_list, sollya_boolean_list_t list) {
   return (list == NULL);
 }
 
-char *sollya_lib_get_string_list_head(sollya_string_list_t list) {
+EXPORTED_FUNC_DEF(char *, sollya_lib_get_string_list_head, sollya_string_list_t list) {
   if (list == NULL) return NULL;
   return (char *) (list->value);
 }
 
-sollya_string_list_t sollya_lib_get_string_list_tail(sollya_string_list_t list) {
+EXPORTED_FUNC_DEF(sollya_string_list_t, sollya_lib_get_string_list_tail, sollya_string_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_string_list_t) (list->next);
 }
 
-sollya_string_list_t sollya_lib_construct_string_list(char *str, sollya_string_list_t list) {
+EXPORTED_FUNC_DEF(sollya_string_list_t, sollya_lib_construct_string_list, char *str, sollya_string_list_t list) {
   if (str == NULL) return list;
   return (sollya_string_list_t) addElement(list, str);
 }
 
-sollya_string_list_t sollya_lib_copy_string_list(sollya_string_list_t list) {
+EXPORTED_FUNC_DEF(sollya_string_list_t, sollya_lib_copy_string_list, sollya_string_list_t list) {
   if (list == NULL) return NULL;
   return (sollya_string_list_t) (copyChainWithoutReversal(list, copyString));
 }
 
-void sollya_lib_clear_string_list(sollya_string_list_t list) {
+EXPORTED_FUNC_DEF(void, sollya_lib_clear_string_list, sollya_string_list_t list) {
   if (list == NULL) return;
   freeChain(list, freeStringPtr);
 }
 
-int sollya_lib_is_empty_string_list(sollya_string_list_t list) {
+EXPORTED_FUNC_DEF(int, sollya_lib_is_empty_string_list, sollya_string_list_t list) {
   return (list == NULL);
 }
 
-sollya_obj_t sollya_lib_build_list(sollya_obj_t obj1, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_list, sollya_obj_t obj1, ...) {
   node *elem, *unevaluatedList, *evaluatedList;
   chain *thinglist, *curr;
   va_list varlist;
@@ -6232,7 +6236,7 @@ sollya_obj_t sollya_lib_build_list(sollya_obj_t obj1, ...) {
   return evaluatedList;
 }
 
-sollya_obj_t sollya_lib_build_end_elliptic_list(sollya_obj_t obj1, ...) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_end_elliptic_list, sollya_obj_t obj1, ...) {
   node *elem, *unevaluatedList, *evaluatedList;
   chain *thinglist, *curr;
   va_list varlist;
@@ -6260,7 +6264,7 @@ sollya_obj_t sollya_lib_build_end_elliptic_list(sollya_obj_t obj1, ...) {
   return evaluatedList;
 }
 
-sollya_obj_t sollya_lib_v_build_list(va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_build_list, va_list varlist) {
   node *elem, *unevaluatedList, *evaluatedList;
   chain *thinglist, *curr;
 
@@ -6286,7 +6290,7 @@ sollya_obj_t sollya_lib_v_build_list(va_list varlist) {
   return evaluatedList;
 }
 
-sollya_obj_t sollya_lib_v_build_end_elliptic_list(va_list varlist) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_v_build_end_elliptic_list, va_list varlist) {
   node *elem, *unevaluatedList, *evaluatedList;
   chain *thinglist, *curr;
 
@@ -6312,210 +6316,210 @@ sollya_obj_t sollya_lib_v_build_end_elliptic_list(va_list varlist) {
   return evaluatedList;
 }
 
-sollya_obj_t sollya_lib_build_function_free_variable() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_free_variable) {
   return addMemRef(makeVariable());
 }
 
-sollya_obj_t sollya_lib_build_function_add(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_add, sollya_obj_t obj1, sollya_obj_t obj2) {
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
   return addMemRef(makeAdd(obj1,obj2));
 }
 
-sollya_obj_t sollya_lib_build_function_sub(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_sub, sollya_obj_t obj1, sollya_obj_t obj2) {
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
   return addMemRef(makeSub(obj1,obj2));
 }
 
-sollya_obj_t sollya_lib_build_function_mul(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_mul, sollya_obj_t obj1, sollya_obj_t obj2) {
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
   return addMemRef(makeMul(obj1,obj2));
 }
 
-sollya_obj_t sollya_lib_build_function_div(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_div, sollya_obj_t obj1, sollya_obj_t obj2) {
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
   return addMemRef(makeDiv(obj1,obj2));
 }
 
-sollya_obj_t sollya_lib_build_function_sqrt(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_sqrt, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeSqrt(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_exp(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_exp, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeExp(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_log(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_log, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeLog(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_log2(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_log2, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeLog2(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_log10(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_log10, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeLog10(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_sin(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_sin, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeSin(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_cos(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_cos, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeCos(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_tan(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_tan, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeTan(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_asin(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_asin, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeAsin(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_acos(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_acos, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeAcos(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_atan(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_atan, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeAtan(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_pow(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_pow, sollya_obj_t obj1, sollya_obj_t obj2) {
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
   return addMemRef(makePow(obj1, obj2));
 }
 
-sollya_obj_t sollya_lib_build_function_neg(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_neg, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeNeg(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_abs(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_abs, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeAbs(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_double(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_double, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeDouble(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_single(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_single, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeSingle(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_quad(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_quad, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeQuad(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_halfprecision(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_halfprecision, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeHalfPrecision(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_double_double(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_double_double, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeDoubledouble(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_triple_double(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_triple_double, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeTripledouble(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_erf(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_erf, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeErf(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_erfc(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_erfc, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeErfc(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_log1p(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_log1p, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeLog1p(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_expm1(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_expm1, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeExpm1(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_doubleextended(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_doubleextended, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeDoubleextended(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_ceil(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_ceil, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeCeil(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_floor(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_floor, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeFloor(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_nearestint(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_nearestint, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeNearestInt(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_sinh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_sinh, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeSinh(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_cosh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_cosh, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeCosh(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_tanh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_tanh, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeTanh(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_asinh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_asinh, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeAsinh(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_acosh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_acosh, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeAcosh(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_atanh(sollya_obj_t obj1) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_atanh, sollya_obj_t obj1) {
   if (obj1 == NULL) return NULL;
   return addMemRef(makeAtanh(obj1));
 }
 
-sollya_obj_t sollya_lib_build_function_pi() {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_pi) {
   return addMemRef(makePi());
 }
 
-sollya_obj_t sollya_lib_build_function_libraryconstant(char *name, void (*func)(mpfr_t, mp_prec_t)) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_libraryconstant, char *name, void (*func)(mpfr_t, mp_prec_t)) {
   libraryFunction *libFunc;
   node *res;
 
@@ -6528,7 +6532,7 @@ sollya_obj_t sollya_lib_build_function_libraryconstant(char *name, void (*func)(
   return addMemRef(res);
 }
 
-sollya_obj_t sollya_lib_build_function_libraryfunction(sollya_obj_t obj1, char *name, int (*func)(mpfi_t, mpfi_t, int)) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_libraryfunction, sollya_obj_t obj1, char *name, int (*func)(mpfi_t, mpfi_t, int)) {
   libraryFunction *libFunc;
   node *res;
 
@@ -6544,7 +6548,7 @@ sollya_obj_t sollya_lib_build_function_libraryfunction(sollya_obj_t obj1, char *
   return addMemRef(res);
 }
 
-sollya_obj_t sollya_lib_build_function_libraryconstant_with_data(char *name, void (*func)(mpfr_t, mp_prec_t, void *), void *data, void (*dealloc)(void *)) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_libraryconstant_with_data, char *name, void (*func)(mpfr_t, mp_prec_t, void *), void *data, void (*dealloc)(void *)) {
   libraryFunction *libFunc;
   node *res;
 
@@ -6557,7 +6561,7 @@ sollya_obj_t sollya_lib_build_function_libraryconstant_with_data(char *name, voi
   return addMemRef(res);
 }
 
-sollya_obj_t sollya_lib_build_function_libraryfunction_with_data(sollya_obj_t obj1, char *name, int (*func)(mpfi_t, mpfi_t, int, void *), void *data, void (*dealloc)(void *)) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_libraryfunction_with_data, sollya_obj_t obj1, char *name, int (*func)(mpfi_t, mpfi_t, int, void *), void *data, void (*dealloc)(void *)) {
   libraryFunction *libFunc;
   node *res;
 
@@ -6573,7 +6577,7 @@ sollya_obj_t sollya_lib_build_function_libraryfunction_with_data(sollya_obj_t ob
   return addMemRef(res);
 }
 
-sollya_obj_t sollya_lib_build_function_procedurefunction(sollya_obj_t obj1, sollya_obj_t obj2) {
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_build_function_procedurefunction, sollya_obj_t obj1, sollya_obj_t obj2) {
   sollya_obj_t res;
   if (obj1 == NULL) return NULL;
   if (obj2 == NULL) return NULL;
