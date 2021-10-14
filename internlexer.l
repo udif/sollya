@@ -312,6 +312,7 @@ OR              "||"
 
 SUBSTITUTE      "substitute"
 COMPOSEPOLYNOMIALS "composepolynomials"
+BEZOUT          "bezout"
 
 DOTS            "..."
 
@@ -734,6 +735,7 @@ NOP             "nop"
 {DENOMINATOR}     			    {  return DENOMINATORTOKEN; }
 {SUBSTITUTE}      			    {  return SUBSTITUTETOKEN; }
 {COMPOSEPOLYNOMIALS}      		    {  return COMPOSEPOLYNOMIALSTOKEN; }
+{BEZOUT}                  		    {  return BEZOUTTOKEN; }
 {COEFF}           			    {  return COEFFTOKEN; }
 {SUBPOLY}         			    {  return SUBPOLYTOKEN; }
 {ROUNDCOEFFICIENTS} 			    {  return ROUNDCOEFFICIENTSTOKEN; }

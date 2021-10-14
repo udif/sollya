@@ -317,6 +317,8 @@ extern void endBuffer(void);
 #define INTERPOLATE 285
 #define EXTERNALDATA 286
 #define EXTERNALDATAUSAGE 287
+#define BEZOUT 288
+
 
 int executeCommand(node *);
 
@@ -491,6 +493,7 @@ node *makeNumerator(node *thing);
 node *makeDenominator(node *thing);
 node *makeSubstitute(node *thing1, node *thing2);
 node *makeComposePolynomials(node *thing1, node *thing2);
+node *makeBezout(node *thing1, node *thing2);
 node *makeCoeff(node *thing1, node *thing2);
 node *makeSubpoly(node *thing1, node *thing2);
 node *makeRoundcoefficients(node *thing1, node *thing2);

@@ -302,6 +302,7 @@ extern FILE *internyyget_in(void *scanner);
 %token  DENOMINATORTOKEN "denominator"
 %token  SUBSTITUTETOKEN "substitute"
 %token  COMPOSEPOLYNOMIALSTOKEN "composepolynomials"
+%token  BEZOUTTOKEN "bezout"
 %token  COEFFTOKEN "coeff"
 %token  SUBPOLYTOKEN "subpoly"
 %token  ROUNDCOEFFICIENTSTOKEN "roundcoefficients"
@@ -1757,7 +1758,11 @@ headfunction:           DIFFTOKEN LPARTOKEN thing RPARTOKEN
 			  }
                       | COMPOSEPOLYNOMIALSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
                           {
-			    $$ = makeSubstitute($3, $5);
+			    $$ = makeComposePolynomials($3, $5);
+			  }
+                      | BEZOUTTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
+                          {
+			    $$ = makeBezout($3, $5);
 			  }
                       | COEFFTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
                           {

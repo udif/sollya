@@ -8464,6 +8464,40 @@ static inline sparse_polynomial_t sparsePolynomialGcd(sparse_polynomial_t p, spa
   return u;
 }
 
+
+/* Computes g, r, a and b such that 
+
+   (1) gcd(g, r) = gcd(p, q)
+
+   and 
+
+   (2) g = a * p + b * q
+
+   while trying to ensure that 
+
+   (3) r = 0.
+
+   That latter property (3) cannot always be ensured. The first two
+   properties (1) and (2) are always guaranteed to be true.
+
+   In addition, if p and q are not constant polynomials, 
+   the functions tries to ensure that g is unitary. This 
+   property cannot always be ensured.
+
+   If r ends up being 0, then g is the gcd of p and q and a and b are
+   the co-factors (Bezout coefficients).
+
+*/
+static inline void sparsePolynomialExtendedEuclid(sparse_polynomial_t *g, sparse_polynomial_t *r,
+						  sparse_polynomial_t *a, sparse_polynomial_t *b,
+						  sparse_polynomial_t p, sparse_polynomial_t q) {
+  // TODO STUB
+  *g = sparsePolynomialFromCopy(p);
+  *r = sparsePolynomialFromCopy(q);
+  *a = sparsePolynomialFromIntConstant(1);
+  *b = sparsePolynomialFromIntConstant(0);
+}
+
 int sparsePolynomialFromExpression(sparse_polynomial_t *r, node *p) {
   sparse_polynomial_t a, b, quot, rest;
   int res;
@@ -14861,6 +14895,58 @@ polynomial_t polynomialGcd(polynomial_t p, polynomial_t q) {
   __polynomialSparsify(p);
   __polynomialSparsify(q);
   return __polynomialBuildFromSparse(sparsePolynomialGcd(p->value.sparse, q->value.sparse));
+}
+
+/* Computes g, r, a and b such that 
+
+   (1) gcd(g, r) = gcd(p, q)
+
+   and 
+
+   (2) g = a * p + b * q
+
+   while trying to ensure that 
+
+   (3) r = 0.
+
+   That latter property (3) cannot always be ensured. The first two
+   properties (1) and (2) are always guaranteed to be true.
+
+   In addition, if p and q are not constant polynomials, 
+   the functions tries to ensure that g is unitary. This 
+   property cannot always be ensured.
+
+   If r ends up being 0, then g is the gcd of p and q and a and b are
+   the co-factors (Bezout coefficients).
+
+*/
+void polynomialExtendedEuclid(polynomial_t *g, polynomial_t *r,
+			      polynomial_t *a, polynomial_t *b,
+			      polynomial_t p, polynomial_t q) {
+  sparse_polynomial_t sg, sr, sa, sb;
+  
+  /* Handle stupid inputs */
+  if ((p == NULL) ||
+      (q == NULL)) {
+    *g = NULL;
+    *r = NULL;
+    *a = NULL;
+    *b = NULL;
+    return;
+  }
+
+  /* General case: sparsify the polynomials and return the extended
+     Euclid's results on the sparse polynomials.
+  */
+  __polynomialSparsify(p);
+  __polynomialSparsify(q);
+
+  sparsePolynomialExtendedEuclid(&sg, &sr, &sa, &sb,
+				 p->value.sparse, q->value.sparse);
+  *g = __polynomialBuildFromSparse(sg);
+  *r = __polynomialBuildFromSparse(sr);
+  *a = __polynomialBuildFromSparse(sa);
+  *b = __polynomialBuildFromSparse(sb);
 }
 
 static inline int __polynomialFromExpressionInner(polynomial_t *r, node *p, node *t) {

@@ -1546,6 +1546,16 @@ EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_composepolynomials, sollya_obj_t obj1
   return evaluatedThing;
 }
 
+EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_bezout, sollya_obj_t obj1, sollya_obj_t obj2) {
+  node *thingToEvaluate, *evaluatedThing;
+  if (obj1 == NULL) return NULL;
+  if (obj2 == NULL) return NULL;
+  thingToEvaluate = addMemRef(makeBezout(copyThing(obj1),copyThing(obj2)));
+  evaluatedThing = evaluateThing(thingToEvaluate);
+  freeThing(thingToEvaluate);
+  return evaluatedThing;
+}
+
 EXPORTED_FUNC_DEF(sollya_obj_t, sollya_lib_coeff, sollya_obj_t obj1, sollya_obj_t obj2) {
   node *thingToEvaluate, *evaluatedThing;
   if (obj1 == NULL) return NULL;

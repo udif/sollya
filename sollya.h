@@ -480,6 +480,7 @@ extern "C" {
   sollya_obj_t sollya_lib_denominator(sollya_obj_t);
   sollya_obj_t sollya_lib_substitute(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_composepolynomials(sollya_obj_t, sollya_obj_t);
+  sollya_obj_t sollya_lib_bezout(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_coeff(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_subpoly(sollya_obj_t, sollya_obj_t);
   sollya_obj_t sollya_lib_roundcoefficients(sollya_obj_t, sollya_obj_t);

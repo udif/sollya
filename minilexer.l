@@ -310,6 +310,7 @@ OR              "||"
 
 SUBSTITUTE      "substitute"
 COMPOSEPOLYNOMIALS "composepolynomials"
+BEZOUT          "bezout"
 
 DOTS            "..."
 
@@ -741,6 +742,7 @@ NOP             "nop"
 {DENOMINATOR}     			    {  miniparserCharactersRead += yyleng; return DENOMINATORTOKEN; }
 {SUBSTITUTE}      			    {  miniparserCharactersRead += yyleng; return SUBSTITUTETOKEN; }
 {COMPOSEPOLYNOMIALS}      		    {  miniparserCharactersRead += yyleng; return COMPOSEPOLYNOMIALSTOKEN; }
+{BEZOUT}                 		    {  miniparserCharactersRead += yyleng; return BEZOUTTOKEN; }
 {COEFF}           			    {  miniparserCharactersRead += yyleng; return COEFFTOKEN; }
 {SUBPOLY}         			    {  miniparserCharactersRead += yyleng; return SUBPOLYTOKEN; }
 {ROUNDCOEFFICIENTS} 			    {  miniparserCharactersRead += yyleng; return ROUNDCOEFFICIENTSTOKEN; }

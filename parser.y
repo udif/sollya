@@ -322,6 +322,7 @@ int parserCheckEof() {
 %token  DENOMINATORTOKEN "denominator"
 %token  SUBSTITUTETOKEN "substitute"
 %token  COMPOSEPOLYNOMIALSTOKEN "composepolynomials"
+%token  BEZOUTTOKEN "bezout"
 %token  COEFFTOKEN "coeff"
 %token  SUBPOLYTOKEN "subpoly"
 %token  ROUNDCOEFFICIENTSTOKEN "roundcoefficients"
@@ -1825,6 +1826,10 @@ headfunction:           DIFFTOKEN LPARTOKEN thing RPARTOKEN
                       | COMPOSEPOLYNOMIALSTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
                           {
 			    $$ = makeComposePolynomials($3, $5);
+			  }
+                      | BEZOUTTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
+                          {
+			    $$ = makeBezout($3, $5);
 			  }
                       | COEFFTOKEN LPARTOKEN thing COMMATOKEN thing RPARTOKEN
                           {
@@ -3850,6 +3855,17 @@ help:                   CONSTANTTOKEN
 #endif
 #endif
                           }
+                      | BEZOUTTOKEN
+                          {
+#ifdef HELP_BEZOUT_TEXT
+			    outputMode(); sollyaPrintf(HELP_BEZOUT_TEXT);
+#else
+			    outputMode(); sollyaPrintf("Compute the gcd and the co-factors of two polynomials or constants p and q.\n");
+#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
+#warning "No help text for BEZOUT"
+#endif
+#endif
+                          }
                       | COEFFTOKEN
                           {
 #ifdef HELP_COEFF_TEXT
@@ -4748,6 +4764,7 @@ help:                   CONSTANTTOKEN
 			    sollyaPrintf("- bashevaluate\n");
 			    sollyaPrintf("- bashexecute\n");
 			    sollyaPrintf("- begin\n");
+			    sollyaPrintf("- bezout\n");
 			    sollyaPrintf("- binary\n");
 			    sollyaPrintf("- bind\n");
 			    sollyaPrintf("- boolean\n");
