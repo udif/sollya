@@ -407,6 +407,7 @@ int containsNonDifferentiableSubfunctions(node *tree);
 node *gcd(node *a, node *b);
 node *eucldiv(node *a, node *b);
 node *euclmod(node *a, node *b);
+void bezout(node **g, node **r, node **a, node **b, node *p, node *q);
 
 node *makeVariable();
 node *makeConstant(mpfr_t x);

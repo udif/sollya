@@ -5206,6 +5206,64 @@ node *gcd(node *a, node *b) {
   return res;
 }
 
+void bezout(node **g, node **r, node **u, node **v, node *a, node *b) {
+  node *aSimpl, *bSimpl;
+  polynomial_t p, q, gp, rp, up, vp;
+
+  if ((a->nodeType == MEMREF) &&
+      (b->nodeType == MEMREF) &&
+      (a->cache->polynomialRepresentation != NULL) &&
+      (b->cache->polynomialRepresentation != NULL)) {
+    polynomialExtendedEuclid(&gp, &rp, &up, &vp,
+			     a->cache->polynomialRepresentation,
+			     b->cache->polynomialRepresentation);
+    *g = polynomialGetExpression(gp);
+    *r = polynomialGetExpression(rp);
+    *u = polynomialGetExpression(up);
+    *v = polynomialGetExpression(vp);
+    polynomialFree(gp);
+    polynomialFree(rp);
+    polynomialFree(up);
+    polynomialFree(vp);
+    return;
+  }
+
+  aSimpl = simplifyRationalErrorfree(a);
+  bSimpl = simplifyRationalErrorfree(b);
+
+  tryRepresentAsPolynomial(aSimpl);
+  tryRepresentAsPolynomial(bSimpl);
+
+  if (polynomialFromExpressionOnlyRealCoeffs(&p, aSimpl)) {
+    if (polynomialFromExpressionOnlyRealCoeffs(&q, bSimpl)) {
+      polynomialExtendedEuclid(&gp, &rp, &up, &vp, p, q);
+      *g = polynomialGetExpression(gp);
+      *r = polynomialGetExpression(rp);
+      *u = polynomialGetExpression(up);
+      *v = polynomialGetExpression(vp);
+      polynomialFree(gp);
+      polynomialFree(rp);
+      polynomialFree(up);
+      polynomialFree(vp);
+      polynomialFree(q);
+    } else {
+      *g = addMemRef(copyThing(a));
+      *r = addMemRef(copyThing(b));
+      *u = addMemRef(makeConstantInt(1));
+      *u = addMemRef(makeConstantInt(0));
+    }
+    polynomialFree(p);
+  } else {
+    *g = addMemRef(copyThing(a));
+    *r = addMemRef(copyThing(b));
+    *u = addMemRef(makeConstantInt(1));
+    *u = addMemRef(makeConstantInt(0));
+  }
+
+  free_memory(bSimpl);
+  free_memory(aSimpl);
+}
+
 node *polydiv(node *a, node *b) {
   node *aSimpl, *bSimpl, *res;
   polynomial_t p, q, rq, rr;

@@ -27283,48 +27283,48 @@ node *evaluateThingInnerst(node *tree) {
     }
     break;
   case BEZOUT:
-    // TODO blyad'
     copy->child1 = evaluateThingInner(tree->child1);
     copy->child2 = evaluateThingInner(tree->child2);
     if (isPureTree(copy->child1) && isPureTree(copy->child2)) {
-      if (timingString != NULL) pushTimeCounter();
-      tempChain = NULL;
       tempNode2 = NULL;
-      composePolynomials(&tempNode2,&tempChain,copy->child1,copy->child2,tools_precision);
+      tempNode3 = NULL;
+      tempNode4 = NULL;
+      tempNode5 = NULL;
+      if (timingString != NULL) pushTimeCounter();
+      bezout(&tempNode2,&tempNode3,&tempNode4,&tempNode5,copy->child1,copy->child2);
       if (timingString != NULL) popTimeCounter(timingString);
-      if (tempNode2 != NULL) {
-	if (tempChain == NULL) {
-	  tempNode3 = makeEmptyList();
-	} else {
-	  tempChain2 = NULL;
-	  for (curr=tempChain;curr!=NULL;curr=curr->next) {
-	    mpfr_init2(a,sollya_mpfi_get_prec(*((sollya_mpfi_t *) (curr->value))));
-	    mpfr_init2(b,sollya_mpfi_get_prec(*((sollya_mpfi_t *) (curr->value))));
-	    sollya_mpfi_get_left(a,*((sollya_mpfi_t *) (curr->value)));
-	    sollya_mpfi_get_right(b,*((sollya_mpfi_t *) (curr->value)));
-	    tempChain2 = addElement(tempChain2,makeRange(makeConstant(a),makeConstant(b)));
-	    mpfr_clear(a);
-	    mpfr_clear(b);
-	  }
-	  tempNode3 = makeList(tempChain2);
-	}
+      if ((tempNode2 != NULL) &&
+	  (tempNode3 != NULL) &&
+	  (tempNode4 != NULL) &&
+	  (tempNode5 != NULL)) {
 	structEntry = (entry *) safeMalloc(sizeof(entry));
-	tempString = "poly";
+	tempString = "g";
 	structEntry->name = (char *) safeCalloc(strlen(tempString)+1,sizeof(char));
 	strcpy(structEntry->name,tempString);
 	structEntry->value = tempNode2;
 	assoclist = addElement(NULL,(void *) structEntry);
 	structEntry = (entry *) safeMalloc(sizeof(entry));
-	tempString = "radii";
+	tempString = "r";
 	structEntry->name = (char *) safeCalloc(strlen(tempString)+1,sizeof(char));
 	strcpy(structEntry->name,tempString);
 	structEntry->value = tempNode3;
+	assoclist = addElement(assoclist,(void *) structEntry);
+	structEntry = (entry *) safeMalloc(sizeof(entry));
+	tempString = "a";
+	structEntry->name = (char *) safeCalloc(strlen(tempString)+1,sizeof(char));
+	strcpy(structEntry->name,tempString);
+	structEntry->value = tempNode4;
+	assoclist = addElement(assoclist,(void *) structEntry);
+	structEntry = (entry *) safeMalloc(sizeof(entry));
+	tempString = "b";
+	structEntry->name = (char *) safeCalloc(strlen(tempString)+1,sizeof(char));
+	strcpy(structEntry->name,tempString);
+	structEntry->value = tempNode5;
 	assoclist = addElement(assoclist,(void *) structEntry);
 	tempNode = makeStructure(assoclist);
 	freeThing(copy);
 	copy = tempNode;
       }
-      if (tempChain != NULL) freeChain(tempChain,freeMpfiPtr);
     }
     break;
   case COEFF:
