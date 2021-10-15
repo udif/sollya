@@ -8641,10 +8641,6 @@ static inline void sparsePolynomialExtendedEuclid(sparse_polynomial_t *gp, spars
     sparsePolynomialFree(t);
     sparsePolynomialFree(g);
     g = z;
-    sparsePolynomialDiv(&z, &t, r, v);
-    sparsePolynomialFree(t);
-    sparsePolynomialFree(r);
-    r = z;
     sparsePolynomialDiv(&z, &t, a, v);
     sparsePolynomialFree(t);
     sparsePolynomialFree(a);
@@ -8674,9 +8670,6 @@ static inline void sparsePolynomialExtendedEuclid(sparse_polynomial_t *gp, spars
   z = sparsePolynomialMul(g, v);
   sparsePolynomialFree(g);
   g = z;
-  r = sparsePolynomialMul(r, v);
-  sparsePolynomialFree(r);
-  r = z;
   z = sparsePolynomialMul(a, v);
   sparsePolynomialFree(a);
   a = z;
