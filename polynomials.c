@@ -4810,6 +4810,11 @@ static inline constant_t constantGcd(constant_t a, constant_t b) {
   return c;
 }
 
+static inline void constantExtendedEuclid(constant_t *g, constant_t *r, constant_t *u, constant_t *v,
+					  constant_t a, constant_t b) {
+  // TODO
+}
+
 static inline constant_t constantFloor(constant_t a) {
   constant_t res;
   node *cExpr;
@@ -8464,6 +8469,18 @@ static inline sparse_polynomial_t sparsePolynomialGcd(sparse_polynomial_t p, spa
   return u;
 }
 
+static inline int __sparsePolynomialExtendedEuclidHeuristic(sparse_polynomial_t *gp, sparse_polynomial_t *rp,
+							    sparse_polynomial_t *ap, sparse_polynomial_t *bp,
+							    sparse_polynomial_t p, sparse_polynomial_t q) {
+  // TODO
+  return 0; // STUB
+}
+
+static inline void __sparsePolynomialExtendedEuclidBaseCase(sparse_polynomial_t *gp, sparse_polynomial_t *rp,
+							    sparse_polynomial_t *ap, sparse_polynomial_t *bp,
+							    sparse_polynomial_t p, sparse_polynomial_t q) {
+  // TODO
+}
 
 /* Computes g, r, a and b such that 
 
@@ -8488,14 +8505,102 @@ static inline sparse_polynomial_t sparsePolynomialGcd(sparse_polynomial_t p, spa
    the co-factors (Bezout coefficients).
 
 */
-static inline void sparsePolynomialExtendedEuclid(sparse_polynomial_t *g, sparse_polynomial_t *r,
-						  sparse_polynomial_t *a, sparse_polynomial_t *b,
+static inline void sparsePolynomialExtendedEuclid(sparse_polynomial_t *gp, sparse_polynomial_t *rp,
+						  sparse_polynomial_t *ap, sparse_polynomial_t *bp,
 						  sparse_polynomial_t p, sparse_polynomial_t q) {
-  // TODO STUB
-  *g = sparsePolynomialFromCopy(p);
-  *r = sparsePolynomialFromCopy(q);
-  *a = sparsePolynomialFromIntConstant(1);
-  *b = sparsePolynomialFromIntConstant(0);
+  constant_t pc, qc, gc, rc, ac, bc, c, d;
+  sparse_polynomial_t g, r, a, b, z, t, v;
+
+  /* Handle stupid inputs */
+  if ((p == NULL) ||
+      (q == NULL)) {
+    *gp = NULL;
+    *rp = NULL;
+    *ap = NULL;
+    *bp = NULL;
+    return;
+  }
+
+  /* Handle the case when both polynomials are constants.
+
+     In this case return the constant polynomial built from the gcd of
+     these two constants. See the definition for extended Euclid of
+     two constants above.
+  */
+  if (sparsePolynomialIsConstant(p, 0) &&
+      sparsePolynomialIsConstant(q, 0)) {
+    pc = sparsePolynomialGetIthCoefficientAsConstantIntIndex(p, 0);
+    qc = sparsePolynomialGetIthCoefficientAsConstantIntIndex(q, 0);
+    constantExtendedEuclid(&gc, &rc, &ac, &bc, pc, qc);
+    g = sparsePolynomialFromConstant(gc);
+    r = sparsePolynomialFromConstant(rc);
+    a = sparsePolynomialFromConstant(ac);
+    b = sparsePolynomialFromConstant(bc);
+    constantFree(pc);
+    constantFree(qc);
+    constantFree(gc);
+    constantFree(rc);
+    constantFree(ac);
+    constantFree(bc);
+    *gp = g;
+    *rp = r;
+    *ap = a;
+    *bp = b;
+    return;
+  }
+
+  /* Handle the case when the input polynomials are equal. */
+  if (sparsePolynomialEqual(p, q, 0)) {
+    g = sparsePolynomialFromCopy(p);
+    r = sparsePolynomialFromIntConstant(0);
+    a = sparsePolynomialFromIntConstant(1);
+    b = sparsePolynomialFromIntConstant(0);
+    *gp = g;
+    *rp = r;
+    *ap = a;
+    *bp = b;
+    return;
+  }
+
+  /* Try a heuristic algorithm. If it does not work, use the general
+     extended Euclidian algorithm.
+  */
+  if (!__sparsePolynomialExtendedEuclidHeuristic(&g, &r, &a, &b, p, q)) {
+    /* General case: extended Euclidian algorithm */
+    __sparsePolynomialExtendedEuclidBaseCase(&g, &r, &a, &b, p, q);
+  }
+
+  /* Make the polynomial g = gcd(p, q) unitary */
+  if (!sparsePolynomialIsConstantZero(g, 1)) {
+    __sparsePolynomialGetLeadingCoefficient(&c, &d, &z, g);
+    sparsePolynomialFree(z);
+    constantFree(d);
+    v = sparsePolynomialFromConstant(c);
+    constantFree(c);
+    sparsePolynomialDiv(&z, &t, g, v);
+    sparsePolynomialFree(t);
+    sparsePolynomialFree(g);
+    g = z;
+    sparsePolynomialDiv(&z, &t, r, v);
+    sparsePolynomialFree(t);
+    sparsePolynomialFree(r);
+    r = z;
+    sparsePolynomialDiv(&z, &t, a, v);
+    sparsePolynomialFree(t);
+    sparsePolynomialFree(a);
+    a = z;
+    sparsePolynomialDiv(&z, &t, b, v);
+    sparsePolynomialFree(t);
+    sparsePolynomialFree(b);
+    b = z;    
+    sparsePolynomialFree(v);
+  }
+
+  /* Return the normalized g, r, a, b */
+  *gp = g;
+  *rp = r;
+  *ap = a;
+  *bp = b;
 }
 
 int sparsePolynomialFromExpression(sparse_polynomial_t *r, node *p) {
