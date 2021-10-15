@@ -8532,14 +8532,59 @@ static inline sparse_polynomial_t sparsePolynomialGcd(sparse_polynomial_t p, spa
 static inline int __sparsePolynomialExtendedEuclidHeuristic(sparse_polynomial_t *gp, sparse_polynomial_t *rp,
 							    sparse_polynomial_t *ap, sparse_polynomial_t *bp,
 							    sparse_polynomial_t p, sparse_polynomial_t q) {
-  // TODO
-  return 0; // STUB
+  /* TODO: To be implemented later */
+  return 0; /* STUB */
 }
 
 static inline void __sparsePolynomialExtendedEuclidBaseCase(sparse_polynomial_t *gp, sparse_polynomial_t *rp,
 							    sparse_polynomial_t *ap, sparse_polynomial_t *bp,
 							    sparse_polynomial_t p, sparse_polynomial_t q) {
-  // TODO
+  sparse_polynomial_t g, r, a, b, s, t, qu, z, qs, qt, u, v;
+  
+  /* Handle stupid inputs */
+  if ((p == NULL) ||
+      (q == NULL)) {
+    *gp = NULL;
+    *rp = NULL;
+    *ap = NULL;
+    *bp = NULL;
+    return;
+  }
+
+  /* General case */
+  g = sparsePolynomialFromCopy(p);
+  r = sparsePolynomialFromCopy(q);
+  a = sparsePolynomialFromIntConstant(1);
+  s = sparsePolynomialFromIntConstant(0);
+  b = sparsePolynomialFromCopy(s);
+  t = sparsePolynomialFromCopy(a);
+  while (!sparsePolynomialIsConstantZero(r, 1)) {
+    sparsePolynomialDiv(&qu, &z, g, r);
+    sparsePolynomialFree(g);
+    g = r;
+    r = z;
+    qs = sparsePolynomialMul(qu, s);
+    u = sparsePolynomialSub(a, qs);
+    sparsePolynomialFree(qs);
+    sparsePolynomialFree(a);
+    a = s;
+    s = u;
+    qt = sparsePolynomialMul(qu, t);
+    v = sparsePolynomialSub(b, qt);
+    sparsePolynomialFree(qt);
+    sparsePolynomialFree(b);
+    b = t;
+    t = v;
+    sparsePolynomialFree(qu);
+  }
+  
+  /* Clean-up and return */
+  sparsePolynomialFree(s);
+  sparsePolynomialFree(t);
+  *gp = g;
+  *rp = r;
+  *ap = a;
+  *bp = b;  
 }
 
 /* Computes g, r, a and b such that 
