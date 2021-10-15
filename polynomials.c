@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2014-2019 by
+  Copyright 2014-2021 by
 
   Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
   UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
@@ -758,6 +758,25 @@ static inline void sollya_mpq_gcd(mpq_t c, mpq_t a, mpq_t b) {
   __sollyaRecycleMpzClear(v);
   __sollyaRecycleMpzClear(u);
   mpq_canonicalize(c);
+}
+
+static inline void sollya_mpq_extended_euclid(mpq_t g, mpq_t c, mpq_t d,
+					      mpq_t a, mpq_t b) {
+  mpz_t u, v;
+
+  __sollyaRecycleMpzInit(u);
+  __sollyaRecycleMpzInit(v);
+  mpz_mul(mpq_denref(g), mpq_denref(a), mpq_denref(b));
+  mpz_set_ui(mpq_denref(c), 1u);
+  mpz_set_ui(mpq_denref(d), 1u);
+  mpz_mul(u, mpq_numref(a), mpq_denref(b));
+  mpz_mul(v, mpq_denref(a), mpq_numref(b));
+  mpz_gcdext(mpq_numref(g), mpq_numref(c), mpq_numref(d), u, v);
+  __sollyaRecycleMpzClear(v);
+  __sollyaRecycleMpzClear(u);
+  mpq_canonicalize(g);
+  mpq_canonicalize(c);
+  mpq_canonicalize(d);
 }
 
 static inline int scaledMpqIsInteger(mp_exp_t E, mpq_t a) {
@@ -4812,7 +4831,48 @@ static inline constant_t constantGcd(constant_t a, constant_t b) {
 
 static inline void constantExtendedEuclid(constant_t *g, constant_t *r, constant_t *u, constant_t *v,
 					  constant_t a, constant_t b) {
-  // TODO
+  mpq_t aq, bq, gq, uq, vq;
+  
+  /* Handle stupid input */
+  if ((a == NULL) ||
+      (b == NULL)) {
+    *g = NULL;
+    *r = NULL;
+    *u = NULL;
+    *v = NULL;
+    return;
+  }
+
+  /* General case */
+  __sollyaRecycleMpqInit(aq);
+  if (tryConstantToMpq(aq, a)) {
+    __sollyaRecycleMpqInit(bq);
+    if (tryConstantToMpq(bq, b)) {
+      __sollyaRecycleMpqInit(gq);
+      __sollyaRecycleMpqInit(uq);
+      __sollyaRecycleMpqInit(vq);
+      sollya_mpq_extended_euclid(gq, uq, vq, aq, bq);
+      *g = constantFromMpq(gq);
+      *r = constantFromInt(0);
+      *u = constantFromMpq(uq);
+      *v = constantFromMpq(vq);
+      __sollyaRecycleMpqClear(gq);
+      __sollyaRecycleMpqClear(uq);
+      __sollyaRecycleMpqClear(vq);
+    } else {
+      *g = constantFromCopy(a);
+      *r = constantFromCopy(b);
+      *u = constantFromInt(1);
+      *v = constantFromInt(0);
+    }
+    __sollyaRecycleMpqClear(bq);
+  } else {
+    *g = constantFromCopy(a);
+    *r = constantFromCopy(b);
+    *u = constantFromInt(1);
+    *v = constantFromInt(0);
+  }
+  __sollyaRecycleMpqClear(aq);
 }
 
 static inline constant_t constantFloor(constant_t a) {
@@ -8596,6 +8656,35 @@ static inline void sparsePolynomialExtendedEuclid(sparse_polynomial_t *gp, spars
     sparsePolynomialFree(v);
   }
 
+  /* Normalize the polynomial g = gcd(p, q) in such a way that its
+     leading coefficient is the gcd of the leading coefficients of the
+     input polynomials p and q.
+  */
+  __sparsePolynomialGetLeadingCoefficient(&ac, &d, &z, p);
+  constantFree(d);
+  sparsePolynomialFree(z);
+  __sparsePolynomialGetLeadingCoefficient(&bc, &d, &z, q);
+  constantFree(d);
+  sparsePolynomialFree(z);
+  c = constantGcd(ac, bc);
+  v = sparsePolynomialFromConstant(c);
+  constantFree(ac);
+  constantFree(bc);
+  constantFree(c);
+  z = sparsePolynomialMul(g, v);
+  sparsePolynomialFree(g);
+  g = z;
+  r = sparsePolynomialMul(r, v);
+  sparsePolynomialFree(r);
+  r = z;
+  z = sparsePolynomialMul(a, v);
+  sparsePolynomialFree(a);
+  a = z;
+  z = sparsePolynomialMul(b, v);
+  sparsePolynomialFree(b);
+  b = z;
+  sparsePolynomialFree(v);
+  
   /* Return the normalized g, r, a, b */
   *gp = g;
   *rp = r;
