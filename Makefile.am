@@ -86,6 +86,7 @@ integral.c \
 integral.h \
 library.c \
 library.h \
+lto-compat.h \
 plot.c \
 plot.h \
 proof.c \
