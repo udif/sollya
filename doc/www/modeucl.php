@@ -65,5 +65,5 @@ which the tool is unable to detect this fact.
 </div> 
 </div> 
 <div class="divSeeAlso"> 
-<span class="category">See also: </span><?php linkTo("command","gcd","gcd");?>, <?php linkTo("command","diveucl","div");?>, <?php linkTo("command","numberroots","numberroots");?> 
+<span class="category">See also: </span><?php linkTo("command","gcd","gcd");?>, <?php linkTo("command","diveucl","div");?>, <?php linkTo("command","bezout","bezout");?>, <?php linkTo("command","numberroots","numberroots");?> 
 </div> 

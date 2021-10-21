@@ -264,7 +264,8 @@ gcd.tex \
 diveucl.tex \
 modeucl.tex \
 interpolate.tex \
-externaldata.tex
+externaldata.tex \
+bezout.tex
 
 EXTRA_DIST = $(TEXSOURCES)
 

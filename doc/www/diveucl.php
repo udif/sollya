@@ -83,5 +83,5 @@ is of a degree less than the one of <span class="arg">r</span>.
 </div> 
 </div> 
 <div class="divSeeAlso"> 
-<span class="category">See also: </span><?php linkTo("command","gcd","gcd");?>, <?php linkTo("command","modeucl","mod");?>, <?php linkTo("command","numberroots","numberroots");?> 
+<span class="category">See also: </span><?php linkTo("command","gcd","gcd");?>, <?php linkTo("command","modeucl","mod");?>, <?php linkTo("command","bezout","bezout");?>, <?php linkTo("command","numberroots","numberroots");?> 
 </div> 

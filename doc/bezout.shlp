@@ -1,0 +1,104 @@
+#NAME $BEZOUT
+#QUICK_DESCRIPTION Computes the gcd as well as the co-factors (Bezout coefficients)
+
+#CALLING $COMMAND(<p>, <q>)
+#TYPE ($FUNCTION_TYPE, $FUNCTION_TYPE) -> $STRUCTURE_TYPE
+
+#LIBRARYNAME sollya_obj_t sollya_lib_bezout(sollya_obj_t, sollya_obj_t)
+
+#PARAMETERS <p> is a constant or a polynomial.
+#PARAMETERS <q> is a constant or a polynomial.
+
+#DESCRIPTION
+When both <p> and <q> are integers, $COMMAND(<p>,<q>) computes the
+greatest common divisor §§g§$g$§§ of these two integers, i.e. the
+greatest non-negative integer §§g§$g$§§ dividing both <p> and <q>, as
+well as the co-factors (Bezout coefficients), i.e. §§a§$a$§§ and
+§§b§$b$§§ such that §§a * p + b * q = g§$a \, p + b \, b = g$§§.
+
+#DESCRIPTION
+$COMMAND always returns a structure containing four elements,
+§§g§\texttt{g}§§, §§r§\texttt{r}§§, §§a§\texttt{a}§§ and
+§§a§\texttt{a}§§. These four elements always satisfy the following two
+properties: §§gcd(g,r) = gcd(p,q)§$\gcd(g,r) = \gcd(p,q)$§§ and
+§§a * p + b * q = g§$a \, p + b \, b = g$§§. In addition, the tool
+tries to ensure §§r = 0§$r = 0$§§. This latter property cannot
+always be ensured, in particular, it cannot be ensured for
+constant expression such that §§r§$r$§§ becomes zero but the
+tool is unable to prove this fact. $COMMAND ensures that
+§§g§$g$§§ is the greatest common divisor of <p> and <q> only if
+§§r§$r$§§ ends up being zero.
+
+
+#DESCRIPTION
+When both <p> and <q> are rational numbers, say §§a/b§$a/b$§§ and
+§§c/d§$c/d$§§, $COMMAND(<p>,<q>) computes the greatest common divisor
+of §§a * d§$a \cdot d$§§ and §§b * c§$b \cdot c$§§, divided by the
+product of the denominators, §§b * d§$b \cdot d$§§, as well as
+the co-factors, still satisfying §§a * p + b * q = g§$a \, p + b \, b = g$§§.
+
+#DESCRIPTION
+When both <p> and <q> are constants but at least one of them is no
+rational number, $COMMAND does not run the extended Euclidian
+algorithm to reduce §§gcd(p,q)§$\gcd(p,q)$§§, i.e. the two elements
+§§g§\texttt{g}§§, §§r§\texttt{r}§§ of the returned structure contain
+copies of the inputs <p> and <q>. The elements §§a§\texttt{a}§§ and
+§§b§\texttt{b}§§ are set to §§0§$0$§§ and §§1§$1$§§
+accordingly. $COMMAND differs from the $GCD command in this point.
+
+#DESCRIPTION
+When both <p> and <q> are polynomials with at least one being
+non-constant, $COMMAND(<p>,<q>) returns the polynomial of greatest
+degree dividing both <p> and <q>, and whose leading coefficient is the
+greatest common divisor of the leading coefficients of <p> and
+<q>. The polynomial co-factors (Bezout coefficients), i.e. §§a§$a$§§
+and §§b§$b$§§ such that §§a * p + b * q = g§$a \, p + b \, b = g$§§,
+are returned as well.
+
+#DESCRIPTION
+Similarly to the cases documented for $DIVEUCL and $MODEUCL, $COMMAND
+may fail to return the unique polynomial of largest degree dividing
+both <p> and <q> in cases when certain coefficients of either <p> or
+<q> are constant expressions for which the tool is unable to determine
+whether they are zero or not. These cases typically involve
+polynomials whose leading coefficient is zero but the tool is unable
+to detect this fact. In contrast to the $GCD command, the $COMMAND
+command is completely safe in this respect, as it returns not only an
+alleged greatest common divisor §§g§\texttt{g}§§ but also the final
+remainder §§r§\texttt{r}§§ obtained in the extended Euclidian
+algorithm. The two properties §§gcd(g,r) = gcd(p,q)§$\gcd(g,r) = \gcd(p,q)$§§
+and §§a * p + b * q = g§$a \, p + b \, b = g$§§ are always
+satisfied for the four elements of the returned structure.
+
+#DESCRIPTION
+When at least one of <p> or <q> is a function that is no polynomial,
+$COMMAND(<p>,<q>) fails, i.e. evaluation of $COMMAND yields to
+$ERROR. In regard to this aspect, $COMMAND differs from the $GCD
+command.
+
+#EXAMPLE
+bezout(1001, 231);
+bezout(13, 17);
+bezout(-210, 462);
+
+#EXAMPLE
+rationalmode = on!;
+bezout(6/7, 33/13);
+
+#EXAMPLE
+bezout(exp(13),sin(17));
+
+#EXAMPLE
+bezout(24 + 68 * x + 74 * x^2 + 39 * x^3 + 10 * x^4 + x^5, 480 + 776 * x + 476 * x^2 + 138 * x^3 + 19 * x^4 + x^5);
+bezout(1001 * x^2, 231 * x);
+
+#EXAMPLE
+bezout(exp(x), x^2);
+
+#SEEALSO $GCD
+#SEEALSO $DIVEUCL
+#SEEALSO $MODEUCL
+#SEEALSO $NUMBERROOTS
+
+
+

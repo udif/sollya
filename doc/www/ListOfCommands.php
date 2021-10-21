@@ -19,6 +19,7 @@ $listOfCommands=array(
 "autosimplify","autosimplify",
 "bashevaluate","bashevaluate",
 "bashexecute","bashexecute",
+"bezout","bezout",
 "binary","binary",
 "bind","bind",
 "boolean","boolean",
