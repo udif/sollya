@@ -29,7 +29,7 @@ well as the co-factors (Bezout coefficients), i.e. a and
 b such that a * p + b * q = g. 
 </li><li><?php linkTo("command","bezout","bezout");?> always returns a structure containing four elements, 
 g, r, a and 
-a. These four elements always satisfy the following two 
+b. These four elements always satisfy the following two 
 properties: gcd(g,r) = gcd(p,q) and 
 a * p + b * q = g. In addition, the tool 
 tries to ensure r = 0. This latter property cannot 
@@ -38,10 +38,10 @@ constant expression such that r becomes zero but the
 tool is unable to prove this fact. <?php linkTo("command","bezout","bezout");?> ensures that 
 g is the greatest common divisor of <span class="arg">p</span> and <span class="arg">q</span> only if 
 r ends up being zero. 
-</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are rational numbers, say a/b and 
-c/d, <?php linkTo("command","bezout","bezout");?>(<span class="arg">p</span>,<span class="arg">q</span>) computes the greatest common divisor 
-of a * d and b * c, divided by the 
-product of the denominators, b * d, as well as 
+</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are rational numbers, say s/t and 
+u/v, <?php linkTo("command","bezout","bezout");?>(<span class="arg">p</span>,<span class="arg">q</span>) computes the greatest common divisor 
+of s * v and u * t, divided by the 
+product of the denominators, t * v, as well as 
 the co-factors, still satisfying a * p + b * q = g. 
 </li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are constants but at least one of them is no 
 rational number, <?php linkTo("command","bezout","bezout");?> does not run the extended Euclidian 

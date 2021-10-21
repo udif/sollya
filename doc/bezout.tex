@@ -23,7 +23,7 @@ Parameters:
 
 \item \textbf{bezout} always returns a structure containing four elements,
    \texttt{g}, \texttt{r}, \texttt{a} and
-   \texttt{a}. These four elements always satisfy the following two
+   \texttt{b}. These four elements always satisfy the following two
    properties: $\gcd(g,r) = \gcd(p,q)$ and
    $a \, p + b \, b = g$. In addition, the tool
    tries to ensure $r = 0$. This latter property cannot
@@ -33,10 +33,10 @@ Parameters:
    $g$ is the greatest common divisor of \emph{p} and \emph{q} only if
    $r$ ends up being zero.
 
-\item When both \emph{p} and \emph{q} are rational numbers, say $a/b$ and
-   $c/d$, \textbf{bezout}(\emph{p},\emph{q}) computes the greatest common divisor
-   of $a \cdot d$ and $b \cdot c$, divided by the
-   product of the denominators, $b \cdot d$, as well as
+\item When both \emph{p} and \emph{q} are rational numbers, say $s/t$ and
+   $u/v$, \textbf{bezout}(\emph{p},\emph{q}) computes the greatest common divisor
+   of $s \cdot v$ and $u \cdot t$, divided by the
+   product of the denominators, $t \cdot v$, as well as
    the co-factors, still satisfying $a \, p + b \, b = g$.
 
 \item When both \emph{p} and \emph{q} are constants but at least one of them is no

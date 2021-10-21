@@ -19,7 +19,7 @@ well as the co-factors (Bezout coefficients), i.e. §§a§$a$§§ and
 #DESCRIPTION
 $COMMAND always returns a structure containing four elements,
 §§g§\texttt{g}§§, §§r§\texttt{r}§§, §§a§\texttt{a}§§ and
-§§a§\texttt{a}§§. These four elements always satisfy the following two
+§§b§\texttt{b}§§. These four elements always satisfy the following two
 properties: §§gcd(g,r) = gcd(p,q)§$\gcd(g,r) = \gcd(p,q)$§§ and
 §§a * p + b * q = g§$a \, p + b \, b = g$§§. In addition, the tool
 tries to ensure §§r = 0§$r = 0$§§. This latter property cannot
@@ -31,10 +31,10 @@ tool is unable to prove this fact. $COMMAND ensures that
 
 
 #DESCRIPTION
-When both <p> and <q> are rational numbers, say §§a/b§$a/b$§§ and
-§§c/d§$c/d$§§, $COMMAND(<p>,<q>) computes the greatest common divisor
-of §§a * d§$a \cdot d$§§ and §§b * c§$b \cdot c$§§, divided by the
-product of the denominators, §§b * d§$b \cdot d$§§, as well as
+When both <p> and <q> are rational numbers, say §§s/t§$s/t$§§ and
+§§u/v§$u/v$§§, $COMMAND(<p>,<q>) computes the greatest common divisor
+of §§s * v§$s \cdot v$§§ and §§u * t§$u \cdot t$§§, divided by the
+product of the denominators, §§t * v§$t \cdot v$§§, as well as
 the co-factors, still satisfying §§a * p + b * q = g§$a \, p + b \, b = g$§§.
 
 #DESCRIPTION
