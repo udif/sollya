@@ -6669,7 +6669,7 @@ static inline int __sparsePolynomialMulOptimizedRational(sparse_polynomial_t *r,
     return 0;
   }
 
-  /* If lcm is, bail out as something very bad is happening.
+  /* If lcm is 0, bail out as something very bad is happening.
    */
   if (mpz_cmpabs_ui(lcm, 0u) == 0) {
     __sollyaRecycleMpzClear(lcm);
@@ -7346,7 +7346,7 @@ static inline int __sparsePolynomialMulOptimized(sparse_polynomial_t *r, sparse_
 
   /* Do nothing if sparsity is too high */
   if (p->monomialCount < ((unsigned int) (((double) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_SPARSITY) * ((double) degP)))) return 0;
-  if (p->monomialCount < ((unsigned int) (((double) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_SPARSITY) * ((double) degP)))) return 0;
+  if (q->monomialCount < ((unsigned int) (((double) SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_SPARSITY) * ((double) degQ)))) return 0;
 
   /* Here, it seems reasonable to try certain special algorithms
 
