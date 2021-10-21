@@ -5250,14 +5250,14 @@ void bezout(node **g, node **r, node **u, node **v, node *a, node *b) {
       *g = addMemRef(copyThing(a));
       *r = addMemRef(copyThing(b));
       *u = addMemRef(makeConstantInt(1));
-      *u = addMemRef(makeConstantInt(0));
+      *v = addMemRef(makeConstantInt(0));
     }
     polynomialFree(p);
   } else {
     *g = addMemRef(copyThing(a));
     *r = addMemRef(copyThing(b));
     *u = addMemRef(makeConstantInt(1));
-    *u = addMemRef(makeConstantInt(0));
+    *v = addMemRef(makeConstantInt(0));
   }
 
   free_memory(bSimpl);

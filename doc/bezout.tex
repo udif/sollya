@@ -70,9 +70,12 @@ Parameters:
    satisfied for the four elements of the returned structure.
 
 \item When at least one of \emph{p} or \emph{q} is a function that is no polynomial,
-   \textbf{bezout}(\emph{p},\emph{q}) fails, i.e. evaluation of \textbf{bezout} yields to
-   \textbf{error}. In regard to this aspect, \textbf{bezout} differs from the \textbf{gcd}
-   command.
+   \textbf{bezout} does not run the extended Euclidian algorithm to reduce
+   $\gcd(p,q)$, i.e. the two elements \texttt{g},
+   \texttt{r} of the returned structure contain copies of the
+   inputs \emph{p} and \emph{q}. The elements \texttt{a} and \texttt{b}
+   are set to $0$ and $1$ accordingly. \textbf{bezout} differs from
+   the \textbf{gcd} command in this point.
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
@@ -113,7 +116,7 @@ Parameters:
 \noindent Example 5: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
 > bezout(exp(x), x^2);
-error
+{ .b = 0, .a = 1, .r = x^2, .g = exp(x) }
 \end{Verbatim}
 \end{minipage}\end{center}
 See also: \textbf{gcd} (\ref{labgcd}), \textbf{div} (\ref{labdiveucl}), \textbf{mod} (\ref{labmodeucl}), \textbf{numberroots} (\ref{labnumberroots})

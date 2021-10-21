@@ -71,9 +71,12 @@ algorithm. The two properties gcd(g,r) = gcd(p,q)
 and a * p + b * q = g are always 
 satisfied for the four elements of the returned structure. 
 </li><li>When at least one of <span class="arg">p</span> or <span class="arg">q</span> is a function that is no polynomial, 
-<?php linkTo("command","bezout","bezout");?>(<span class="arg">p</span>,<span class="arg">q</span>) fails, i.e. evaluation of <?php linkTo("command","bezout","bezout");?> yields to 
-<?php linkTo("command","error","error");?>. In regard to this aspect, <?php linkTo("command","bezout","bezout");?> differs from the <?php linkTo("command","gcd","gcd");?> 
-command. 
+<?php linkTo("command","bezout","bezout");?> does not run the extended Euclidian algorithm to reduce 
+gcd(p,q), i.e. the two elements g, 
+r of the returned structure contain copies of the 
+inputs <span class="arg">p</span> and <span class="arg">q</span>. The elements a and b 
+are set to 0 and 1 accordingly. <?php linkTo("command","bezout","bezout");?> differs from 
+the <?php linkTo("command","gcd","gcd");?> command in this point. 
 </ul> 
 </div> 
 <div class="divExamples"> 
@@ -107,7 +110,7 @@ command.
 <div class="divExample"> 
 <h2 class="category">Example 5: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; bezout(exp(x), x^2);<br> 
-&nbsp;&nbsp;&nbsp;error<br> 
+&nbsp;&nbsp;&nbsp;{ .b = 0, .a = 1, .r = x^2, .g = exp(x) }<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

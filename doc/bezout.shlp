@@ -72,9 +72,13 @@ satisfied for the four elements of the returned structure.
 
 #DESCRIPTION
 When at least one of <p> or <q> is a function that is no polynomial,
-$COMMAND(<p>,<q>) fails, i.e. evaluation of $COMMAND yields to
-$ERROR. In regard to this aspect, $COMMAND differs from the $GCD
-command.
+$COMMAND does not run the extended Euclidian algorithm to reduce
+§§gcd(p,q)§$\gcd(p,q)$§§, i.e. the two elements §§g§\texttt{g}§§,
+§§r§\texttt{r}§§ of the returned structure contain copies of the
+inputs <p> and <q>. The elements §§a§\texttt{a}§§ and §§b§\texttt{b}§§
+are set to §§0§$0$§§ and §§1§$1$§§ accordingly. $COMMAND differs from
+the $GCD command in this point.
+
 
 #EXAMPLE
 bezout(1001, 231);
