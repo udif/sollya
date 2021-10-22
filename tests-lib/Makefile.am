@@ -12,6 +12,7 @@ tasciiplot.c \
 tatan.c \
 tatanh.c \
 tbashexecute.c \
+tbezout.c \
 tbinary.c \
 tboolean_list_ops.c \
 tbuild_end_elliptic_list.c \
