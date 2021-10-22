@@ -894,3 +894,5 @@ p is error? true
 448 true
 449 true
 450 true
+The tool has been restarted.
+All 10000 tests for gcd() and bezout() are okay.

@@ -1034,3 +1034,62 @@ c = [42;infty] / [0;infty]; 448, " ", match (c) with [NaN;NaN] : (true) default:
 c = [42;infty] / [7;7]; 449, " ", match (c) with [6;infty] : (true) default: (false);
 c = [42;infty] / [7;infty]; 450, " ", match (c) with [NaN;NaN] : (true) default: (false);
 
+
+
+
+/* Tests for gcd and bezout */
+
+restart;
+
+factors_elements = [| 3, 5, 7, 11, 13, (_x_ - 1), (_x_ - 2), (_x_ - 3)^2, (_x_ - 4)^3, (_x_ - 5)^3 |];
+
+tsts = [||];
+
+for a in factors_elements do {
+    for b in factors_elements do {
+        tt = horner(a * b);
+	tsts = tt .: tsts;
+    };
+};
+
+okay = true;
+i = 0;
+for a in tsts do {
+    for b in tsts do {
+        i = i + 1;
+    	g = gcd(a, b);
+	bz = bezout(a, b);
+	gbz = bz.g;
+	rbz = bz.r;
+	ubz = bz.a;
+	vbz = bz.b;
+	if (rbz == 0) then {
+	   if (gbz == g) then {
+	      gg = ubz * a + vbz * b;
+	      if (gg == g) then {
+	      	 rma = mod(a, g);
+		 rmb = mod(b, g);
+		 if ((rma != 0) || (rmb != 0)) then {
+	      	    write("i = ", i, ": bezout(", a, ", ", b, ") = ", bz, ", gcd(", a, ", ", b, ") = ", g, "\n");
+	      	    okay = false;	      	 
+		 };
+	      } else {
+	      	 write("i = ", i, ": bezout(", a, ", ", b, ") = ", bz, ", gcd(", a, ", ", b, ") = ", g, "\n");
+	      	 okay = false;	      	 
+	      };
+	   } else {
+	      write("i = ", i, ": bezout(", a, ", ", b, ") = ", bz, ", gcd(", a, ", ", b, ") = ", g, "\n");
+	      okay = false;
+	   };
+	} else {
+	   write("i = ", i, ": bezout(", a, ", ", b, ") = ", bz, ", gcd(", a, ", ", b, ") = ", g, "\n");
+	   okay = false;
+	};
+    };
+};
+
+if (okay) then {
+   write("All ", i, " tests for gcd() and bezout() are okay.\n");
+};
+
+
