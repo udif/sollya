@@ -8276,7 +8276,7 @@ static inline int __sparsePolynomialGcdHeuristicDivides(sparse_polynomial_t a, s
   return res;
 }
 
-static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_polynomial_t p, sparse_polynomial_t q) {
+static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_polynomial_t *co_a, sparse_polynomial_t *co_b, sparse_polynomial_t p, sparse_polynomial_t q) {
   int n;
   mpz_t lcm;
   sparse_polynomial_t g, h, lcmp, G;
@@ -8322,7 +8322,6 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
      with integer coefficients
   */
   lcmp = sparsePolynomialFromMpzConstant(lcm);
-  __sollyaRecycleMpzClear(lcm);
   g = sparsePolynomialMul(p, lcmp);
   h = sparsePolynomialMul(q, lcmp);
   sparsePolynomialFree(lcmp);
@@ -8334,12 +8333,14 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
     /* Could not compute the bound */
     sparsePolynomialFree(g);
     sparsePolynomialFree(h);
+    __sollyaRecycleMpzClear(lcm);
     return 0;
   }
   if (!__sparsePolynomialCoefficientIntegerBounds(&b2, h)) {
     /* Could not compute the bound */
     sparsePolynomialFree(g);
     sparsePolynomialFree(h);
+    __sollyaRecycleMpzClear(lcm);
     return 0;
   }
   b = b1;
@@ -8349,6 +8350,7 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
   if (b > SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_INTEGER_BOUND) {
     sparsePolynomialFree(g);
     sparsePolynomialFree(h);
+    __sollyaRecycleMpzClear(lcm);
     return 0;
   }
 
@@ -8390,6 +8392,7 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
       __sollyaRecycleMpzClear(gamma);
       sparsePolynomialFree(g);
       sparsePolynomialFree(h);
+      __sollyaRecycleMpzClear(lcm);
       return 0;
     }
     if (!sparsePolynomialEvalMpz(beta, h, zeta)) {
@@ -8400,6 +8403,7 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
       __sollyaRecycleMpzClear(gamma);
       sparsePolynomialFree(g);
       sparsePolynomialFree(h);
+      __sollyaRecycleMpzClear(lcm);
       return 0;
     }
 
@@ -8427,6 +8431,7 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
 	__sollyaRecycleMpzClear(gamma);
 	sparsePolynomialFree(g);
 	sparsePolynomialFree(h);
+	__sollyaRecycleMpzClear(lcm);
 
 	/* Return success */
 	return 1;
@@ -8447,6 +8452,7 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
   __sollyaRecycleMpzClear(gamma);
   sparsePolynomialFree(g);
   sparsePolynomialFree(h);
+  __sollyaRecycleMpzClear(lcm);
 
   /* The heuristic did not work */
   return 0;
@@ -8486,7 +8492,7 @@ static inline sparse_polynomial_t sparsePolynomialGcd(sparse_polynomial_t p, spa
   /* Try a heuristic algorithm. If it does not work, use the general
      Euclidian algorithm.
   */
-  if (!__sparsePolynomialGcdHeuristic(&u, p, q)) {
+  if (!__sparsePolynomialGcdHeuristic(&u, NULL, NULL, p, q)) {
     /* General case: Euclidian algorithm */
     u = __sparsePolynomialGcdBaseCase(p, q);
   }
