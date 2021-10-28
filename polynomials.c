@@ -165,7 +165,7 @@ struct __sparse_polynomial_struct_t {
 #define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_MONOMIAL_COUNT              ((unsigned int) ((((uint64_t) 1u) << SPARSE_POLYNOMIAL_GCD_MIN(20,8*sizeof(unsigned int))) - ((uint64_t) 1u)))
 #define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_DEGREE                      ((int) ((((int64_t) 1) << SPARSE_POLYNOMIAL_GCD_MIN(22,8*sizeof(int)-1)) - ((int64_t) 1)))
 #define SPARSE_POLYNOMIAL_GCD_HEURISTIC_MAX_INTEGER_BOUND               ((mp_bitcnt_t) ((((uint64_t) 1u) << SPARSE_POLYNOMIAL_GCD_MIN(19,8*sizeof(mp_bitcnt_t)-1)) - ((uint64_t) 1u)))
-#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_TRIALS                          (8)
+#define SPARSE_POLYNOMIAL_GCD_HEURISTIC_TRIALS                          (4)
 
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_MONOMIAL_COUNT              ((unsigned int) 64)
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_MIN_DEGREE                      ((unsigned int) 64)
@@ -8279,12 +8279,10 @@ static inline int __sparsePolynomialGcdHeuristicDivides(sparse_polynomial_t a, s
 static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_polynomial_t *co_a, sparse_polynomial_t *co_b, sparse_polynomial_t p, sparse_polynomial_t q) {
   int n;
   mpz_t lcm;
-  sparse_polynomial_t g, h, lcmp, G, A, B;
+  sparse_polynomial_t g, h, lcmp, G;
   mp_bitcnt_t b, b1, b2;
   int i;
   mpz_t zeta, alpha, beta, gamma;
-  mpz_t co_alpha, co_beta;
-  int okay;
 
   /* Handle stupid inputs */
   if (p == NULL) return 0;
@@ -8377,10 +8375,6 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
   __sollyaRecycleMpzInit(alpha);
   __sollyaRecycleMpzInit(beta);
   __sollyaRecycleMpzInit(gamma);
-  if ((co_a != NULL) && (co_b != NULL)) {
-    __sollyaRecycleMpzInit(co_alpha);
-    __sollyaRecycleMpzInit(co_beta);
-  }
 
   /* Loop for the heuristic */
   for (i=0;i<SPARSE_POLYNOMIAL_GCD_HEURISTIC_TRIALS;i++) {
@@ -8399,10 +8393,6 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
       sparsePolynomialFree(g);
       sparsePolynomialFree(h);
       __sollyaRecycleMpzClear(lcm);
-      if ((co_a != NULL) && (co_b != NULL)) {
-	__sollyaRecycleMpzClear(co_alpha);
-	__sollyaRecycleMpzClear(co_beta);
-      }
       return 0;
     }
     if (!sparsePolynomialEvalMpz(beta, h, zeta)) {
@@ -8414,46 +8404,19 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
       sparsePolynomialFree(g);
       sparsePolynomialFree(h);
       __sollyaRecycleMpzClear(lcm);
-      if ((co_a != NULL) && (co_b != NULL)) {
-	__sollyaRecycleMpzClear(co_alpha);
-	__sollyaRecycleMpzClear(co_beta);
-      }
       return 0;
     }
 
-    /* Compute integer gcd: gamma = gcd(alpha, beta) 
-
-       If we are supposed to compute the co-factors (Bezout
-       coefficients), then compute the co-factors as well.
-
-    */
-    if ((co_a != NULL) && (co_b != NULL)) {
-      mpz_gcdext(gamma, co_alpha, co_beta, alpha, beta);
-    } else {
-      mpz_gcd(gamma, alpha, beta);
-    }
+    /* Compute integer gcd: gamma = gcd(alpha, beta) */
+    mpz_gcd(gamma, alpha, beta);
 
     /* If gamma is zero, continue directly with the next zeta */
     if (mpz_sgn(gamma) != 0) {
       /* Lift the integer gcd onto the polynomials */
       G = __sparsePolynomialGcdHeuristicGenPoly(gamma, zeta);
 
-      /* If we are supposed to compute the co-factors, lift them,
-	 too. 
-      */
-      if ((co_a != NULL) && (co_b != NULL)) {
-	A = __sparsePolynomialGcdHeuristicGenPoly(co_alpha, zeta);
-	B = __sparsePolynomialGcdHeuristicGenPoly(co_beta, zeta);
-	okay = 0;
-      } else {
-	A = NULL;
-	B = NULL;
-	okay = 1;
-      }
-
-      /* Check if G divides g and h and extra conditions are okay */
-      if (okay &&
-	  __sparsePolynomialGcdHeuristicDivides(G, g) &&
+      /* Check if G divides g and h */
+      if (__sparsePolynomialGcdHeuristicDivides(G, g) &&
 	  __sparsePolynomialGcdHeuristicDivides(G, h)) {
 	/* G divides both g and h and hence is the gcd of g and h
 
@@ -8461,16 +8424,6 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
 	*/
 	*u = G;
 
-	/* If we have co-factors to set, set them. */
-	if ((co_a != NULL) && (co_b != NULL)) {
-	  *co_a = A;
-	  *co_b = B;
-	} else {
-	  /* If we have co-factors, clear them */
-	  if (A != NULL) sparsePolynomialFree(A);
-	  if (B != NULL) sparsePolynomialFree(B);
-	}
-	
 	/* Clear the variables */
 	__sollyaRecycleMpzClear(zeta);
 	__sollyaRecycleMpzClear(alpha);
@@ -8479,20 +8432,12 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
 	sparsePolynomialFree(g);
 	sparsePolynomialFree(h);
 	__sollyaRecycleMpzClear(lcm);
-	if ((co_a != NULL) && (co_b != NULL)) {
-	  __sollyaRecycleMpzClear(co_alpha);
-	  __sollyaRecycleMpzClear(co_beta);
-	}
 
 	/* Return success */
 	return 1;
       }
       /* The heuristic did not work, clear G */
       sparsePolynomialFree(G);
-
-      /* If we have co-factors, clear them as well */
-      if (A != NULL) sparsePolynomialFree(A);
-      if (B != NULL) sparsePolynomialFree(B);
     }
 
     /* Prepare the next step */
@@ -8508,11 +8453,7 @@ static inline int __sparsePolynomialGcdHeuristic(sparse_polynomial_t *u, sparse_
   sparsePolynomialFree(g);
   sparsePolynomialFree(h);
   __sollyaRecycleMpzClear(lcm);
-  if ((co_a != NULL) && (co_b != NULL)) {
-    __sollyaRecycleMpzClear(co_alpha);
-    __sollyaRecycleMpzClear(co_beta);
-  }
-  
+
   /* The heuristic did not work */
   return 0;
 }
@@ -8597,27 +8538,8 @@ static inline sparse_polynomial_t sparsePolynomialGcd(sparse_polynomial_t p, spa
 static inline int __sparsePolynomialExtendedEuclidHeuristic(sparse_polynomial_t *gp, sparse_polynomial_t *rp,
 							    sparse_polynomial_t *ap, sparse_polynomial_t *bp,
 							    sparse_polynomial_t p, sparse_polynomial_t q) {
-  sparse_polynomial_t gg, aa, bb;
-  int res;
-
-  /* Handle stupid cases */
-  if (p == NULL) return 0;
-  if (q == NULL) return 0;
-  
-  /* Use the common gcd/bezout heuristic */
-  res = __sparsePolynomialGcdHeuristic(&gg, &aa, &bb, p, q);
-
-  /* The heuristic did not work, return failure */
-  if (!res) return 0;
-
-  /* The heuristic did work. Set the results */
-  *gp = gg;
-  *rp = sparsePolynomialFromIntConstant(0);
-  *ap = aa;
-  *bp = bb;
-
-  /* Signal success */
-  return 1;
+  /* TODO: To be implemented later */
+  return 0; /* STUB */
 }
 
 static inline void __sparsePolynomialExtendedEuclidBaseCase(sparse_polynomial_t *gp, sparse_polynomial_t *rp,
