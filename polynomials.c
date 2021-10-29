@@ -8529,13 +8529,6 @@ static inline sparse_polynomial_t sparsePolynomialGcd(sparse_polynomial_t p, spa
   return u;
 }
 
-static inline int __sparsePolynomialExtendedEuclidHeuristic(sparse_polynomial_t *gp, sparse_polynomial_t *rp,
-							    sparse_polynomial_t *ap, sparse_polynomial_t *bp,
-							    sparse_polynomial_t p, sparse_polynomial_t q) {
-  /* TODO: To be implemented later */
-  return 0; /* STUB */
-}
-
 static inline void __sparsePolynomialExtendedEuclidBaseCase(sparse_polynomial_t *gp, sparse_polynomial_t *rp,
 							    sparse_polynomial_t *ap, sparse_polynomial_t *bp,
 							    sparse_polynomial_t p, sparse_polynomial_t q) {
@@ -8585,6 +8578,108 @@ static inline void __sparsePolynomialExtendedEuclidBaseCase(sparse_polynomial_t 
   *rp = r;
   *ap = a;
   *bp = b;  
+}
+
+static inline int __sparsePolynomialExtendedEuclidHeuristic(sparse_polynomial_t *gp, sparse_polynomial_t *rp,
+							    sparse_polynomial_t *ap, sparse_polynomial_t *bp,
+							    sparse_polynomial_t p, sparse_polynomial_t q) {
+  
+  sparse_polynomial_t g, u, v, gg, rr, aa, bb, z, t, pp, qq;
+  constant_t c, d, a, b;
+
+  /* Check if our heuristic for the gcd works */
+  if (!__sparsePolynomialGcdHeuristic(&g, p, q)) return 0;
+
+  /* The heuristic works: make the gcd polynomial have the gcd of the
+     head coefficients as a head coefficient 
+  */
+  /* Make the polynomial u = gcd(a,b) unitary */
+  if (!sparsePolynomialIsConstantZero(g, 1)) {
+    __sparsePolynomialGetLeadingCoefficient(&c, &d, &z, g);
+    sparsePolynomialFree(z);
+    constantFree(d);
+    v = sparsePolynomialFromConstant(c);
+    constantFree(c);
+    sparsePolynomialDiv(&z, &t, g, v);
+    sparsePolynomialFree(t);
+    sparsePolynomialFree(v);
+    sparsePolynomialFree(g);
+    g = z;
+  }
+
+  /* Normalize the polynomial g = gcd(p,q) in such a way that its
+     leading coefficient is the gcd of the leading coefficients of the
+     input polynomials p and q.
+  */
+  __sparsePolynomialGetLeadingCoefficient(&a, &d, &z, p);
+  constantFree(d);
+  sparsePolynomialFree(z);
+  __sparsePolynomialGetLeadingCoefficient(&b, &d, &z, q);
+  constantFree(d);
+  sparsePolynomialFree(z);
+  c = constantGcd(a, b);
+  v = sparsePolynomialFromConstant(c);
+  constantFree(a);
+  constantFree(b);
+  constantFree(c);
+  z = sparsePolynomialMul(g, v);
+  sparsePolynomialFree(v);
+  sparsePolynomialFree(g);
+  g = z;
+
+  /* Now divide p and q by g, the gcd. The result will be two 
+     polynomials with integer coefficients such that all 
+     intermediate results in the extended Euclidian algorithm 
+     will be polynomials with integer coefficients.
+  */
+  sparsePolynomialDiv(&pp, &t, p, g);
+  if (!sparsePolynomialIsConstantZero(t, 0)) {
+    /* This case should never happen */
+    sparsePolynomialFree(g);
+    sparsePolynomialFree(pp);
+    sparsePolynomialFree(t);
+    return 0;
+  }
+  sparsePolynomialFree(t);
+  sparsePolynomialDiv(&qq, &t, q, g);
+  if (!sparsePolynomialIsConstantZero(t, 0)) {
+    /* This case should never happen */
+    sparsePolynomialFree(g);
+    sparsePolynomialFree(pp);
+    sparsePolynomialFree(qq);
+    sparsePolynomialFree(t);
+    return 0;
+  }
+  sparsePolynomialFree(t);
+  
+  /* Now call the base extended Euclidian algorithm for pp and qq */
+  __sparsePolynomialExtendedEuclidBaseCase(&gg, &rr, &aa, &bb, pp, qq);
+  sparsePolynomialFree(pp);
+  sparsePolynomialFree(qq);
+
+  /* Double-check the result */
+  if (!sparsePolynomialIsConstantZero(rr, 0)) {
+    /* This case should never happen */
+    sparsePolynomialFree(g);
+    sparsePolynomialFree(aa);
+    sparsePolynomialFree(bb);
+    return 0;
+  }
+  
+  /* Multiply the current gcd, which will be 1, by g */
+  t = sparsePolynomialMul(g, gg);
+  sparsePolynomialFree(g);
+  sparsePolynomialFree(gg);
+  gg = t;
+
+  /* "Return" gg, rr, aa, bb and signal success */
+  *gp = gg;
+  *rp = rr;
+  *ap = aa;
+  *bp = bb;
+  
+  /* Signal success */
+  return 1;
 }
 
 /* Computes g, r, a and b such that 
