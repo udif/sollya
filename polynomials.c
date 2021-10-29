@@ -174,6 +174,8 @@ struct __sparse_polynomial_struct_t {
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_RATIONAL_MIN_DEGREE             ((unsigned int) 64)
 #define SPARSE_POLYNOMIAL_MUL_OPTIMIZED_INTEGER_MIN_DEGREE              ((unsigned int) 1024)
 
+#define SPARSE_POLYNOMIAL_DIV_INTEGER_MAX_BITS_ALPHA                    (((uint64_t) (1073741824)) * ((uint64_t) (8)))
+
 #define SPARSE_POLYNOMIAL_INTERPOLATION_DOUBLE_PRECISION_ITERATIONS     (17)
 
 typedef enum __polynomial_type_enum_t polynomial_type_t;
@@ -7664,10 +7666,9 @@ static inline int __sparsePolynomialDivOneMonomial(sparse_polynomial_t *quot, sp
   return 1;
 }
 
-static inline void sparsePolynomialDiv(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, sparse_polynomial_t b) {
+static inline void __sparsePolynomialDivBaseCase(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, sparse_polynomial_t b) {
   sparse_polynomial_t q, r, rt, bt, t1, t2, qp, recprPB;
   constant_t rc, rd, bc, bd, qc, qd, recprB, one;
-
 
   /* Handle stupid cases */
   if ((a == NULL) || (b == NULL)) {
@@ -7761,6 +7762,404 @@ static inline void sparsePolynomialDiv(sparse_polynomial_t *quot, sparse_polynom
   /* Set the result polynomials */
   *quot = q;
   *rest = r;
+}
+
+static inline int __sparsePolynomialDivIntegerCoefficientsBase(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, sparse_polynomial_t b) {
+  sparse_polynomial_t q, r;
+  
+  /* Here, a and b are polynomials with integer coefficients such that 
+     the quotient and the remainder of the division of a by b are
+     both polynomials with integer coefficients.
+
+     For now, we just call the base case division but optimization of
+     this case is possible and should be implemented in the future.
+
+  */
+  __sparsePolynomialDivBaseCase(&q, &r, a, b);
+  *quot = q;
+  *rest = r;
+  return 1;
+}
+
+static inline void __sparsePolynomialDivIntegerCoefficientsInnerHelper(uint64_t *h, uint64_t *l, uint64_t a, uint64_t b) {
+  uint64_t ahi, alo, bhi, blo, ahibhi, ahiblo, alobhi, aloblo, ahiblohi, ahiblolo, alobhihi, alobhilo, rh, rl;
+
+  ahi = a >> 32;
+  alo = a - (ahi << 32);
+  bhi = b >> 32;
+  blo = b - (bhi << 32);
+
+  ahibhi = ahi * bhi;
+  ahiblo = ahi * blo;
+  alobhi = alo * bhi;
+  aloblo = alo * blo;
+
+  ahiblohi = ahiblo >> 32;
+  ahiblolo = ahiblo - (ahiblohi << 32);
+  alobhihi = alobhi >> 32;
+  alobhilo = alobhi - (alobhihi << 32);
+
+  ahiblolo <<= 32;
+  alobhilo <<= 32;
+
+  rh = ahibhi;
+  rl = aloblo + ahiblolo;
+  if (rl < ahiblolo) rh++;
+  rl += alobhilo;
+  if (rl < alobhilo) rh++;
+  rh += ahiblohi;
+  rh += alobhihi;
+
+  *h = rh;
+  *l = rl;
+}
+
+static inline int __sparsePolynomialDivIntegerCoefficientsInner(sparse_polynomial_t *quot, sparse_polynomial_t *rest,
+								sparse_polynomial_t a, sparse_polynomial_t b, mpz_t g, unsigned int t) {
+  unsigned long int tt;
+  unsigned int ttt, ttttt;
+  mpz_t gt;
+  constant_t alpha, one, beta;
+  sparse_polynomial_t alphaP, f, qq, rr, betaP, q, r;
+  size_t s, sss;
+  uint64_t tttt, ss, h, l;
+  
+  /* Here, a and b are polynomials with nothing but integer
+     coefficients. g is the head coefficient of b.  Further t = degA -
+     degB + 1, where degA is the degree of a and degB the degree of b.
+
+     We try to compute g^t.
+
+     If this powering does not work (typically it takes too much
+     memory), we just bail out.
+
+     Otherwise, we compute 
+
+     f = g^t * b.
+
+     Then we divide f by b. This division will have a quotient and a
+     remainder that are both polynomials with integer coefficients.
+
+     We then correct the quotient and the remainder by multiplying
+     them by 1/g^t.
+
+  */
+  tt = (unsigned long int) t;
+  ttt = (unsigned int) tt;
+  if (ttt != t) return 0;
+
+  /* Check if the powering will not explose the memory */
+  s = mpz_sizeinbase(g, 2);
+  ss = (uint64_t) s;
+  sss = (size_t) ss;
+  if (s != sss) return 0;
+  tttt = (uint64_t) t;
+  ttttt = (unsigned int) tttt;
+  if (t != ttttt) return 0;
+  __sparsePolynomialDivIntegerCoefficientsInnerHelper(&h, &l, ss, tttt);
+  /* Here 2^64 * h + l = s * t, where s is the size in bit of g.
+
+     Hence 2^64 * h + l is the size in bits of the power g^t.
+
+     If the high word h is non-zero or if l is greater than a certain
+     bound, we bail out.
+
+  */
+  if (h != ((uint64_t) 0u)) return 0;
+  if (l > ((uint64_t) SPARSE_POLYNOMIAL_DIV_INTEGER_MAX_BITS_ALPHA)) return 0;
+  
+  /* Compute alpha = g^t */
+  __sollyaRecycleMpzInit(gt);
+  mpz_pow_ui(gt, g, tt);
+  alpha = constantFromMpz(gt);
+  __sollyaRecycleMpzClear(gt);
+
+  /* Compute f = alpha * a */
+  alphaP = sparsePolynomialFromConstant(alpha);
+  f = sparsePolynomialMul(alphaP, a);
+  sparsePolynomialFree(alphaP);
+
+  /* Divide f by b, giving qq and rr */
+  if (!__sparsePolynomialDivIntegerCoefficientsBase(&qq, &rr, f, b)) {
+    /* Special integer polynomial division did not work */
+    sparsePolynomialFree(f);
+    constantFree(alpha);
+    return 0;
+  }
+  sparsePolynomialFree(f);
+
+  /* Compute beta = 1/alpha */
+  one = constantFromInt(1);
+  beta = constantDiv(one, alpha);
+  constantFree(one);
+  constantFree(alpha);
+  betaP = sparsePolynomialFromConstant(beta);
+
+  /* Compute q = beta * qq and r = beta * rr */
+  q = sparsePolynomialMul(betaP, qq);
+  r = sparsePolynomialMul(betaP, rr);
+
+  /* Free stuff */
+  sparsePolynomialFree(betaP);
+  sparsePolynomialFree(qq);
+  sparsePolynomialFree(rr);
+
+  /* Set the result and signal success */
+  *quot = q;
+  *rest = r;
+  return 1;
+}
+
+static inline int __sparsePolynomialDivIntegerCoefficients(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, sparse_polynomial_t b) {
+  unsigned int degA, degB, t;
+  sparse_polynomial_t q, r, z;
+  constant_t c, d;
+  mpz_t cc;
+  
+  /* Handle stupid cases */
+  if (a == NULL) return 0;
+  if (b == NULL) return 0;
+
+  /* Do nothing if we cannot ascertain that all coefficients are integer */
+  if (!sparsePolynomialCoefficientsAreInteger(a, 0)) return 0;
+  if (!sparsePolynomialCoefficientsAreInteger(b, 0)) return 0;
+
+  /* If we cannot represent the degree of both polynomials as unsigned integers, 
+     we can do nothing but use the base case division 
+  */
+  if ((!tryConstantToUnsignedInt(&degA, a->deg)) ||
+      (!tryConstantToUnsignedInt(&degB, b->deg))) {
+    __sparsePolynomialDivBaseCase(&q, &r, a, b);
+    *quot = q;
+    *rest = r;
+    return 1;
+  }
+
+  /* Here, we have the degrees of the two polynomials. 
+
+     If a is of a degree less than the one of b, we know the answer.
+
+  */
+  if (degA < degB) {
+    *quot = sparsePolynomialFromIntConstant(0);
+    *rest = sparsePolynomialFromCopy(a);
+    return 1;
+  }
+
+  /* Here, degA >= degB 
+
+     Compute 
+
+     t = degA - degB + 1
+
+     If that value does not hold on an unsigned integer, 
+     just call the base case division.
+     
+  */
+  t = degA - degB;
+  t++;
+  if (t == ((unsigned int) 0u)) {
+    __sparsePolynomialDivBaseCase(&q, &r, a, b);
+    *quot = q;
+    *rest = r;
+    return 1;
+  }
+
+  /* Get the leading coefficient of b as an mpz_t. If 
+     something goes wrong, call the base case division.
+  */
+  if (sparsePolynomialIsConstantZero(b, 1)) {
+    __sparsePolynomialDivBaseCase(&q, &r, a, b);
+    *quot = q;
+    *rest = r;
+    return 1;
+  }
+  __sparsePolynomialGetLeadingCoefficient(&c, &d, &z, b);
+  sparsePolynomialFree(z);
+  constantFree(d);
+
+  __sollyaRecycleMpzInit(cc);
+  if (!tryConstantToMpz(cc, c)) {
+    /* Could not evaluate the head coefficient of b to an mpz */
+    constantFree(c);
+    __sollyaRecycleMpzClear(cc);
+    __sparsePolynomialDivBaseCase(&q, &r, a, b);
+    *quot = q;
+    *rest = r;
+    return 1;
+  }
+  constantFree(c);
+
+  /* Here we know that the head coefficient of b is cc 
+
+     We call an auxilliary function that does the rest of the work.
+     If that function does not work, we call the base case division.
+     
+  */
+  if (!__sparsePolynomialDivIntegerCoefficientsInner(&q, &r, a, b, cc, t)) {
+    __sollyaRecycleMpzClear(cc);
+    __sparsePolynomialDivBaseCase(&q, &r, a, b);
+    *quot = q;
+    *rest = r;
+    return 1;
+  }
+
+  /* The special integer multiplication code worked, let's set the result */
+  __sollyaRecycleMpzClear(cc);
+  *quot = q;
+  *rest = r;
+  return 1;
+}
+
+static inline int __sparsePolynomialDivRationalCoefficients(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, sparse_polynomial_t b) {
+  mpz_t lcm;
+  sparse_polynomial_t lcmp, g, h, q, r, rcprLcmP, rr;
+  constant_t one, lcmc, rcprLcm;
+  
+  /* Handle stupid cases */
+  if (a == NULL) return 0;
+  if (b == NULL) return 0;
+
+  /* Do nothing if we cannot ascertain that all coefficients are rational */
+  if (!sparsePolynomialCoefficientsAreRational(a, 0)) return 0;
+  if (!sparsePolynomialCoefficientsAreRational(b, 0)) return 0;
+
+  /* Try to compute the lcm of the denominators of the fractions of
+     both polynomials 
+  */
+  __sollyaRecycleMpzInit(lcm);
+  mpz_set_ui(lcm, 1u);
+  if (!__sparsePolynomialCoefficientDenominatorLcm(lcm, a)) {
+    /* Could not compute lcm */
+    __sollyaRecycleMpzClear(lcm);
+    return 0;
+  }
+  if (!__sparsePolynomialCoefficientDenominatorLcm(lcm, b)) {
+    /* Could not compute lcm */
+    __sollyaRecycleMpzClear(lcm);
+    return 0;
+  }
+  
+  /* If lcm is 0, bail out as something very bad is happening. */
+  if (mpz_cmpabs_ui(lcm, 0u) == 0) {
+    __sollyaRecycleMpzClear(lcm);
+    return 0;
+  }
+
+  /* Multiply both polynomials by the lcm, to make them polynomials
+     with integer coefficients. As we are dividing polynomials, this
+     multiplication does not change the Euclidian quotient but
+     it does change the remainder.
+  */
+  lcmp = sparsePolynomialFromMpzConstant(lcm);
+  g = sparsePolynomialMul(a, lcmp);
+  h = sparsePolynomialMul(b, lcmp);
+  sparsePolynomialFree(lcmp);
+
+  /* Try integer division of g by h, producing q and r */
+  if (!__sparsePolynomialDivIntegerCoefficients(&q, &r, g, h)) {
+    /* Integer division did not work. Signal failure. */
+    sparsePolynomialFree(g);
+    sparsePolynomialFree(h);
+    __sollyaRecycleMpzClear(lcm);
+    return 0;
+  }
+
+  /* Integer division worked. 
+
+     The quotient is the same, but the remainder needs to be 
+     multiplied by 1/lcm.
+
+  */
+  sparsePolynomialFree(g);
+  sparsePolynomialFree(h);
+  one = constantFromInt(1);
+  lcmc = constantFromMpz(lcm);
+  __sollyaRecycleMpzClear(lcm);
+  rcprLcm = constantDiv(one, lcmc);
+  constantFree(one);
+  constantFree(lcmc);
+  rcprLcmP = sparsePolynomialFromConstant(rcprLcm);
+  constantFree(rcprLcm);
+  rr = sparsePolynomialMul(r, rcprLcmP);
+  sparsePolynomialFree(r);
+  sparsePolynomialFree(rcprLcmP);  
+  *quot = q;
+  *rest = rr;
+  return 1;
+}
+
+static inline void sparsePolynomialDiv(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, sparse_polynomial_t b) {
+  constant_t bc, one, recprB;
+  sparse_polynomial_t recprPB, q, r;
+  
+  /* Handle stupid cases */
+  if ((a == NULL) || (b == NULL)) {
+    *quot = NULL;
+    *rest = NULL;
+    return;
+  }
+
+  /* If both polynomials are equal, the quotient is one, the rest is
+     zero.
+  */
+  if (sparsePolynomialEqual(a, b, 0)) {
+    *quot = sparsePolynomialFromIntConstant(1);
+    *rest = sparsePolynomialFromIntConstant(0);
+    return;
+  }
+
+  /* If b is constant, do some special handling */
+  if (sparsePolynomialConstantGetConstant(&bc, b)) {
+    if (constantIsOne(bc, 0)) {
+      *quot = sparsePolynomialFromCopy(a);
+      *rest = sparsePolynomialFromIntConstant(0);
+    } else {
+      if (!constantIsZero(bc, 1)) {
+	one = constantFromInt(1);
+	recprB = constantDiv(one, bc);
+	constantFree(one);
+	recprPB = sparsePolynomialFromConstant(recprB);
+	constantFree(recprB);
+	*quot = sparsePolynomialMul(a, recprPB);
+	*rest = sparsePolynomialFromIntConstant(0);
+	sparsePolynomialFree(recprPB);
+      } else {
+	*quot = sparsePolynomialFromIntConstant(0);
+	*rest = sparsePolynomialFromCopy(a);
+      }
+    }
+    constantFree(bc);
+    return;
+  }
+
+  /* If b has just one monomial, try to do some special handling */
+  if (b->monomialCount == 1u) {
+    if (__sparsePolynomialDivOneMonomial(&q, &r, a, b->coeffs[0u], b->monomialDegrees[0u])) {
+      *quot = q;
+      *rest = r;
+      return;
+    }
+  }
+
+  /* Try special algorithm for polynomials with integer coefficients */
+  if (__sparsePolynomialDivIntegerCoefficients(&q, &r, a, b)) {
+    *quot = q;
+    *rest = r;
+    return;
+  }
+
+  /* Try special algorithm for polynomials with rational coefficients */
+  if (__sparsePolynomialDivRationalCoefficients(&q, &r, a, b)) {
+    *quot = q;
+    *rest = r;
+    return;
+  }
+  
+  /* General case: use the base algorithm */
+  __sparsePolynomialDivBaseCase(&q, &r, a, b);
+  *quot = q;
+  *rest = r;  
 }
 
 static inline void __sparsePolynomialCutIntoHalves(sparse_polynomial_t *r, sparse_polynomial_t *q, sparse_polynomial_t p) {
