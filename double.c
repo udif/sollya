@@ -886,6 +886,7 @@ int printPolynomialAsDoubleExpansion(node *poly, mp_prec_t prec) {
   node **coefficients;
   node *tempNode, *simplifiedTreeSafe, *simplifiedTree, *myTree;
   mpfr_t tempValue, tempValue2;
+  int printedSomething;
 
   roundingOccured = 0;
 
@@ -920,6 +921,7 @@ int printPolynomialAsDoubleExpansion(node *poly, mp_prec_t prec) {
   mpfr_set_d(tempValue2,1.0,GMP_RNDN);
 
   k = 0; l = 0;
+  printedSomething = 0;
   for (i=0;i<=degree;i++) {
     if (coefficients[i] != NULL) {
       if (k > 0) {
@@ -938,6 +940,7 @@ int printPolynomialAsDoubleExpansion(node *poly, mp_prec_t prec) {
       tempNode = simplifyTreeErrorfree(coefficients[i]);
       if (accessThruMemRef(tempNode)->nodeType == CONSTANT) {
 	roundingOccured |=  printDoubleExpansion(*(accessThruMemRef(tempNode)->value));
+	printedSomething = 1;
       } else {
 	if (!isConstant(tempNode)) {
 	  printMessage(1,SOLLYA_MSG_POLY_COEFF_IS_NOT_CONSTANT,"Error: a coefficient of a polynomial is not constant.\n");
@@ -949,6 +952,7 @@ int printPolynomialAsDoubleExpansion(node *poly, mp_prec_t prec) {
 	  evaluate(tempValue, tempNode, tempValue2, 256 * prec);
 	}
 	printDoubleExpansion(tempValue);
+	printedSomething = 1;
 	roundingOccured = 1;
       }
       free_memory(tempNode);
@@ -965,6 +969,10 @@ int printPolynomialAsDoubleExpansion(node *poly, mp_prec_t prec) {
   for (i=0;i<l;i++)
     sollyaPrintf(")");
 
+  if (!printedSomething) {
+    sollyaPrintf("0.0");
+  }
+  
   safeFree(coefficients);
   mpfr_clear(tempValue);
   mpfr_clear(tempValue2);
