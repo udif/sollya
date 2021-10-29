@@ -386,7 +386,7 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <gmp.h>]],
 	      [AC_MSG_RESULT(yes)],
               [AC_MSG_RESULT(no)
                AC_MSG_WARN([libgmp is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])],
-              [AC_MSG_RESULT(cross. assuming yes)])
+              [AC_MSG_RESULT([skipped (cross-compilation)])])
 
 
 AC_MSG_CHECKING([if libmpfr is found at runtime])
@@ -395,7 +395,7 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <mpfr.h>]],
 	      [AC_MSG_RESULT(yes)],
               [AC_MSG_RESULT(no)
                AC_MSG_WARN([libmpfr is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])],
-              [AC_MSG_RESULT(cross. assuming yes)])
+              [AC_MSG_RESULT([skipped (cross-compilation)])])
 
 
 AC_MSG_CHECKING([if libmpfi is found at runtime])
@@ -404,7 +404,7 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <mpfi.h>]],
 	      [AC_MSG_RESULT(yes)],
               [AC_MSG_RESULT(no)
                AC_MSG_WARN([libmpfi is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])],
-              [AC_MSG_RESULT(cross. assuming yes)])
+              [AC_MSG_RESULT([skipped (cross-compilation)])])
 
 
 AC_MSG_CHECKING([if libxml2 is found at runtime])
@@ -413,7 +413,7 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <libxml/xmlreader.h>]],
 	      [AC_MSG_RESULT(yes)],
               [AC_MSG_RESULT(no)
                AC_MSG_WARN([libxml2 is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])],
-              [AC_MSG_RESULT(cross. assuming yes)])
+              [AC_MSG_RESULT([skipped (cross-compilation)])])
 
 
 
@@ -641,7 +641,7 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[ #undef malloc
               [AC_MSG_RESULT(yes)],
               [AC_MSG_RESULT(no)
                AC_MSG_WARN([libfplll is found at compile time but not at run time. This may or may not be an issue. If it is an issue (viz. if compilation fails), try checking /etc/ld.so.conf and run ldconfig and/or check all settings concerning search paths for shared libraries.])],
-              [AC_MSG_RESULT(cross. assuming yes)])
+              [AC_MSG_RESULT([skipped (cross-compilation)])])
 
 AC_LANG_POP([C++])
 
@@ -654,12 +654,11 @@ AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
                   [
                      AC_MSG_RESULT(yes)
                      AM_CFLAGS="$AM_CFLAGS -fPIC"
-		     CFLAGS="$AM_CFLAGS $USER_CFLAGS"
                   ],
                   [
                      AC_MSG_RESULT(no)
-                     CFLAGS="$AM_CFLAGS $USER_CFLAGS"
                   ])
+CFLAGS="$AM_CFLAGS $USER_CFLAGS"
 
 LDFLAGS="$AM_LDFLAGS -Wl,--export-dynamic $USER_LDFLAGS"
 AC_MSG_CHECKING([for --export-dynamic support])
@@ -672,9 +671,8 @@ AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]],
                ],
                [
                   AC_MSG_RESULT(no)
-                  LDFLAGS="$AM_LDFLAGS $USER_LDFLAGS"
                ])
-
+LDFLAGS="$AM_LDFLAGS $USER_LDFLAGS"
 
 LDFLAGS="$AM_LDFLAGS -Xlinker --allow-multiple-definition $USER_LDFLAGS"
 AC_MSG_CHECKING([for -Xlinker --allow-multiple-definition support])
@@ -687,8 +685,8 @@ AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]],
                ],
                [
                   AC_MSG_RESULT(no)
-                  LDFLAGS="$AM_LDFLAGS $USER_LDFLAGS"
                ])
+LDFLAGS="$AM_LDFLAGS $USER_LDFLAGS"
 
 LDFLAGS="$AM_LDFLAGS -z muldefs $USER_LDFLAGS"
 AC_MSG_CHECKING([for -z muldefs support])
@@ -701,99 +699,100 @@ AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]],
                ],
                [
                   AC_MSG_RESULT(no)
-                  LDFLAGS="$AM_LDFLAGS $USER_LDFLAGS"
                ])
+LDFLAGS="$AM_LDFLAGS $USER_LDFLAGS"
 
 CFLAGS="$AM_CFLAGS -flto $USER_CFLAGS"
+CXXFLAGS="$AM_CXXFLAGS -flto $USER_CXXFLAGS"
 AC_MSG_CHECKING([for -flto support])
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
                   [
-		      AC_LANG_PUSH([C++])
-		      CXXFLAGS="$AM_CXXFLAGS -flto $USER_CXXFLAGS"
-                      AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
-                      [
-                         AC_MSG_RESULT(yes)
-                         AM_CFLAGS="$AM_CFLAGS -flto"
-			 AM_CXXFLAGS="$AM_CXXFLAGS -flto"
-		         CFLAGS="$AM_CFLAGS $USER_CFLAGS"
-			 CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
-                      ],
-                      [
-                         AC_MSG_RESULT(no)
-                         CFLAGS="$AM_CFLAGS $USER_CFLAGS"
-			 CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
-                      ])
-		      AC_LANG_POP([C++])		      
+                     AC_LANG_PUSH([C++])
+                     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+                                       [
+                                          AC_MSG_RESULT(yes)
+                                          AM_CFLAGS="$AM_CFLAGS -flto"
+                                          AM_CXXFLAGS="$AM_CXXFLAGS -flto"
+                                        ],
+                                        [
+                                          AC_MSG_RESULT(no)
+                                        ])
+                     AC_LANG_POP([C++])
                   ],
                   [
                      AC_MSG_RESULT(no)
-                     CFLAGS="$AM_CFLAGS $USER_CFLAGS"
                   ])
+CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
 
 CFLAGS="$AM_CFLAGS -fvisibility=hidden $USER_CFLAGS"
-AC_MSG_CHECKING([for support for visibility attributes])
-AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>
-			         __attribute__((__visibility__("default"))) int f(void) { return 17; }]],
-                               [[if (f() == 17) exit(0); else exit(1);]]
-                              )],
-              [
-		 AC_LANG_PUSH([C++])
-		 CXXFLAGS="$AM_CXXFLAGS -fvisibility=hidden $USER_CXXFLAGS"
-		 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>
-		 			          __attribute__((__visibility__("default"))) int f(void) { return 17; }]],
-                                                [[if (f() == 17) exit(0); else exit(1);]]
-                                               )],
+CXXFLAGS="$AM_CXXFLAGS -fvisibility=hidden $USER_CXXFLAGS"
+VISIBILITY_HEADER=`printf "\
+  #include <stdlib.h>\n\
+  __attribute__((__visibility__("default"))) int f(void) { return 17; }\
+"`
+VISIBILITY_PROG=`printf "\
+  if (f() == 17) exit(0); else exit(1);\
+"`
+AC_CACHE_CHECK([for support for visibility attributes], [sollya_cv_compileoptions_visibility],
+               [ AC_RUN_IFELSE([AC_LANG_PROGRAM([[$VISIBILITY_HEADER]], [[$VISIBILITY_PROG]])],
                                [
-                                   AC_MSG_RESULT(yes)
-				   AC_DEFINE([HAVE_VISIBILITY_ATTRIBUTE],[1],[Define for the support of the visibility attribute])
-                                   AM_CFLAGS="$AM_CFLAGS -fvisibility=hidden"
-			           AM_CXXFLAGS="$AM_CXXFLAGS -fvisibility=hidden"
-		                   CFLAGS="$AM_CFLAGS $USER_CFLAGS"
-			           CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
-	                       ],
-                               [
-                                   AC_MSG_RESULT(no)
-		                   CFLAGS="$AM_CFLAGS $USER_CFLAGS"
-				   CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
-                               ])
-		 AC_LANG_POP([C++])		      
-	      ],
-              [
-                 AC_MSG_RESULT(no)
-		 CFLAGS="$AM_CFLAGS $USER_CFLAGS"
-              ])
-
-AC_MSG_CHECKING([if compiler activates FTZ by default])
-AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdint.h>]],
-                               [[
-                                 union {
-                                   uint64_t i;
-                                   double d;
-                                 } xct, yct;
-                                 volatile double x, y;
-                                 xct.i = 0x1f20000000000000ull;
-                                 x = xct.d;
-                                 y = x * x;
-                                 yct.d = y;
-                                 if (yct.i == 0x0000000000000000ull) return 1;]]
-                              )],
-              [AC_MSG_RESULT(no)],
-              [
-                 AC_MSG_RESULT(yes)
-                 AC_MSG_CHECKING([if compiler supports -fp-model precise flag])
-                 CFLAGS="$AM_CFLAGS -fp-model precise $USER_CFLAGS"
-                 AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]],
-                                                [[exit(0);]]
-                                               )],
-                               [
-                                  AC_MSG_RESULT(yes)
-                                  AM_CFLAGS="$AM_CFLAGS -fp-model precise"
+                                 AC_LANG_PUSH([C++])
+                                 AC_RUN_IFELSE([AC_LANG_PROGRAM([[$VISIBILITY_HEADER]], [[$VISIBILITY_PROG]])],
+                                               [sollya_cv_compileoptions_visibility="yes"],
+                                               [sollya_cv_compileoptions_visibility="no"],
+                                               [sollya_cv_compileoptions_visibility="no"] # pessimistic when cross-compiling
+                                              )
+                                 AC_LANG_POP([C++])
                                ],
-                               [
-                                  AC_MSG_RESULT(no)
-                                  CFLAGS="$AM_CFLAGS $USER_CFLAGS"
-                               ])
-              ])
+                               [sollya_cv_compileoptions_visibility="no"],
+                               [sollya_cv_compileoptions_visibility="no"] # pessimistic when cross-compiling
+                              )
+               ])
+if test "x${sollya_cv_compileoptions_visibility}" = "xyes"
+then
+  AC_DEFINE([HAVE_VISIBILITY_ATTRIBUTE],[1],[Define for the support of the visibility attribute])
+  AM_CFLAGS="$AM_CFLAGS -fvisibility=hidden"
+  AM_CXXFLAGS="$AM_CXXFLAGS -fvisibility=hidden"
+fi
+CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
+
+
+AC_CACHE_CHECK([if compiler activates FTZ by default], [sollya_cv_features_ftz],
+               [AC_RUN_IFELSE([AC_LANG_PROGRAM([[
+	                                         #include <stdint.h>
+                                               ]],
+                                               [[
+                                                  union {
+                                                    uint64_t i;
+                                                    double d;
+                                                  } xct, yct;
+                                                  volatile double x, y;
+                                                  xct.i = 0x1f20000000000000ull;
+                                                  x = xct.d;
+                                                  y = x * x;
+                                                  yct.d = y;
+                                                  if (yct.i == 0x0000000000000000ull) return 1;
+                                               ]])],
+                              [ sollya_cv_features_ftz="no" ],
+                              [ sollya_cv_features_ftz="yes" ],
+                              [ sollya_cv_features_ftz="yes" ])  # pessimistic when cross-compiling
+               ])
+if test "x${sollya_cv_features_ftz}" = "xyes"
+then
+  AC_MSG_CHECKING([if compiler supports -fp-model precise flag])
+  CFLAGS="$AM_CFLAGS -fp-model precise $USER_CFLAGS"
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]],
+                                     [[exit(0);]]
+                                     )],
+                    [AC_MSG_RESULT(yes)
+                     AM_CFLAGS="$AM_CFLAGS -fp-model precise"
+                    ],
+                    [AC_MSG_RESULT(no)]
+                    )
+  CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+fi
 
 # Checks for linker script support:
 gl_LD_VERSION_SCRIPT
@@ -840,63 +839,75 @@ AC_FUNC_REALLOC
 # If we do not have these functions we should survive because they shall be reimplemented in Sollya if necessaray if they are not provided by the system. In any case a test #ifdef HAVE_ shall protect any call to a function listed here.
 AC_CHECK_FUNCS(gettimeofday memmove memset strchr strerror strrchr strtol dup2 strstr dladdr clock_gettime time sigaction sigaddset sigemptyset sigprocmask)
 
-AC_MSG_CHECKING([if the system allows %n in a writable segment])
-AC_RUN_IFELSE([AC_LANG_PROGRAM([[#define _BSD_SOURCE
-				 #define _DEFAULT_SOURCE
-                                 #include <stdio.h>
-                                 #include <stdlib.h>]],
-                               [[ char *str;
-                                  int count;
-                                  str = malloc(20*sizeof(char));
-                                  sprintf(str, "%%n");
-                                  printf(str, &count);
-                                  free(str);
-                                  return 0;]]
-                              )],
-	      [ AC_MSG_RESULT(yes) ],
-              [
-                AC_MSG_RESULT(no)
-		AC_DEFINE([SYSTEM_DOES_NOT_ALLOW_COMPLETE_PRINTF],[1],[The system does not allow %n in malloced strings])
-              ])
+AC_CACHE_CHECK([if the system allows %n in a writable segment], [sollya_cv_features_completeprintf],
+               [AC_RUN_IFELSE([AC_LANG_PROGRAM([[#define _BSD_SOURCE
+                                                 #define _DEFAULT_SOURCE
+                                                 #include <stdio.h>
+                                                 #include <stdlib.h>]],
+                                                [[ char *str;
+                                                   int count;
+                                                   str = malloc(20*sizeof(char));
+                                                   sprintf(str, "%%n");
+                                                   printf(str, &count);
+                                                   free(str);
+                                                   return 0;]]
+                                                )],
+                               [ sollya_cv_features_completeprintf="yes" ],
+                               [ sollya_cv_features_completeprintf="no" ],
+                               [ sollya_cv_features_completeprintf="no" ]  # pessimistic when cross-compiling
+                               )
+                ])
+if test "x${sollya_cv_features_completeprintf}" = "xno"
+then
+  AC_DEFINE([SYSTEM_DOES_NOT_ALLOW_COMPLETE_PRINTF],[1],[The system does not allow %n in malloced strings])
+fi
 
 
-AC_MSG_CHECKING([if the Dl_info type is usable])
-AC_RUN_IFELSE([AC_LANG_PROGRAM([[#define _GNU_SOURCE 1
-                                 #define _DARWIN_C_SOURCE 1
-                                 #include <dlfcn.h>
-			         #include <stdlib.h>]],
-                               [[ Dl_info myInfo;
-                                  if (dladdr(main, &myInfo) != 0) return 0;
-                                  exit(1);]]
-                              )],
-              [
-                 AC_MSG_RESULT(yes)
-                 AC_DEFINE([HAVE_DL_INFO_TYPE],[1],[Enabling Dl_info type usage])
-              ],
-              AC_MSG_RESULT(no))
+AC_CACHE_CHECK([if the Dl_info type is usable], [sollya_cv_features_dlinfo],
+               [AC_RUN_IFELSE([AC_LANG_PROGRAM([[#define _GNU_SOURCE 1
+                                                 #define _DARWIN_C_SOURCE 1
+                                                 #include <dlfcn.h>
+                                                 #include <stdlib.h>]],
+                                               [[ Dl_info myInfo;
+                                                  if (dladdr(main, &myInfo) != 0) return 0;
+                                                  exit(1);]]
+                                               )],
+                              [ sollya_cv_features_dlinfo="yes" ],
+                              [ sollya_cv_features_dlinfo="no" ],
+                              [ sollya_cv_features_dlinfo="no" ]  # pessimistic when cross-compiling
+                              )
+                ])
+if test "x${sollya_cv_features_dlinfo}" = "xyes"
+then
+  AC_DEFINE([HAVE_DL_INFO_TYPE],[1],[Enabling Dl_info type usage])
+fi
 
 FALLTHRU_CFLAGS="$CFLAGS"
 CFLAGS="$CFLAGS -Werror"
-AC_MSG_CHECKING([if the "__attribute__((fallthrough));" syntax is supported])
-AC_RUN_IFELSE([AC_LANG_PROGRAM([[]],
-                               [[ volatile int a, b;
-			          a = 1;
-				  b = 0;
-				  switch (a) {
-				  case 1:
-				       b = 1;
-				       __attribute__((fallthrough));
-				  case 2:
-				       b = 2;
-				  }
-				  if (b != 2) return 1;
-				  return 0;]]
-                              )],
-              [
-                 AC_MSG_RESULT(yes)
-                 AC_DEFINE([HAVE_FALLTHRU_ATTRIBUTE],[1],[Enabling the fallthrough attribute])
-              ],
-              AC_MSG_RESULT(no))
+AC_CACHE_CHECK([if the "__attribute__((fallthrough));" syntax is supported], [sollya_cv_features_fallthrough],
+               [AC_RUN_IFELSE([AC_LANG_PROGRAM([[]],
+                                               [[ volatile int a, b;
+                                                  a = 1;
+                                                  b = 0;
+                                                  switch (a) {
+                                                    case 1:
+                                                      b = 1;
+                                                      __attribute__((fallthrough));
+                                                    case 2:
+                                                      b = 2;
+                                                  }
+                                                  if (b != 2) return 1;
+                                                  return 0;]]
+                                               )],
+                               [sollya_cv_features_fallthrough="yes"],
+                               [sollya_cv_features_fallthrough="no"],
+                               [sollya_cv_features_fallthrough="no"]  # pessimistic when cross-compiling
+                               )
+               ])
+if test "x${sollya_cv_features_fallthrough}" = "xyes"
+then
+  AC_DEFINE([HAVE_FALLTHRU_ATTRIBUTE],[1],[Enabling the fallthrough attribute])
+fi
 CFLAGS="$FALLTHRU_CFLAGS"
 
 
