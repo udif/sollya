@@ -896,10 +896,22 @@ static inline char *__sprintfValue_print_special(mpfr_t x) {
 }
 
 static inline int __sprintfValue_is_small_integer(mpfr_t x) {
+  mp_prec_t p;
   if (!mpfr_number_p(x)) return 0;
   if (mpfr_zero_p(x)) return 0;
   if (!mpfr_integer_p(x)) return 0;
-  return (mpfr_get_exp(x) <= 128);
+  p = (mp_prec_t) tools_precision;
+  if (p < ((mp_prec_t) 128)) {
+    p = (mp_prec_t) 128;
+  }
+  return (((mp_prec_t) mpfr_get_exp(x)) <= p);
+}
+
+static inline int __sprintfValue_is_integer(mpfr_t x) {
+  if (!mpfr_number_p(x)) return 0;
+  if (mpfr_zero_p(x)) return 0;
+  if (!mpfr_integer_p(x)) return 0;
+  return 1;
 }
 
 static inline char *__sprintfValue_print_integer(mpfr_t x) {
@@ -1788,21 +1800,39 @@ char *sprintValue(mpfr_t *valPtr) {
     return res;
   }
 
-  /* Here the input is a non-zero real number
+  if (rationalMode) {
+    /* Here the input is a non-zero real number
 
-     Continue by checking if the number is an integer that holds on
-     128 bits.
+       Continue by checking if the number is an integer.
 
-  */
-  if (__sprintfValue_is_small_integer(x)) {
-    /* Use an auxiliary function */
-    res = __sprintfValue_print_integer(x);
+    */
+    if (__sprintfValue_is_integer(x)) {
+      /* Use an auxiliary function */
+      res = __sprintfValue_print_integer(x);
 
-    /* Clear our representation x of the value to be displayed */
-    mpfr_clear(x);
+      /* Clear our representation x of the value to be displayed */
+      mpfr_clear(x);
 
-    /* Return the result */
-    return res;
+      /* Return the result */
+      return res;
+    }
+  } else {
+    /* Here the input is a non-zero real number
+
+       Continue by checking if the number is an integer that holds on
+       max(128, tools_precision) bits.
+
+    */
+    if (__sprintfValue_is_small_integer(x)) {
+      /* Use an auxiliary function */
+      res = __sprintfValue_print_integer(x);
+
+      /* Clear our representation x of the value to be displayed */
+      mpfr_clear(x);
+
+      /* Return the result */
+      return res;
+    }
   }
 
   /* Here the input is a non-zero real number and the display mode
