@@ -105,6 +105,8 @@ chebyshevform.c \
 chebyshevform.h \
 chebyshevformaux.c \
 chebyshevformaux.h \
+sollya-help.h \
+sollya-help.c \
 supnorm.c \
 supnorm.h \
 sturm.c \

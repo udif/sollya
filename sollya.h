@@ -309,6 +309,17 @@ extern "C" {
   */
   char *sollya_lib_msg_to_text(sollya_msg_t);
 
+  /* A function to get the Sollya help text for a topic.
+
+     The help text is a static character string. The user does not 
+     need to free the string.
+
+     If a topic is not found, NULL is returned.
+
+  */
+  const char *sollya_lib_get_help_text(const char *);
+  
+  
   /* Functions to print anything, including Sollya objects */
   int sollya_lib_printf(const char *, ...);
   int sollya_lib_v_printf(const char *, va_list);

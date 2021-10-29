@@ -80,7 +80,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 #include "parser.h"
 #include "library.h"
-#include "help.h"
+#include "sollya-help.h"
 #include "version.h"
 
 #ifdef HAVE_CONFIG_H
@@ -131,7 +131,7 @@ int parserCheckEof() {
 }
 
 /* #define WARN_IF_NO_HELP_TEXT 1 */
-
+ 
 %}
 
 %defines
@@ -2352,14 +2352,7 @@ help:                   CONSTANTTOKEN
                           }
                       | PITOKEN
                           {
-#ifdef HELP_PI_TEXT
-			    outputMode(); sollyaPrintf(HELP_PI_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Ratio circonference and diameter of a circle.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PI"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("pi");
                           }
                       | IDENTIFIERTOKEN
                           {
@@ -2397,36 +2390,15 @@ help:                   CONSTANTTOKEN
                           }
                       | EQUALTOKEN
                           {
-#ifdef HELP_ASSIGNMENT_TEXT
-			    outputMode(); sollyaPrintf(HELP_ASSIGNMENT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Assignment operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ASSIGNMENT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("=");
                           }
                       | ASSIGNEQUALTOKEN
                           {
-#ifdef HELP_FLOATASSIGNMENT_TEXT
-			    outputMode(); sollyaPrintf(HELP_FLOATASSIGNMENT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Evaluating assignment operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FLOATASSIGNMENT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text(":=");
                           }
                       | COMPAREEQUALTOKEN
                           {
-#ifdef HELP_EQUAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_EQUAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Equality test.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EQUAL"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("==");
                           }
                       | COMMATOKEN
                           {
@@ -2434,14 +2406,7 @@ help:                   CONSTANTTOKEN
                           }
                       | EXCLAMATIONTOKEN
                           {
-#ifdef HELP_NOT_TEXT
-			    outputMode(); sollyaPrintf(HELP_NOT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Suppresses output on assignments or boolean negation.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for NOT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("!");
                           }
                       | STARLEFTANGLETOKEN
                           {
@@ -2449,25 +2414,11 @@ help:                   CONSTANTTOKEN
                           }
                       | LEFTANGLETOKEN
                           {
-#ifdef HELP_LT_TEXT
-			    outputMode(); sollyaPrintf(HELP_LT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Comparison less than.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("<");
                           }
                       | LEFTANGLETOKEN EQUALTOKEN
                           {
-#ifdef HELP_LE_TEXT
-			    outputMode(); sollyaPrintf(HELP_LE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Comparison less than or equal to.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("<=");
                           }
                       | RIGHTANGLEUNDERSCORETOKEN
                           {
@@ -2479,14 +2430,7 @@ help:                   CONSTANTTOKEN
                           }
                       | RIGHTANGLETOKEN EQUALTOKEN
                           {
-#ifdef HELP_GE_TEXT
-			    outputMode(); sollyaPrintf(HELP_GE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Comparison greater than or equal to.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for GE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text(">=");
 			  }
                       | DOTTOKEN
                           {
@@ -2498,14 +2442,7 @@ help:                   CONSTANTTOKEN
                           }
                       | RIGHTANGLETOKEN
                           {
-#ifdef HELP_GT_TEXT
-			    outputMode(); sollyaPrintf(HELP_GT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Comparison greater than.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for GT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text(">");
                           }
                       | DOTSTOKEN
                           {
@@ -2521,14 +2458,7 @@ help:                   CONSTANTTOKEN
                           }
                       | ATTOKEN
                           {
-#ifdef HELP_CONCAT_TEXT
-			    outputMode(); sollyaPrintf(HELP_CONCAT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Concatenation of lists or strings.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for CONCAT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("@");
                           }
                       | DOUBLECOLONTOKEN
                           {
@@ -2536,1852 +2466,675 @@ help:                   CONSTANTTOKEN
                           }
                       | DOTCOLONTOKEN
                           {
-#ifdef HELP_PREPEND_TEXT
-			    outputMode(); sollyaPrintf(HELP_PREPEND_TEXT);
-#else
-			    outputMode(); sollyaPrintf("a.:b prepends a to list b.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PREPEND"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text(".:");
                           }
                       | COLONDOTTOKEN
                           {
-#ifdef HELP_APPEND_TEXT
-			    outputMode(); sollyaPrintf(HELP_APPEND_TEXT);
-#else
-			    outputMode(); sollyaPrintf("a:.b appends b to list a.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for APPEND"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text(":.");
                           }
                       | EXCLAMATIONEQUALTOKEN
                           {
-#ifdef HELP_NEQ_TEXT
-			    outputMode(); sollyaPrintf(HELP_NEQ_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Comparison not equal.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for NEQ"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("!=");
                           }
                       | ANDTOKEN
                           {
-#ifdef HELP_AND_TEXT
-			    outputMode(); sollyaPrintf(HELP_AND_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Boolean and.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for AND"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("&&");
                           }
                       | ORTOKEN
                           {
-#ifdef HELP_OR_TEXT
-			    outputMode(); sollyaPrintf(HELP_OR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Boolean or.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for OR"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("||");
                           }
                       | PLUSTOKEN
                           {
-#ifdef HELP_PLUS_TEXT
-			    outputMode(); sollyaPrintf(HELP_PLUS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Addition.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PLUS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("+");
                           }
                       | MINUSTOKEN
                           {
-#ifdef HELP_MINUS_TEXT
-			    outputMode(); sollyaPrintf(HELP_MINUS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Substraction.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MINUS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("-");
                           }
                       | APPROXTOKEN
                           {
-#ifdef HELP_APPROX_TEXT
-			    outputMode(); sollyaPrintf(HELP_APPROX_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Floating-point approximation of a constant expression.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for APPROX"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("~");
                           }
                       | MULTOKEN
                           {
-#ifdef HELP_MULT_TEXT
-			    outputMode(); sollyaPrintf(HELP_MULT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Multiplication.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MULT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("*");
                           }
                       | DIVTOKEN
                           {
-#ifdef HELP_DIVIDE_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIVIDE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Division.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIVIDE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("/");
                           }
                       | POWTOKEN
                           {
-#ifdef HELP_POWER_TEXT
-			    outputMode(); sollyaPrintf(HELP_POWER_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Exponentiation.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for POWER"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("^");
                           }
                       | SQRTTOKEN
                           {
-#ifdef HELP_SQRT_TEXT
-			    outputMode(); sollyaPrintf(HELP_SQRT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Square root.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SQRT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("sqrt");
                           }
                       | EXPTOKEN
                           {
-#ifdef HELP_EXP_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXP_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Exponential.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXP"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("exp");
                           }
                       | FREEVARTOKEN
                           {
-#ifdef HELP_XFREEVARIABLE_TEXT
-			    outputMode(); sollyaPrintf(HELP_XFREEVARIABLE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Reserved default free variable _x_.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for XFREEVARIABLE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("_x_");
                           }
                       | LOGTOKEN
                           {
-#ifdef HELP_LOG_TEXT
-			    outputMode(); sollyaPrintf(HELP_LOG_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Natural logarithm.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LOG"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("log");
                           }
                       | LOG2TOKEN
                           {
-#ifdef HELP_LOG2_TEXT
-			    outputMode(); sollyaPrintf(HELP_LOG2_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Logarithm in base 2.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LOG2"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("log2");
                           }
                       | LOG10TOKEN
                           {
-#ifdef HELP_LOG10_TEXT
-			    outputMode(); sollyaPrintf(HELP_LOG10_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Logarithm in base 10.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LOG10"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("log10");
                           }
                       | SINTOKEN
                           {
-#ifdef HELP_SIN_TEXT
-			    outputMode(); sollyaPrintf(HELP_SIN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Sine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SIN"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("sin");
                           }
                       | COSTOKEN
                           {
-#ifdef HELP_COS_TEXT
-			    outputMode(); sollyaPrintf(HELP_COS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Cosine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for COS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("cos");
                           }
                       | TANTOKEN
                           {
-#ifdef HELP_TAN_TEXT
-			    outputMode(); sollyaPrintf(HELP_TAN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Tangent.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TAN"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("tan");
                           }
                       | ASINTOKEN
                           {
-#ifdef HELP_ASIN_TEXT
-			    outputMode(); sollyaPrintf(HELP_ASIN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Arcsine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ASIN"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("asin");
                           }
                       | ACOSTOKEN
                           {
-#ifdef HELP_ACOS_TEXT
-			    outputMode(); sollyaPrintf(HELP_ACOS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Arcosine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ACOS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("acos");
                           }
                       | ATANTOKEN
                           {
-#ifdef HELP_ATAN_TEXT
-			    outputMode(); sollyaPrintf(HELP_ATAN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Arctangent.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ATAN"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("atan");
                           }
                       | SINHTOKEN
                           {
-#ifdef HELP_SINH_TEXT
-			    outputMode(); sollyaPrintf(HELP_SINH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Hyperbolic sine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SINH"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("sinh");
                           }
                       | COSHTOKEN
                           {
-#ifdef HELP_COSH_TEXT
-			    outputMode(); sollyaPrintf(HELP_COSH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Hyperbolic cosine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for COSH"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("cosh");
                           }
                       | TANHTOKEN
                           {
-#ifdef HELP_TANH_TEXT
-			    outputMode(); sollyaPrintf(HELP_TANH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Hyperbolic tangent.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TANH"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("tanh");
                           }
                       | ASINHTOKEN
                           {
-#ifdef HELP_ASINH_TEXT
-			    outputMode(); sollyaPrintf(HELP_ASINH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Area sine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ASINH"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("asinh");
                           }
                       | ACOSHTOKEN
                           {
-#ifdef HELP_ACOSH_TEXT
-			    outputMode(); sollyaPrintf(HELP_ACOSH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Area cosine.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ACOSH"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("acosh");
                           }
                       | ATANHTOKEN
                           {
-#ifdef HELP_ATANH_TEXT
-			    outputMode(); sollyaPrintf(HELP_ATANH_TEXT);
-#else
-
-			    outputMode(); sollyaPrintf("Area tangent.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ATANH"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("atanh");
                           }
                       | ABSTOKEN
                           {
-#ifdef HELP_ABS_TEXT
-			    outputMode(); sollyaPrintf(HELP_ABS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Absolute value.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ABS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("abs");
                           }
                       | ERFTOKEN
                           {
-#ifdef HELP_ERF_TEXT
-			    outputMode(); sollyaPrintf(HELP_ERF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Error function.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ERF"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("erf");
                           }
                       | ERFCTOKEN
                           {
-#ifdef HELP_ERFC_TEXT
-			    outputMode(); sollyaPrintf(HELP_ERFC_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Complementary error function.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ERFC"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("erfc");
                           }
                       | LOG1PTOKEN
                           {
-#ifdef HELP_LOG1P_TEXT
-			    outputMode(); sollyaPrintf(HELP_LOG1P_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Natural logarithm of 1 plus argument.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LOG1P"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("log1p");
                           }
                       | EXPM1TOKEN
                           {
-#ifdef HELP_EXPM1_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXPM1_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Exponential of argument minus 1.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXPM1"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("expm1");
                           }
                       | DOUBLETOKEN
                           {
-#ifdef HELP_DOUBLE_TEXT
-			    outputMode(); sollyaPrintf(HELP_DOUBLE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Double precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DOUBLE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("double");
                           }
                       | SINGLETOKEN
                           {
-#ifdef HELP_SINGLE_TEXT
-			    outputMode(); sollyaPrintf(HELP_SINGLE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Single precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SINGLE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("single");
                           }
                       | QUADTOKEN
                           {
-#ifdef HELP_QUAD_TEXT
-			    outputMode(); sollyaPrintf(HELP_QUAD_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Quad precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for QUAD"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("quad");
                           }
                       | HALFPRECISIONTOKEN
                           {
-#ifdef HELP_HALFPRECISION_TEXT
-			    outputMode(); sollyaPrintf(HELP_HALFPRECISION_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Half-precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for HALFPRECISION"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("halfprecision");
                           }
                       | DOUBLEDOUBLETOKEN
                           {
-#ifdef HELP_DOUBLEDOUBLE_TEXT
-			    outputMode(); sollyaPrintf(HELP_DOUBLEDOUBLE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Double-double precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DOUBLEDOUBLE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("doubledouble");
                           }
                       | TRIPLEDOUBLETOKEN
                           {
-#ifdef HELP_TRIPLEDOUBLE_TEXT
-			    outputMode(); sollyaPrintf(HELP_TRIPLEDOUBLE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Triple-double precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TRIPLEDOUBLE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("tripledouble");
                           }
                       | DOUBLEEXTENDEDTOKEN
                           {
-#ifdef HELP_DOUBLEEXTENDED_TEXT
-			    outputMode(); sollyaPrintf(HELP_DOUBLEEXTENDED_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Double-extended precision rounding operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DOUBLEEXTENDED"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("doubleextended");
                           }
                       | CEILTOKEN
                           {
-#ifdef HELP_CEIL_TEXT
-			    outputMode(); sollyaPrintf(HELP_CEIL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Ceiling.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for CEIL"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("ceil");
                           }
                       | FLOORTOKEN
                           {
-#ifdef HELP_FLOOR_TEXT
-			    outputMode(); sollyaPrintf(HELP_FLOOR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Floor.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FLOOR"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("floor");
                           }
                       | NEARESTINTTOKEN
                           {
-#ifdef HELP_NEARESTINT_TEXT
-			    outputMode(); sollyaPrintf(HELP_NEARESTINT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Nearest integer with even tie cases rule.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for NEARESTINT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("nearestint");
                           }
                       | HEADTOKEN
                           {
-#ifdef HELP_HEAD_TEXT
-			    outputMode(); sollyaPrintf(HELP_HEAD_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Head of a list.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for HEAD"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("head");
                           }
                       | ROUNDCORRECTLYTOKEN
                           {
-#ifdef HELP_ROUNDCORRECTLY_TEXT
-			    outputMode(); sollyaPrintf(HELP_ROUNDCORRECTLY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round a bounding to the nearest floating-point value such that correct rounding is possible.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ROUNDCORRECTLY"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("roundcorrectly");
                           }
                       | READFILETOKEN
                           {
-#ifdef HELP_READFILE_TEXT
-			    outputMode(); sollyaPrintf(HELP_READFILE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Reads a file into a string.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for READFILE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("readfile");
                           }
                       | REVERTTOKEN
                           {
-#ifdef HELP_REVERT_TEXT
-			    outputMode(); sollyaPrintf(HELP_REVERT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Reverts a list that is not finally elliptic.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for REVERT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("revert");
                           }
                       | SORTTOKEN
                           {
-#ifdef HELP_SORT_TEXT
-			    outputMode(); sollyaPrintf(HELP_SORT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Sorts a list of constants in ascending order.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SORT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("sort");
                           }
                       | TAILTOKEN
                           {
-#ifdef HELP_TAIL_TEXT
-			    outputMode(); sollyaPrintf(HELP_TAIL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Tail of a list.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TAIL"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("tail");
                           }
                       | PRECTOKEN
                           {
-#ifdef HELP_PREC_TEXT
-			    outputMode(); sollyaPrintf(HELP_PREC_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable precision.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PREC"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("prec");
                           }
                       | POINTSTOKEN
                           {
-#ifdef HELP_POINTS_TEXT
-			    outputMode(); sollyaPrintf(HELP_POINTS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable number of points.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for POINTS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("points");
                           }
                       | DIAMTOKEN
                           {
-#ifdef HELP_DIAM_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIAM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable diameter.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIAM"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("diam");
                           }
                       | DISPLAYTOKEN
                           {
-#ifdef HELP_DISPLAY_TEXT
-			    outputMode(); sollyaPrintf(HELP_DISPLAY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable display mode.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DISPLAY"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("display");
                           }
                       | VERBOSITYTOKEN
                           {
-#ifdef HELP_VERBOSITY_TEXT
-			    outputMode(); sollyaPrintf(HELP_VERBOSITY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable verbosity.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for VERBOSITY"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("verbosity");
                           }
                       | SHOWMESSAGENUMBERSTOKEN
                           {
-#ifdef HELP_SHOWMESSAGENUMBERS_TEXT
-			    outputMode(); sollyaPrintf(HELP_SHOWMESSAGENUMBERS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable activating the displaying of message numbers.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SHOWMESSAGENUMBERS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("showmessagenumbers");
                           }
                       | CANONICALTOKEN
                           {
-#ifdef HELP_CANONICAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_CANONICAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable canonical output.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for CANONICAL"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("canonical");
                           }
                       | AUTOSIMPLIFYTOKEN
                           {
-#ifdef HELP_AUTOSIMPLIFY_TEXT
-			    outputMode(); sollyaPrintf(HELP_AUTOSIMPLIFY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable automatic simplification.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for AUTOSIMPLIFY"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("autosimplify");
                           }
                       | TAYLORRECURSIONSTOKEN
                           {
-#ifdef HELP_TAYLORRECURSIONS_TEXT
-			    outputMode(); sollyaPrintf(HELP_TAYLORRECURSIONS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable recursions of Taylor evaluation.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TAYLORRECURSIONS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("taylorrecursions");
                           }
                       | TIMINGTOKEN
                           {
-#ifdef HELP_TIMING_TEXT
-			    outputMode(); sollyaPrintf(HELP_TIMING_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable timing of computations.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TIMING"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("timing");
                           }
                       | TIMETOKEN
                           {
-#ifdef HELP_TIME_TEXT
-			    outputMode(); sollyaPrintf(HELP_TIME_TEXT);
-#else
-			    outputMode(); sollyaPrintf("High-level time procedure.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TIME"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("time");
                           }
                       | FULLPARENTHESESTOKEN
                           {
-#ifdef HELP_FULLPARENTHESES_TEXT
-			    outputMode(); sollyaPrintf(HELP_FULLPARENTHESES_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable fully parenthized mode.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FULLPARENTHESES"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("fullparentheses");
                           }
                       | MIDPOINTMODETOKEN
                           {
-#ifdef HELP_MIDPOINTMODE_TEXT
-			    outputMode(); sollyaPrintf(HELP_MIDPOINTMODE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable midpoint mode.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MIDPOINTMODE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("midpointmode");
                           }
                       | DIEONERRORMODETOKEN
                           {
-#ifdef HELP_DIEONERRORMODE_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIEONERRORMODE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable for die-on-error mode.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIEONERRORMODE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("dieonerrormode");
                           }
                       | RATIONALMODETOKEN
                           {
-#ifdef HELP_RATIONALMODE_TEXT
-			    outputMode(); sollyaPrintf(HELP_RATIONALMODE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable rational mode.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RATIONALMODE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("rationalmode");
                           }
                       | SUPPRESSWARNINGSTOKEN
                           {
-#ifdef HELP_ROUNDINGWARNINGS_TEXT
-			    outputMode(); sollyaPrintf(HELP_ROUNDINGWARNINGS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable activating warnings about rounding.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ROUNDINGWARNINGS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("roundingwarnings");
                           }
                       | HOPITALRECURSIONSTOKEN
                           {
-#ifdef HELP_HOPITALRECURSIONS_TEXT
-			    outputMode(); sollyaPrintf(HELP_HOPITALRECURSIONS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Global environment variable recursions of Hopital evaluation.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for HOPITALRECURSIONS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("hopitalrecursions");
                           }
                       | ONTOKEN
                           {
-#ifdef HELP_ON_TEXT
-			    outputMode(); sollyaPrintf(HELP_ON_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Something is switched on.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ON"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("on");
                           }
                       | OFFTOKEN
                           {
-#ifdef HELP_OFF_TEXT
-			    outputMode(); sollyaPrintf(HELP_OFF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Something is switched off.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for OFF"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("off");
                           }
                       | DYADICTOKEN
                           {
-#ifdef HELP_DYADIC_TEXT
-			    outputMode(); sollyaPrintf(HELP_DYADIC_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Display mode is dyadic output.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DYADIC"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("dyadic");
                           }
                       | POWERSTOKEN
                           {
-#ifdef HELP_POWERS_TEXT
-			    outputMode(); sollyaPrintf(HELP_POWERS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Display mode is dyadic output with powers.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for POWERS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("powers");
                           }
                       | BINARYTOKEN
                           {
-#ifdef HELP_BINARY_TEXT
-			    outputMode(); sollyaPrintf(HELP_BINARY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Display mode is binary.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for BINARY"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("binary");
                           }
                       | HEXADECIMALTOKEN
                           {
-#ifdef HELP_HEXADECIMAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_HEXADECIMAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Display mode is hexadecimal.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for HEXADECIMAL"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("hexadecimal");
                           }
                       | FILETOKEN
                           {
-#ifdef HELP_FILE_TEXT
-			    outputMode(); sollyaPrintf(HELP_FILE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("A file will be specified.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FILE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("file");
                           }
                       | POSTSCRIPTTOKEN
                           {
-#ifdef HELP_POSTSCRIPT_TEXT
-			    outputMode(); sollyaPrintf(HELP_POSTSCRIPT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("A postscript file will be specified.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for POSTSCRIPT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("postscript");
                           }
                       | POSTSCRIPTFILETOKEN
                           {
-#ifdef HELP_POSTSCRIPTFILE_TEXT
-			    outputMode(); sollyaPrintf(HELP_POSTSCRIPTFILE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("A postscript file and a file will be specified.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for POSTSCRIPTFILE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("postscriptfile");
                           }
                       | PERTURBTOKEN
                           {
-#ifdef HELP_PERTURB_TEXT
-			    outputMode(); sollyaPrintf(HELP_PERTURB_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Perturbation is demanded.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PERTURB"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("perturb");
                           }
                       | MINUSWORDTOKEN
                           {
-#ifdef HELP_RD_TEXT
-			    outputMode(); sollyaPrintf(HELP_RD_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round towards minus infinity.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RD"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("RD");
                           }
                       | PLUSWORDTOKEN
                           {
-#ifdef HELP_RU_TEXT
-			    outputMode(); sollyaPrintf(HELP_RU_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round towards plus infinity.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RU"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("RU");
                           }
                       | ZEROWORDTOKEN
                           {
-#ifdef HELP_RZ_TEXT
-			    outputMode(); sollyaPrintf(HELP_RZ_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round towards zero.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RZ"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("RZ");
                           }
                       | NEARESTTOKEN
                           {
-#ifdef HELP_RN_TEXT
-			    outputMode(); sollyaPrintf(HELP_RN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round to nearest.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RN"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("RN");
                           }
                       | HONORCOEFFPRECTOKEN
                           {
-#ifdef HELP_HONORCOEFFPREC_TEXT
-			    outputMode(); sollyaPrintf(HELP_HONORCOEFFPREC_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Honorate the precision of the coefficients.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for HONORCOEFFPREC"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("honorcoeffprec");
                           }
                       | TRUETOKEN
                           {
-#ifdef HELP_TRUE_TEXT
-			    outputMode(); sollyaPrintf(HELP_TRUE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Boolean constant true.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TRUE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("true");
                           }
                       | FALSETOKEN
                           {
-#ifdef HELP_FALSE_TEXT
-			    outputMode(); sollyaPrintf(HELP_FALSE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Boolean constant false.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FALSE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("false");
                           }
                       | DEFAULTTOKEN
                           {
-#ifdef HELP_DEFAULT_TEXT
-			    outputMode(); sollyaPrintf(HELP_DEFAULT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Default value.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DEFAULT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("default");
                           }
                       | MATCHTOKEN
                           {
-#ifdef HELP_MATCH_TEXT
-			    outputMode(); sollyaPrintf(HELP_MATCH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("match ... with ... construct.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MATCH"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("match");
                           }
                       | WITHTOKEN
                           {
-#ifdef HELP_WITH_TEXT
-			    outputMode(); sollyaPrintf(HELP_WITH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("match ... with ... construct.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for WITH"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("with");
                           }
                       | ABSOLUTETOKEN
                           {
-#ifdef HELP_ABSOLUTE_TEXT
-			    outputMode(); sollyaPrintf(HELP_ABSOLUTE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Consider an absolute error.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ABSOLUTE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("absolute");
                           }
                       | DECIMALTOKEN
                           {
-#ifdef HELP_DECIMAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_DECIMAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Display mode is decimal.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DECIMAL"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("decimal");
                           }
                       | RELATIVETOKEN
                           {
-#ifdef HELP_RELATIVE_TEXT
-			    outputMode(); sollyaPrintf(HELP_RELATIVE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Consider a relative error.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RELATIVE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("relative");
                           }
                       | FIXEDTOKEN
                           {
-#ifdef HELP_FIXED_TEXT
-			    outputMode(); sollyaPrintf(HELP_FIXED_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Consider fixed-point numbers.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FIXED"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("fixed");
                           }
                       | FLOATINGTOKEN
                           {
-#ifdef HELP_FLOATING_TEXT
-			    outputMode(); sollyaPrintf(HELP_FLOATING_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Consider floating-point numbers.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FLOATING"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("floating");
                           }
                       | ERRORTOKEN
                           {
-#ifdef HELP_ERROR_TEXT
-			    outputMode(); sollyaPrintf(HELP_ERROR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Type error meta-value.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ERROR"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("error");
                           }
                       | QUITTOKEN
                           {
-#ifdef HELP_QUIT_TEXT
-			    outputMode(); sollyaPrintf(HELP_QUIT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Exit from the tool.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for QUIT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("quit");
                           }
                       | FALSEQUITTOKEN
                           {
-#ifdef HELP_QUIT_TEXT
-			    outputMode(); sollyaPrintf(HELP_QUIT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Exit from the tool - help is called inside a read macro.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for QUIT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("quit");
                           }
                       | RESTARTTOKEN
                           {
-#ifdef HELP_RESTART_TEXT
-			    outputMode(); sollyaPrintf(HELP_RESTART_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Restart the tool.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RESTART"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("restart");
                           }
                       | LIBRARYTOKEN
                           {
-#ifdef HELP_LIBRARY_TEXT
-			    outputMode(); sollyaPrintf(HELP_LIBRARY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Library binding dereferencer.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LIBRARY"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("library");
                           }
                       | LIBRARYCONSTANTTOKEN
                           {
-#ifdef HELP_LIBRARYCONSTANT_TEXT
-			    outputMode(); sollyaPrintf(HELP_LIBRARYCONSTANT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Library constant binding dereferencer.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LIBRARYCONSTANT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("libraryconstant");
                           }
                       | DIFFTOKEN
                           {
-#ifdef HELP_DIFF_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIFF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Differentiation: diff(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIFF"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("diff");
                           }
                       | BASHEVALUATETOKEN
                           {
-#ifdef HELP_BASHEVALUATE_TEXT
-			    outputMode(); sollyaPrintf(HELP_BASHEVALUATE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Executes a string as a bash command and returns the output as a string.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for BASHEVALUATE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("bashevaluate");
                           }
                       | GETSUPPRESSEDMESSAGESTOKEN
                           {
-#ifdef HELP_GETSUPPRESSEDMESSAGES_TEXT
-			    outputMode(); sollyaPrintf(HELP_GETSUPPRESSEDMESSAGES_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Get a list of message numbers that have been suppressed.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for GETSUPPRESSEDMESSAGES"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("getsuppressedmessages");
                           }
                       | GETBACKTRACETOKEN
                           {
-#ifdef HELP_GETBACKTRACE_TEXT
-			    outputMode(); sollyaPrintf(HELP_GETBACKTRACE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Get a backtrace of the procedure calling stack.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for GETBACKTRACE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("getbacktrace");
                           }
                       | DIRTYSIMPLIFYTOKEN
                           {
-#ifdef HELP_DIRTYSIMPLIFY_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIRTYSIMPLIFY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Simplify with floating-point evaluation: dirtysimplify(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIRTYSIMPLIFY"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("dirtysimplify");
                           }
                       | REMEZTOKEN
                           {
-#ifdef HELP_REMEZ_TEXT
-			    outputMode(); sollyaPrintf(HELP_REMEZ_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Remez: remez(func,degree|monoms,range[,weight[,quality]]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for REMEZ"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("remez");
                           }
                       | ANNOTATEFUNCTIONTOKEN
                           {
-#ifdef HELP_ANNOTATEFUNCTION_TEXT
-			    outputMode(); sollyaPrintf(HELP_ANNOTATEFUNCTION_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Function annotation: annotatefunction(f,p,dom,delta[,t]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ANNOTATEFUNCTION"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("annotatefunction");
                           }
                       | MINTOKEN
                           {
-#ifdef HELP_MIN_TEXT
-			    outputMode(); sollyaPrintf(HELP_MIN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("min(val1,val2,...,valn): computes the minimum of the constant expressions vali.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MIN"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("min");
                           }
                       | MAXTOKEN
                           {
-#ifdef HELP_MAX_TEXT
-			    outputMode(); sollyaPrintf(HELP_MAX_TEXT);
-#else
-			    outputMode(); sollyaPrintf("max(val1,val2,...,valn): computes the maximum of the constant expressions vali.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MAX"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("max");
                           }
                       | FPMINIMAXTOKEN
                           {
-#ifdef HELP_FPMINIMAX_TEXT
-			    outputMode(); sollyaPrintf(HELP_FPMINIMAX_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Fpminimax: fpminimax(func,degree|monoms,formats,range|pointslist[,absolute|relative[,fixed|floating[,constrainedPart[, minimaxpoly]]]]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FPMINIMAX"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("fpminimax");
                           }
                       | HORNERTOKEN
                           {
-#ifdef HELP_HORNER_TEXT
-			    outputMode(); sollyaPrintf(HELP_HORNER_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Horner: horner(func)\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for HORNER"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("horner");
                           }
                       | EXPANDTOKEN
                           {
-#ifdef HELP_EXPAND_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXPAND_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Expand: expand(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXPAND"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("expand");
                           }
                       | SIMPLIFYSAFETOKEN
                           {
-#ifdef HELP_SIMPLIFY_TEXT
-			    outputMode(); sollyaPrintf(HELP_SIMPLIFY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Simplification without rounding error: simplify(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SIMPLIFY"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("simplify");
                           }
                       | TAYLORTOKEN
                           {
-#ifdef HELP_TAYLOR_TEXT
-			    outputMode(); sollyaPrintf(HELP_TAYLOR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Taylor expansion: taylor(func,degree,point).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TAYLOR"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("taylor");
                           }
                       | TAYLORFORMTOKEN
                           {
-#ifdef HELP_TAYLORFORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_TAYLORFORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Taylor form computation.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for TAYLORFORM"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("taylorform");
                           }
                       | CHEBYSHEVFORMTOKEN
                           {
-#ifdef HELP_CHEBYSHEVFORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_CHEBYSHEVFORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Chebyshev form computation.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for CHEBYSHEVFORM"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("chebyshevform");
                           }
                       | AUTODIFFTOKEN
                           {
-#ifdef HELP_AUTODIFF_TEXT
-			    outputMode(); sollyaPrintf(HELP_AUTODIFF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Automatic differentiation.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for AUTODIFF"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("autodiff");
                           }
                       | DEGREETOKEN
                           {
-#ifdef HELP_DEGREE_TEXT
-			    outputMode(); sollyaPrintf(HELP_DEGREE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Degree of a polynomial: degree(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DEGREE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("degree");
                           }
                       | NUMERATORTOKEN
                           {
-#ifdef HELP_NUMERATOR_TEXT
-			    outputMode(); sollyaPrintf(HELP_NUMERATOR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Numerator of an expression: numerator(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for NUMERATOR"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("numerator");
                           }
                       | DENOMINATORTOKEN
                           {
-#ifdef HELP_DENOMINATOR_TEXT
-			    outputMode(); sollyaPrintf(HELP_DENOMINATOR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Denominator of an expression: denominator(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DENOMINATOR"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("denominator");
                           }
                       | SUBSTITUTETOKEN
                           {
-#ifdef HELP_SUBSTITUTE_TEXT
-			    outputMode(); sollyaPrintf(HELP_SUBSTITUTE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Substitute func2 for free variable in func: substitute(func,func2).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SUBSTITUTE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("substitute");
                           }
                       | COMPOSEPOLYNOMIALSTOKEN
                           {
-#ifdef HELP_COMPOSEPOLYNOMIALS_TEXT
-			    outputMode(); sollyaPrintf(HELP_COMPOSEPOLYNOMIALS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Compose two polynomials p and q and round coefficients of p(q).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for COMPOSEPOLYNOMIALS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("composepolynomials");
                           }
                       | BEZOUTTOKEN
                           {
-#ifdef HELP_BEZOUT_TEXT
-			    outputMode(); sollyaPrintf(HELP_BEZOUT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Compute the gcd and the co-factors of two polynomials or constants p and q.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for BEZOUT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("bezout");
                           }
                       | COEFFTOKEN
                           {
-#ifdef HELP_COEFF_TEXT
-			    outputMode(); sollyaPrintf(HELP_COEFF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("i-th coefficient of a polynomial: coeff(func,degree).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for COEFF"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("coeff");
                           }
                       | SUBPOLYTOKEN
                           {
-#ifdef HELP_SUBPOLY_TEXT
-			    outputMode(); sollyaPrintf(HELP_SUBPOLY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Subpolynomial consisting in monomials: subpoly(func,list of degrees).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SUBPOLY"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("subpoly");
                           }
                       | ROUNDCOEFFICIENTSTOKEN
                           {
-#ifdef HELP_ROUNDCOEFFICIENTS_TEXT
-			    outputMode(); sollyaPrintf(HELP_ROUNDCOEFFICIENTS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round coefficients of a polynomial to format: roundcoefficients(func,list of formats).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ROUNDCOEFFICIENTS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("roundcoefficients");
                           }
                       | RATIONALAPPROXTOKEN
                           {
-#ifdef HELP_RATIONALAPPROX_TEXT
-			    outputMode(); sollyaPrintf(HELP_RATIONALAPPROX_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Rational approximation: rationalapprox(constant).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RATIONALAPPROX"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("rationalapprox");
                           }
                       | ACCURATEINFNORMTOKEN
                           {
-#ifdef HELP_ACCURATEINFNORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_ACCURATEINFNORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Faithful rounded infinity norm: accurateinfnorm(func,bits,range,domains to exclude).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ACCURATEINFNORM"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("accurateinfnorm");
                           }
                       | ROUNDTOFORMATTOKEN
                           {
-#ifdef HELP_ROUND_TEXT
-			    outputMode(); sollyaPrintf(HELP_ROUND_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Round to a given format: round(constant,precision,rounding mode).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ROUND"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("round");
                           }
                       | EVALUATETOKEN
                           {
-#ifdef HELP_EVALUATE_TEXT
-			    outputMode(); sollyaPrintf(HELP_EVALUATE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Evaluate a function in a point or interval: round(func,constant|range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EVALUATE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("evaluate");
                           }
                       | LENGTHTOKEN
                           {
-#ifdef HELP_LENGTH_TEXT
-			    outputMode(); sollyaPrintf(HELP_LENGTH_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Length of a list: length(list).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LENGTH"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("length");
                           }
                       | OBJECTNAMETOKEN
                           {
-#ifdef HELP_OBJECTNAME_TEXT
-			    outputMode(); sollyaPrintf(HELP_OBJECTNAME_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Name of an object: objectname(obj).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for OBJECTNAME"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("objectname");
                           }
                       | PARSETOKEN
                           {
-#ifdef HELP_PARSE_TEXT
-			    outputMode(); sollyaPrintf(HELP_PARSE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Parse a string to function: parse(string).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PARSE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("parse");
                           }
                       | PRINTTOKEN
                           {
-#ifdef HELP_PRINT_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print something: print(thing1, thing2, ...).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("print");
                           }
                       | PRINTXMLTOKEN
                           {
-#ifdef HELP_PRINTXML_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINTXML_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print a function in XML: printxml(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINTXML"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("printxml");
                           }
                       | READXMLTOKEN
                           {
-#ifdef HELP_READXML_TEXT
-			    outputMode(); sollyaPrintf(HELP_READXML_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Reads a function in XML: readxml(filename).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for READXML"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("readxml");
                           }
                       | PLOTTOKEN
                           {
-#ifdef HELP_PLOT_TEXT
-			    outputMode(); sollyaPrintf(HELP_PLOT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Plot (a) function(s) in a range: plot(func,func2,...,range).\n");
-			    outputMode(); sollyaPrintf("There are further options.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PLOT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("plot");
                           }
                       | PRINTHEXATOKEN
                           {
-#ifdef HELP_PRINTHEXA_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINTHEXA_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print a constant in hexadecimal: printhexa(constant).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINTHEXA"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("printdouble");
                           }
                       | PRINTFLOATTOKEN
                           {
-#ifdef HELP_PRINTFLOAT_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINTFLOAT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print a constant in hexadecimal simple precision: printfloat(constant).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINTFLOAT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("printsingle");
                           }
                       | PRINTBINARYTOKEN
                           {
-#ifdef HELP_PRINTBINARY_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINTBINARY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print a constant in binary: printbinary(constant).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINTBINARY"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("printbinary");
                           }
                       | SUPPRESSMESSAGETOKEN
                           {
-#ifdef HELP_SUPPRESSMESSAGE_TEXT
-			    outputMode(); sollyaPrintf(HELP_SUPPRESSMESSAGE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Suppress a message with a certain message number.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SUPPRESSMESSAGE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("suppressmessage");
                           }
                       | UNSUPPRESSMESSAGETOKEN
                           {
-#ifdef HELP_UNSUPPRESSMESSAGE_TEXT
-			    outputMode(); sollyaPrintf(HELP_UNSUPPRESSMESSAGE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Unsuppress a message with a certain message number.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for UNSUPPRESSMESSAGE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("unsuppressmessage");
                           }
                       | PRINTEXPANSIONTOKEN
                           {
-#ifdef HELP_PRINTEXPANSION_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRINTEXPANSION_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print a polynomial as an expansion of double precision numbers: printexpansion(func).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRINTEXPANSION"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("printexpansion");
                           }
                       | BASHEXECUTETOKEN
                           {
-#ifdef HELP_BASHEXECUTE_TEXT
-			    outputMode(); sollyaPrintf(HELP_BASHEXECUTE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Execute a command in a shell: bashexecute(string).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for BASHEXECUTE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("bashexecute");
                           }
                       | EXTERNALPLOTTOKEN
                           {
-#ifdef HELP_EXTERNALPLOT_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXTERNALPLOT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Here should be some help text.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXTERNALPLOT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("externalplot");
                           }
                       | WRITETOKEN
                           {
-#ifdef HELP_WRITE_TEXT
-			    outputMode(); sollyaPrintf(HELP_WRITE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Write something without adding spaces and newlines: write(thing1, thing2, ...).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for WRITE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("write");
                           }
                       | ASCIIPLOTTOKEN
                           {
-#ifdef HELP_ASCIIPLOT_TEXT
-			    outputMode(); sollyaPrintf(HELP_ASCIIPLOT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Plot a function in a range using an ASCII terminal: asciiplot(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ASCIIPLOT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("asciiplot");
                           }
                       | RENAMETOKEN
                           {
-#ifdef HELP_RENAME_TEXT
-			    outputMode(); sollyaPrintf(HELP_RENAME_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Rename free variable string1 to string2: rename(string1, string2).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RENAME"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("rename");
                           }
                       | BINDTOKEN
                           {
-#ifdef HELP_BIND_TEXT
-			    outputMode(); sollyaPrintf(HELP_BIND_TEXT);
-#else
-			    outputMode(); sollyaPrintf("bind(p,ident,term): bind argument ident of procedure p to term, returning a procedure with one argument less.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for BIND"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("bind");
                           }
                       | INFNORMTOKEN
                           {
-#ifdef HELP_INFNORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_INFNORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Certified infinity norm: infnorm(func,range[,prooffile[,list of funcs]]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for INFNORM"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("infnorm");
                           }
                       | SUPNORMTOKEN
                           {
-#ifdef HELP_SUPNORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_SUPNORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Validated supremum norm: supnorm(poly,func,range,mode,accuracy).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SUPNORM"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("supnorm");
                           }
                       | FINDZEROSTOKEN
                           {
-#ifdef HELP_FINDZEROS_TEXT
-			    outputMode(); sollyaPrintf(HELP_FINDZEROS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Certified bounding of zeros: findzeros(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FINDZEROS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("findzeros");
                           }
                       | FPFINDZEROSTOKEN
                           {
-#ifdef HELP_FPFINDZEROS_TEXT
-			    outputMode(); sollyaPrintf(HELP_FPFINDZEROS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Approximate zeros of a function: fpfindzeros(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FPFINDZEROS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("fpfindzeros");
                           }
                       | DIRTYINFNORMTOKEN
                           {
-#ifdef HELP_DIRTYINFNORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIRTYINFNORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Floating-point infinity norm: dirtyinfnorm(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIRTYINFNORM"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("dirtyinfnorm");
 			  }
                       | GCDTOKEN
                           {
-#ifdef HELP_GCD_TEXT
-			    outputMode(); sollyaPrintf(HELP_GCD_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Greatest common divisor: gcd(a, b).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for GCD"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("gcd");
 			  }
                       | EUCLDIVTOKEN
                           {
-#ifdef HELP_DIVEUCL_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIVEUCL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Euclidian division (quotient): div(a, b).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EUCLDIV"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("div");
 			  }
                       | EUCLMODTOKEN
                           {
-#ifdef HELP_MODEUCL_TEXT
-			    outputMode(); sollyaPrintf(HELP_MODEUCL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Euclidian division (rest): mod(a, b).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EUCLMOD"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("mod");
 			  }
                       | NUMBERROOTSTOKEN
                           {
-#ifdef HELP_NUMBERROOTS_TEXT
-			    outputMode(); sollyaPrintf(HELP_NUMBERROOTS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Computes the number of real roots of a polynomial on a domain.\n");
-#endif
+			    outputMode(); sollya_print_help_text("numberroots");
                           }
                       | INTEGRALTOKEN
                           {
-#ifdef HELP_INTEGRAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_INTEGRAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Certified integral: integral(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for INTEGRAL"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("integral");
                           }
                       | DIRTYINTEGRALTOKEN
                           {
-#ifdef HELP_DIRTYINTEGRAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIRTYINTEGRAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Floating-point integral: dirtyintegral(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIRTYINTEGRAL"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("dirtyintegral");
                           }
                       | WORSTCASETOKEN
                           {
-#ifdef HELP_WORSTCASE_TEXT
-			    outputMode(); sollyaPrintf(HELP_WORSTCASE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Print all worst-cases under a certain bound: worstcase(func,constant,range,constant,constant[,file]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for WORSTCASE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("worstcase");
                           }
                       | IMPLEMENTPOLYTOKEN
                           {
-#ifdef HELP_IMPLEMENTPOLY_TEXT
-			    outputMode(); sollyaPrintf(HELP_IMPLEMENTPOLY_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Implement a polynomial in C: implementpoly(func,range,constant,format,string,string2[,honorcoeffprec[,string3]]).\n");
-			    outputMode(); sollyaPrintf("Implements func in range with error constant with entering format named in function\nstring writing to file string2 honoring the precision of the coefficients or not with a proof in file string3.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for IMPLEMENTPOLY"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("implementpoly");
 			  }
                       | INTERPOLATETOKEN
                           {
-#ifdef HELP_INTERPOLATE_TEXT
-			    outputMode(); sollyaPrintf(HELP_INTERPOLATE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Interpolate with a polynomial: interpolate(abscissa list, ordinate list or function, delta, interval).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for INTERPOLATE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("interpolate");
 			  }
                       | IMPLEMENTCONSTTOKEN
                           {
-#ifdef HELP_IMPLEMENTCONSTANT_TEXT
-			    outputMode(); sollyaPrintf(HELP_IMPLEMENTCONSTANT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Implement a constant expression in arbitrary precision with MPFR: implementconstant(constant)\n");
-			    outputMode(); sollyaPrintf("Generates code able to evaluate the given constant at any precision, with a guaranteed error.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for IMPLEMENTCONST"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("implementconstant");
                           }
                       | CHECKINFNORMTOKEN
                           {
-#ifdef HELP_CHECKINFNORM_TEXT
-			    outputMode(); sollyaPrintf(HELP_CHECKINFNORM_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Checks whether an infinity norm is bounded: checkinfnorm(func,range,constant).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for CHECKINFNORM"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("checkinfnorm");
                           }
                       | ZERODENOMINATORSTOKEN
                           {
-#ifdef HELP_ZERODENOMINATORS_TEXT
-			    outputMode(); sollyaPrintf(HELP_ZERODENOMINATORS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Searches floating-point approximations to zeros of denominators: zerodenominators(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ZERODENOMINATORS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("zerodenominators");
                           }
                       | ISEVALUABLETOKEN
                           {
-#ifdef HELP_ISEVALUABLE_TEXT
-			    outputMode(); sollyaPrintf(HELP_ISEVALUABLE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Tests if func is evaluable on range: isevaluable(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ISEVALUABLE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("isevaluable");
                           }
                       | SEARCHGALTOKEN
                           {
-#ifdef HELP_SEARCHGAL_TEXT
-			    outputMode(); sollyaPrintf(HELP_SEARCHGAL_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Searches Gal values for func (or list of func): searchgal(func|list of func, constant, integer, integer, format|list of formats, constant|list of constants).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SEARCHGAL"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("searchgal");
                           }
                       | GUESSDEGREETOKEN
                           {
-#ifdef HELP_GUESSDEGREE_TEXT
-			    outputMode(); sollyaPrintf(HELP_GUESSDEGREE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Guesses the degree needed for approximating func: guessdegree(func,range,constant[,weight]).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for GUESSDEGREE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("guessdegree");
                           }
                       | DIRTYFINDZEROSTOKEN
                           {
-#ifdef HELP_DIRTYFINDZEROS_TEXT
-			    outputMode(); sollyaPrintf(HELP_DIRTYFINDZEROS_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Finds zeros of a function dirtily: dirtyfindzeros(func,range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for DIRTYFINDZEROS"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("dirtyfindzeros");
                           }
                       | IFTOKEN
                           {
@@ -4401,14 +3154,7 @@ help:                   CONSTANTTOKEN
                           }
                       | INTOKEN
                           {
-#ifdef HELP_IN_TEXT
-			    outputMode(); sollyaPrintf(HELP_IN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("In construct: for in construct and containment operator.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for IN"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("in");
                           }
                       | FROMTOKEN
                           {
@@ -4441,268 +3187,114 @@ help:                   CONSTANTTOKEN
                           }
                       | INFTOKEN
                           {
-#ifdef HELP_INF_TEXT
-			    outputMode(); sollyaPrintf(HELP_INF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Dereferencing the infimum of a range: inf(range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for INF"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("inf");
                           }
                       | MIDTOKEN
                           {
-#ifdef HELP_MID_TEXT
-			    outputMode(); sollyaPrintf(HELP_MID_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Dereferencing the midpoint of a range: mid(range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MID"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("mid");
                           }
                       | SUPTOKEN
                           {
-#ifdef HELP_SUP_TEXT
-			    outputMode(); sollyaPrintf(HELP_SUP_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Dereferencing the supremum of a range: sup(range).\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for SUP"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("sup");
                           }
                       | EXPONENTTOKEN
                           {
-#ifdef HELP_EXPONENT_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXPONENT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("exponent(constant): returns an integer such that constant scaled by the power of 2\nof this integer is an odd or zero integer.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXPONENT"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("exponent");
                           }
                       | MANTISSATOKEN
                           {
-#ifdef HELP_MANTISSA_TEXT
-			    outputMode(); sollyaPrintf(HELP_MANTISSA_TEXT);
-#else
-			    outputMode(); sollyaPrintf("mantissa(constant): returns an odd or zero integer equal to constant scaled by an integer power of 2.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for MANTISSA"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("mantissa");
                           }
                       | PRECISIONTOKEN
                           {
-#ifdef HELP_PRECISION_TEXT
-			    outputMode(); sollyaPrintf(HELP_PRECISION_TEXT);
-#else
-			    outputMode(); sollyaPrintf("precision(constant): returns the least number of bits constant can be written on.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PRECISION"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("precision");
                           }
                       | EXECUTETOKEN
                           {
-#ifdef HELP_EXECUTE_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXECUTE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("execute(string): executes an %s script contained in a file named string.\n",PACKAGE_NAME);
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXECUTE"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("execute");
                           }
                       | ISBOUNDTOKEN
                           {
-#ifdef HELP_ISBOUND_TEXT
-			    outputMode(); sollyaPrintf(HELP_ISBOUND_TEXT);
-#else
-			    outputMode(); sollyaPrintf("isbound(identifier): returns a boolean indicating if identifier is bound.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for ISBOUND"
-#endif
-#endif
+			    outputMode(); sollya_print_help_text("isbound");
                           }
                       | VERSIONTOKEN
                           {
 			    outputMode(); sollyaPrintf("Prints the version of the software.\n");
                           }
-                      | EXTERNALPROCTOKEN                          {
-#ifdef HELP_EXTERNALPROC_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXTERNALPROC_TEXT);
-#else
-			    outputMode(); sollyaPrintf("externalplot(identifier, file, argumentypes -> resulttype): binds identifier to an external procedure with signature argumenttypes -> resulttype in file.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXTERNALPROC"
-#endif
-#endif
+                      | EXTERNALPROCTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("externalproc");
+			  }
+                      | EXTERNALDATATOKEN
+		          {
+			    outputMode(); sollya_print_help_text("externaldata");
                           }
-                      | EXTERNALDATATOKEN                          {
-#ifdef HELP_EXTERNALDATA_TEXT
-			    outputMode(); sollyaPrintf(HELP_EXTERNALDATA_TEXT);
-#else
-			    outputMode(); sollyaPrintf("externaldata(identifier, file): looks up identifier in a dynamic library and binds it.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for EXTERNALDATA"
-#endif
-#endif
+                      | VOIDTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("void");
                           }
-                      | VOIDTOKEN                          {
-#ifdef HELP_VOID_TEXT
-			    outputMode(); sollyaPrintf(HELP_VOID_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Represents the void type for externalproc.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for VOID"
-#endif
-#endif
+                      | CONSTANTTYPETOKEN
+		          {
+			    outputMode(); sollya_print_help_text("constant");
+			  }
+                      | FUNCTIONTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("function");
+			  }
+                      | OBJECTTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("object");
                           }
-                      | CONSTANTTYPETOKEN                          {
-#ifdef HELP_CONSTANT_TEXT
-			    outputMode(); sollyaPrintf(HELP_CONSTANT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Represents the constant type for externalproc.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for CONSTANT"
-#endif
-#endif
+                      | RANGETOKEN
+		          {
+			    outputMode(); sollya_print_help_text("range");
                           }
-                      | FUNCTIONTOKEN                          {
-#ifdef HELP_FUNCTION_TEXT
-			    outputMode(); sollyaPrintf(HELP_FUNCTION_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Represents the function type for externalproc or a procedure-based function.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for FUNCTION"
-#endif
-#endif
+                      | INTEGERTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("integer");
                           }
-                      | OBJECTTOKEN                          {
-#ifdef HELP_OBJECT_TEXT
-			    outputMode(); sollyaPrintf(HELP_OBJECT_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Represents the object type for externalproc.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for OBJECT"
-#endif
-#endif
+                      | STRINGTYPETOKEN
+		          {
+			    outputMode(); sollya_print_help_text("string");
                           }
-                      | RANGETOKEN                          {
-#ifdef HELP_RANGE_TEXT
-			    outputMode(); sollyaPrintf(HELP_RANGE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Represents the range type for externalproc.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RANGE"
-#endif
-#endif
+                      | BOOLEANTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("boolean");
                           }
-                      | INTEGERTOKEN                          {
-#ifdef HELP_INTEGER_TEXT
-			    outputMode(); sollyaPrintf(HELP_INTEGER_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Represents the integer type for externalproc.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for INTEGER"
-#endif
-#endif
+                      | LISTTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("list");
+			  }
+                      | OFTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("of");
+			  }
+                      | VARTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("var");
                           }
-                      | STRINGTYPETOKEN                          {
-#ifdef HELP_STRING_TEXT
-			    outputMode(); sollyaPrintf(HELP_STRING_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Represents the string type for externalproc.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for STRING"
-#endif
-#endif
+                      | NOPTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("nop");
                           }
-                      | BOOLEANTOKEN                          {
-#ifdef HELP_BOOLEAN_TEXT
-			    outputMode(); sollyaPrintf(HELP_BOOLEAN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Represents the boolean type for externalproc.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for BOOLEAN"
-#endif
-#endif
+                      | PROCTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("proc");
                           }
-                      | LISTTOKEN                          {
-#ifdef HELP_LISTOF_TEXT
-			    outputMode(); sollyaPrintf(HELP_LISTOF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Represents the list type for externalproc.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LISTOF"
-#endif
-#endif
+                      | PROCEDURETOKEN
+		          {
+			    outputMode(); sollya_print_help_text("procedure");
                           }
-                      | OFTOKEN                          {
-#ifdef HELP_LISTOF_TEXT
-			    outputMode(); sollyaPrintf(HELP_LISTOF_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Used in list of type for externalproc.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for LISTOF"
-#endif
-#endif
-                          }
-                      | VARTOKEN                          {
-#ifdef HELP_VAR_TEXT
-			    outputMode(); sollyaPrintf(HELP_VAR_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Declares a local variable.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for VAR"
-#endif
-#endif
-                          }
-                      | NOPTOKEN                          {
-#ifdef HELP_NOP_TEXT
-			    outputMode(); sollyaPrintf(HELP_NOP_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Does nothing.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for NOP"
-#endif
-#endif
-                          }
-                      | PROCTOKEN                          {
-#ifdef HELP_PROC_TEXT
-			    outputMode(); sollyaPrintf(HELP_PROC_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Defines a nameless procedure.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PROC"
-#endif
-#endif
-                          }
-                      | PROCEDURETOKEN                     {
-#ifdef HELP_PROCEDURE_TEXT
-			    outputMode(); sollyaPrintf(HELP_PROCEDURE_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Defines a named procedure.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for PROCEDURE"
-#endif
-#endif
-                          }
-                      | RETURNTOKEN                     {
-#ifdef HELP_RETURN_TEXT
-			    outputMode(); sollyaPrintf(HELP_RETURN_TEXT);
-#else
-			    outputMode(); sollyaPrintf("Returns an expression in a procedure.\n");
-#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
-#warning "No help text for RETURN"
-#endif
-#endif
+                      | RETURNTOKEN
+		          {
+			    outputMode(); sollya_print_help_text("return");
                           }
                       | HELPTOKEN
                           {
+#if defined(WARN_IF_NO_HELP_TEXT) && WARN_IF_NO_HELP_TEXT
+#warning "The old WARN_IF_NO_HELP_TEXT option is no longer supported. Run something like 'grep \"sollya_print_help_text\" parser.y | sed -n -e 's/^.*sollya_print_help_text(\"\\([^\"]*\\)\");.*$/\\1/gp;' | sort | while read topic; do  if ! grep -q '\"'\"$topic\"'\"' sollya-help.c; then echo \"$topic\"; fi; done' for a similar result."
+#endif
+
 			    outputMode(); sollyaPrintf("Type \"help <keyword>;\" for help on the keyword <keyword>.\nFor example type \"help implementpoly;\" for help on the command \"implementpoly\".\n\n");
 			    sollyaPrintf("Possible keywords in %s are:\n",PACKAGE_NAME);
 			    sollyaPrintf("- !\n");

@@ -88,6 +88,7 @@
 #include "double.h"
 #include "hash.h"
 #include "lto-compat.h"
+#include "sollya-help.h"
 
 /* Internal initialization state */
 
@@ -270,6 +271,10 @@ EXPORTED_FUNC_DEF(int, sollya_lib_get_msg_id, sollya_msg_t msg) {
 
 EXPORTED_FUNC_DEF(char *, sollya_lib_msg_to_text, sollya_msg_t msg) {
   return messageNumberToText(getMessageId(msg));
+}
+
+EXPORTED_FUNC_DEF(const char *, sollya_lib_get_help_text, const char *topic) {
+  return sollya_get_help_text(topic);
 }
 
 EXPORTED_FUNC_DEF(int, sollya_lib_printf, const char *format, ...) {
