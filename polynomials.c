@@ -133,6 +133,7 @@ struct __constant_struct_t {
   constant_type_t        type;
   boolean_result_cache_t isZero;
   boolean_result_cache_t isOne;
+  boolean_result_cache_t isMinusOne;
   boolean_result_cache_t isNonNegativeInteger;
   boolean_result_cache_t isInteger;
   boolean_result_cache_t isPositive;
@@ -2431,6 +2432,7 @@ static inline constant_t constantFromInt(int c) {
   res->refCount = 1;
   res->isZero.cached = 0;
   res->isOne.cached = 0;
+  res->isMinusOne.cached = 0;
   res->isNonNegativeInteger.cached = 0;
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
@@ -2475,6 +2477,7 @@ static inline constant_t constantFromMpfr(mpfr_t c) {
   res->refCount = 1;
   res->isZero.cached = 0;
   res->isOne.cached = 0;
+  res->isMinusOne.cached = 0;
   res->isNonNegativeInteger.cached = 0;
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
@@ -2560,6 +2563,7 @@ static inline constant_t constantFromScaledMpq(mp_exp_t e, mpq_t c) {
   res->refCount = 1;
   res->isZero.cached = 0;
   res->isOne.cached = 0;
+  res->isMinusOne.cached = 0;
   res->isNonNegativeInteger.cached = 0;
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
@@ -2746,6 +2750,7 @@ static inline constant_t constantFromExpression(node *c) {
   res->refCount = 1;
   res->isZero.cached = 0;
   res->isOne.cached = 0;
+  res->isMinusOne.cached = 0;
   res->isNonNegativeInteger.cached = 0;
   res->isPositive.cached = 0;
   res->isDyadic.cached = 0;
@@ -2792,8 +2797,10 @@ static inline int constantIsZero(constant_t a, int defVal) {
   if (a == NULL) return defVal;
   if (a->isZero.cached) return a->isZero.res;
   if (a->isOne.cached && a->isOne.res) return 0;
+  if (a->isMinusOne.cached && a->isMinusOne.res) return 0;
   if (a->isPositive.cached && a->isPositive.res) return 0;
   if (a->isInteger.cached && (!a->isInteger.res)) return 0;
+  if (a->isNonNegativeInteger.cached && (!a->isNonNegativeInteger.res)) return 0;
   switch (a->type) {
   case INTEGER:
     a->isZero.cached = 1;
@@ -2841,8 +2848,10 @@ static inline int constantIsOne(constant_t a, int defVal) {
   if (a == NULL) return defVal;
   if (a->isOne.cached) return a->isOne.res;
   if (a->isZero.cached && a->isZero.res) return 0;
+  if (a->isMinusOne.cached && a->isMinusOne.res) return 0;
   if (a->isInteger.cached && (!a->isInteger.res)) return 0;
   if (a->isNonNegativeInteger.cached && (!a->isNonNegativeInteger.res)) return 0;
+  if (a->isPositive.cached && (!a->isPositive.res)) return 0;
   switch (a->type) {
   case INTEGER:
     a->isOne.cached = 1;
@@ -2908,6 +2917,86 @@ static inline int constantIsOne(constant_t a, int defVal) {
   return defVal;
 }
 
+static inline int constantIsMinusOne(constant_t a, int defVal) {
+  int s;
+  mpz_t t;
+
+  if (a == NULL) return defVal;
+  if (a->isMinusOne.cached) return a->isMinusOne.res;
+  if (a->isZero.cached && a->isZero.res) return 0;
+  if (a->isOne.cached && a->isOne.res) return 0;
+  if (a->isInteger.cached && (!a->isInteger.res)) return 0;
+  if (a->isNonNegativeInteger.cached && a->isNonNegativeInteger.res) return 0;
+  if (a->isPositive.cached && a->isPositive.res) return 0;
+  switch (a->type) {
+  case INTEGER:
+    a->isMinusOne.cached = 1;
+    a->isMinusOne.res = (a->value.integer == -1);
+    return a->isMinusOne.res;
+    break;
+  case EXPRESSION:
+    if (accessThruMemRef(a->value.expr)->nodeType == CONSTANT) {
+      if (!mpfr_number_p(*(accessThruMemRef(a->value.expr)->value))) return defVal;
+      a->isMinusOne.cached = 1;
+      a->isMinusOne.res = (mpfr_cmp_si(*(accessThruMemRef(a->value.expr)->value),-1) == 0);
+      return a->isMinusOne.res;
+    }
+    if (evaluateSignFast(&s, a->value.expr)) {
+      if (s >= 0) {
+	a->isMinusOne.cached = 1;
+	a->isMinusOne.res = 0;
+	return a->isMinusOne.res;
+      }
+    }
+    return defVal;
+    break;
+  case MPFR:
+    if (!mpfr_number_p(a->value.mpfr)) return defVal;
+    a->isMinusOne.cached = 1;
+    a->isMinusOne.res = (mpfr_cmp_si(a->value.mpfr,-1) == 0);
+    return a->isMinusOne.res;
+    break;
+  case SCALEDMPQ:
+    /* We have to compare 2^E * n/d == -1. This means checking 2^E * n == -d */
+    if (mpq_sgn(a->value.scaledMpq.significand) >= 0) {
+      a->isMinusOne.cached = 1;
+      a->isMinusOne.res = 0;
+      return a->isMinusOne.res;
+    }
+    if (a->value.scaledMpq.expo == ((mp_exp_t) 0)) {
+      /* Here, E = 0, so we have to check whether n == -d */
+      a->isMinusOne.cached = 1;
+      __sollyaRecycleMpzInit(t);
+      mpz_neg(t, mpq_denref(a->value.scaledMpq.significand));
+      if (mpz_cmp(mpq_numref(a->value.scaledMpq.significand), t) == 0) {
+	a->isMinusOne.res = 1;
+      } else {
+	a->isMinusOne.res = 0;
+      }
+      __sollyaRecycleMpzClear(t);
+      return a->isMinusOne.res;
+    }
+    /* Here E != 0 */
+    a->value.scaledMpq.expo += mpq_remove_powers_of_two(a->value.scaledMpq.significand); /* Exponent overflow possible */
+    if (a->value.scaledMpq.expo != ((mp_exp_t) 0)) {
+      a->isMinusOne.cached = 1;
+      a->isMinusOne.res = 0;
+      return a->isMinusOne.res;
+    }
+    __sollyaRecycleMpzInit(t);
+    mpz_neg(t, mpq_denref(a->value.scaledMpq.significand));
+    if (mpz_cmp(mpq_numref(a->value.scaledMpq.significand), t) == 0) {
+      a->isMinusOne.cached = 1;
+    } else {
+      a->isMinusOne.cached = 0;
+    }
+    __sollyaRecycleMpzClear(t);
+    return a->isMinusOne.res;
+    break;
+  }
+  return defVal;
+}
+
 static inline int constantIsNonNegativeInteger(constant_t a, int defVal) {
   int s;
   node *t, *d;
@@ -2916,7 +3005,10 @@ static inline int constantIsNonNegativeInteger(constant_t a, int defVal) {
   if (a->isNonNegativeInteger.cached) return a->isNonNegativeInteger.res;
   if (a->isZero.cached && a->isZero.res) return 1;
   if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isMinusOne.cached && a->isMinusOne.res) return 0;
   if (a->isInteger.cached && (!a->isInteger.res)) return 0;
+  if (a->isPositive.cached && a->isZero.cached &&
+      (!(a->isPositive.res || a->isZero.res))) return 0;
   switch (a->type) {
   case INTEGER:
     a->isNonNegativeInteger.cached = 1;
@@ -2977,6 +3069,7 @@ static inline int constantIsInteger(constant_t a, int defVal) {
   if (a->isInteger.cached) return a->isInteger.res;
   if (a->isZero.cached && a->isZero.res) return 1;
   if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isMinusOne.cached && a->isMinusOne.res) return 1;
   if (a->isNonNegativeInteger.cached && a->isNonNegativeInteger.res) return 1;
   switch (a->type) {
   case INTEGER:
@@ -3027,6 +3120,7 @@ static inline int constantIsDyadic(constant_t a, int defVal) {
   if (a->isRational.cached && (!a->isRational.res)) return 0;
   if (a->isZero.cached && a->isZero.res) return 1;
   if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isMinusOne.cached && a->isMinusOne.res) return 1;
   if (a->isInteger.cached && a->isInteger.res) return 1;
   if (a->isNonNegativeInteger.cached && a->isNonNegativeInteger.res) return 1;
   switch (a->type) {
@@ -3066,6 +3160,7 @@ static inline int constantIsRational(constant_t a, int defVal) {
   if (a->isDyadic.cached && a->isDyadic.res) return 1;
   if (a->isZero.cached && a->isZero.res) return 1;
   if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isMinusOne.cached && a->isMinusOne.res) return 1;
   if (a->isInteger.cached && a->isInteger.res) return 1;
   if (a->isNonNegativeInteger.cached && a->isNonNegativeInteger.res) return 1;
   switch (a->type) {
@@ -3233,7 +3328,10 @@ static inline int constantIsPositive(constant_t a, int defVal) {
   if (a == NULL) return defVal;
   if (a->isPositive.cached) return a->isPositive.res;
   if (a->isOne.cached && a->isOne.res) return 1;
+  if (a->isMinusOne.cached && a->isMinusOne.res) return 0;
   if (a->isZero.cached && a->isZero.res) return 0;
+  if (a->isNonNegativeInteger.cached && a->isZero.cached &&
+      a->isNonNegativeInteger.res && (!a->isZero.res)) return 1;
   switch (a->type) {
   case INTEGER:
     a->isPositive.cached = 1;
@@ -10029,6 +10127,8 @@ static inline int sparsePolynomialEvalMpz(mpz_t y, sparse_polynomial_t p, mpz_t 
 static inline node *__sparsePolynomialGetExpressionCanonical(sparse_polynomial_t p) {
   node *res, *temp;
   unsigned int i;
+  int negate;
+  constant_t t;
 
   /* Handle stupid input */
   if (p == NULL) return NULL;
@@ -10047,6 +10147,9 @@ static inline node *__sparsePolynomialGetExpressionCanonical(sparse_polynomial_t
       if (constantIsOne(p->coeffs[0],0)) {
 	return addMemRef(makeVariable());
       }
+      if (constantIsMinusOne(p->coeffs[0],0)) {
+	return addMemRef(makeNeg(makeVariable()));
+      }      
       return addMemRef(makeMul(constantToExpression(p->coeffs[0]),
 			       makeVariable()));
     }
@@ -10054,6 +10157,10 @@ static inline node *__sparsePolynomialGetExpressionCanonical(sparse_polynomial_t
       return addMemRef(makePow(makeVariable(),
 			       constantToExpression(p->monomialDegrees[0])));
     }
+    if (constantIsMinusOne(p->coeffs[0],0)) {
+      return addMemRef(makeNeg(makePow(makeVariable(),
+				       constantToExpression(p->monomialDegrees[0]))));
+    }    
     return addMemRef(makeMul(constantToExpression(p->coeffs[0]),
 			     addMemRef(makePow(makeVariable(),
 					       constantToExpression(p->monomialDegrees[0])))));
@@ -10067,21 +10174,31 @@ static inline node *__sparsePolynomialGetExpressionCanonical(sparse_polynomial_t
       if (constantIsOne(p->coeffs[0], 0)) {
 	res = makeVariable();
       } else {
-	res = addMemRef(makeMul(constantToExpression(p->coeffs[0]),
-				makeVariable()));
+	if (constantIsMinusOne(p->coeffs[0], 0)) {
+	  res = addMemRef(makeNeg(makeVariable()));
+	} else {
+	  res = addMemRef(makeMul(constantToExpression(p->coeffs[0]),
+				  makeVariable()));
+	}
       }
     } else {
       if (constantIsOne(p->coeffs[0], 0)) {
 	res = addMemRef(makePow(makeVariable(),
 				constantToExpression(p->monomialDegrees[0])));
       } else {
-	res = addMemRef(makeMul(constantToExpression(p->coeffs[0]),
-				addMemRef(makePow(makeVariable(),
-						  constantToExpression(p->monomialDegrees[0])))));
+	if (constantIsMinusOne(p->coeffs[0], 0)) {
+	  res = addMemRef(makeNeg(makePow(makeVariable(),
+					  constantToExpression(p->monomialDegrees[0]))));
+	} else {
+	  res = addMemRef(makeMul(constantToExpression(p->coeffs[0]),
+				  addMemRef(makePow(makeVariable(),
+						    constantToExpression(p->monomialDegrees[0])))));
+	}
       }
     }
   }
   for (i=1u;i<p->monomialCount;i++) {
+    negate = 0;
     if (constantIsZero(p->monomialDegrees[i],0)) {
       temp = constantToExpression(p->coeffs[i]);
     } else {
@@ -10089,21 +10206,57 @@ static inline node *__sparsePolynomialGetExpressionCanonical(sparse_polynomial_t
 	if (constantIsOne(p->coeffs[i], 0)) {
 	  temp = makeVariable();
 	} else {
-	  temp = addMemRef(makeMul(constantToExpression(p->coeffs[i]),
-				   makeVariable()));
+	  if (constantIsMinusOne(p->coeffs[i], 0)) {
+	    negate = 1;
+	    temp = makeVariable();
+	  } else {
+	    if ((!constantIsRational(p->coeffs[i], 0)) ||
+		constantIsPositive(p->coeffs[i], 1) ||
+		constantIsZero(p->coeffs[i], 1)) {
+	      temp = addMemRef(makeMul(constantToExpression(p->coeffs[i]),
+				       makeVariable()));
+	    } else {
+	      negate = 1;
+	      t = constantNeg(p->coeffs[i]);
+	      temp = addMemRef(makeMul(constantToExpression(t),
+				       makeVariable()));
+	      constantFree(t);
+	    }
+	  }
 	}
       } else {
 	if (constantIsOne(p->coeffs[i], 0)) {
 	  temp = addMemRef(makePow(makeVariable(),
 				   constantToExpression(p->monomialDegrees[i])));
 	} else {
-	  temp = addMemRef(makeMul(constantToExpression(p->coeffs[i]),
-				   addMemRef(makePow(makeVariable(),
-						     constantToExpression(p->monomialDegrees[i])))));
+	  if (constantIsMinusOne(p->coeffs[i], 0)) {
+	    negate = 1;
+	    temp = addMemRef(makePow(makeVariable(),
+				     constantToExpression(p->monomialDegrees[i])));
+	  } else {
+	    if ((!constantIsRational(p->coeffs[i], 0)) ||
+		constantIsPositive(p->coeffs[i], 1) ||
+		constantIsZero(p->coeffs[i], 1)) {	    
+	      temp = addMemRef(makeMul(constantToExpression(p->coeffs[i]),
+				       addMemRef(makePow(makeVariable(),
+							 constantToExpression(p->monomialDegrees[i])))));
+	    } else {
+	      negate = 1;
+	      t = constantNeg(p->coeffs[i]);	      
+	      temp = addMemRef(makeMul(constantToExpression(t),
+				       addMemRef(makePow(makeVariable(),
+							 constantToExpression(p->monomialDegrees[i])))));
+	      constantFree(t);
+	    }
+	  }
 	}
       }
     }
-    res = addMemRef(makeAdd(addMemRef(res), addMemRef(temp)));
+    if (negate) {
+      res = addMemRef(makeSub(addMemRef(res), addMemRef(temp)));
+    } else {
+      res = addMemRef(makeAdd(addMemRef(res), addMemRef(temp)));
+    }
   }
 
   return addMemRef(res);

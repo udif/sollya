@@ -10980,7 +10980,31 @@ node *makeCanonicalPolyUnsafe(node *poly, mp_prec_t prec) {
   node **coefficients;
   int degree, k;
   node *tempNode, *tempNode2, *tempNode3;
+  node *res;
+  polynomial_t p;
 
+  if (poly->nodeType == MEMREF) {
+    tryRepresentAsPolynomial(poly);
+    if (poly->cache->polynomialRepresentation != NULL) {
+      if (polynomialIsCanonicalized(poly->cache->polynomialRepresentation)) return copyTree(poly);
+      if (poly->child1 == NULL) {
+	p = polynomialCanonicalize(poly->cache->polynomialRepresentation);
+	polynomialFree(poly->cache->polynomialRepresentation);
+	poly->cache->polynomialRepresentation = p;
+	return copyTree(poly);
+      }
+      res = addMemRefEvenOnNull(NULL);
+      if (res != NULL) {
+	res->cache->polynomialRepresentation = polynomialCanonicalize(poly->cache->polynomialRepresentation);
+	copyTreeAnnotationsNoSimplifications(res, poly);
+	return res;
+      }
+    }
+    res = addMemRef(makeCanonicalPolyUnsafe(getMemRefChild(poly), prec));
+    copyTreeAnnotationsNoSimplifications(res, poly);
+    return res;
+  }
+  
   getCoefficients(&degree, &coefficients, poly);
 
   tempNode = allocateNode();
@@ -11099,6 +11123,7 @@ node *makeCanonical(node *tree, mp_prec_t prec) {
   polynomial_t p;
 
   if (tree->nodeType == MEMREF) {
+    tryRepresentAsPolynomial(tree);
     if (tree->cache->polynomialRepresentation != NULL) {
       if (polynomialIsCanonicalized(tree->cache->polynomialRepresentation)) return copyTree(tree);
       if (tree->child1 == NULL) {

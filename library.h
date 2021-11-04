@@ -129,6 +129,7 @@ libraryFunction *getFunction(char *functionName);
 libraryFunction *getConstantFunction(char *functionName);
 libraryProcedure *getProcedure(char *procedureName);
 libraryData *getData(char *symbolName);
+void freeLibraries();
 void freeFunctionLibraries();
 void freeConstantLibraries();
 void freeProcLibraries();

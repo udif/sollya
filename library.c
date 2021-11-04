@@ -329,6 +329,10 @@ chain *globalLibraryConstants = NULL;
 chain *globalLibraryProcedures = NULL;
 chain *globalLibraryData = NULL;
 
+void freeLibraries() {
+
+}
+
 void copyIdentifierSymbols(char *ptr, const char *src) {
   char *currPtr;
   const char *currSrc;

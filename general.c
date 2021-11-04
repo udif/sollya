@@ -1515,6 +1515,7 @@ void freeTool() {
 
   parserAlreadyRunning = 0;
   yylex_destroy(scanner);
+  freeLibraries();
   freeFunctionLibraries();
   freeConstantLibraries();
   freeDataLibraries();
@@ -1663,6 +1664,7 @@ void restartTool() {
   polynomialFreeCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
+  freeLibraries();
   freeFunctionLibraries();
   freeConstantLibraries();
   freeDataLibraries();
@@ -2029,6 +2031,7 @@ int finalizeLibraryMode() {
     removePlotFiles();
   }
 
+  freeLibraries();
   freeFunctionLibraries();
   freeConstantLibraries();
   freeDataLibraries();
