@@ -67,15 +67,6 @@
 #include "expression.h"
 #include "chain.h"
 
-typedef struct libraryHandleStruct libraryHandle;
-struct libraryHandleStruct
-{
-  char *libraryName;
-  void *libraryDescriptor;
-  chain *functionList;
-  int shallowCopy;
-};
-
 typedef struct libraryFunctionStruct libraryFunction;
 struct libraryFunctionStruct
 {
@@ -130,10 +121,6 @@ libraryFunction *getConstantFunction(char *functionName);
 libraryProcedure *getProcedure(char *procedureName);
 libraryData *getData(char *symbolName);
 void freeLibraries();
-void freeFunctionLibraries();
-void freeConstantLibraries();
-void freeProcLibraries();
-void freeDataLibraries();
 libraryFunction *bindFunctionByPtr(char *suggestedName, int (*func)(mpfi_t, mpfi_t, int));
 libraryFunction *bindConstantFunctionByPtr(char *suggestedName, void (*func)(mpfr_t, mp_prec_t));
 libraryProcedure *bindProcedureByPtr(int resType, int *argTypes, int arity, char *suggestedName, void *func);

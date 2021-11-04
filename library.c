@@ -89,8 +89,23 @@
 #include "expression.h"
 #include "general.h"
 #include "library.h"
+
+typedef struct libraryHandleStruct libraryHandle;
+struct libraryHandleStruct
+{
+  char *libraryName;
+  void *libraryDescriptor;
+  chain *functionList;
+  int shallowCopy;
+  int closeFuncSet;
+  int closeFuncExists;
+  int (*closeFunc)(void);  
+};
+
+
 #include "chain.h"
 #include "execute.h"
+
 
 #ifndef RTLD_LOCAL
 #define RTLD_LOCAL 0
@@ -329,8 +344,39 @@ chain *globalLibraryConstants = NULL;
 chain *globalLibraryProcedures = NULL;
 chain *globalLibraryData = NULL;
 
-void freeLibraries() {
+void freeFunctionLibraries();
+void freeConstantLibraries();
+void freeProcLibraries();
+void freeDataLibraries();
 
+void prepareFreeFunctionLibraries();
+void prepareFreeConstantLibraries();
+void prepareFreeProcLibraries();
+void prepareFreeDataLibraries();
+
+void prepareUndoDlsymInOrder() {
+  /* TODO */
+}
+
+void undoDlsymInOrder() {
+  /* TODO */
+}
+
+void prepareFreeLibraries() {
+  prepareFreeFunctionLibraries();
+  prepareFreeConstantLibraries();
+  prepareFreeProcLibraries();
+  prepareFreeDataLibraries();
+  prepareUndoDlsymInOrder();
+  undoDlsymInOrder();
+}
+
+void freeLibraries() {
+  prepareFreeLibraries();
+  freeFunctionLibraries();
+  freeConstantLibraries();
+  freeDataLibraries();
+  freeProcLibraries();
 }
 
 void copyIdentifierSymbols(char *ptr, const char *src) {
@@ -568,6 +614,9 @@ libraryHandle *getLibraryHandle(char *libraryName, int type) {
   currHandle->libraryDescriptor = dlfcnHandle;
   currHandle->functionList = NULL;
   currHandle->shallowCopy = shallowCopy;
+  currHandle->closeFuncSet = 0;
+  currHandle->closeFuncExists = 0;
+  currHandle->closeFunc = NULL;
 
   openedLibraries = addElement(openedLibraries,currHandle);
 
@@ -766,6 +815,33 @@ libraryFunction *bindFunctionByPtrWithData(char *suggestedName, int (*func)(mpfi
   return __bindFunctionByPtrImpl(suggestedName, ((void *) func), 1, data, ((void *) dealloc));
 }
 
+void prepareFreeFunctionLibraries() {
+  chain *currFunList, *prevFunList;
+  libraryFunction *currFunct;
+  
+  currFunList = globalLibraryFunctions;
+  while (currFunList != NULL) {
+    currFunct = (libraryFunction *) currFunList->value;
+    if (currFunct->dealloc != NULL) {
+      if (currFunct->hasData) {
+	enterExternalCode();
+	((void (*)(void *)) currFunct->dealloc)(currFunct->data);
+	leaveExternalCode();
+      } else {
+	enterExternalCode();
+	((void (*)()) currFunct->dealloc)();
+	leaveExternalCode();
+      }
+    }
+    safeFree(currFunct->functionName);
+    safeFree(currFunList->value);
+    prevFunList = currFunList;
+    currFunList = currFunList->next;
+    safeFree(prevFunList);
+  }
+  globalLibraryFunctions = NULL;
+}
+
 void freeFunctionLibraries() {
   chain *currLibList, *currFunList, *prevFunList, *prevLibList;
   libraryFunction *currFunct;
@@ -793,7 +869,8 @@ void freeFunctionLibraries() {
     currFunList = currFunList->next;
     safeFree(prevFunList);
   }
-
+  globalLibraryFunctions = NULL;
+  
   currLibList = openedFunctionLibraries;
   while (currLibList != NULL) {
     currLibHandle = (libraryHandle *) currLibList->value;
@@ -1012,6 +1089,33 @@ libraryFunction *bindConstantFunctionByPtrWithData(char *suggestedName, void (*f
   return __bindConstantFunctionByPtrImpl(suggestedName, ((void *) func), 1, data, ((void *) dealloc));
 }
 
+void prepareFreeConstantLibraries() {
+  chain *currFunList, *prevFunList;
+  libraryFunction *currFunct;
+  
+  currFunList = globalLibraryConstants;
+  while (currFunList != NULL) {
+    currFunct = (libraryFunction *) currFunList->value;
+    if (currFunct->dealloc != NULL) {
+      if (currFunct->hasData) {
+	enterExternalCode();
+	((void (*)(void *)) currFunct->dealloc)(currFunct->data);
+	leaveExternalCode();
+      } else {
+	enterExternalCode();
+	((void (*)()) currFunct->dealloc)();
+	leaveExternalCode();
+      }
+    }
+    safeFree(currFunct->functionName);
+    safeFree(currFunList->value);
+    prevFunList = currFunList;
+    currFunList = currFunList->next;
+    safeFree(prevFunList);
+  }
+  globalLibraryConstants = NULL;
+}
+
 void freeConstantLibraries() {
   chain *currLibList, *currFunList, *prevFunList, *prevLibList;
   libraryFunction *currFunct;
@@ -1039,6 +1143,7 @@ void freeConstantLibraries() {
     currFunList = currFunList->next;
     safeFree(prevFunList);
   }
+  globalLibraryConstants = NULL;
 
   currLibList = openedConstantLibraries;
   while (currLibList != NULL) {
@@ -1279,6 +1384,34 @@ libraryProcedure *bindProcedureByPtrWithData(int resType, int *argTypes, int ari
   return __bindProcedureByPtrImpl(resType, argTypes, arity, suggestedName, func, 1, data, ((void *) dealloc));
 }
 
+void prepareFreeProcLibraries() {
+  chain *currProcList, *prevProcList;
+  libraryProcedure *currProc;
+  
+  currProcList = globalLibraryProcedures;
+  while (currProcList != NULL) {
+    currProc = (libraryProcedure *) currProcList->value;
+    if (currProc->dealloc != NULL) {
+      if (currProc->hasData) {
+	enterExternalCode();
+	((void (*)(void *)) currProc->dealloc)(currProc->data);
+	leaveExternalCode();
+      } else {
+	enterExternalCode();
+	((void (*)()) currProc->dealloc)();
+	leaveExternalCode();
+      }
+    }
+    safeFree(currProc->procedureName);
+    freeChain(currProc->signature,freeIntPtr);
+    safeFree(currProcList->value);
+    prevProcList = currProcList;
+    currProcList = currProcList->next;
+    safeFree(prevProcList);
+  }
+  globalLibraryProcedures = NULL;
+}
+
 void freeProcLibraries() {
   chain *currLibList, *currProcList, *prevProcList, *prevLibList;
   libraryProcedure *currProc;
@@ -1307,6 +1440,7 @@ void freeProcLibraries() {
     currProcList = currProcList->next;
     safeFree(prevProcList);
   }
+  globalLibraryProcedures = NULL;
   
   currLibList = openedProcLibraries;
   while (currLibList != NULL) {
@@ -1496,6 +1630,27 @@ libraryData *bindDataByPtr(char *suggestedName, void *data, void (*dealloc)(void
   return res;
 }
 
+void prepareFreeDataLibraries() {
+  chain *currDataList, *prevDataList;
+  libraryData *currData;
+  
+  currDataList = globalLibraryData;
+  while (currDataList != NULL) {
+    currData = (libraryData *) currDataList->value;
+    if (currData->dealloc != NULL) {
+      enterExternalCode();
+      ((void (*)(void *)) currData->dealloc)(currData->data);
+      leaveExternalCode();
+    }
+    safeFree(currData->dataName);
+    safeFree(currDataList->value);
+    prevDataList = currDataList;
+    currDataList = currDataList->next;
+    safeFree(prevDataList);
+  }
+  globalLibraryData = NULL;
+}
+
 void freeDataLibraries() {
   chain *currLibList, *currDataList, *prevDataList, *prevLibList;
   libraryData *currData;
@@ -1517,6 +1672,7 @@ void freeDataLibraries() {
     currDataList = currDataList->next;
     safeFree(prevDataList);
   }
+  globalLibraryData = NULL;
   
   currLibList = openedDataLibraries;
   while (currLibList != NULL) {
