@@ -19106,12 +19106,19 @@ int tryRepresentAsPolynomialNoConstants(node *tree) {
 
   if (tree->nodeType != MEMREF) return 0;
   if (tree->cache->polynomialRepresentation != NULL) return 0;
-  if (!isPureTree(tree)) return 0;
+  if (tree->cache->tryRepresentAsPolynomialDoesNotWork) return 0;
+  if (!isPureTree(tree)) {
+    tree->cache->tryRepresentAsPolynomialDoesNotWork = 1;
+    return 0;
+  }
   if (isConstant(tree)) return 0; /* We don't want every constant to
 				     be represented twice: once as
 				     itself, once as a constant
 				     polynomial */
-  if (!polynomialFromExpressionOnlyRealCoeffs(&p, tree)) return 0;
+  if (!polynomialFromExpressionOnlyRealCoeffs(&p, tree)) {
+    tree->cache->tryRepresentAsPolynomialDoesNotWork = 1;
+    return 0;
+  }
   if ((tree->cache->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(p, tree))) {
     tree->cache->polynomialRepresentation = p;
     return 1;
@@ -19126,8 +19133,15 @@ int tryRepresentAsPolynomial(node *tree) {
 
   if (tree->nodeType != MEMREF) return 0;
   if (tree->cache->polynomialRepresentation != NULL) return 0;
-  if (!isPureTree(tree)) return 0;
-  if (!polynomialFromExpressionOnlyRealCoeffs(&p, tree)) return 0;
+  if (tree->cache->tryRepresentAsPolynomialDoesNotWork) return 0;
+  if (!isPureTree(tree)) {
+    tree->cache->tryRepresentAsPolynomialDoesNotWork = 1;
+    return 0;
+  }
+  if (!polynomialFromExpressionOnlyRealCoeffs(&p, tree)) {
+    tree->cache->tryRepresentAsPolynomialDoesNotWork = 1;
+    return 0;
+  }
   if ((tree->cache->polynomialRepresentation == NULL) && (!polynomialReferencesExpression(p, tree))) {
     tree->cache->polynomialRepresentation = p;
     return 1;

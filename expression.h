@@ -185,6 +185,7 @@ struct memRefCacheStruct {
   int evaluateSignAuxCached;
   int evaluateSignAuxResultSign;
   int evaluateSignAuxResultOkay;
+  int tryRepresentAsPolynomialDoesNotWork;
 };
 
 struct nodeStruct
@@ -302,6 +303,7 @@ static inline node* addMemRefEvenOnNull(node *tree) {
   res->cache->evaluateSignAuxCached = 0;
   res->cache->evaluateSignAuxResultSign = 0;
   res->cache->evaluateSignAuxResultOkay = 0;
+  res->cache->tryRepresentAsPolynomialDoesNotWork = 0;
   
   return res;
 }

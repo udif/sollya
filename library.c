@@ -99,6 +99,7 @@ struct libraryHandleStruct
   int shallowCopy;
   int closeFuncSet;
   int closeFuncExists;
+  int closeFuncAlreadyCalled;
   int (*closeFunc)(void);  
 };
 
@@ -115,10 +116,13 @@ struct libraryHandleStruct
 #define RTLD_GLOBAL 0
 #endif
 
-#define LIBRARYFUNCTION_CASE 0
-#define LIBRARYCONSTANT_CASE 1
-#define LIBRARYPROC_CASE 2
-#define LIBRARYDATA_CASE 3
+typedef enum {
+	      LIBRARYFUNCTION_CASE = 0,
+	      LIBRARYCONSTANT_CASE,
+	      LIBRARYPROC_CASE,
+	      LIBRARYDATA_CASE
+} library_case_t;
+
 
 /* List of Sollya keywords we must not bind dynamic objects to.
 
@@ -344,6 +348,20 @@ chain *globalLibraryConstants = NULL;
 chain *globalLibraryProcedures = NULL;
 chain *globalLibraryData = NULL;
 
+chain *librariesInOrder = NULL;
+chain *symbolsInOrder = NULL;
+
+struct __library_symbol_struct_t {
+  library_case_t type;
+  union {
+    libraryFunction  *function;
+    libraryProcedure *procedure;
+    libraryData      *data;
+  } value;
+};
+typedef struct __library_symbol_struct_t library_symbol_t;
+
+
 void freeFunctionLibraries();
 void freeConstantLibraries();
 void freeProcLibraries();
@@ -355,11 +373,306 @@ void prepareFreeProcLibraries();
 void prepareFreeDataLibraries();
 
 void prepareUndoDlsymInOrder() {
-  /* TODO */
+  chain *libraries[] = { openedFunctionLibraries,
+			 openedConstantLibraries,
+			 openedProcLibraries,
+			 openedDataLibraries };
+  chain *l;
+  size_t i;
+  libraryHandle *lh;
+  int (*fct)(void);
+
+  for (i=0;i<(sizeof(libraries)/sizeof(libraries[0]));i++) {
+    for (l=libraries[i];l!=NULL;l=l->next) {
+      lh = (libraryHandle *) l->value;
+      if (!lh->closeFuncSet) {
+	lh->closeFuncSet = 1;
+	lh->closeFuncAlreadyCalled = 0;
+	dlerror();
+	fct = (int (*)(void)) dlsym(lh->libraryDescriptor, "sollya_external_lib_close");
+	if (dlerror() == NULL) {
+	  lh->closeFuncExists = 1;
+	  lh->closeFunc = fct;
+	} else {
+	  lh->closeFuncExists = 0;
+	}
+      }
+    }
+  }
+}
+
+int finishUndoDlsymInOrderOneHaveGo(libraryHandle *lh) {
+  chain *libraries[] = { openedFunctionLibraries,
+			 openedConstantLibraries,
+			 openedProcLibraries,
+			 openedDataLibraries };
+  chain *l;
+  size_t i;
+  libraryHandle *oh;
+
+  for (i=0;i<(sizeof(libraries)/sizeof(libraries[0]));i++) {
+    for (l=libraries[i];l!=NULL;l=l->next) {
+      oh = (libraryHandle *) l->value;
+      if (lh->libraryDescriptor == oh->libraryDescriptor) {
+	if (lengthChain(oh->functionList) != 0) return 0;
+      }
+    }
+  }
+  return 1;
+}
+
+void finishUndoDlsymInOrderOneRemove(chain **lib, void *hdl) {
+  chain *c, *p;
+  libraryHandle *lh;
+
+  for (c=*lib, p=NULL; c!=NULL; c=(p=c)->next) {
+    lh = (libraryHandle *) c->value;
+    if (lh->libraryDescriptor == hdl) {
+      if (lengthChain(lh->functionList) != 0) return;
+      if (p==NULL) {
+	*lib = c->next;
+      } else {
+	p->next = c->next;
+      }
+      safeFree(lh->libraryName);
+      safeFree(lh);
+      safeFree(c);
+      return;
+    }
+  }
+}
+
+void finishUndoDlsymInOrderOne(libraryHandle *lh) {
+  chain **libraries[] = { &openedFunctionLibraries,
+			  &openedConstantLibraries,
+			  &openedProcLibraries,
+			  &openedDataLibraries };
+  void *hdl;
+  char *libName;
+  int haveFunc;
+  int (*fct)(void);
+  size_t i;
+  int res;
+
+  if (!finishUndoDlsymInOrderOneHaveGo(lh)) return;
+  hdl = lh->libraryDescriptor;
+  libName = (char *) safeCalloc(strlen(lh->libraryName)+1,sizeof(char));
+  strcpy(libName, lh->libraryName);
+  haveFunc = 0;
+  fct = NULL;
+  if (lh->closeFuncSet && lh->closeFuncExists && (!lh->closeFuncAlreadyCalled)) {
+    haveFunc = 1;
+    fct = lh->closeFunc;
+  }
+  lh->closeFuncAlreadyCalled = 1;
+  for (i=0;i<(sizeof(libraries)/sizeof(libraries[0]));i++) {
+    finishUndoDlsymInOrderOneRemove(libraries[i],hdl);
+  }
+  if (haveFunc) {
+    enterExternalCode();
+    res = fct();
+    leaveExternalCode();
+    if (res) {
+      printMessage(1,
+		   SOLLYA_MSG_LIBRARY_CLOSER_ERROR,
+		   "Warning: while closing library \"%s\", the function \"sollya_external_lib_close\" was found and called but it signaled the error %d\n",
+		   libName,
+		   res);
+    }
+  }
+  dlerror();
+  if (dlclose(hdl) != 0) {
+    printMessage(1,
+		 SOLLYA_MSG_COULD_NOT_CLOSE_LIBRARY,
+		 "Warning: could not close library \"%s\": %s\n",
+		 libName,
+		 dlerror());
+  } 
+  safeFree(libName);
+}
+
+void finishUndoDlsymInOrder() {
+  chain *curr, *next;
+
+  curr = librariesInOrder;
+  while (curr != NULL) {
+    finishUndoDlsymInOrderOne((libraryHandle *) curr->value);
+    next = curr->next;
+    safeFree(curr);
+    curr = next;
+  }
+  librariesInOrder = NULL;
+}
+
+void addSymbolInOrder(library_symbol_t symb) {
+  library_symbol_t sym = symb;
+  library_symbol_t *new_sym;
+
+  new_sym = (library_symbol_t *) safeMalloc(sizeof(library_symbol_t));
+  memcpy(new_sym, &sym, sizeof(library_symbol_t));
+  symbolsInOrder = addElement(symbolsInOrder, new_sym);
+}
+
+void undoDlsymInOrderOneFunction(libraryFunction *function) {
+  chain *l, *c, *p;
+  libraryFunction *fct;
+  
+  if (function->dealloc != NULL) {
+    if (function->hasData) {
+      enterExternalCode();
+      ((void (*)(void *)) function->dealloc)(function->data);
+      leaveExternalCode();
+    } else {
+      enterExternalCode();
+      ((void (*)()) function->dealloc)();
+      leaveExternalCode();
+    }
+    function->dealloc = NULL;
+  }
+  for (l=openedFunctionLibraries;l!=NULL;l=l->next) {
+    for (c=((libraryHandle *) (l->value))->functionList, p=NULL;c!=NULL;c=(p=c)->next) {
+      fct = (libraryFunction *) c->value;
+      if (fct == function) {
+	if (p == NULL) {
+	  ((libraryHandle *) (l->value))->functionList = c->next;
+	} else {
+	  p->next = c->next;
+	}
+	safeFree(function->functionName);	
+	safeFree(function);
+	safeFree(c);
+	return;
+      }
+    }
+  }
+}
+
+void undoDlsymInOrderOneConstant(libraryFunction *function) {
+  chain *l, *c, *p;
+  libraryFunction *fct;
+  
+  if (function->dealloc != NULL) {
+    if (function->hasData) {
+      enterExternalCode();
+      ((void (*)(void *)) function->dealloc)(function->data);
+      leaveExternalCode();
+    } else {
+      enterExternalCode();
+      ((void (*)()) function->dealloc)();
+      leaveExternalCode();
+    }
+    function->dealloc = NULL;
+  }
+  for (l=openedConstantLibraries;l!=NULL;l=l->next) {
+    for (c=((libraryHandle *) (l->value))->functionList, p=NULL;c!=NULL;c=(p=c)->next) {
+      fct = (libraryFunction *) c->value;
+      if (fct == function) {
+	if (p == NULL) {
+	  ((libraryHandle *) (l->value))->functionList = c->next;
+	} else {
+	  p->next = c->next;
+	}
+	safeFree(function->functionName);	
+	safeFree(function);
+	safeFree(c);
+	return;
+      }
+    }
+  }
+}
+
+void undoDlsymInOrderOneProcedure(libraryProcedure *procedure) {
+  chain *l, *c, *p;
+  libraryProcedure *prc;
+  
+  if (procedure->dealloc != NULL) {
+    if (procedure->hasData) {
+      enterExternalCode();
+      ((void (*)(void *)) procedure->dealloc)(procedure->data);
+      leaveExternalCode();
+    } else {
+      enterExternalCode();
+      ((void (*)()) procedure->dealloc)();
+      leaveExternalCode();
+    }
+    procedure->dealloc = NULL;
+  }
+  for (l=openedProcLibraries;l!=NULL;l=l->next) {
+    for (c=((libraryHandle *) (l->value))->functionList, p=NULL;c!=NULL;c=(p=c)->next) {
+      prc = (libraryProcedure *) c->value;
+      if (prc == procedure) {
+	if (p == NULL) {
+	  ((libraryHandle *) (l->value))->functionList = c->next;
+	} else {
+	  p->next = c->next;
+	}
+	safeFree(procedure->procedureName);
+	freeChain(procedure->signature,freeIntPtr);
+	safeFree(procedure);
+	safeFree(c);
+	return;
+      }
+    }
+  }
+}
+
+void undoDlsymInOrderOneData(libraryData *data) {
+  chain *l, *c, *p;
+  libraryData *dt;
+  
+  if (data->dealloc != NULL) {
+    enterExternalCode();
+    ((void (*)(void *)) data->dealloc)(data->data);
+    leaveExternalCode();
+    data->dealloc = NULL;
+  }
+  for (l=openedDataLibraries;l!=NULL;l=l->next) {
+    for (c=((libraryHandle *) (l->value))->functionList, p=NULL;c!=NULL;c=(p=c)->next) {
+      dt = (libraryData *) c->value;
+      if (dt == data) {
+	if (p == NULL) {
+	  ((libraryHandle *) (l->value))->functionList = c->next;
+	} else {
+	  p->next = c->next;
+	}
+	safeFree(data->dataName);	
+	safeFree(data);
+	safeFree(c);
+	return;
+      }
+    }
+  }
+}
+
+void undoDlsymInOrderOne(library_symbol_t *sym) {
+  switch (sym->type) {
+  case LIBRARYFUNCTION_CASE:
+    undoDlsymInOrderOneFunction(sym->value.function);
+    break;
+  case LIBRARYCONSTANT_CASE:
+    undoDlsymInOrderOneConstant(sym->value.function);
+    break;
+  case LIBRARYPROC_CASE:
+    undoDlsymInOrderOneProcedure(sym->value.procedure);
+    break;
+  case LIBRARYDATA_CASE:
+    undoDlsymInOrderOneData(sym->value.data);
+    break;
+  }
 }
 
 void undoDlsymInOrder() {
-  /* TODO */
+  chain *c, *n;
+  
+  c = symbolsInOrder;
+  while (c != NULL) {
+    undoDlsymInOrderOne((library_symbol_t *) c->value);
+    safeFree(c->value);
+    n = c->next;
+    safeFree(c);
+    c = n;
+  }
+  symbolsInOrder = NULL;
 }
 
 void prepareFreeLibraries() {
@@ -369,6 +682,7 @@ void prepareFreeLibraries() {
   prepareFreeDataLibraries();
   prepareUndoDlsymInOrder();
   undoDlsymInOrder();
+  finishUndoDlsymInOrder();
 }
 
 void freeLibraries() {
@@ -529,7 +843,7 @@ char *unifySymbolName(char *basename) {
   return res;
 }
 
-libraryHandle *getLibraryHandle(char *libraryName, int type) {
+libraryHandle *getLibraryHandle(char *libraryName, library_case_t type) {
   chain *curr;
   chain *openedLibraries;
   libraryHandle *currHandle;
@@ -617,8 +931,12 @@ libraryHandle *getLibraryHandle(char *libraryName, int type) {
   currHandle->closeFuncSet = 0;
   currHandle->closeFuncExists = 0;
   currHandle->closeFunc = NULL;
+  currHandle->closeFuncAlreadyCalled = 0;
 
   openedLibraries = addElement(openedLibraries,currHandle);
+  if (!shallowCopy) {
+    librariesInOrder = addElement(librariesInOrder,currHandle);
+  }
 
   switch(type) {
   case LIBRARYFUNCTION_CASE: openedFunctionLibraries = openedLibraries; break;
@@ -653,6 +971,7 @@ libraryFunction *bindFunction(char* libraryName, char *functionName) {
   int (*myFunction)(sollya_mpfi_t, sollya_mpfi_t, int);
   char *error;
   sollya_mpfi_t op, rop;
+  library_symbol_t sym;
 
   currFunct = getFunction(functionName);
   if (currFunct != NULL) {
@@ -693,6 +1012,9 @@ libraryFunction *bindFunction(char* libraryName, char *functionName) {
   currFunct->dealloc = NULL;
 
   libHandle->functionList = addElement(libHandle->functionList,currFunct);
+  sym.type = LIBRARYFUNCTION_CASE;
+  sym.value.function = currFunct; 
+  addSymbolInOrder(sym);
 
   return currFunct;
 }
@@ -848,6 +1170,7 @@ void freeFunctionLibraries() {
   libraryHandle *currLibHandle;
   int (*myFunction)(void);
   int res;
+  int haveFunc;
 
   currFunList = globalLibraryFunctions;
   while (currFunList != NULL) {
@@ -875,9 +1198,21 @@ void freeFunctionLibraries() {
   while (currLibList != NULL) {
     currLibHandle = (libraryHandle *) currLibList->value;
     if (!(currLibHandle->shallowCopy)) {
-      dlerror();
-      myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
-      if (dlerror() == NULL) {
+      haveFunc = 0;
+      myFunction = NULL;
+      if (!currLibHandle->closeFuncSet) {
+	dlerror();
+	myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
+	if (dlerror() == NULL) {
+	  haveFunc = 1;
+	}
+      } else {
+	if (currLibHandle->closeFuncExists && (!currLibHandle->closeFuncAlreadyCalled)) {
+	  haveFunc = 1;
+	  myFunction = currLibHandle->closeFunc;
+	}
+      }
+      if (haveFunc) {
 	enterExternalCode();
 	res = myFunction();
 	leaveExternalCode();
@@ -929,6 +1264,7 @@ libraryFunction *bindConstantFunction(char* libraryName, char *functionName) {
   void (*myFunction)(mpfr_t, mp_prec_t);
   char *error;
   mpfr_t op;
+  library_symbol_t sym;
 
   currFunct = getConstantFunction(functionName);
   if (currFunct != NULL) {
@@ -966,7 +1302,10 @@ libraryFunction *bindConstantFunction(char* libraryName, char *functionName) {
   currFunct->dealloc = NULL;
 
   libHandle->functionList = addElement(libHandle->functionList,currFunct);
-
+  sym.type = LIBRARYCONSTANT_CASE;
+  sym.value.function = currFunct; 
+  addSymbolInOrder(sym);
+  
   return currFunct;
 }
 
@@ -1122,6 +1461,7 @@ void freeConstantLibraries() {
   libraryHandle *currLibHandle;
   int res;
   int (*myFunction)(void);
+  int haveFunc;
 
   currFunList = globalLibraryConstants;
   while (currFunList != NULL) {
@@ -1149,9 +1489,21 @@ void freeConstantLibraries() {
   while (currLibList != NULL) {
     currLibHandle = (libraryHandle *) currLibList->value;
     if (!(currLibHandle->shallowCopy)) {
-      dlerror();
-      myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
-      if (dlerror() == NULL) {
+      haveFunc = 0;
+      myFunction = NULL;
+      if (!currLibHandle->closeFuncSet) {
+	dlerror();
+	myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
+	if (dlerror() == NULL) {
+	  haveFunc = 1;
+	}
+      } else {
+	if (currLibHandle->closeFuncExists && (!currLibHandle->closeFuncAlreadyCalled)) {
+	  haveFunc = 1;
+	  myFunction = currLibHandle->closeFunc;
+	}
+      }
+      if (haveFunc) {
 	enterExternalCode();
 	res = myFunction();
 	leaveExternalCode();
@@ -1200,6 +1552,7 @@ libraryProcedure *bindProcedure(char* libraryName, char *procedureName, chain *s
   libraryProcedure *currProc;
   char *error;
   void *myFunction;
+  library_symbol_t sym;
 
   currProc = getProcedure(procedureName);
   if (currProc != NULL) {
@@ -1231,7 +1584,11 @@ libraryProcedure *bindProcedure(char* libraryName, char *procedureName, chain *s
 
 
   libHandle->functionList = addElement(libHandle->functionList,currProc);
+  sym.type = LIBRARYPROC_CASE;
+  sym.value.procedure = currProc; 
+  addSymbolInOrder(sym);
 
+  
   return currProc;
 }
 
@@ -1418,6 +1775,7 @@ void freeProcLibraries() {
   libraryHandle *currLibHandle;
   int res;
   int (*myFunction)(void);
+  int haveFunc;
 
   currProcList = globalLibraryProcedures;
   while (currProcList != NULL) {
@@ -1446,9 +1804,21 @@ void freeProcLibraries() {
   while (currLibList != NULL) {
     currLibHandle = (libraryHandle *) currLibList->value;
     if (!(currLibHandle->shallowCopy)) {
-      dlerror();
-      myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
-      if (dlerror() == NULL) {
+      haveFunc = 0;
+      myFunction = NULL;
+      if (!currLibHandle->closeFuncSet) {
+	dlerror();
+	myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
+	if (dlerror() == NULL) {
+	  haveFunc = 1;
+	}
+      } else {
+	if (currLibHandle->closeFuncExists && (!currLibHandle->closeFuncAlreadyCalled)) {
+	  haveFunc = 1;
+	  myFunction = currLibHandle->closeFunc;
+	}
+      }
+      if (haveFunc) {
 	enterExternalCode();
 	res = myFunction();
 	leaveExternalCode();
@@ -1494,6 +1864,7 @@ libraryData *bindData(char* libraryName, char *symbolName) {
   libraryData *currData;
   char *error;
   void *myFunction;
+  library_symbol_t sym;
 
   currData = getData(symbolName);
   if (currData != NULL) {
@@ -1522,7 +1893,10 @@ libraryData *bindData(char* libraryName, char *symbolName) {
 
 
   libHandle->functionList = addElement(libHandle->functionList,currData);
-
+  sym.type = LIBRARYDATA_CASE;
+  sym.value.data = currData; 
+  addSymbolInOrder(sym);
+  
   return currData;
 }
 
@@ -1657,6 +2031,7 @@ void freeDataLibraries() {
   libraryHandle *currLibHandle;
   int res;
   int (*myFunction)(void);
+  int haveFunc;
 
   currDataList = globalLibraryData;
   while (currDataList != NULL) {
@@ -1678,9 +2053,21 @@ void freeDataLibraries() {
   while (currLibList != NULL) {
     currLibHandle = (libraryHandle *) currLibList->value;
     if (!(currLibHandle->shallowCopy)) {
-      dlerror();
-      myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
-      if (dlerror() == NULL) {
+      haveFunc = 0;
+      myFunction = NULL;
+      if (!currLibHandle->closeFuncSet) {
+	dlerror();
+	myFunction = (int (*)(void)) dlsym(currLibHandle->libraryDescriptor, "sollya_external_lib_close");
+	if (dlerror() == NULL) {
+	  haveFunc = 1;
+	}
+      } else {
+	if (currLibHandle->closeFuncExists && (!currLibHandle->closeFuncAlreadyCalled)) {
+	  haveFunc = 1;
+	  myFunction = currLibHandle->closeFunc;
+	}
+      }
+      if (haveFunc) {
 	enterExternalCode();
 	res = myFunction();
 	leaveExternalCode();
