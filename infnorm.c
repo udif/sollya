@@ -377,8 +377,8 @@ static inline void clearChosenMpfiPtr(sollya_mpfi_t *ptr, sollya_mpfi_t *localPt
 
 static inline int sollya_sign_unify(int s) {
   if (s == 0) return 0;
-  if (s > 0) return 1;
   if (s < 0) return -1;
+  return 1;
 }
 
 static inline int __evaluateIRec_aux_prove_is_zero_at_point_interval(node *tree, sollya_mpfi_t X) {

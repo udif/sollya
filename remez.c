@@ -275,7 +275,6 @@ node *constructPolyFromMpfrChain(chain *coeffs, chain *monomials) {
   chain *curr;
   chain *c;
   node *poly;
-  int i = 0;
 
   poly =  makeConstantDouble(0.0);
   c = coeffs;
@@ -2161,7 +2160,7 @@ int isPureMonomial(int *i, node *tree) {
   }
   switch (tree->nodeType) {
   case MEMREF:
-    isPureMonomial(i, getMemRefChild(tree));
+    return isPureMonomial(i, getMemRefChild(tree));
     break;
   case VARIABLE:
     *i = 1;
@@ -2177,6 +2176,7 @@ int isPureMonomial(int *i, node *tree) {
   default:
     return 0;
   }
+  return 0;
 }
 
 /* Test if a chain of monomial expressions only contains pure monomials (of the

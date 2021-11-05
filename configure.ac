@@ -837,7 +837,7 @@ AC_FUNC_MALLOC
 AC_FUNC_REALLOC
 
 # If we do not have these functions we should survive because they shall be reimplemented in Sollya if necessaray if they are not provided by the system. In any case a test #ifdef HAVE_ shall protect any call to a function listed here.
-AC_CHECK_FUNCS(gettimeofday memmove memset strchr strerror strrchr strtol dup2 strstr dladdr clock_gettime time sigaction sigaddset sigemptyset sigprocmask)
+AC_CHECK_FUNCS(gettimeofday memmove memset memcpy strchr strerror strrchr strtol dup2 strstr dladdr clock_gettime time sigaction sigaddset sigemptyset sigprocmask)
 
 AC_CACHE_CHECK([if the system allows %n in a writable segment], [sollya_cv_features_completeprintf],
                [AC_RUN_IFELSE([AC_LANG_PROGRAM([[#define _BSD_SOURCE

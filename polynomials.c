@@ -9081,7 +9081,7 @@ static inline int __sparsePolynomialExtendedEuclidHeuristic(sparse_polynomial_t 
 							    sparse_polynomial_t *ap, sparse_polynomial_t *bp,
 							    sparse_polynomial_t p, sparse_polynomial_t q) {
   
-  sparse_polynomial_t g, u, v, gg, rr, aa, bb, z, t, pp, qq;
+  sparse_polynomial_t g, v, gg, rr, aa, bb, z, t, pp, qq;
   constant_t c, d, a, b;
 
   /* Check if our heuristic for the gcd works */
@@ -9090,7 +9090,7 @@ static inline int __sparsePolynomialExtendedEuclidHeuristic(sparse_polynomial_t 
   /* The heuristic works: make the gcd polynomial have the gcd of the
      head coefficients as a head coefficient 
   */
-  /* Make the polynomial u = gcd(a,b) unitary */
+  /* Make the polynomial g = gcd(a,b) unitary */
   if (!sparsePolynomialIsConstantZero(g, 1)) {
     __sparsePolynomialGetLeadingCoefficient(&c, &d, &z, g);
     sparsePolynomialFree(z);
