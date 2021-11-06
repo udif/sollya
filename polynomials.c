@@ -454,6 +454,16 @@ static inline void __sollyaRecycleMpzInit(mpz_t op) {
   __sollya_recycle_mpz_used++;
 }
 
+static inline void __sollyaRecycleMpzInitSetSi(mpz_t op, signed long int a) {
+  __sollyaRecycleMpzInit(op);
+  mpz_set_si(op, a);
+}
+
+static inline void __sollyaRecycleMpzInitSetUi(mpz_t op, unsigned long int a) {
+  __sollyaRecycleMpzInit(op);
+  mpz_set_ui(op, a);
+}
+
 static inline void __sollyaRecycleMpqInit(mpq_t op) {
   __sollyaRecycleInitializeCaches();
   if (__sollya_recycle_mpq_cached > ((size_t) 0)) {
@@ -1380,8 +1390,8 @@ static inline int tryScaledMpqPow(mp_exp_t *EC, mpq_t c,
   eaI = EA;
   eaE = eaI;
   if (eaE != EA) return 0;
-  mpz_init_set_si(eaZ, eaI);
-  mpz_init_set_ui(nZ, n);
+  __sollyaRecycleMpzInitSetSi(eaZ, eaI);
+  __sollyaRecycleMpzInitSetUi(nZ, n);
   mpz_mul(eaZ, eaZ, nZ);
   if (!mpz_fits_slong_p(eaZ)) {
     __sollyaRecycleMpzClear(nZ);
@@ -1449,8 +1459,8 @@ static inline int tryScaledMpqPowInt(mp_exp_t *EC, mpq_t c,
   eaI = EA;
   eaE = eaI;
   if (eaE != EA) return 0;
-  mpz_init_set_si(eaZ, eaI);
-  mpz_init_set_ui(nZ, n);
+  __sollyaRecycleMpzInitSetSi(eaZ, eaI);
+  __sollyaRecycleMpzInitSetUi(nZ, n);
   mpz_mul(eaZ, eaZ, nZ);
   if (!mpz_fits_slong_p(eaZ)) {
     __sollyaRecycleMpzClear(nZ);
@@ -3968,7 +3978,7 @@ static inline constant_t constantAdd(constant_t a, constant_t b) {
 	res = constantFromInt(cI);
 	return res;
       }
-      mpz_init_set_si(cZ, a->value.integer);
+      __sollyaRecycleMpzInitSetSi(cZ, a->value.integer);
       if (b->value.integer >= 0) {
 	bAbs = b->value.integer;
 	mpz_add_ui(cZ, cZ, bAbs);
@@ -4158,7 +4168,7 @@ static inline constant_t constantSub(constant_t a, constant_t b) {
 	res = constantFromInt(cI);
 	return res;
       }
-      mpz_init_set_si(cZ, a->value.integer);
+      __sollyaRecycleMpzInitSetSi(cZ, a->value.integer);
       if (b->value.integer >= 0) {
 	bAbs = b->value.integer;
 	mpz_sub_ui(cZ, cZ, bAbs);
@@ -4347,7 +4357,7 @@ static inline constant_t constantMul(constant_t a, constant_t b) {
 	res = constantFromInt(cI);
 	return res;
       }
-      mpz_init_set_si(cZ, a->value.integer);
+      __sollyaRecycleMpzInitSetSi(cZ, a->value.integer);
       mpz_mul_si(cZ, cZ, b->value.integer);
       res = constantFromMpz(cZ);
       __sollyaRecycleMpzClear(cZ);
@@ -4487,9 +4497,10 @@ static inline constant_t constantDiv(constant_t a, constant_t b) {
   node *aExpr, *bExpr, *cExpr;
   constant_t res;
   mpq_t aS, bS, cS, cQ;
-  mp_exp_t EA, EB, EC;
+  mp_exp_t EA, EB, EC, E;
   int cI;
   unsigned long int bAbs;
+  mpfr_t cR;
 
   /* Stupid inputs */
   if (a == NULL) return NULL;
@@ -4535,7 +4546,7 @@ static inline constant_t constantDiv(constant_t a, constant_t b) {
 	  mpq_set_si(cQ,a->value.integer,bAbs);
 	  mpq_canonicalize(cQ);
 	} else {
-	  bAbs = - b->value.integer;
+	  bAbs = (-(b->value.integer + 1)) + ((unsigned long int) 1u);
 	  mpq_set_si(cQ,a->value.integer,bAbs);
 	  mpq_canonicalize(cQ);
 	  mpq_neg(cQ, cQ);
@@ -4546,10 +4557,22 @@ static inline constant_t constantDiv(constant_t a, constant_t b) {
       }
       break;
     case MPFR:
-      /* Do nothing for this case, let the common scaled MPQ logic handle it below.
-	 For cases when the MPFR values are Inf or NaN, the MPQ logic will handle the
-	 case over to expression logic.
-      */
+      if (mpfr_number_p(a->value.mpfr) &&
+	  mpfr_number_p(b->value.mpfr)) {
+	if (!mpfr_zero_p(b->value.mpfr)) {
+	  if (mpfr_zero_p(a->value.mpfr)) {
+	    return constantFromCopy(a);
+	  } else {
+	    __sollyaRecycleMpqInit(cQ);
+	    E = mpfr_get_z_2exp(mpq_numref(cQ), a->value.mpfr) -
+	      mpfr_get_z_2exp(mpq_denref(cQ), b->value.mpfr);  /* Integer overflow possible */
+	    mpq_canonicalize(cQ);
+	    res = constantFromScaledMpq(E, cQ);
+	    __sollyaRecycleMpqClear(cQ);
+	    return res;
+	  }
+	}
+      }
       break;
     case SCALEDMPQ:
       __sollyaRecycleMpqInit(cS);
@@ -4564,6 +4587,21 @@ static inline constant_t constantDiv(constant_t a, constant_t b) {
       break;
     default:
       break;
+    }
+  }
+
+  /* Optimize for one special case: a is MPFR and b is integer and the
+     division actually ends up being exact.
+  */
+  if ((a->type == MPFR) && (b->type == INTEGER)) {
+    if (b->value.integer != 0) {
+      __sollyaRecycleMpfrInit2(cR, mpfr_get_prec(a->value.mpfr));
+      if (mpfr_div_si(cR, a->value.mpfr, (long int) b->value.integer, GMP_RNDN) == 0) {
+	res = constantFromMpfr(cR);
+	__sollyaRecycleMpfrClear(cR);
+	return res;
+      }
+      __sollyaRecycleMpfrClear(cR);
     }
   }
 
@@ -4657,7 +4695,7 @@ static inline constant_t constantPow(constant_t a, constant_t b) {
       }
       if (b->value.integer > 0) {
 	bAbs = b->value.integer;
-	mpz_init_set_si(cZ, a->value.integer);
+	__sollyaRecycleMpzInitSetSi(cZ, a->value.integer);
 	mpz_pow_ui(cZ, cZ, bAbs);
 	res = constantFromMpz(cZ);
 	__sollyaRecycleMpzClear(cZ);
@@ -4799,7 +4837,7 @@ static inline constant_t constantNeg(constant_t a) {
       res = constantFromInt(cI);
       return res;
     }
-    mpz_init_set_si(cZ, a->value.integer);
+    __sollyaRecycleMpzInitSetSi(cZ, a->value.integer);
     mpz_neg(cZ,cZ);
     res = constantFromMpz(cZ);
     __sollyaRecycleMpzClear(cZ);
