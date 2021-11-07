@@ -7900,21 +7900,41 @@ static inline void __sparsePolynomialDivBaseCase(sparse_polynomial_t *quot, spar
   *rest = r;
 }
 
+static inline int __sparsePolynomialDivIntegerCoefficientsOptimized(sparse_polynomial_t *quot, sparse_polynomial_t a, sparse_polynomial_t b) {
+  return 0; /* STUB, TODO */
+}
+
 static inline int __sparsePolynomialDivIntegerCoefficientsBase(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, sparse_polynomial_t b) {
-  sparse_polynomial_t q, r;
-  
-  /* Here, a and b are polynomials with integer coefficients such that 
-     the quotient and the remainder of the division of a by b are
-     both polynomials with integer coefficients.
+  sparse_polynomial_t q, r, t;
 
-     For now, we just call the base case division but optimization of
-     this case is possible and should be implemented in the future.
+  if (__sparsePolynomialDivIntegerCoefficientsOptimized(&q, a, b)) {
+    /* The optimized version of the code worked. We still need to
+       compute the remainder. 
+    */
+    t = sparsePolynomialMul(q, b);
+    r = sparsePolynomialSub(a, t);
+    sparsePolynomialFree(t);
 
-  */
-  __sparsePolynomialDivBaseCase(&q, &r, a, b);
-  *quot = q;
-  *rest = r;
-  return 1;
+    /* Check that the remainder r has a degree less than b */
+    if ((!constantIsGreater(b->deg,r->deg,0)) &&
+	(!sparsePolynomialIsConstantZero(r,0))) {
+      sparsePolynomialFree(q);
+      sparsePolynomialFree(r);
+      return 0;
+    }
+    *quot = q;
+    *rest = r;
+    return 1;
+  } else {
+    /* The optimized version of the code did not work, just call the
+       base case.
+    */
+    __sparsePolynomialDivBaseCase(&q, &r, a, b);
+    *quot = q;
+    *rest = r;
+    return 1;
+  }
+  return 0;
 }
 
 static inline void __sparsePolynomialDivIntegerCoefficientsInnerHelper(uint64_t *h, uint64_t *l, uint64_t a, uint64_t b) {
