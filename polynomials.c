@@ -7900,11 +7900,423 @@ static inline void __sparsePolynomialDivBaseCase(sparse_polynomial_t *quot, spar
   *rest = r;
 }
 
-static inline int __sparsePolynomialDivIntegerCoefficientsOptimized(sparse_polynomial_t *quot, sparse_polynomial_t a, sparse_polynomial_t b) {
-  return 0; /* STUB, TODO */
+static inline int __sparsePolynomialDivIntegerCoefficientsOptimizedBounds(mp_bitcnt_t *s, sparse_polynomial_t a) {
+  mpz_t c;
+  mp_bitcnt_t ss, sc;
+  unsigned int i;
+  
+  /* Handle stupid input */
+  if (a == NULL) return 0;
+
+  /* Handle strange case when a has no monomials */
+  if (a->monomialCount == 0u) return 0;
+
+  /* Initialize a temporary MPZ */
+  __sollyaRecycleMpzInit(c);
+
+  /* Get maximum bit count of all coefficients */
+  ss = (mp_bitcnt_t) 1;
+  for (i=0u;i<a->monomialCount;i++) {
+    if (!tryConstantToMpz(c,a->coeffs[i])) {
+      /* Could not evaluate a coefficient to a MPZ */
+      __sollyaRecycleMpzClear(c);
+      return 0;
+    }
+    sc = (mp_bitcnt_t) mpz_sizeinbase(c, 2);
+    if (sc > ss) ss = sc;
+  }
+  
+  /* Clear the temporary, set the result and signal success */
+  __sollyaRecycleMpzClear(c);
+  *s = ss;
+  return 1;
 }
 
-static inline int __sparsePolynomialDivIntegerCoefficientsBase(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, sparse_polynomial_t b) {
+static inline sparse_polynomial_t __sparsePolynomialDivIntegerCoefficientsOptimizedConstructOffset(mp_bitcnt_t s, unsigned int deg) {
+  sparse_polynomial_t res;
+  constant_t c;
+  unsigned int i;
+  mpz_t cc;
+
+  __sollyaRecycleMpzInit(cc);
+  mpz_set_ui(cc, 1u);
+  mpz_mul_2exp(cc, cc, s);
+  c = constantFromMpz(cc);
+  __sollyaRecycleMpzClear(cc);
+  res = __sparsePolynomialAllocate();
+  res->refCount = 1;
+  res->hash.hasHash = 0;
+  res->monomialCount = deg + ((unsigned int) 1u);
+  res->deg = constantFromUnsignedInt(deg);
+  res->coeffs = (constant_t *) safeCalloc(res->monomialCount, sizeof(constant_t));
+  res->monomialDegrees = (constant_t *) safeCalloc(res->monomialCount, sizeof(constant_t));
+  for (i=0u;i<res->monomialCount;i++) {
+    res->coeffs[i] = constantFromCopy(c);
+    res->monomialDegrees[i] = constantFromUnsignedInt(i);
+  }
+  __sparsePolynomialAdjustDegree(res);
+  constantFree(c);
+  return res;
+}
+
+/* We need to evaluate the polynomial p with integer coefficients at
+   2^w
+
+   We need to make sure that we perform this operation in linear time.
+
+*/
+static inline int __sparsePolynomialDivIntegerCoefficientsOptimizedEvaluate(mpz_t y, sparse_polynomial_t p, size_t w) {
+  mpz_t f, a, b;
+  mpz_t *c;
+  unsigned int *d;
+  mp_bitcnt_t s, ww, wwww;
+  size_t www;
+  unsigned int i, k;
+
+  /* Decompose the polynomial p as follows:
+
+     p = f * sum_i=0^k c_i * x^d_i    with f and all c_i in mpz_t and d_i in unsigned int
+
+     Also compute s
+
+     abs(c_i) < 2^s for all i.
+
+     Bail out if this decomposition is not possible.
+
+  */  
+  __sollyaRecycleMpzInit(f);
+  if (!__sparsePolynomialMulOptimizedIntegerDecompose(f, &c, &d, &k, &s, p)) {
+    __sollyaRecycleMpzClear(f);
+    return 0;
+  }
+
+  /* Now check if ceil(s / 64) <= w 
+
+     If not, bail out.
+
+  */
+  ww = s / ((mp_bitcnt_t) 64);
+  if ((s % ((mp_bitcnt_t) 64)) != ((mp_bitcnt_t) 0)) ww++;
+  www = (size_t) ww;
+  wwww = (mp_bitcnt_t) www;
+  if ((ww < ((mp_bitcnt_t) 0)) ||
+      (wwww != ww) ||
+      (www > w)) {
+    __sollyaRecycleMpzClear(f);
+    for (i=0u;i<k;i++) {
+      __sollyaRecycleMpzClear(c[i]);
+    }
+    safeFree(c);
+    safeFree(d);
+    return 0;
+  }
+
+  /* Now let p = pp -  pn where pp has all the positive and zero
+     coefficients of p and pn the negative coefficients of pn, with
+     their sign flipped.
+
+     Compute a and b such that 
+
+     f * a = pp(2^w) 
+     
+     and 
+
+     f * b = pn(2^w)
+
+     Then
+
+     f * (a - b) = p(2^w)
+
+     If the evaluation does not work, bail out.
+
+  */
+  __sollyaRecycleMpzInit(a);
+  __sollyaRecycleMpzInit(b);
+  if (!__sparsePolynomialMulOptimizedIntegerKronecker(a, b, c, d, k, w)) {
+    __sollyaRecycleMpzClear(f);
+    __sollyaRecycleMpzClear(a);
+    __sollyaRecycleMpzClear(b);
+    for (i=0u;i<k;i++) {
+      __sollyaRecycleMpzClear(c[i]);
+    }
+    safeFree(c);
+    safeFree(d);
+    return 0;
+  }
+
+  /* Compute y = f * (a - b) */
+  mpz_sub(y, a, b);
+  mpz_mul(y, f, y);
+
+  /* Clear the temporaries */
+  __sollyaRecycleMpzClear(f);
+  __sollyaRecycleMpzClear(a);
+  __sollyaRecycleMpzClear(b);
+  for (i=0u;i<k;i++) {
+    __sollyaRecycleMpzClear(c[i]);
+  }
+  safeFree(c);
+  safeFree(d);
+
+  /* Signal success */
+  return 1;
+}
+
+/* For this function, a and b are two polynomials with integer
+   coefficients such that their polynomial quotient is a polynomial
+   with integer coefficients that are all positive or zero. The 
+   degree of b is no greater than the one of a. The degrees of 
+   both polynomials are each less than 2^64.
+
+   We perform no special case handling in this algorithm as we
+   are already deep in a chain of special algorithms.
+   
+   We recycle code that we also use for Kronecker substitution for
+   multiplication of polynomials with integer coefficients.
+
+*/
+static inline int __sparsePolynomialDivIntegerCoefficientsOptimizedInner(sparse_polynomial_t *quot, sparse_polynomial_t a, sparse_polynomial_t b) {
+  mp_bitcnt_t sa, sb, saaa, sbbb;
+  uint64_t saa, sbb, s, ww, www;
+  size_t w;
+  mpz_t aa, bb, qq;
+  sparse_polynomial_t q;
+
+  /* Try to compute bounds sa and sb such that every integer
+     coefficient of a is bounded in magnitude by 2^sa and every
+     integer coefficient of b is bounded in magnitude by 2^sb.
+
+     If we cannot compute these bounds, we just bail out.
+
+  */
+  if (!__sparsePolynomialDivIntegerCoefficientsOptimizedBounds(&sa, a)) return 0;
+  if (!__sparsePolynomialDivIntegerCoefficientsOptimizedBounds(&sb, b)) return 0;
+
+  /* If the bounds are less than 1, something went wrong and we bail out. */
+  if (sa < ((mp_bitcnt_t) 1)) return 0;
+  if (sb < ((mp_bitcnt_t) 1)) return 0;
+
+  /* Compute a bound on the coefficients of the quotient of the polynomial
+     division of a by b. We know that the degrees of a and b are bounded by 2^64.
+
+     We use the bound 
+
+     s = sa + sb + log2((2^64)^2) + 2 = sa + sb + 130.
+
+     If we cannot express the bound on a uint64_t, we bail out.
+
+  */
+  saa = (uint64_t) sa;
+  sbb = (uint64_t) sb;
+  saaa = (mp_bitcnt_t) saa;
+  sbbb = (mp_bitcnt_t) sbb;
+  if (sa != saaa) return 0;
+  if (sb != sbbb) return 0;
+  s = saa + sbb;
+  if (s < saa) return 0;
+  s += (uint64_t) 130u;
+  if (s < ((uint64_t) 130u)) return 0;
+
+  /* We now compute the number of 64bit words w necessary to 
+     hold all positive or zero coefficients of the quotient.
+
+     We have
+
+     w = ceil(s / 64)
+
+     We need to be careful with the computation of w, 
+     as s + 64 - 1 could overflow on a uint64_t.
+
+     If w does not hold on a size_t, we bail out.
+
+  */
+  ww = s >> 6;
+  if ((s & ((((uint64_t) 1u) << 6) - ((uint64_t) 1u))) != ((uint64_t) 0))
+    ww++;
+  w = (size_t) ww;
+  www = (uint64_t) w;
+  if (www != ww) return 0;
+
+  /* If w is less than 1, we set w to 1. */
+  if (w < ((size_t) 1)) w = (size_t) 1;
+
+  /* We now evaluate the polynomials a and b at 2^(64 * w) 
+
+     If one of these evaluations does not work, we bail out.
+
+  */
+  __sollyaRecycleMpzInit(aa);
+  __sollyaRecycleMpzInit(bb);
+  if (!__sparsePolynomialDivIntegerCoefficientsOptimizedEvaluate(aa, a, w)) {
+    __sollyaRecycleMpzClear(aa);
+    __sollyaRecycleMpzClear(bb);
+    return 0;
+  }
+  if (!__sparsePolynomialDivIntegerCoefficientsOptimizedEvaluate(bb, b, w)) {
+    __sollyaRecycleMpzClear(aa);
+    __sollyaRecycleMpzClear(bb);
+    return 0;
+  }
+
+  
+  /* Now we compute the integer quotient of aa divided by bb. 
+
+     This integer division operation does the actual work.
+
+  */
+  __sollyaRecycleMpzInit(qq);  
+  mpz_tdiv_q(qq, aa, bb);
+  __sollyaRecycleMpzClear(aa);
+  __sollyaRecycleMpzClear(bb);
+
+  /* If qq is negative, something went wrong and we bail out */
+  if (mpz_sgn(qq) < 0) {
+    __sollyaRecycleMpzClear(qq);
+    return 0;
+  }
+
+  /* We compute a polynomial q such that q(2^w) = qq */
+  if (!__sparsePolynomialMulOptimizedIntegerLift(&q, qq, w)) {
+    __sollyaRecycleMpzClear(qq);
+    return 0;
+  }
+  __sollyaRecycleMpzClear(qq);
+  
+  /* Set the result and signal success */
+  *quot = q;
+  return 1;
+}
+
+static inline int __sparsePolynomialDivIntegerCoefficientsOptimized(sparse_polynomial_t *quot, sparse_polynomial_t a, sparse_polynomial_t b) {
+  unsigned int degA, degB;
+  mp_bitcnt_t sa, sb, s, saaa, sbbb;
+  uint64_t saa, sbb, ss, sss, tt, tttt;
+  sparse_polynomial_t d, t, p, qq, q;
+  unsigned int ttt;
+  
+  /* Handle stupid cases */
+  if (a == NULL) return 0;
+  if (b == NULL) return 0;
+
+  /* Do nothing if we cannot ascertain that all coefficients are integer */
+  if (!sparsePolynomialCoefficientsAreInteger(a, 0)) return 0;
+  if (!sparsePolynomialCoefficientsAreInteger(b, 0)) return 0;
+
+  /* If we cannot represent the degree of both polynomials as unsigned integers,
+     we cannot use this special algorithm.
+  */
+  if (!tryConstantToUnsignedInt(&degA, a->deg)) return 0;
+  if (!tryConstantToUnsignedInt(&degB, b->deg)) return 0;
+
+  /* If the degree of b is greater than the one of a, we cannot use
+     this special algorithm.
+  */
+  if (degB > degA) return 0;
+
+  /* If the degree of b is not at least 1, we cannot use this special
+     algorithm. 
+  */
+  if (degB < ((uint64_t) 1u)) return 0;
+
+  /* If degA - degB + 1 is greater than what we can represent on an
+     unsigned int, we cannot use this special algorithm. 
+  */
+  tt = degA - degB;
+  tt++;
+  if (tt < ((uint64_t) 1u)) return 0;
+  ttt = (unsigned int) tt;
+  tttt = (uint64_t) ttt;
+  if (tttt != tt) return 0;
+
+  /* If on the machine we are on an unsigned int holds more than 
+     64 bit, we bail out as well.
+  */
+  if (sizeof(unsigned int) > ((size_t) 8)) return 0;
+  
+  /* Try to compute bounds sa and sb such that every integer
+     coefficient of a is bounded in magnitude by 2^sa and every
+     integer coefficient of b is bounded in magnitude by 2^sb.
+
+     If we cannot compute these bounds, we just bail out.
+
+  */
+  if (!__sparsePolynomialDivIntegerCoefficientsOptimizedBounds(&sa, a)) return 0;
+  if (!__sparsePolynomialDivIntegerCoefficientsOptimizedBounds(&sb, b)) return 0;
+
+  /* If the bounds are less than 1, something went wrong and we bail out. */
+  if (sa < ((mp_bitcnt_t) 1)) return 0;
+  if (sb < ((mp_bitcnt_t) 1)) return 0;
+
+  /* Compute a bound on the coefficients of the quotient of the polynomial
+     division of a by b. We know that the degrees of a and b are bounded by 2^64.
+
+     We use the bound 
+
+     s = sa + sb + log2((2^64)^2) + 2 = sa + sb + 130.
+
+     If we cannot express the bound on a mp_bitcnt_t, we bail out.
+
+  */
+  saa = (uint64_t) sa;
+  sbb = (uint64_t) sb;
+  saaa = (mp_bitcnt_t) saa;
+  sbbb = (mp_bitcnt_t) sbb;
+  if (sa != saaa) return 0;
+  if (sb != sbbb) return 0;
+  ss = saa + sbb;
+  if (ss < saa) return 0;
+  ss += (uint64_t) 130u;
+  if (ss < ((uint64_t) 130u)) return 0;
+  s = (mp_bitcnt_t) ss;
+  if (s < ((mp_bitcnt_t) 0)) return 0;
+  sss = (uint64_t) s;
+  if (sss != ss) return 0;
+
+  /* We now construct the polynomial 
+
+     d = sum 2^s * x^i
+
+     with degree degA - degB.
+
+  */
+  d = __sparsePolynomialDivIntegerCoefficientsOptimizedConstructOffset(s, ((unsigned int) (degA - degB)));
+
+  /* We now compute 
+
+     p = a + d * b
+
+  */
+  t = sparsePolynomialMul(d, b);
+  p = sparsePolynomialAdd(a, t);
+  sparsePolynomialFree(t);
+
+  /* We now divide p by b. 
+
+     If that does not work, we bail out.
+
+  */
+  if (!__sparsePolynomialDivIntegerCoefficientsOptimizedInner(&qq, p, b)) {
+    sparsePolynomialFree(d);
+    sparsePolynomialFree(p);
+    return 0;
+  }
+
+  /* Here, qq is the polynomial quotient of p by b. 
+
+     We subtract d from qq to get the quotient of a by b.
+     
+  */
+  q = sparsePolynomialSub(qq, d);
+  sparsePolynomialFree(p);
+  sparsePolynomialFree(d);
+  sparsePolynomialFree(qq);
+
+  /* Set the result and signal success */
+  *quot = q;
+  return 1;
+}
+
+static inline void __sparsePolynomialDivIntegerCoefficientsBase(sparse_polynomial_t *quot, sparse_polynomial_t *rest, sparse_polynomial_t a, sparse_polynomial_t b) {
   sparse_polynomial_t q, r, t;
 
   if (__sparsePolynomialDivIntegerCoefficientsOptimized(&q, a, b)) {
@@ -7920,11 +8332,10 @@ static inline int __sparsePolynomialDivIntegerCoefficientsBase(sparse_polynomial
 	(!sparsePolynomialIsConstantZero(r,0))) {
       sparsePolynomialFree(q);
       sparsePolynomialFree(r);
-      return 0;
+      __sparsePolynomialDivBaseCase(&q, &r, a, b);
     }
     *quot = q;
     *rest = r;
-    return 1;
   } else {
     /* The optimized version of the code did not work, just call the
        base case.
@@ -7932,9 +8343,7 @@ static inline int __sparsePolynomialDivIntegerCoefficientsBase(sparse_polynomial
     __sparsePolynomialDivBaseCase(&q, &r, a, b);
     *quot = q;
     *rest = r;
-    return 1;
   }
-  return 0;
 }
 
 static inline void __sparsePolynomialDivIntegerCoefficientsInnerHelper(uint64_t *h, uint64_t *l, uint64_t a, uint64_t b) {
@@ -8036,12 +8445,7 @@ static inline int __sparsePolynomialDivIntegerCoefficientsInner(sparse_polynomia
   sparsePolynomialFree(alphaP);
 
   /* Divide f by b, giving qq and rr */
-  if (!__sparsePolynomialDivIntegerCoefficientsBase(&qq, &rr, f, b)) {
-    /* Special integer polynomial division did not work */
-    sparsePolynomialFree(f);
-    constantFree(alpha);
-    return 0;
-  }
+  __sparsePolynomialDivIntegerCoefficientsBase(&qq, &rr, f, b);
   sparsePolynomialFree(f);
 
   /* Compute beta = 1/alpha */
