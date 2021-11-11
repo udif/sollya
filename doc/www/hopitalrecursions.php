@@ -47,7 +47,7 @@ In particular: the rule is always applied at least once, if necessary.
 &nbsp;&nbsp;&nbsp;&gt; hopitalrecursions=0;<br> 
 &nbsp;&nbsp;&nbsp;The number of recursions for Hopital's rule has been set to 0.<br> 
 &nbsp;&nbsp;&nbsp;&gt; evaluate(log(1+x)^2/x^2,[-1/2; 1]);<br> 
-&nbsp;&nbsp;&nbsp;[-infty;infty]<br> 
+&nbsp;&nbsp;&nbsp;[NaN;NaN]<br> 
 &nbsp;&nbsp;&nbsp;&gt; hopitalrecursions=1;<br> 
 &nbsp;&nbsp;&nbsp;The number of recursions for Hopital's rule has been set to 1.<br> 
 &nbsp;&nbsp;&nbsp;&gt; evaluate(log(1+x)^2/x^2,[-1/2; 1]);<br> 

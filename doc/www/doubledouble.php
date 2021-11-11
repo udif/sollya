@@ -36,7 +36,8 @@ See the corresponding help pages for examples.
 &nbsp;&nbsp;&nbsp;1.0000000000000000000000000000007888609052210118054<br> 
 &nbsp;&nbsp;&nbsp;&gt; prec=50!;<br> 
 &nbsp;&nbsp;&nbsp;&gt; DD(a);<br> 
-&nbsp;&nbsp;&nbsp;1.000000000000000000000000000000788860905<br> 
+&nbsp;&nbsp;&nbsp;Warning: rounding has happened. The value displayed is a faithful rounding to 50 bits of the true result.<br> 
+&nbsp;&nbsp;&nbsp;1<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

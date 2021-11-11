@@ -81,7 +81,7 @@ Parameters:
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
 > L = autodiff(sin(x)/x, 0, [-1,1]);
 > L[0];
-[-infty;infty]
+[NaN;NaN]
 > evaluate(sin(x)/x, [-1,1]);
 [0.5403023058681397174009366074429766037323104206179;1]
 \end{Verbatim}

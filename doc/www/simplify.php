@@ -36,7 +36,7 @@ by <?php linkTo("command","simplify","simplify");?>.
 <div class="divExample"> 
 <h2 class="category">Example 1: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; print(simplify((6 + 2) + (5 + exp(0)) * x));<br> 
-&nbsp;&nbsp;&nbsp;8 + 6 * x<br> 
+&nbsp;&nbsp;&nbsp;8 + x * 6<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 2: </h2> 

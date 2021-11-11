@@ -81,7 +81,7 @@ computing an accurate enclosure of the image of a function over an interval.
 <h2 class="category">Example 3: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; L = autodiff(sin(x)/x, 0, [-1,1]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; L[0];<br> 
-&nbsp;&nbsp;&nbsp;[-infty;infty]<br> 
+&nbsp;&nbsp;&nbsp;[NaN;NaN]<br> 
 &nbsp;&nbsp;&nbsp;&gt; evaluate(sin(x)/x, [-1,1]);<br> 
 &nbsp;&nbsp;&nbsp;[0.5403023058681397174009366074429766037323104206179;1]<br> 
 </div> 

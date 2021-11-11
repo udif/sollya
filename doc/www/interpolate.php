@@ -110,10 +110,10 @@ are not acceptable, <?php linkTo("command","interpolate","interpolate");?> evalu
 &nbsp;&nbsp;&nbsp;p = 21 + _x_ * (-100 / 3 + _x_ * (15.5 + _x_ * -13 / 6))<br> 
 &nbsp;&nbsp;&nbsp;&gt; p = interpolate([| 1, 2, 3, 4 |], [| 1, -1, 2, -3 |], 2^-17);<br> 
 &nbsp;&nbsp;&nbsp;&gt; write("p = ", p, "\n");<br> 
-&nbsp;&nbsp;&nbsp;p = 21 + _x_ * (-33.33333301544189453125 + _x_ * (15.5 + _x_ * (-2.16666662693023681640625)))<br> 
+&nbsp;&nbsp;&nbsp;p = 21 + _x_ * (-33.333333492279052734375 + _x_ * (15.5 + _x_ * (-2.1666666567325592041015625)))<br> 
 &nbsp;&nbsp;&nbsp;&gt; p = interpolate([| 1, 2, 3, 4 |], [| 1, -1, 2, -3 |], 2^-17, [0; 2^42]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; write("p = ", p, "\n");<br> 
-&nbsp;&nbsp;&nbsp;p = 21 + _x_ * (-33.33333333333333333347789362299806725786766037345 + _x_ * (15.5 + _x_ * (-2.1666666666666666666666666666666666666666666591931)))<br> 
+&nbsp;&nbsp;&nbsp;p = 21 + _x_ * (-33.333333333333333333333333333333333333333333363228 + _x_ * (15.5 + _x_ * (-2.1666666666666666666666666666666666666666666647983)))<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 3: </h2> 
@@ -121,18 +121,18 @@ are not acceptable, <?php linkTo("command","interpolate","interpolate");?> evalu
 &nbsp;&nbsp;&nbsp;&gt; q = interpolate([| 1, 2, 3, 4 |], [| 1, -1, 2, -3 |], 2^-17);<br> 
 &nbsp;&nbsp;&nbsp;&gt; delta = horner(p - q);<br> 
 &nbsp;&nbsp;&nbsp;&gt; write("delta = ", delta, "\n");<br> 
-&nbsp;&nbsp;&nbsp;delta = _x_ * (-1 / 3145728 + _x_^2 * -1 / 25165824)<br> 
+&nbsp;&nbsp;&nbsp;delta = _x_ * (1 / 6291456 + _x_^2 * -1 / 100663296)<br> 
 &nbsp;&nbsp;&nbsp;&gt; Delta = dirtyinfnorm(delta,[1;4]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; "Delta = ", Delta, " = 2^(", log2(Delta), ")";<br> 
-&nbsp;&nbsp;&nbsp;Delta = 3.814697265625e-6 = 2^(-18)<br> 
+&nbsp;&nbsp;&nbsp;Delta = 2.4471294368728034316556666925301338011322095712879e-7 = 2^(-21.962406251802890453634347359869541271899536019231)<br> 
 &nbsp;&nbsp;&nbsp;&gt; p = interpolate([| 1, 2, 3, 4 |], [| 1, -1, 2, -3 |]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; q = interpolate([| 1, 2, 3, 4 |], [| 1, -1, 2, -3 |], 2^-2000);<br> 
 &nbsp;&nbsp;&nbsp;&gt; delta = horner(p - q);<br> 
 &nbsp;&nbsp;&nbsp;&gt; write("delta = ", delta, "\n");<br> 
-&nbsp;&nbsp;&nbsp;delta = _x_ * (1 / 2.7555136686582108581587996828264367616535624850129e603 + _x_^2 * 1 / 2.2044109349265686865270397462611494093228499880103e604)<br> 
+&nbsp;&nbsp;&nbsp;delta = _x_ * (1 / 4.4088218698531373730540794925222988186456999760206e604 + _x_^2 * -1 / 7.054114991765019796886527188035678109833119961633e605)<br> 
 &nbsp;&nbsp;&nbsp;&gt; Delta = dirtyinfnorm(delta,[1;4]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; "Delta = ", Delta, " = 2^(", log2(Delta), ")";<br> 
-&nbsp;&nbsp;&nbsp;Delta = 4.3549049081086083377880977473894361479295518713527e-603 = 2^(-2001)<br> 
+&nbsp;&nbsp;&nbsp;Delta = 3.4920910013773992744476948245123751988401933577684e-605 = 2^(-2007.9624062518028904536343473598695412718995360192)<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 4: </h2> 
@@ -140,18 +140,18 @@ are not acceptable, <?php linkTo("command","interpolate","interpolate");?> evalu
 &nbsp;&nbsp;&nbsp;&gt; q = interpolate([| 1, 2, 3, 4 |], [| 1, -1, 2, -3 |], 2^-17, [0;2^10]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; delta = horner(p - q);<br> 
 &nbsp;&nbsp;&nbsp;&gt; write("delta = ", delta, "\n");<br> 
-&nbsp;&nbsp;&nbsp;delta = _x_ * (1 / 1610612736 + _x_^2 * -1 / 1688849860263936)<br> 
+&nbsp;&nbsp;&nbsp;delta = _x_ * (1 / 422212465065984 + _x_^2 * -1 / 6755399441055744)<br> 
 &nbsp;&nbsp;&nbsp;&gt; Delta = dirtyinfnorm(delta,[0;2^10]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; "Delta = ", Delta, " = 2^(", log2(Delta), ")";<br> 
-&nbsp;&nbsp;&nbsp;Delta = 2.4471294368728034316556666925301338011322095712879e-7 = 2^(-21.962406251802890453634347359869541271899536019231)<br> 
+&nbsp;&nbsp;&nbsp;Delta = 1.589432940818369388580322265625e-7 = 2^(-22.584984514668420136955755457026138868402791643092)<br> 
 &nbsp;&nbsp;&nbsp;&gt; p = interpolate([| 1, 2, 3, 4 |], [| 1, -1, 2, -3 |]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; q = interpolate([| 1, 2, 3, 4 |], [| 1, -1, 2, -3 |], 2^-2000, [0;2^10]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; delta = horner(p - q);<br> 
 &nbsp;&nbsp;&nbsp;&gt; write("delta = ", delta, "\n");<br> 
-&nbsp;&nbsp;&nbsp;delta = _x_ * (-1 / 1.4108229983530039593773054376071356219666239923266e606 + _x_^2 * 1 / 1.47935513632099947970801742654433984193927471937785e612)<br> 
+&nbsp;&nbsp;&nbsp;delta = _x_ * (-1 / 3.6983878408024986992700435663608496048481867984446e611 + _x_^2 * 1 / 5.9174205452839979188320697061773593677570988775114e612)<br> 
 &nbsp;&nbsp;&nbsp;&gt; Delta = dirtyinfnorm(delta,[0;2^10]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; "Delta = ", Delta, " = 2^(", log2(Delta), ")";<br> 
-&nbsp;&nbsp;&nbsp;Delta = 2.7936728011019194195581558596099001590721546862147e-604 = 2^(-2004.9624062518028904536343473598695412718995360192)<br> 
+&nbsp;&nbsp;&nbsp;Delta = 1.8145160239721784427448462541908690004638874174061e-604 = 2^(-2005.58498451466842013695575545702613886840279164307)<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 5: </h2> 
@@ -166,10 +166,10 @@ are not acceptable, <?php linkTo("command","interpolate","interpolate");?> evalu
 &nbsp;&nbsp;&nbsp;p = -1 * (-2 * (-3 * ((exp(4) - exp(3) - (exp(3) - exp(2))) / 2 - (exp(3) - exp(2) - (exp(2) - exp(1))) / 2) / 3 + (exp(3) - exp(2) - (exp(2) - exp(1))) / 2) + exp(2) - exp(1)) + exp(1) + _x_ * (-1 * (-2 * ((exp(4) - exp(3) - (exp(3) - exp(2))) / 2 - (exp(3) - exp(2) - (exp(2) - exp(1))) / 2) / 3 + -3 * ((exp(4) - exp(3) - (exp(3) - exp(2))) / 2 - (exp(3) - exp(2) - (exp(2) - exp(1))) / 2) / 3 + (exp(3) - exp(2) - (exp(2) - exp(1))) / 2) + -2 * (-3 * ((exp(4) - exp(3) - (exp(3) - exp(2))) / 2 - (exp(3) - exp(2) - (exp(2) - exp(1))) / 2) / 3 + (exp(3) - exp(2) - (exp(2) - exp(1))) / 2) + exp(2) - exp(1) + _x_ * (-1 * ((exp(4) - exp(3) - (exp(3) - exp(2))) / 2 - (exp(3) - exp(2) - (exp(2) - exp(1))) / 2) / 3 + -2 * ((exp(4) - exp(3) - (exp(3) - exp(2))) / 2 - (exp(3) - exp(2) - (exp(2) - exp(1))) / 2) / 3 + -3 * ((exp(4) - exp(3) - (exp(3) - exp(2))) / 2 - (exp(3) - exp(2) - (exp(2) - exp(1))) / 2) / 3 + (exp(3) - exp(2) - (exp(2) - exp(1))) / 2 + _x_ * ((exp(4) - exp(3) - (exp(3) - exp(2))) / 2 - (exp(3) - exp(2) - (exp(2) - exp(1))) / 2) / 3))<br> 
 &nbsp;&nbsp;&nbsp;&gt; p = interpolate([| 1, 2, 3, 4 |], exp(_x_), 2^-17);<br> 
 &nbsp;&nbsp;&nbsp;&gt; write("p = ", p, "\n");<br> 
-&nbsp;&nbsp;&nbsp;p = -7.71721172332763671875 + _x_ * (17.914661407470703125 + _x_ * (-9.77757251262664794921875 + _x_ * 2.298404276371002197265625))<br> 
+&nbsp;&nbsp;&nbsp;p = -7.7172116227447986602783203125 + _x_ * (17.9146616198122501373291015625 + _x_ * (-9.7775724567472934722900390625 + _x_ * 2.2984042889438569545745849609375))<br> 
 &nbsp;&nbsp;&nbsp;&gt; p = interpolate([| 1, 2, 3, 4 |], exp(_x_), 2^-17, [0; 2^42]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; write("p = ", p, "\n");<br> 
-&nbsp;&nbsp;&nbsp;p = -7.71721172332763671875 + _x_ * (17.9146616149694119287522076078289501310791820287704 + _x_ * (-9.777572455021435040741686047095908782922898736377 + _x_ * 2.2984042886523568836092778582480142756017855238293))<br> 
+&nbsp;&nbsp;&nbsp;p = -7.717211620141288536337557462573403702892010733189 + _x_ * (17.914661614969411928830253122773955194465923548481 + _x_ * (-9.7775724550214350407416860470959032694184512464826 + _x_ * 2.2984042886523568836092778582480142756017855238293))<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 7: </h2> 
@@ -178,13 +178,13 @@ are not acceptable, <?php linkTo("command","interpolate","interpolate");?> evalu
 &nbsp;&nbsp;&nbsp;&gt; delta = horner(p - q);<br> 
 &nbsp;&nbsp;&nbsp;&gt; Delta = dirtyinfnorm(delta,[1;4]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; "Delta = ", Delta, " = 2^(", log2(Delta), ")";<br> 
-&nbsp;&nbsp;&nbsp;Delta = 2.64087128985936026120286087840279073703861406872586e-6 = 2^(-18.5305545798246903139105523606201676108779913563466)<br> 
+&nbsp;&nbsp;&nbsp;Delta = 7.8101123470606372346391215972092629613859312741733e-9 = 2^(-26.932009552561199842757802778211432954321538161928)<br> 
 &nbsp;&nbsp;&nbsp;&gt; p = interpolate([| 1, 2, 3, 4 |], exp(_x_));<br> 
 &nbsp;&nbsp;&nbsp;&gt; q = interpolate([| 1, 2, 3, 4 |], exp(_x_), 2^-2000);<br> 
 &nbsp;&nbsp;&nbsp;&gt; delta = horner(p - q);<br> 
 &nbsp;&nbsp;&nbsp;&gt; Delta = dirtyinfnorm(delta,[1;4]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; "Delta = ", Delta, " = 2^(", log2(Delta), ")";<br> 
-&nbsp;&nbsp;&nbsp;Delta = 1.4590823977486192906712389246433732155807613636698e-603 = 2^(-2002.5775798592063632271660191460324647977792574035)<br> 
+&nbsp;&nbsp;&nbsp;Delta = 3.574737886097255322676984068596786349480238060537e-606 = 2^(-2011.2505880400718258175558034736121948862189809702)<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 8: </h2> 
@@ -193,13 +193,13 @@ are not acceptable, <?php linkTo("command","interpolate","interpolate");?> evalu
 &nbsp;&nbsp;&nbsp;&gt; delta = horner(p - q);<br> 
 &nbsp;&nbsp;&nbsp;&gt; Delta = dirtyinfnorm(delta,[0;2^10]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; "Delta = ", Delta, " = 2^(", log2(Delta), ")";<br> 
-&nbsp;&nbsp;&nbsp;Delta = 4.75462940203480522770747218406076244573282695611e-7 = 2^(-21.0041637691158024834926102190382130962658000640866)<br> 
+&nbsp;&nbsp;&nbsp;Delta = 3.3174992022654716926120201737930257514243356389991e-9 = 2^(-28.167256735304970710773265696018465191273351786528)<br> 
 &nbsp;&nbsp;&nbsp;&gt; p = interpolate([| 1, 2, 3, 4 |], exp(_x_));<br> 
 &nbsp;&nbsp;&nbsp;&gt; q = interpolate([| 1, 2, 3, 4 |], exp(_x_), 2^-2000, [0;2^10]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; delta = horner(p - q);<br> 
 &nbsp;&nbsp;&nbsp;&gt; Delta = dirtyinfnorm(delta,[0;2^10]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; "Delta = ", Delta, " = 2^(", log2(Delta), ")";<br> 
-&nbsp;&nbsp;&nbsp;Delta = 9.0435150205780172429401306949628326405643331478968e-604 = 2^(-2003.2676856856633076178139050354211927790570412987)<br> 
+&nbsp;&nbsp;&nbsp;Delta = 1.67480290063655159679957323422134460429582811153817e-605 = 2^(-2009.0225060850185477225876655278327362519640642038)<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 9: </h2> 
@@ -211,13 +211,13 @@ are not acceptable, <?php linkTo("command","interpolate","interpolate");?> evalu
 &nbsp;&nbsp;&nbsp;&gt; q = remez(f, n, I);<br> 
 &nbsp;&nbsp;&nbsp;&gt; Delta = dirtyinfnorm(p-f,I);<br> 
 &nbsp;&nbsp;&nbsp;&gt; "||p-f|| = ", Delta, " = 2^(", log2(Delta), ")";<br> 
-&nbsp;&nbsp;&nbsp;||p-f|| = 4.682282321340942778487515892686081216293095411976e-27 = 2^(-87.464846636624845038438119985399853470805747522283)<br> 
+&nbsp;&nbsp;&nbsp;||p-f|| = 4.6822823648740795415790209572324990540532715520787e-27 = 2^(-87.464846623211506004130540250100341126958424233896)<br> 
 &nbsp;&nbsp;&nbsp;&gt; Delta = dirtyinfnorm(q-f,I);<br> 
 &nbsp;&nbsp;&nbsp;&gt; "||q-f|| = ", Delta, " = 2^(", log2(Delta), ")";<br> 
 &nbsp;&nbsp;&nbsp;||q-f|| = 4.5615560104462964431174181483603567519672456911095e-27 = 2^(-87.502532530192383004694428978646385337892102159012)<br> 
 &nbsp;&nbsp;&nbsp;&gt; Delta = dirtyinfnorm(horner(p-q),I);<br> 
 &nbsp;&nbsp;&nbsp;&gt; "||p-q|| = ", Delta, " = 2^(", log2(Delta), ")";<br> 
-&nbsp;&nbsp;&nbsp;||p-q|| = 1.20729158377808689215008324924110505247080203008044e-28 = 2^(-92.742212500498778529126446648943330421384492990147)<br> 
+&nbsp;&nbsp;&nbsp;||p-q|| = 1.20729201910945452306513389470528343007256343110758e-28 = 2^(-92.742211980284523389260465711218526032152621095553)<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 10: </h2> 
