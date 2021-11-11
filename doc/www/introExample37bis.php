@@ -18,5 +18,5 @@
 &nbsp;&nbsp;&nbsp;x<br>
 &nbsp;&nbsp;&nbsp;-1 + 2 * x^2<br>
 &nbsp;&nbsp;&nbsp;-3 * x + 4 * x^3<br>
-&nbsp;&nbsp;&nbsp;1 + -8 * x^2 + 8 * x^4<br>
+&nbsp;&nbsp;&nbsp;1 - 8 * x^2 + 8 * x^4<br>
 </div>
