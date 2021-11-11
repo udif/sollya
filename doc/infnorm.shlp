@@ -22,6 +22,8 @@ such that §§max {|f(x)|, x in I} C J§$\max_{x \in I} \{|f(x)|\} \subseteq J$�
 #DESCRIPTION
 If <filename> is given, a proof in English will be produced (and stored in file
 called <filename>) proving that  §§max {|f(x)|, x in I} C J§$\max_{x \in I} \{|f(x)|\} \subseteq J$§§.
+This feature of English proof generation is considered DEPRECATED in $SOLLYA. The
+feature will be removed in future versions of $SOLLYA.
 
 #DESCRIPTION
 If a list <IList> of intervals §§<I1>, ... ,<In>§$I_1, \dots, I_n$§§ is given, the infinity norm will
@@ -91,13 +93,7 @@ $SUPNORM command.
 infnorm(exp(x),[-2;3]);
 
 #EXAMPLE
-infnorm(exp(x),[-2;3],"proof.txt");
-
-#EXAMPLE
 infnorm(exp(x),[-2;3],[| [0;1], [2;2.5] |]);
-
-#EXAMPLE
-infnorm(exp(x),[-2;3],"proof.txt", [| [0;1], [2;2.5] |]);
 
 #EXAMPLE
 infnorm(exp(x),[1;1]);

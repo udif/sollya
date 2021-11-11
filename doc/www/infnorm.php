@@ -30,6 +30,8 @@ given function f on the interval I, e.g. computes an interval J
 such that max {|f(x)|, x in I} C J. 
 </li><li>If <span class="arg">filename</span> is given, a proof in English will be produced (and stored in file 
 called <span class="arg">filename</span>) proving that  max {|f(x)|, x in I} C J. 
+This feature of English proof generation is considered DEPRECATED in Sollya. The 
+feature will be removed in future versions of Sollya. 
 </li><li>If a list <span class="arg">IList</span> of intervals <span class="arg">I1</span>, ... ,<span class="arg">In</span> is given, the infinity norm will 
 be computed on I \ (I1 U ... U I2). 
 </li><li>The function <span class="arg">f</span> is assumed to be at least twice continuous on <span class="arg">I</span>. More  
@@ -90,26 +92,16 @@ in new Sollya scripts and to replace it, where possible, by the
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 2: </h2> 
-&nbsp;&nbsp;&nbsp;&gt; infnorm(exp(x),[-2;3],"proof.txt");<br> 
-&nbsp;&nbsp;&nbsp;[20.085536923187667740928529654581717896987907838554;20.0855369231876677409285296545817178969879078385544]<br> 
-</div> 
-<div class="divExample"> 
-<h2 class="category">Example 3: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; infnorm(exp(x),[-2;3],[| [0;1], [2;2.5] |]);<br> 
 &nbsp;&nbsp;&nbsp;[20.085536923187667740928529654581717896987907838554;20.0855369231876677409285296545817178969879078385544]<br> 
 </div> 
 <div class="divExample"> 
-<h2 class="category">Example 4: </h2> 
-&nbsp;&nbsp;&nbsp;&gt; infnorm(exp(x),[-2;3],"proof.txt", [| [0;1], [2;2.5] |]);<br> 
-&nbsp;&nbsp;&nbsp;[20.085536923187667740928529654581717896987907838554;20.0855369231876677409285296545817178969879078385544]<br> 
-</div> 
-<div class="divExample"> 
-<h2 class="category">Example 5: </h2> 
+<h2 class="category">Example 3: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; infnorm(exp(x),[1;1]);<br> 
 &nbsp;&nbsp;&nbsp;[2.7182818284590452353602874713526624977572470936999;2.7182818284590452353602874713526624977572470937]<br> 
 </div> 
 <div class="divExample"> 
-<h2 class="category">Example 6: </h2> 
+<h2 class="category">Example 4: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; infnorm(exp(x), [log(0);log(1)]);<br> 
 &nbsp;&nbsp;&nbsp;[0;infty]<br> 
 </div> 
