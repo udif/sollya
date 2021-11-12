@@ -1300,16 +1300,16 @@ void sollya_mpq_nearestint(mpq_t rop, mpq_t op) {
 
      and
 
-     / 1   if r > b
+                              / 1   if r > b
      nearestint(1/2 * r/b) = |
-     \ 0   otherwise.
+                              \ 0   otherwise.
 
 
      So, finally,
 
-     / 1    if r > b
+                           / 1    if r > b
      nearestint(op) = q + |
-     \ 0    otherwise.
+                           \ 0    otherwise.
 
   */
   if (mpz_cmp(r,mpq_denref(op)) > 0) {
@@ -1327,6 +1327,315 @@ void sollya_mpq_nearestint(mpq_t rop, mpq_t op) {
   /* Clear the temporaries */
   mpz_clear(r);
   mpz_clear(q);
+}
+
+static inline void __sprintfValue_optimized_check_k_compute_alpha(mpq_t alpha, mp_prec_t k, mpfr_exp_t E, mpfr_exp_t F) {
+
+  mpz_set_ui(mpq_numref(alpha), 1u);
+  mpz_set_ui(mpq_denref(alpha), 1u);
+  __sprintfValue_print_decimal_mul2(alpha, (E - F) + (((mp_exp_t) k) - ((mp_exp_t) 1)));
+  __sprintfValue_print_decimal_mul5(alpha, ((mp_exp_t) k) - ((mp_exp_t) 1) - F);
+}
+
+static inline int __sprintfValue_optimized_check_k(mp_prec_t k, mpfr_exp_t E, mpz_t m, mpfr_exp_t F) {
+  mpq_t mm, t, alpha;
+  int res;
+
+  mpq_init(mm);
+  mpq_init(t);
+  mpq_init(alpha);
+  mpq_set_z(mm, m);
+  __sprintfValue_optimized_check_k_compute_alpha(alpha, k, E, F);
+  mpq_mul(t, alpha, mm);
+  sollya_mpq_nearestint(t, t);
+  mpq_div(t, t, alpha);
+  sollya_mpq_nearestint(t, t);
+  res = !!mpq_equal(t, mm);
+  mpq_clear(alpha);
+  mpq_clear(t);
+  mpq_clear(mm);
+  return res;
+}
+
+static inline int __sprintfValue_optimized_determine_k(mp_prec_t *kprec, mpfr_exp_t E, mpz_t m, mpfr_exp_t F) {
+  mp_prec_t k, kp, km, kk;
+
+  /* Bisection to find kp and k such that kp does not work but k does */
+  k = (mp_prec_t) 4;
+  if (__sprintfValue_optimized_check_k(k, E, m, F)) return 0;
+  for (;;) {
+    kp = k;
+    k <<= 1;
+    if (k < kp) return 0;
+    if (__sprintfValue_optimized_check_k(k, E, m, F))
+      break;
+  }
+
+  /* Precision kp does not work, precision k works. 
+
+     Bisect between them until interval gets too small.
+
+  */
+  while (kp < k) {
+    /* Compute km = (kp + k) / 2 with integer overflow avoidance */
+    km = ((kp >> 8) << 7) + ((k >> 8) << 7) +
+      (((kp - ((kp >> 8) << 8)) + (k - ((k >> 8) << 8))) >> 1);
+    if (km < kp) return 0;
+    if (km > k) return 0;
+    if (km == kp) break;
+    if (km == k) break;
+    if (__sprintfValue_optimized_check_k(km, E, m, F)) {
+      k = km;
+    } else {
+      kp = km;
+    }
+  }
+
+  /* Sanity check */
+  if (kp > k) return 0;
+  if (k - kp > ((mp_exp_t) 64)) return 0;
+  
+  /* Start at kp, count until k, try them all out */
+  for (kk=kp; kk<=k; kk++) {
+    if (__sprintfValue_optimized_check_k(kk, E, m, F)) {
+      *kprec = kk;
+      return 1;
+    }
+  }
+
+  /* This case should never happen but if it does there is
+     still fallback code.
+  */
+  return 0;
+}
+
+static inline void __sprintfValue_optimized_compute_mantissa(mpz_t n, mpfr_exp_t E, mpz_t m, mpfr_exp_t F, mp_prec_t k) {
+  mpq_t mm, t, alpha;
+
+  mpq_init(mm);
+  mpq_init(t);
+  mpq_init(alpha);
+  mpq_set_z(mm, m);
+  __sprintfValue_optimized_check_k_compute_alpha(alpha, k, E, F);
+  mpq_mul(t, alpha, mm);
+  sollya_mpq_nearestint(t, t);
+  mpz_tdiv_q(n, mpq_numref(t), mpq_denref(t));
+  mpq_clear(alpha);
+  mpq_clear(t);
+  mpq_clear(mm);
+}
+
+static inline char *__sprintfValue_optimized_generate_string(int s, mpfr_exp_t F, mpz_t n, mp_prec_t k) {
+  char *res = NULL;
+  char *curr;
+  mpfr_exp_t H, Ht, K, D, Kt;
+  long long int tmpLongLongInt;
+  size_t mantLen, d;
+
+  /* Now construct the string representation */
+  if (mpz_sgn(n) == 0) {
+    /* In very rare cases 0 might be the shortest rounding. Produce
+       0.0 as output in this case.
+    */
+    res = safeCalloc(strlen("0.0") + 1, sizeof(char));
+    strcpy(res, "0.0");
+  } else {
+    /* Regular case
+
+       We start by adjusting the exponent F: in some cases, the
+       mantissa n exceeds 10^k - 1 because of rounding. In this case,
+       n is divisible by 10
+
+    */
+    while (mpz_divisible_ui_p(n, (unsigned long int) 10)) {
+      mpz_divexact_ui(n, n, (unsigned long int) 10);
+      F++;
+    }
+
+    /* Now check if there is only one mantissa digit or if there are
+       more than that
+    */
+    if (mpz_cmpabs_ui(n, (unsigned long int) 10) < 0) {
+      /* There is only one mantissa digit.
+
+	 Now distinguish the case when the corresponding exponent F -
+	 k + 1 is zero or not.
+
+      */
+      if ((F - k + 1) == ((mpfr_exp_t) 0)) {
+	/* There is only one mantissa digit and no exponent to be
+	   displayed. In order to allow for visual differentiation of
+	   this case (where there has been rounding) and an integer,
+	   we display ".0" after the mantissa digit.
+	*/
+	res = safeCalloc(1 + mpz_sizeinbase(n, 10) + 2 + 1 + 2 + 1, sizeof(char));
+	if (s) {
+	  res[0] = '-';
+	  curr = res + 1;
+	} else {
+	  curr = res;
+	}
+	mpz_get_str(curr, 10, n);
+	curr = res + strlen(res);
+	strcpy(curr, ".0");
+      } else {
+	if ((F - k + 1) == ((mpfr_exp_t) -1)) {
+	  /* There is only one mantissa digit to be displayed and the exponent is -1.
+	     Instead of displaying Xe-1, we display 0.X
+	  */
+	  res = safeCalloc(1 + mpz_sizeinbase(n, 10) + 2 + 1 + 2 + 1, sizeof(char));
+	  if (s) {
+	    res[0] = '-';
+	    curr = res + 1;
+	  } else {
+	    curr = res;
+	  }
+	  strcpy(curr, "0.");
+	  curr = res + strlen(res);
+	  mpz_get_str(curr, 10, n);
+	} else {
+	  /* There is only one mantissa digit but an exponent to be
+	     displayed
+	  */
+	  res = safeCalloc(1 + mpz_sizeinbase(n, 10) + 2 + 1 + 1 + sizeof(mpfr_exp_t) * 8 + 1 + 1, sizeof(char));
+	  if (s) {
+	    res[0] = '-';
+	    curr = res + 1;
+	  } else {
+	    curr = res;
+	  }
+	  mpz_get_str(curr, 10, n);
+	  curr = res + strlen(res);
+	  H = F - k + 1;
+	  if (sizeof(mpfr_exp_t) <= sizeof(int)) {
+	    __sprintfValue_sprintf(curr, "e%d", (int) H);
+	  } else {
+	    if (sizeof(mpfr_exp_t) <= sizeof(long int)) {
+	      __sprintfValue_sprintf(curr, "e%ld", (long int) H);
+	    } else {
+	      if (sizeof(mpfr_exp_t) <= sizeof(long long int)) {
+		__sprintfValue_sprintf(curr, "e%lld", (long long int) H);
+	      } else {
+		tmpLongLongInt = (long long int) H;
+		Ht = (mpfr_exp_t) tmpLongLongInt;
+		if (H == Ht) {
+		  __sprintfValue_sprintf(curr, "e%lld", tmpLongLongInt);
+		} else {
+		  safeFree(res);
+		  return NULL;
+		}
+	      }
+	    }
+	  }
+	}
+      }
+    } else {
+      /* There is more than one mantissa digit to be displayed */
+      res = safeCalloc(1 + mpz_sizeinbase(n, 10) + 2 + 1 + 1 + 1 + 1 + 1 + 1 + sizeof(mpfr_exp_t) * 8 + 1 + 1, sizeof(char));
+      if (s) {
+	res[0] = '-';
+	curr = res + 1;
+      } else {
+	curr = res;
+      }
+      mpz_get_str(curr, 10, n);
+      mantLen = strlen(curr);
+
+      /* Place the decimal point *into* the string of digits unless
+	 this makes the exponent field become -1, in which case we
+	 place "0." ahead of the string.
+      */
+      H = F - k + 1;
+      D = (mpfr_exp_t) (mantLen - ((size_t) 1));
+      K = H + D;
+      if ((((mpfr_exp_t) 0) < K) && (K <= ((mpfr_exp_t) 4))) {
+	K = (mpfr_exp_t) 0;
+      }
+      D = K - H;
+      if (D < ((mpfr_exp_t) 1)) {
+	D = (mpfr_exp_t) 1;
+      }
+      if (D > ((mpfr_exp_t) (mantLen - ((size_t) 1)))) {
+	D = (mpfr_exp_t) (mantLen - ((size_t) 1));
+      }
+      K = H + D;
+      if (K == ((mpfr_exp_t) (-1))) {
+	D++;
+	K = H + D;
+	d = (size_t) D;
+	if (d == mantLen) {
+	  sollya_memmove((void *) (((curr + mantLen) - d) + 2), (void *) ((curr + mantLen) - d), d * sizeof(char));
+	  ((curr + mantLen) - d)[0] = '0';
+	  ((curr + mantLen) - d)[1] = '.';
+	  curr += mantLen;
+	  curr += 2;
+	} else {
+	  sollya_memmove((void *) (((curr + mantLen) - d) + 1), (void *) ((curr + mantLen) - d), d * sizeof(char));
+	  ((curr + mantLen) - d)[0] = '.';
+	  curr += mantLen;
+	  curr++;
+	}
+      } else {
+	d = (size_t) D;
+	sollya_memmove((void *) (((curr + mantLen) - d) + 1), (void *) ((curr + mantLen) - d), d * sizeof(char));
+	((curr + mantLen) - d)[0] = '.';
+	curr += mantLen;
+	curr++;
+      }
+
+      /* Now display the exponent field if it needs to be displayed */
+      if (K != ((mpfr_exp_t) 0)) {
+	if (sizeof(mpfr_exp_t) <= sizeof(int)) {
+	  __sprintfValue_sprintf(curr, "e%d", (int) K);
+	} else {
+	  if (sizeof(mpfr_exp_t) <= sizeof(long int)) {
+	    __sprintfValue_sprintf(curr, "e%ld", (long int) K);
+	  } else {
+	    if (sizeof(mpfr_exp_t) <= sizeof(long long int)) {
+	      __sprintfValue_sprintf(curr, "e%lld", (long long int) K);
+	    } else {
+	      tmpLongLongInt = (long long int) K;
+	      Kt = (mpfr_exp_t) tmpLongLongInt;
+	      if (K == Kt) {
+		__sprintfValue_sprintf(curr, "e%lld", tmpLongLongInt);
+	      } else {
+		safeFree(res);
+		return NULL;
+	      }
+	    }
+	  }
+	}
+      }
+    }
+  }
+  return res;
+}
+
+static inline char *__sprintfValue_optimized(int s, mpfr_exp_t E, mpz_t m, mpfr_exp_t F) {
+  mp_prec_t k;
+  char *res;
+  mpz_t n;
+
+  /* Try to determine decimal precision k */
+  if (!__sprintfValue_optimized_determine_k(&k, E, m, F)) return NULL;
+
+  /* If k is small, we let the proven legacy code take over */
+  if (k < ((mp_prec_t) 64)) return NULL;
+  
+  /* Here, we know the decimal precision k. We compute n, the decimal
+     mantissa 
+  */
+  mpz_init(n);
+  __sprintfValue_optimized_compute_mantissa(n, E, m, F, k);
+
+  /* We generate the string representation */
+  res = __sprintfValue_optimized_generate_string(s, F, n, k);
+
+  /* Clear n */
+  mpz_clear(n);
+
+  /* Return the result */
+  return res;
 }
 
 static inline char *__sprintfValue_print_decimal(mpfr_t x) {
@@ -1377,6 +1686,14 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   */
   F = __sprintfValue_print_decimal_dec_exponent(x);
 
+
+  /* Try an optimized path */
+  res = __sprintfValue_optimized(s, E, m, F);
+  if (res != NULL) {
+    mpz_clear(m);
+    return res;
+  }
+  
   /* Initialize a mpq_t variable to hold
 
      q = 2^E / 10^F = 2^G / 5^F
@@ -1400,9 +1717,9 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
 
      Now let alpha be defined as
 
-     / -0.25    if m is an integer power of 2
+              / -0.25    if m is an integer power of 2
      alpha = |
-     \ -0.5     otherwise
+              \ -0.5     otherwise
 
      and let
 
@@ -1449,9 +1766,9 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
 
      For k = 1, we have
 
-     / -25/100 * 2^E/10^F    if m is an integer power of 2
+            / -25/100 * 2^E/10^F    if m is an integer power of 2
      a_k = |
-     \ -50/100 * 2^E/10^F    otherwise
+            \ -50/100 * 2^E/10^F    otherwise
 
      and
 
