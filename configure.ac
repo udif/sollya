@@ -344,7 +344,7 @@ fi
 if test "x$XML2LIBGIVEN" = "x"
 then
   XML2LIBS=`$XML2CONFIG --libs --static`
-  XML2LIBSPURE=`$XML2CONFIG --libs | $SED -e 's/^-l//g;s/[[[:blank:]]]-l//g;'`
+  XML2LIBSPURE=`$XML2CONFIG --libs | $SED -e 's/^-l//g;s/ -l//g;s/\t-l//g;'`
   AC_SEARCH_LIBS([xmlTextReaderIsEmptyElement], [$XML2LIBSPURE], [], [], [$XML2LIBS])
 fi
 
