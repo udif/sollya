@@ -10046,7 +10046,11 @@ int treeContainsHooks(node *tree) {
 }
 
 static inline int __substituteSpecialDivProveZero(node *f) {
-  return 0; // STUB
+  int sign;
+
+  if (!evaluateSign(&sign, f)) return 0;
+
+  return (sign == 0);
 }
 
 static inline node *__substituteSpecialDiv(node *p, node *q, node *t) {
