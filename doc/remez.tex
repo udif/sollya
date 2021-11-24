@@ -55,6 +55,12 @@ Parameters:
    such that $e_k = \|p_k w-f\|_{\infty}$ converges towards
    the optimal value $e$. The algorithm is stopped when the relative error
    between $e_k$ and $e$ is less than \emph{quality}.
+   \\
+   For this reason, the returned polynomial usually has dyadic coefficients.
+   However, one should not rely on that property. Especially, a noticeable
+   exception to that statement is when we manage to detect that $f/w$ exactly
+   simplifies to a polynomial of the required degree, in which case we return it
+   as it is without further rounding.
 
 \item The optional argument \emph{bounds} is an interval $[\varepsilon_\ell,\,\varepsilon_u]$
    with the following behavior:\begin{itemize}
@@ -126,12 +132,12 @@ Parameters:
 > f = sin(x);
 > I = [-3b-5;-1b-1074];
 > time(popt = remez(1, [|1, 3, 4, 5, 7, 8, 9|], I, 1/f));
-7.4127253999999999999999999999999999989054320217346e-2
+0.130167124000000000000000000000000000000436776837263
 > time(p1 = remez(1, [|1, 3, 4, 5, 7, 8, 9|], I, 1/f, default, [0, 1b-73]));
-5.5706815999999999999999999999999999999328545589748e-2
+8.9907444999999999999999999999999999999327940727375e-2
 > time(p2 = remez(1, [|1, 3, 4, 5, 7, 8, 9|], I, 1/f, default, [3b-72, +@Inf@]))
 ;
-6.2164545000000000000000000000000000004037742221063e-2
+0.103375357999999999999999999999999999999166276964137
 > dirtyinfnorm(popt/f-1, I);
 2.06750931454112835098093903810531156576504665659064e-22
 > dirtyinfnorm(p1/f-1, I);

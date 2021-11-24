@@ -59,6 +59,12 @@ The algorithm computes a sequence p1, ..., pk, ...
 such that ek = ||pk*w-f|| converges towards 
 the optimal value e. The algorithm is stopped when the relative error 
 between ek and e is less than <span class="arg">quality</span>. 
+<br> 
+For this reason, the returned polynomial usually has dyadic coefficients. 
+However, one should not rely on that property. Especially, a noticeable 
+exception to that statement is when we manage to detect that f/w exactly 
+simplifies to a polynomial of the required degree, in which case we return it 
+as it is without further rounding. 
 </li><li>The optional argument <span class="arg">bounds</span> is an interval [satisfying_err, target_err] 
 with the following behavior:<ul> 
   <li> if, during the algorithm, we manage to prove that target_err is 
@@ -124,11 +130,11 @@ Examples of use:<br>
 &nbsp;&nbsp;&nbsp;&gt; f = sin(x);<br> 
 &nbsp;&nbsp;&nbsp;&gt; I = [-3b-5;-1b-1074];<br> 
 &nbsp;&nbsp;&nbsp;&gt; time(popt = remez(1, [|1, 3, 4, 5, 7, 8, 9|], I, 1/f));<br> 
-&nbsp;&nbsp;&nbsp;9.4699405000000000000000000000000000003534171725917e-2<br> 
+&nbsp;&nbsp;&nbsp;0.13243705299999999999999999999999999999907876752229<br> 
 &nbsp;&nbsp;&nbsp;&gt; time(p1 = remez(1, [|1, 3, 4, 5, 7, 8, 9|], I, 1/f, default, [0, 1b-73]));<br> 
-&nbsp;&nbsp;&nbsp;6.601366199999999999999999999999999999588309002116e-2<br> 
+&nbsp;&nbsp;&nbsp;0.103895046000000000000000000000000000004235168095956<br> 
 &nbsp;&nbsp;&nbsp;&gt; time(p2 = remez(1, [|1, 3, 4, 5, 7, 8, 9|], I, 1/f, default, [3b-72, +@Inf@]));<br> 
-&nbsp;&nbsp;&nbsp;9.2513437999999999999999999999999999997338840280812e-2<br> 
+&nbsp;&nbsp;&nbsp;0.101736127999999999999999999999999999991128889823723<br> 
 &nbsp;&nbsp;&nbsp;&gt; dirtyinfnorm(popt/f-1, I);<br> 
 &nbsp;&nbsp;&nbsp;2.06750931454112835098093903810531156576504665659064e-22<br> 
 &nbsp;&nbsp;&nbsp;&gt; dirtyinfnorm(p1/f-1, I);<br> 

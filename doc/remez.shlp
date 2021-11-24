@@ -58,6 +58,12 @@ The algorithm computes a sequence §§p1, ..., pk, ...§$p_1,\dots ,p_k,\dots$§
 such that §§ek = ||pk*w-f||§$e_k = \|p_k w-f\|_{\infty}$§§ converges towards
 the optimal value §§e§$e$§§. The algorithm is stopped when the relative error
 between §§ek§$e_k$§§ and §§e§$e$§§ is less than <quality>.
+§§ §\\§§
+For this reason, the returned polynomial usually has dyadic coefficients.
+However, one should not rely on that property. Especially, a noticeable
+exception to that statement is when we manage to detect that §§f/w§$f/w$§§ exactly
+simplifies to a polynomial of the required degree, in which case we return it
+as it is without further rounding.
 
 #DESCRIPTION
 The optional argument <bounds> is an interval §§[satisfying_err, target_err]§$[\varepsilon_\ell,\,\varepsilon_u]$§§
