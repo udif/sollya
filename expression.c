@@ -10045,6 +10045,55 @@ int treeContainsHooks(node *tree) {
   return res;
 }
 
+static inline int __substituteSpecialDivProveZero(node *f) {
+  return 0; // STUB
+}
+
+static inline node *__substituteSpecialDiv(node *p, node *q, node *t) {
+  node *pd, *qd, *pdt, *qdt, *tmp;
+  int dealloc_pd, dealloc_qd, i;
+
+  pd = p;
+  dealloc_pd = 0;
+  qd = q;
+  dealloc_qd = 0;
+
+  pdt = substituteEnhanced(pd,t,0,1);
+  qdt = substituteEnhanced(qd,t,0,1);
+
+  i = 0;
+  while ((i < (hopitalrecursions + 1)) &&
+	 __substituteSpecialDivProveZero(pdt) &&
+	 __substituteSpecialDivProveZero(qdt)) {
+    i++;
+    tmp = differentiate(pd);
+    if (dealloc_pd) {
+      freeThing(pd);
+    }
+    dealloc_pd = 1;
+    pd = tmp;
+    tmp = differentiate(qd);
+    if (dealloc_qd) {
+      freeThing(qd);
+    }
+    dealloc_qd = 1;
+    qd = tmp;
+    freeThing(pdt);
+    freeThing(qdt);
+    pdt = substituteEnhanced(pd,t,0,1);
+    qdt = substituteEnhanced(qd,t,0,1);
+  }
+
+  if (dealloc_pd) {
+    freeThing(pd);
+  }
+  if (dealloc_qd) {
+    freeThing(qd);
+  }
+
+  return addMemRef(makeDiv(pdt, qdt));
+}
+
 node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
   node *copy;
   mpfr_t *value;
@@ -10060,7 +10109,7 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
   mp_prec_t *precPtr;
   sollya_mpfi_t *intervalPtr;
   node *tempDerivCache;
-
+  node *ttemp;
 
   haveAPrioriBoundForConstantExpr = 0;
 
@@ -10141,7 +10190,15 @@ node *substituteInner(node* tree, node *t, int doNotEvaluate, int maySimplify) {
 	((!!tree->cache->substituteCacheMaySimplify) == (!!maySimplify))) {
       copy = addMemRef(copyTree(tree->cache->substituteCacheY));
     } else {
-      copy = addMemRef(substituteInner(getMemRefChild(tree), t, 1, maySimplify));
+      if ((maySimplify && (!doNotEvaluate)) &&
+	  ((accessThruMemRef(tree)->nodeType == DIV) && 
+	   (isConstant(t) &&
+	    (!isConstant(tree))))) {
+	ttemp = getMemRefChild(tree);
+	copy = addMemRef(__substituteSpecialDiv(ttemp->child1, ttemp->child2, t));
+      } else {
+	copy = addMemRef(substituteInner(getMemRefChild(tree), t, 1, maySimplify));
+      }
 
       if ((copy != NULL) &&
 	  (t != NULL) &&
