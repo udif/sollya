@@ -64,3 +64,12 @@ a == ~ 2;           /* expecting true */
 1 < 1 - (-2);       /* expecting true */
 1 < 1 / 0.5;        /* expecting true */
 3 < 2 ^ 2;          /* expecting true */
+
+restart;
+print("=============== Test number 2 ================");
+/* Non-regression for issue https://gitlab.inria.fr/sollya/sollya/-/issues/30132 */
+L1 = [|1,2...|]; L2 = [|1,2...|]; L1 == L2; /* true */
+L1 = [|1,2...|]; L2 = [|1,2,3...|]; L1 == L2; /* true */
+L1=[|D...|]; L2=[|D,D...|]; L1==L2; /* true */
+L1 = [|1,2...|]; L2 = [|1,2,3,...,50,51...|]; L1 == L2; /* true */
+L1 = [|1,2...|]; L2 = [|1,2,3,...,50,50...|]; L1 == L2; /* false */
