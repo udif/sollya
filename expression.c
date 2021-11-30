@@ -1612,7 +1612,7 @@ static inline char *__sprintfValue_optimized_generate_string(int s, mpfr_exp_t F
 }
 
 char *generateDecimalString(int s, mpz_t n, mpfr_exp_t F, mp_prec_t k) {
-  return __sprintfValue_optimized_generate_string(s, F, n, k);
+  return __sprintfValue_optimized_generate_string(s, F + (k - ((mp_prec_t) 1)), n, k);
 }
 
 
