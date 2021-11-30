@@ -1611,6 +1611,11 @@ static inline char *__sprintfValue_optimized_generate_string(int s, mpfr_exp_t F
   return res;
 }
 
+char *generateDecimalString(int s, mpz_t n, mpfr_exp_t F, mp_prec_t k) {
+  return __sprintfValue_optimized_generate_string(s, F, n, k);
+}
+
+
 static inline char *__sprintfValue_optimized(int s, mpfr_exp_t E, mpz_t m, mpfr_exp_t F) {
   mp_prec_t k;
   char *res;

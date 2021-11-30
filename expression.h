@@ -410,6 +410,7 @@ node *gcd(node *a, node *b);
 node *eucldiv(node *a, node *b);
 node *euclmod(node *a, node *b);
 void bezout(node **g, node **r, node **a, node **b, node *p, node *q);
+char *generateDecimalString(int, mpz_t, mpfr_exp_t, mp_prec_t);
 
 node *makeVariable();
 node *makeConstant(mpfr_t x);

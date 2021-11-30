@@ -9145,8 +9145,98 @@ void printExternalProcedureUsage(node *tree) {
   }
 }
 
+/* Try to display (-1)^s * 10^F * n as a decimal value. */
+static inline int __autoprintRationalDecimalSmartInteger(int sign, mpz_t n, mpfr_exp_t F) {
+  size_t s, ss;
+  mp_prec_t k;
+  char *str;
+
+  s = mpz_sizeinbase(n, 10);
+  k = (mp_prec_t) s;
+  ss = (size_t) k;
+  if (s != ss) return 0;
+
+  str = generateDecimalString(sign, n, F, k);
+
+  if (str == NULL) return 0;
+
+  sollyaPrintf("%s",str);
+
+  safeFree(str);
+  
+  return 1;
+}
+
 static inline int __autoprintRationalDecimalSmart(mpfr_t num, mpfr_t den) {
-  return 0; // STUB
+  mpfr_t n, d, t, dd;
+  int res, s;
+  mpz_t nn, k;
+  signed long int kk, kkkk;
+  mpfr_exp_t kkk;
+  
+  if (!mpfr_number_p(num)) return 0;
+  if (!mpfr_number_p(den)) return 0;
+  if (mpfr_zero_p(den)) return 0;
+  if (!mpfr_integer_p(num)) return 0;
+  if (!mpfr_integer_p(den)) return 0;
+
+  mpfr_init2(n, mpfr_get_prec(num));
+  mpfr_init2(d, mpfr_get_prec(den));
+  mpfr_set(n, num, GMP_RNDN); /* exact */
+  mpfr_set(d, den, GMP_RNDN); /* exact */
+
+  if (mpfr_sgn(d) < 0) {
+    mpfr_neg(n, n, GMP_RNDN); /* exact */
+    mpfr_neg(d, d, GMP_RNDN); /* exact */
+  }
+
+  mpfr_init2(t, 72);
+  mpfr_log10(t, d, GMP_RNDN);
+
+  res = 0;
+  if (mpfr_number_p(t)) {
+    if (mpfr_integer_p(t)) {
+      mpfr_init2(dd, mpfr_get_prec(d) + 10);
+      if (mpfr_exp10(dd, t, GMP_RNDN) == 0) {
+	if (mpfr_number_p(dd)) {
+	  if (mpfr_equal_p(d, dd)) {
+	    mpz_init(nn);
+	    mpz_init(k);
+
+	    mpfr_get_z(nn, n, GMP_RNDN); /* exact, n is integer */
+	    mpfr_get_z(k, t, GMP_RNDN); /* exact, t is integer */
+
+	    mpz_neg(k, k);
+
+	    s = 0;
+	    if (mpz_sgn(nn) < 0) {
+	      s = 1;
+	      mpz_neg(nn, nn);
+	    }
+
+	    if (mpz_fits_slong_p(k)) {
+	      kk = mpz_get_si(k);
+	      kkk = (mpfr_exp_t) kk;
+	      kkkk = (signed long int) kkk;
+	      if (kkkk == kk) {
+		res = __autoprintRationalDecimalSmartInteger(s, nn, kkk);
+	      }
+	    }
+	    
+	    mpz_clear(k);
+	    mpz_clear(nn);
+	  }
+	}
+      }
+      mpfr_clear(dd);
+    }
+  }
+
+  mpfr_clear(t);
+  mpfr_clear(d);
+  mpfr_clear(n);
+
+  return res;
 }
 
 static inline void __autoprintTree(node *tree) {
