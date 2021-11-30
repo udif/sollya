@@ -9145,6 +9145,27 @@ void printExternalProcedureUsage(node *tree) {
   }
 }
 
+static inline int __autoprintRationalDecimalSmart(mpfr_t num, mpfr_t den) {
+  return 0; // STUB
+}
+
+static inline void __autoprintTree(node *tree) {
+  if (rationalMode && (dyadic == 0) &&
+      (accessThruMemRef(tree)->nodeType == DIV) &&
+      (accessThruMemRef(accessThruMemRef(tree)->child1)->nodeType == CONSTANT) &&
+      (accessThruMemRef(accessThruMemRef(tree)->child2)->nodeType == CONSTANT) &&
+      mpfr_number_p(*(accessThruMemRef(accessThruMemRef(tree)->child1)->value)) &&
+      mpfr_number_p(*(accessThruMemRef(accessThruMemRef(tree)->child2)->value)) &&
+      (!mpfr_zero_p(*(accessThruMemRef(accessThruMemRef(tree)->child2)->value)))) {
+    if (!__autoprintRationalDecimalSmart(*(accessThruMemRef(accessThruMemRef(tree)->child1)->value),
+					 *(accessThruMemRef(accessThruMemRef(tree)->child2)->value))) {
+      printTree(tree);
+    }
+  } else {
+    printTree(tree);
+  }
+}
+
 void autoprint(node *thing, int inList, node *func, node *cst) {
   mpfr_t a,b;
   node *temp_node, *tempNode2, *tempNode3, *tempNode4, *tempNode5;
@@ -9202,9 +9223,9 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 	    mpfr_number_p(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value)) &&
 	    (!mpfr_zero_p(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value)))) {
 	  if (mpfr_cmp_si(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value),1) == 0) {
-	    printTree(accessThruMemRef(tempNode2)->child1);
+	    __autoprintTree(accessThruMemRef(tempNode2)->child1);
 	  } else {
-	    printTree(tempNode2);
+	    __autoprintTree(tempNode2);
 	  }
 	} else {
 	  mpfr_init2(a,tools_precision);
@@ -9389,7 +9410,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 	  counter++;
 	} while (!okay);
       }
-      printTree(temp_node);
+      __autoprintTree(temp_node);
       free_memory(temp_node);
       free_memory(tempNode3);
     }
@@ -23002,6 +23023,203 @@ static inline node *__evaluateThingInnerstInterpolateGlue(node *arg1, node *arg2
   return __evaluateThingInnerstInterpolateGlueExact(arg1, arg2, timingString);
 }
 
+static inline node *__readDecimalConstantExactInner(int sign_mantissa, const char *mantissa, size_t pointOffset, int sign_exponent, const char *exponent) {
+  mpfr_t m, e, o, t;
+  size_t l;
+  mp_prec_t p;
+  uint64_t oo, oh, ol;
+  uint32_t ohh, oll;
+  node *tempM, *tempE, *tempO, *temp, *res;
+
+  l = strlen(mantissa);
+  p = (mp_prec_t) (l << 2);
+  if (p < ((mp_prec_t) 12)) p = (mp_prec_t) 12;
+  mpfr_init2(m, p);
+  mpfr_set_str(m,mantissa,10,GMP_RNDN); /* exact */
+
+  l = strlen(exponent);
+  p = (mp_prec_t) (l << 2);
+  if (p < ((mp_prec_t) 12)) p = (mp_prec_t) 12;
+  mpfr_init2(e, p);
+  mpfr_set_str(e,exponent,10,GMP_RNDN); /* exact */
+
+  mpfr_init2(o, 96);
+  mpfr_init2(t, 96);
+  oo = (uint64_t) pointOffset;
+  oh = oo >> 32;
+  ol = oo - (oh << 32);
+  ohh = (uint32_t) oh;
+  oll = (uint32_t) ol;
+  mpfr_set_ui_2exp(o, (unsigned long int) ohh, 32, GMP_RNDN); /* exact */
+  mpfr_set_ui(t, (unsigned long int) oll, GMP_RNDN); /* exact */
+  mpfr_add(o, o, t, GMP_RNDN); /* exact */
+  mpfr_clear(t);
+
+  tempM = addMemRef(makeConstant(m));
+  if (sign_mantissa) tempM = addMemRef(makeNeg(tempM));
+  tempE = addMemRef(makeConstant(e));
+  if (sign_exponent) tempE = addMemRef(makeNeg(tempE));
+  tempO = addMemRef(makeConstant(o));
+
+  mpfr_clear(m);
+  mpfr_clear(e);
+  mpfr_clear(o);
+
+  temp = addMemRef(makeMul(tempM, addMemRef(makePow(addMemRef(makeConstantInt(10)), addMemRef(makeSub(tempE, tempO))))));
+
+  res = addMemRef(simplifyRationalErrorfree(temp));
+
+  freeThing(temp);
+  
+  return res;
+}
+
+static inline node *__readDecimalStringExact(const char *str) {
+  int sign_mantissa, sign_exponent, okay, pointSeen, mantissaSeen, exponentSeen, eSeen;
+  char *mantissa;
+  char *exponent;
+  size_t pointOffset, i, k, l;
+  node *res;
+  mpfr_t a;
+
+  l = strlen(str);
+  l++;
+  if (l < (size_t) 2) l = (size_t) 2;
+  mantissa = (char *) safeCalloc(l, sizeof(char));
+  exponent = (char *) safeCalloc(l, sizeof(char));
+
+  sign_mantissa = 0;
+  sign_exponent = 0;
+  pointSeen = 0;
+  mantissaSeen = 0;
+  exponentSeen = 0;
+  eSeen = 0;
+  pointOffset = (size_t) 0;
+  okay = 1;
+  for (i=(size_t)0, k=(size_t) 0; (str[i] != '\0') && okay; i++) {
+    if ((str[i] == '+') || (str[i] == '-')) {
+      if (mantissaSeen || pointSeen) {
+	okay = 0;
+	break;
+      } else {
+	if (str[i] == '-') {
+	  sign_mantissa = !sign_mantissa;
+	}
+      }
+    } else {
+      if (str[i] == '.') {
+	if (pointSeen) {
+	  okay = 0;
+	  break;
+	} else {
+	  pointSeen = 1;
+	}
+      } else {
+	if ((str[i] == 'e') || (str[i] == 'E')) {
+	  eSeen = 1;
+	  break;
+	} else {
+	  if (str[i] == ' ') {
+	    if (mantissaSeen || pointSeen) {
+	      break;
+	    }
+	  } else {
+	    if (('0' <= str[i]) && (str[i] <= '9')) {
+	      mantissa[k] = str[i];
+	      k++;
+	      mantissaSeen = 1;
+	      if (pointSeen) {
+		pointOffset++;
+	      }
+	    } else {
+	      okay = 0;
+	      break;
+	    }
+	  }
+	}
+      }
+    }
+  }
+  if (okay) {
+    for (;str[i] == ' ';i++);
+    if ((str[i] == 'e') || (str[i] == 'E')) {
+      eSeen = 1;
+      i++;
+    }
+    for (;str[i] == ' ';i++);
+    if (eSeen) {
+      if (str[i] == '\0') {
+	okay = 0;
+      }
+    } else {
+      if (str[i] != '\0') {
+	okay = 0;
+      }
+    }
+  }
+  if (okay) {
+    for (k=(size_t)0;(str[i] != '\0') && okay; i++) {
+      eSeen = 1;
+      if ((str[i] == '+') || (str[i] == '-')) {
+	if (exponentSeen) {
+	  okay = 0;
+	  break;
+	} else {
+	  if (str[i] == '-') {
+	    sign_exponent = !sign_exponent;
+	  }
+	}
+      } else {
+	if (str[i] == ' ') {
+	  if (exponentSeen) {
+	    break;
+	  } 
+	} else {
+	  if (('0' <= str[i]) && (str[i] <= '9')) {
+	    exponent[k] = str[i];
+	    k++;
+	    exponentSeen = 1;
+	  } else {
+	    okay = 0;
+	    break;
+	  }
+	}
+      }
+    }
+  }
+  if (okay) {
+    for (;str[i] == ' ';i++);
+    if (str[i] != '\0') {
+      okay = 0;
+    }
+  }
+  if (okay && eSeen && (!exponentSeen)) {
+    okay = 0;
+  }
+  if (okay && !mantissaSeen) {
+    okay = 0;
+  }
+  if (!okay) {
+    safeFree(mantissa);
+    safeFree(exponent);
+    mpfr_init2(a, 12);
+    mpfr_set_nan(a);
+    res = makeConstant(a);
+    mpfr_clear(a);
+    return res;
+  }
+  if (!exponentSeen) {
+    exponent[0] = '0';
+  }
+  
+  res = __readDecimalConstantExactInner(sign_mantissa, mantissa, pointOffset, sign_exponent, exponent);
+
+  safeFree(mantissa);
+  safeFree(exponent);
+  
+  return res;
+}
+
 node *evaluateThingInnerst(node *tree) {
   node *copy, *tempNode, *tempNode2, *tempNode3, *tempNode4, *tempNode5, *tempNode6;
   int *intptr;
@@ -25816,6 +26034,7 @@ node *evaluateThingInnerst(node *tree) {
   case DECIMALCONSTANT:
     if (timingString != NULL) pushTimeCounter();
     resA = 0;
+    resC = 0;
     tempString2 = sollya_strchr(tree->string,'%');
     tempString3 = sollya_strrchr(tree->string,'%');
     if ((tempString2 != NULL) &&
@@ -25864,18 +26083,28 @@ node *evaluateThingInnerst(node *tree) {
       mpfr_set_str(a,tempString,10,GMP_RNDD);
       mpfr_set_str(b,tempString,10,GMP_RNDU);
       if (mpfr_cmp(a,b) != 0) {
-	if (!noRoundingWarnings) {
-	  printMessage(1,SOLLYA_MSG_ROUNDING_OCCURRED_WHILE_READING_A_CONSTANT,
-		       "Warning: Rounding occurred when converting the constant \"%s\" to floating-point with %d bits.\n",
-		       tempString,(int) pTemp);
-	  printMessage(1,SOLLYA_MSG_CONTINUATION,"If safe computation is needed, try to increase the precision.\n");
+	if ((resA || (!rationalMode)) ||
+	    (!(mpfr_number_p(a) && mpfr_number_p(b)))) {
+	  if (!noRoundingWarnings) {
+	    printMessage(1,SOLLYA_MSG_ROUNDING_OCCURRED_WHILE_READING_A_CONSTANT,
+			 "Warning: Rounding occurred when converting the constant \"%s\" to floating-point with %d bits.\n",
+			 tempString,(int) pTemp);
+	    printMessage(1,SOLLYA_MSG_CONTINUATION,"If safe computation is needed, try to increase the precision.\n");
+	  }
+	  mpfr_set_str(a,tempString,10,GMP_RNDN);
+	  resC = 1;
 	}
-	mpfr_set_str(a,tempString,10,GMP_RNDN);
+      } else {
+	resC = 1;
       }
-      mpfr_init2(c,pTemp);
-      if (!resA) simplifyMpfrPrec(c, a); else mpfr_set(c,a,GMP_RNDN);
-      tempNode = makeConstant(c);
-      mpfr_clear(c);
+      if (resC) {
+	mpfr_init2(c,pTemp);
+	if (!resA) simplifyMpfrPrec(c, a); else mpfr_set(c,a,GMP_RNDN);
+	tempNode = makeConstant(c);
+	mpfr_clear(c);
+      } else {
+	tempNode = __readDecimalStringExact(tempString);
+      }
       mpfr_clear(b);
       mpfr_clear(a);
       freeNode(copy);

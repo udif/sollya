@@ -1638,6 +1638,97 @@ static inline char *__sprintfValue_optimized(int s, mpfr_exp_t E, mpz_t m, mpfr_
   return res;
 }
 
+static inline mp_prec_t __sprintfValue_decimal_exact_determine_k(mpfr_exp_t E, mpz_t m, mpfr_exp_t F) {
+  mpz_t mm;
+  mp_prec_t k;
+  mp_bitcnt_t t;
+  mp_exp_t EZ, EF, EE;
+
+  mpz_init(mm);
+  mpz_set(mm, m);
+  t = mpz_scan1(mm, 0);
+  mpz_tdiv_q_2exp(mm, mm, t);
+  EZ = (mp_exp_t) t;
+  EZ += E;
+  EF = (mp_exp_t) 0;
+  while (mpz_divisible_ui_p(mm, (unsigned long int) 5)) {
+    mpz_divexact_ui(mm, mm, (unsigned long int) 5);
+    EF++;
+  }
+  mpz_clear(mm);
+
+  /* We need to determine the least k such that 
+
+     2^(EZ - F + k - 1) * 5^(EF - F + k - 1) * mm
+
+     is integer.
+     
+     We know that mm is integer that is not divisible by 2 nor 5.
+     
+     This means, we need 
+
+     (i)  EZ - F + k - 1 >= 0
+
+     and 
+
+     (ii) EF - F + k - 1 >= 0.
+
+     This is equivalent to 
+
+     (i)  k >= F + 1 - EZ
+
+     and
+
+     (ii) k >= F + 1 - EF.
+
+     This means
+
+     k >= 1 + max(0, F - min(EZ, EF))
+
+     as k must be at least 1.
+
+  */
+  EE = EZ;
+  if (EF < EE) EE = EF;
+  if (F < EE) {
+    k = (mp_prec_t) 1;
+  } else {
+    k = F - EE;
+    k++;
+  }
+  return k;
+}
+
+static inline char *__sprintfValue_decimal_exact(int s, mpfr_exp_t E, mpz_t m, mpfr_exp_t F) {
+  mp_prec_t k;
+  char *res;
+  mpz_t n;
+
+  /* Determine decimal precision k */
+  k = __sprintfValue_decimal_exact_determine_k(E, m, F);
+
+  /* If k is small, make it at least 7 decimals */
+  if (k < ((mp_prec_t) 7)) k = (mp_prec_t) 7;
+  
+  /* Here, we know the decimal precision k. We compute n, the decimal
+     mantissa.
+
+     We recycle the code from the optimized path for inexact
+     displaying.
+  */
+  mpz_init(n);
+  __sprintfValue_optimized_compute_mantissa(n, E, m, F, k);
+
+  /* We generate the string representation */
+  res = __sprintfValue_optimized_generate_string(s, F, n, k);
+
+  /* Clear n */
+  mpz_clear(n);
+
+  /* Return the result */
+  return res;
+}
+
 static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   char *res;
   mpfr_exp_t E, F, G, H, Ht, K, D, Kt;
@@ -1674,7 +1765,7 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
     mpz_neg(m,m);
     s = 1;
   }
-
+  
   /* Compute the decimal exponent
 
      F = floor(log10(2^E * m)) = floor(log10(abs(x)))
@@ -1686,6 +1777,12 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   */
   F = __sprintfValue_print_decimal_dec_exponent(x);
 
+  /* Handle exact displaying in case we are in rational mode */
+  if (rationalMode) {
+    res = __sprintfValue_decimal_exact(s, E, m, F);
+    mpz_clear(m);
+    return res;
+  }
 
   /* Try an optimized path */
   res = __sprintfValue_optimized(s, E, m, F);
