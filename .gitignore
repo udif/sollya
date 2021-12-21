@@ -64,6 +64,8 @@ tests-lib/tbashexecute
 tests-lib/tbashexecute.sh
 tests-lib/tbinary
 tests-lib/tbinary.sh
+tests-lib/tbezout
+tests-lib/tbezout.sh
 tests-lib/tboolean_list_ops
 tests-lib/tboolean_list_ops.sh
 tests-lib/tbuild_end_elliptic_list
@@ -320,6 +322,8 @@ tests-lib/tget_function_arity
 tests-lib/tget_function_arity.sh
 tests-lib/tget_head_function
 tests-lib/tget_head_function.sh
+tests-lib/tget_help_text
+tests-lib/tget_help_text.sh
 tests-lib/tget_hopitalrecursions
 tests-lib/tget_hopitalrecursions.sh
 tests-lib/tget_interval_from_range

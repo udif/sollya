@@ -155,6 +155,7 @@ tget_element_in_list_timecomplexity.c \
 tget_free_variable_name.c \
 tget_function_arity.c \
 tget_head_function.c \
+tget_help_text.c \
 tget_hopitalrecursions.c \
 tget_interval_from_range.c \
 tget_list_elements.c \
