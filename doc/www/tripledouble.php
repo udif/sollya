@@ -35,10 +35,12 @@ See the corresponding help pages for examples.
 &nbsp;&nbsp;&nbsp;&gt; a = 1+ 2^(-55)+2^(-115);<br> 
 &nbsp;&nbsp;&nbsp;&gt; TD(a);<br> 
 &nbsp;&nbsp;&nbsp;1.00000000000000002775557561562891353466491600711096<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; prec=110!;<br> 
 &nbsp;&nbsp;&nbsp;&gt; TD(a);<br> 
 &nbsp;&nbsp;&nbsp;Warning: rounding has happened. The value displayed is a faithful rounding to 110 bits of the true result.<br> 
 &nbsp;&nbsp;&nbsp;1.000000000000000027755575615628914<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

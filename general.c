@@ -156,6 +156,7 @@ int fullParentheses=0;
 int midpointMode = 0;
 int dieOnErrorMode = 0;
 int rationalMode = 0;
+unsigned long long int inexactPrinting = 0ull;
 int noRoundingWarnings = 0;
 int hopitalrecursions = DEFAULTHOPITALRECURSIONS;
 mpfr_t statediam;
@@ -1560,6 +1561,7 @@ void initToolDefaults() {
   fileNumber = 0;
   autosimplify = 1;
   rationalMode = 0;
+  inexactPrinting = 0ull;
   timecounting = 0;
   if (timeStack != NULL) freeCounter();
   timeStack=NULL;

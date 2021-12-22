@@ -37,12 +37,18 @@ Warning: Rounding occurred when converting the constant "0.1" to floating-point
 with 165 bits.
 If safe computation is needed, try to increase the precision.
 0.1
+Warning: For at least 1 of the constants previously displayed in decimal, roundi
+ng has happened.
 > suppressmessage(174);
 > 0.1;
 0.1
+Warning: For at least 1 of the constants previously displayed in decimal, roundi
+ng has happened.
 > suppressmessage(407);
 > 0.1;
 0.1
+Warning: For at least 1 of the constants previously displayed in decimal, roundi
+ng has happened.
 > getsuppressedmessages();
 [|174, 407|]
 > suppressmessage(207, 196);
@@ -72,6 +78,8 @@ The verbosity level has been set to 12.
 Information: no Horner simplification will be performed because the given tree i
 s already in Horner form.
 exp(x * 0.1)
+Warning: For at least 1 of the constants previously displayed in decimal, roundi
+ng has happened.
 > getsuppressedmessages();
 [|174|]
 > verbosity = 0;

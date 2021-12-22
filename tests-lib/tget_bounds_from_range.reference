@@ -11,6 +11,8 @@ The precision has been set to 110 bits.
 [2.718281828459045235360287471352662;3.141592653589793238462643383279506] has been converted to
 [2.718281828459045235360287471351235, 3.141592653589793238462643383279506] (left bound of the second one should be smaller than left bound of the first one. Right bounds should be equal .
 
+Unexpected warning message number 478
+Warning: For at least 4 of the constants previously displayed in decimal, rounding has happened.
 The precision has been set to 165 bits.
 [2.7182818284590452353602874713526624977572470936999;3.1415926535897932384626433832795028841971693993752] has been converted to
 [2.7182818284590452353602874713512348150836420479793, 3.1415926535897932384626433832795028847477687031839] (the first one should be enclosed in the second one).

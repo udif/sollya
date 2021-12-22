@@ -81,11 +81,11 @@ the free variable) as the other one.
 <div class="divExample"> 
 <h2 class="category">Example 6: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; 2^3^5;<br> 
-&nbsp;&nbsp;&nbsp;1.4134776518227074636666380005943348126619871175005e73<br> 
+&nbsp;&nbsp;&nbsp;14134776518227074636666380005943348126619871175004951664972849610340958208<br> 
 &nbsp;&nbsp;&nbsp;&gt; (2^3)^5;<br> 
 &nbsp;&nbsp;&nbsp;32768<br> 
 &nbsp;&nbsp;&nbsp;&gt; 2^(3^5);<br> 
-&nbsp;&nbsp;&nbsp;1.4134776518227074636666380005943348126619871175005e73<br> 
+&nbsp;&nbsp;&nbsp;14134776518227074636666380005943348126619871175004951664972849610340958208<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 7: </h2> 

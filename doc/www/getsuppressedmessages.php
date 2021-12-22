@@ -41,12 +41,15 @@ all warning and information messages that have been suppressed.
 &nbsp;&nbsp;&nbsp;Warning: Rounding occurred when converting the constant "0.1" to floating-point with 165 bits.<br> 
 &nbsp;&nbsp;&nbsp;If safe computation is needed, try to increase the precision.<br> 
 &nbsp;&nbsp;&nbsp;0.1<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; suppressmessage(174);<br> 
 &nbsp;&nbsp;&nbsp;&gt; 0.1;<br> 
 &nbsp;&nbsp;&nbsp;0.1<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; suppressmessage(407);<br> 
 &nbsp;&nbsp;&nbsp;&gt; 0.1;<br> 
 &nbsp;&nbsp;&nbsp;0.1<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; getsuppressedmessages();<br> 
 &nbsp;&nbsp;&nbsp;[|174, 407|]<br> 
 &nbsp;&nbsp;&nbsp;&gt; suppressmessage(207, 196);<br> 
@@ -73,6 +76,7 @@ all warning and information messages that have been suppressed.
 &nbsp;&nbsp;&nbsp;&gt; exp(x * 0.1);<br> 
 &nbsp;&nbsp;&nbsp;Information: no Horner simplification will be performed because the given tree is already in Horner form.<br> 
 &nbsp;&nbsp;&nbsp;exp(x * 0.1)<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; getsuppressedmessages();<br> 
 &nbsp;&nbsp;&nbsp;[|174|]<br> 
 &nbsp;&nbsp;&nbsp;&gt; verbosity = 0;<br> 

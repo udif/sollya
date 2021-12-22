@@ -130,6 +130,7 @@ extern int fullParentheses;
 extern int midpointMode;
 extern int dieOnErrorMode;
 extern int rationalMode;
+extern unsigned long long int inexactPrinting;
 extern int noRoundingWarnings;
 extern int hopitalrecursions;
 extern int eliminatePromptBackup;

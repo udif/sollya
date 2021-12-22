@@ -11,15 +11,19 @@ Polynomial implemented as given.
 The tool has been restarted.
 =============== Test number 82 ================
 [20.085536923187667740928529654581717896987907838554;20.0855369231876677409285296545817178969879078385544]
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 83 ================
 [20.085536923187667740928529654581717896987907838554;20.0855369231876677409285296545817178969879078385544]
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 84 ================
 [20.085536923187667740928529654581717896987907838554;20.0855369231876677409285296545817178969879078385544]
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 85 ================
 [2.7182818284590452353602874713526624977572470936999;2.7182818284590452353602874713526624977572470937]
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 86 ================
 Warning: the bounds of the range an infinity norm is to be computed on are not numbers.
@@ -35,8 +39,11 @@ The tool has been restarted.
 The tool has been restarted.
 =============== Test number 89 ================
 -0.54402111088936981340474766185137728168364301291622
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 [-0.54710197983579690224097637163525943075698599257333;-0.54094015130013183848150540881373370744053741191729]
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 [-0.54432915685955427101857780295936956775293876382777;-0.54371306401249969508039644221927489010425803173555]
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 90 ================
 false
@@ -68,10 +75,12 @@ The tool has been restarted.
 =============== Test number 94 ================
 true
 -0.86602540378443864676372317075293618347140262690519
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 95 ================
 true
 [-3.100365765139897619749121887390789523854170596558e-13490;5.3002401585857127605350842426029223241500776302528e-13489]
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 96 ================
 true

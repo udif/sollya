@@ -11,6 +11,7 @@ The tool has been restarted.
 =============== Test number 3 ================
 The number of points has been set to 4.
 [|1.99999999999999999999999999999999999999999999999996, 2|]
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 4 ================
 Warning: the inferred precision of the 7th coefficient of the polynomial is greater than
@@ -185,13 +186,18 @@ The tool has been restarted.
 Using procedure function exponential with X = [0.25;0.25], n = 0, p = 100
 Warning: rounding has happened. The value displayed is a faithful rounding to 80 bits of the true result.
 1.28402541668774148407342
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 53 bits of the true result.
 1.3956124250860895
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 53 bits of the true result.
 1.2840254166877414
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Using procedure function exponential with X = [0.333333333333333333333333333333333333333333333333333333333;0.3333333333333333333333333333333333333333333333333333333334], n = 0, p = 190
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 80 bits of the true result.
 1.395612425086089528628125
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 12 ================
 false
@@ -946,9 +952,11 @@ The tool has been restarted.
 =============== Test number 19 ================
 7
 2.9848325750782556358905295209370478133410616843382
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 20 ================
 2.0303871530716273387767026816745333382256430939119
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 21 ================
 1
@@ -957,6 +965,7 @@ The tool has been restarted.
 [-infty;infty]
 [-1;1]
 [-1.5707963267948966192313216916397514420985846996876;1.5707963267948966192313216916397514420985846996876]
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 0
 0
 [-infty;infty]
@@ -986,6 +995,7 @@ check_increasing_func( acosh(x) , [2;3] : success
 check_increasing_func( atanh(x) , [-0.75;-0.5] : success
 check_increasing_func( atanh(x) , [0.25;0.375] : success
 check_increasing_func( abs(x) , [3.1415926535897932384626433832795028841971693993751;6.2831853071795864769252867665590057683943387987503] : success
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 check_increasing_func( erf(x) , [-2;-1] : success
 check_increasing_func( erf(x) , [-0.5;-0.25] : success
 check_increasing_func( erf(x) , [0.25;0.5] : success
@@ -998,6 +1008,7 @@ check_decreasing_func( acos(x) , [-0.5;0.25] : success
 check_decreasing_func( acos(x) , [0.75;0.875] : success
 check_decreasing_func( cosh(x) , [-2;-1] : success
 check_decreasing_func( abs(x) , [-6.2831853071795864769252867665590057683943387987503;-3.1415926535897932384626433832795028841971693993751] : success
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 check_decreasing_func( erfc(x) , [-2;-1] : success
 check_decreasing_func( erfc(x) , [1;2] : success
 The tool has been restarted.

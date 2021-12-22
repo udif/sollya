@@ -13,7 +13,9 @@ Caught a message stating that the precision is not large enough.
 Caught a message stating that the command cannot be handeled.
 double(pi) gets approximated to -2 bits by rationalapprox with error which is correct.
 0.100000000000000005551115123125782702118158340454102 gets approximated to 10 bits by rationalapprox with 1 / 10 which is correct.
+Unexpected warning 478.
 0.100000000000000005551115123125782702118158340454102 gets approximated to 100 bits by rationalapprox with 0.100000000000000005551115123125782702118158340454102 which is correct.
+Unexpected warning 478.
 tripledouble(1329 / 5971) gets approximated to 20 bits by rationalapprox with 1329 / 5971 which is correct.
 0 gets approximated to 17 bits by rationalapprox with 0 which is correct.
 Caught a message stating that a constant expression was given instead of a constant.

@@ -7,4 +7,5 @@
 &nbsp;&nbsp;&nbsp;[3;5]<br>
 &nbsp;&nbsp;&nbsp;&gt; exp(sin([10;100]));<br>
 &nbsp;&nbsp;&nbsp;[0.36787942;2.718282]<br>
+&nbsp;&nbsp;&nbsp;Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.<br>
 </div>

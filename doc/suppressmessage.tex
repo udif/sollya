@@ -52,12 +52,18 @@ Warning: Rounding occurred when converting the constant "0.1" to floating-point
 with 165 bits.
 If safe computation is needed, try to increase the precision.
 0.1
+Warning: For at least 1 of the constants previously displayed in decimal, roundi
+ng has happened.
 > suppressmessage(174);
 > 0.1;
 0.1
+Warning: For at least 1 of the constants previously displayed in decimal, roundi
+ng has happened.
 > suppressmessage(407);
 > 0.1;
 0.1
+Warning: For at least 1 of the constants previously displayed in decimal, roundi
+ng has happened.
 > verbosity = 12;
 The verbosity level has been set to 12.
 > showmessagenumbers = on;
@@ -68,16 +74,22 @@ Information (197): differentiating the expression 'exp(x * 0.1)'
 Information (207): no Horner simplification will be performed because the given 
 tree is already in Horner form.
 exp(x * 0.1) * 0.1
+Warning (478): For at least 3 of the constants previously displayed in decimal, 
+rounding has happened.
 > suppressmessage(207, 196);
 > diff(exp(x * 0.1));
 Information (197): differentiating the expression 'exp(x * 0.1)'
 exp(x * 0.1) * 0.1
+Warning (478): For at least 3 of the constants previously displayed in decimal, 
+rounding has happened.
 > unsuppressmessage(174);
 > 0.1;
 Warning (174): Rounding occurred when converting the constant "0.1" to floating-
 point with 165 bits.
 If safe computation is needed, try to increase the precision.
 0.1
+Warning (478): For at least 1 of the constants previously displayed in decimal, 
+rounding has happened.
 \end{Verbatim}
 \end{minipage}\end{center}
 \noindent Example 2: 
@@ -95,10 +107,14 @@ Information (197): differentiating the expression 'exp(x * 0.1)'
 Information (207): no Horner simplification will be performed because the given 
 tree is already in Horner form.
 exp(x * 0.1) * 0.1
+Warning (478): For at least 3 of the constants previously displayed in decimal, 
+rounding has happened.
 > suppressmessage([| 174, 207, 196 |]);
 > diff(exp(x * 0.1));
 Information (197): differentiating the expression 'exp(x * 0.1)'
 exp(x * 0.1) * 0.1
+Warning (478): For at least 3 of the constants previously displayed in decimal, 
+rounding has happened.
 \end{Verbatim}
 \end{minipage}\end{center}
 See also: \textbf{getsuppressedmessages} (\ref{labgetsuppressedmessages}), \textbf{suppressmessage} (\ref{labsuppressmessage}), \textbf{unsuppressmessage} (\ref{labunsuppressmessage}), \textbf{verbosity} (\ref{labverbosity}), \textbf{roundingwarnings} (\ref{labroundingwarnings})

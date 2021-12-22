@@ -55,6 +55,7 @@ roundings happen.
 &nbsp;&nbsp;&nbsp;Information: the expression or a partial evaluation of it has been the following:<br> 
 &nbsp;&nbsp;&nbsp;(1.2) + ("toto")<br> 
 &nbsp;&nbsp;&nbsp;error<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

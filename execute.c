@@ -9289,7 +9289,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 
     if (isConstant(tempNode2)) {
       if ((!((tempNode2->nodeType == MEMREF) && (tempNode2->child1 == NULL))) && (accessThruMemRef(tempNode2)->nodeType == CONSTANT)) {
-	if (mpfr_get_prec(*(accessThruMemRef(tempNode2)->value)) < tools_precision * 4) {
+	if ((rationalMode) || (mpfr_get_prec(*(accessThruMemRef(tempNode2)->value)) < tools_precision * 4)) {
 	  printValue(accessThruMemRef(tempNode2)->value);
 	} else {
 	  mpfr_init2(a,tools_precision);
@@ -9837,10 +9837,22 @@ int executeCommandInner(node *tree);
 int executeCommand(node *tree) {
   int res = 0;
 
+  if (inexactPrinting != 0ull) {
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+    }
+  }
+  inexactPrinting = 0ull;
+
   if (tryOptimizedCommandExecution(&res, tree))
     return res;
 
   res = executeCommandInner(tree);
+
+  if (inexactPrinting != 0ull) {
+    printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+  }
+  inexactPrinting = 0ull;
 
   return res;
 }

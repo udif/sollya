@@ -55,12 +55,14 @@ global mode by an indication.
 &nbsp;&nbsp;&nbsp;Warning: Rounding occurred when converting the constant "0.1" to floating-point with 165 bits.<br> 
 &nbsp;&nbsp;&nbsp;If safe computation is needed, try to increase the precision.<br> 
 &nbsp;&nbsp;&nbsp;0.1<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; showmessagenumbers = on;<br> 
 &nbsp;&nbsp;&nbsp;Displaying of message numbers has been activated.<br> 
 &nbsp;&nbsp;&nbsp;&gt; 0.1;<br> 
 &nbsp;&nbsp;&nbsp;Warning (174): Rounding occurred when converting the constant "0.1" to floating-point with 165 bits.<br> 
 &nbsp;&nbsp;&nbsp;If safe computation is needed, try to increase the precision.<br> 
 &nbsp;&nbsp;&nbsp;0.1<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; showmessagenumbers;<br> 
 &nbsp;&nbsp;&nbsp;on<br> 
 &nbsp;&nbsp;&nbsp;&gt; showmessagenumbers = off!;<br> 
@@ -68,6 +70,7 @@ global mode by an indication.
 &nbsp;&nbsp;&nbsp;Warning: Rounding occurred when converting the constant "0.1" to floating-point with 165 bits.<br> 
 &nbsp;&nbsp;&nbsp;If safe computation is needed, try to increase the precision.<br> 
 &nbsp;&nbsp;&nbsp;0.1<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 2: </h2> 
@@ -79,6 +82,7 @@ global mode by an indication.
 &nbsp;&nbsp;&nbsp;Warning (174): Rounding occurred when converting the constant "0.1" to floating-point with 165 bits.<br> 
 &nbsp;&nbsp;&nbsp;If safe computation is needed, try to increase the precision.<br> 
 &nbsp;&nbsp;&nbsp;0.1 + x * 3<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; verbosity = 0;<br> 
 &nbsp;&nbsp;&nbsp;The verbosity level has been set to 0.<br> 
 &nbsp;&nbsp;&nbsp;&gt; diff(0.1 * x + 1.5 * x^2);<br> 
@@ -92,6 +96,7 @@ global mode by an indication.
 &nbsp;&nbsp;&nbsp;Information (197): differentiating the expression '0.1 * x + 1.5 * x^2'<br> 
 &nbsp;&nbsp;&nbsp;Information (195): expression '0.1 + 2 * 1.5 * x' has been simplified to expression '0.1 + 3 * x'.<br> 
 &nbsp;&nbsp;&nbsp;0.1 + x * 3<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 4 of the constants previously displayed in decimal, rounding has happened.<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

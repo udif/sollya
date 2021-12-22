@@ -4,6 +4,7 @@ Constructed [0.88137358701954302523260932497979230902816032826163;1.443635475178
 Impossible to construct (f=NULL) from type=SOLLYA_BASE_FUNC_ASINH, obj1=[|1, 2|], obj2=_x_ and obj3=NULL
 Impossible to construct (f=NULL) from type=SOLLYA_BASE_FUNC_LIBRARYCONSTANT, obj1=_x_, obj2=NULL and obj3=NULL
 Impossible to construct (f=NULL) from type=SOLLYA_BASE_FUNC_LIBRARYCONSTANT, obj1=[|1, 2|], obj2=NULL and obj3=NULL
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Constructed superconst from type=SOLLYA_BASE_FUNC_LIBRARYCONSTANT, obj1=superconst, obj2=NULL and obj3=NULL
 Impossible to construct (f=NULL) from type=SOLLYA_BASE_FUNC_CONSTANT, obj1=superconst, obj2=NULL and obj3=NULL
 Constructed 3 from type=SOLLYA_BASE_FUNC_CONSTANT, obj1=3, obj2=NULL and obj3=NULL
@@ -31,5 +32,6 @@ res = exp(X);
 prec = oldPrec!;
 return res;
 }))(cos(_x_)) and obj3=NULL
+Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Constructed _x_^3 from type=SOLLYA_BASE_FUNC_POW, obj1=_x_, obj2=3 and obj3=NULL
 Constructed _x_^_x_ from type=SOLLYA_BASE_FUNC_POW, obj1=_x_, obj2=_x_ and obj3=[|1, 2|]

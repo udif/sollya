@@ -901,6 +901,7 @@ static inline int __sprintfValue_is_small_integer(mpfr_t x) {
   if (mpfr_zero_p(x)) return 0;
   if (!mpfr_integer_p(x)) return 0;
   p = (mp_prec_t) tools_precision;
+  p <<= 2;
   if (p < ((mp_prec_t) 128)) {
     p = (mp_prec_t) 128;
   }
@@ -1272,7 +1273,7 @@ static inline void __sprintfValue_print_decimal_mul5(mpq_t q, mpfr_exp_t E) {
   mpq_canonicalize(q);
 }
 
-void sollya_mpq_nearestint(mpq_t rop, mpq_t op) {
+static inline void sollya_mpq_nearestint_inner(mpq_t rop, mpq_t op) {
   mpz_t q, r;
 
   /* Initialize two integer variables */
@@ -1327,6 +1328,35 @@ void sollya_mpq_nearestint(mpq_t rop, mpq_t op) {
   /* Clear the temporaries */
   mpz_clear(r);
   mpz_clear(q);
+}
+
+static inline int sollya_mpq_nearestint(mpq_t rop, mpq_t op) {
+  mpq_t t1, t2;
+  int negate;
+  int tern;
+
+  mpq_init(t1);
+  mpq_init(t2);
+  mpq_set(t1, op);
+  if (mpq_sgn(op) < 0) {
+    mpq_neg(t2, op);
+    negate = 1;
+  } else {
+    mpq_set(t2, op);
+    negate = 0;
+  }
+
+  sollya_mpq_nearestint_inner(rop, t2);
+  if (negate) {
+    mpq_neg(rop, rop);
+  }
+
+  tern = mpq_cmp(rop, t1);
+
+  mpq_clear(t2);
+  mpq_clear(t1);
+  
+  return tern;
 }
 
 static inline void __sprintfValue_optimized_check_k_compute_alpha(mpq_t alpha, mp_prec_t k, mpfr_exp_t E, mpfr_exp_t F) {
@@ -1409,8 +1439,9 @@ static inline int __sprintfValue_optimized_determine_k(mp_prec_t *kprec, mpfr_ex
   return 0;
 }
 
-static inline void __sprintfValue_optimized_compute_mantissa(mpz_t n, mpfr_exp_t E, mpz_t m, mpfr_exp_t F, mp_prec_t k) {
+static inline void __sprintfValue_optimized_compute_mantissa(mpz_t n, mpfr_exp_t E, mpz_t m, mpfr_exp_t F, mp_prec_t k, int *inexact) {
   mpq_t mm, t, alpha;
+  int trn;
 
   mpq_init(mm);
   mpq_init(t);
@@ -1418,7 +1449,12 @@ static inline void __sprintfValue_optimized_compute_mantissa(mpz_t n, mpfr_exp_t
   mpq_set_z(mm, m);
   __sprintfValue_optimized_check_k_compute_alpha(alpha, k, E, F);
   mpq_mul(t, alpha, mm);
-  sollya_mpq_nearestint(t, t);
+  trn = sollya_mpq_nearestint(t, t);
+  if (trn != 0) {
+    if (inexact != NULL) {
+      *inexact = 1;
+    }
+  }
   mpz_tdiv_q(n, mpq_numref(t), mpq_denref(t));
   mpq_clear(alpha);
   mpq_clear(t);
@@ -1616,7 +1652,7 @@ char *generateDecimalString(int s, mpz_t n, mpfr_exp_t F, mp_prec_t k) {
 }
 
 
-static inline char *__sprintfValue_optimized(int s, mpfr_exp_t E, mpz_t m, mpfr_exp_t F) {
+static inline char *__sprintfValue_optimized(int s, mpfr_exp_t E, mpz_t m, mpfr_exp_t F, int *inexact) {
   mp_prec_t k;
   char *res;
   mpz_t n;
@@ -1631,7 +1667,7 @@ static inline char *__sprintfValue_optimized(int s, mpfr_exp_t E, mpz_t m, mpfr_
      mantissa 
   */
   mpz_init(n);
-  __sprintfValue_optimized_compute_mantissa(n, E, m, F, k);
+  __sprintfValue_optimized_compute_mantissa(n, E, m, F, k, inexact);
 
   /* We generate the string representation */
   res = __sprintfValue_optimized_generate_string(s, F, n, k);
@@ -1722,7 +1758,7 @@ static inline char *__sprintfValue_decimal_exact(int s, mpfr_exp_t E, mpz_t m, m
      displaying.
   */
   mpz_init(n);
-  __sprintfValue_optimized_compute_mantissa(n, E, m, F, k);
+  __sprintfValue_optimized_compute_mantissa(n, E, m, F, k, NULL);
 
   /* We generate the string representation */
   res = __sprintfValue_optimized_generate_string(s, F, n, k);
@@ -1734,7 +1770,7 @@ static inline char *__sprintfValue_decimal_exact(int s, mpfr_exp_t E, mpz_t m, m
   return res;
 }
 
-static inline char *__sprintfValue_print_decimal(mpfr_t x) {
+static inline char *__sprintfValue_print_decimal_inner(mpfr_t x, int *inexact) {
   char *res;
   mpfr_exp_t E, F, G, H, Ht, K, D, Kt;
   mpz_t m, n;
@@ -1747,6 +1783,8 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   char *curr;
   long long int tmpLongLongInt;
   size_t mantLen, d;
+  int myInexact;
+  int trn;
 
   /* Return NULL on purpose for unhandled cases */
   if (!mpfr_number_p(x)) return NULL;
@@ -1790,8 +1828,10 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   }
 
   /* Try an optimized path */
-  res = __sprintfValue_optimized(s, E, m, F);
+  myInexact = 0;
+  res = __sprintfValue_optimized(s, E, m, F, &myInexact);
   if (res != NULL) {
+    *inexact = myInexact;
     mpz_clear(m);
     return res;
   }
@@ -1971,7 +2011,12 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   mpq_mul(nr, q, nr);
   __sprintfValue_print_decimal_mul2(nr, k - 1);
   __sprintfValue_print_decimal_mul5(nr, k - 1);
-  sollya_mpq_nearestint(nr, nr);
+  trn = sollya_mpq_nearestint(nr, nr);
+  if (trn != 0) {
+    if (inexact != NULL) {
+      *inexact = 1;
+    }
+  }
   mpz_tdiv_q(n, mpq_numref(nr), mpq_denref(nr));
 
   /* Now construct the string representation */
@@ -2166,6 +2211,24 @@ static inline char *__sprintfValue_print_decimal(mpfr_t x) {
   return res;
 }
 
+static inline char *__sprintfValue_print_decimal(mpfr_t x) {
+  char *str;
+  int inexact;
+
+  inexact = 0;
+  str = __sprintfValue_print_decimal_inner(x, &inexact);
+
+  if ((str != NULL) && (mpfr_number_p(x))) {
+    if (inexact) {
+      inexactPrinting++;
+      if (inexactPrinting == 0ull) {
+	inexactPrinting--;
+      }
+    }
+  }
+  
+  return str;
+}
 
 #define __SPRINTVALUE_DYADIC_DECIMAL      (0)
 #define __SPRINTVALUE_DYADIC_DYADIC       (1)
@@ -2239,7 +2302,7 @@ char *sprintValue(mpfr_t *valPtr) {
     /* Here the input is a non-zero real number
 
        Continue by checking if the number is an integer that holds on
-       max(128, tools_precision) bits.
+       max(128, 4 * tools_precision) bits.
 
     */
     if (__sprintfValue_is_small_integer(x)) {
@@ -9807,6 +9870,10 @@ node *differentiatePolynomialUnsafe(node *tree) {
 
 
 int getNumeratorDenominator(node **numerator, node **denominator, node *tree) {
+  int res;
+  node *num, *den;
+  mpq_t temp;
+  
   if (tree->nodeType == MEMREF) {
     if (tree->cache->polynomialRepresentation != NULL) {
       if (polynomialGetDegreeAsInt(tree->cache->polynomialRepresentation) != 0) {
@@ -9815,7 +9882,38 @@ int getNumeratorDenominator(node **numerator, node **denominator, node *tree) {
 	return 0;
       }
     }
-    return getNumeratorDenominator(numerator, denominator, getMemRefChild(tree));
+    if (isConstant(tree)) {
+      mpq_init(temp);
+      if (tryEvaluateConstantTermToMpq(temp, tree)) {
+	*numerator = makeConstantMpz(mpq_numref(temp));
+	*denominator = makeConstantMpz(mpq_denref(temp));
+	mpq_clear(temp);
+	return 1;
+      } else {
+	mpq_clear(temp);
+	*numerator = copyTree(tree);
+	*denominator = NULL;
+	return 0;
+      }
+    } else {   
+      num = NULL;
+      den = NULL;
+      res = getNumeratorDenominator(&num, &den, getMemRefChild(tree));
+      if (res) {
+	*numerator = num;
+	*denominator = den;
+      } else {
+	if (den == NULL) {
+	  free_memory(num);
+	  *numerator = copyTree(tree);
+	  *denominator = NULL;
+	} else {
+	  *numerator = num;
+	  *denominator = den;
+	}
+      }
+      return res;
+    }
   }
   if (tree->nodeType == DIV) {
     *numerator = copyTree(tree->child1);
@@ -9823,9 +9921,24 @@ int getNumeratorDenominator(node **numerator, node **denominator, node *tree) {
     return 1;
   }
   else {
-    *numerator = copyTree(tree);
-    *denominator = NULL;
-    return 0;
+    if (isConstant(tree)) {
+      mpq_init(temp);
+      if (tryEvaluateConstantTermToMpq(temp, tree)) {
+	*numerator = makeConstantMpz(mpq_numref(temp));
+	*denominator = makeConstantMpz(mpq_denref(temp));
+	mpq_clear(temp);
+	return 1;
+      } else {
+	mpq_clear(temp);
+	*numerator = copyTree(tree);
+	*denominator = NULL;
+	return 0;
+      }
+    } else {
+      *numerator = copyTree(tree);
+      *denominator = NULL;
+      return 0;
+    }
   }
 }
 

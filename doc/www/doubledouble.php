@@ -34,6 +34,7 @@ See the corresponding help pages for examples.
 &nbsp;&nbsp;&nbsp;&gt; a = 1+ 2^(-100);<br> 
 &nbsp;&nbsp;&nbsp;&gt; DD(a);<br> 
 &nbsp;&nbsp;&nbsp;1.0000000000000000000000000000007888609052210118054<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; prec=50!;<br> 
 &nbsp;&nbsp;&nbsp;&gt; DD(a);<br> 
 &nbsp;&nbsp;&nbsp;Warning: rounding has happened. The value displayed is a faithful rounding to 50 bits of the true result.<br> 

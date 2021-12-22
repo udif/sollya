@@ -9,6 +9,7 @@ sin((pi) / 3) < sqrt(3) / 2 returns false
 
 sin((pi) / 3) < sqrt(3) / 2 * (1 + 6.2230152778611417071440640537801242405902521687212e-61) returns true
 
+Unexpected warning 478
 sin((pi) / 3) - sqrt(3) / 2 < 1 returns true
 
 The test will rely on pure FP evaluation.

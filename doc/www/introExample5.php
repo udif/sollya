@@ -8,4 +8,5 @@
 &nbsp;&nbsp;&nbsp;&gt; f(-2);<br>
 &nbsp;&nbsp;&nbsp;Warning: rounding has happened. The value displayed is a faithful rounding to 200 bits of the true result.<br>
 &nbsp;&nbsp;&nbsp;0.4546487134128408476980099329558724213511274857239451341894865<br>
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br>
 </div>

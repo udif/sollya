@@ -58,6 +58,7 @@ The tool has been restarted.
 0
 0
 1.40129846432481707092372958328991613128026194187652e-45
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 0
 The tool has been restarted.
 =============== Test number 244 ================
@@ -145,6 +146,7 @@ The tool has been restarted.
 The tool has been restarted.
 =============== Test number 246 ================
 1 + x * (1 + x * (0.5 + x * (0.166666666666666666666666666666666666666666666666665 + x * (4.1666666666666666666666666666666666666666666666666e-2 + x * 8.3333333333333333333333333333333333333333333333333e-3))))
+Warning: For at least 3 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 247 ================
 Display mode is dyadic numbers.
@@ -807,16 +809,21 @@ The tool has been restarted.
 5
 exp(x)
 148.41315910257660342111558004055227962348766759388
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 5
 5 + exp(x)
 sin(x * 3.1415926535897932384626433832795028841971693993751)
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 -0.70710678118654752440084436210484903928483593768847
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 { .e = { .f = { .g = "Salut" } }, .d = sin(x * 3.1415926535897932384626433832795028841971693993751), .a = 5, .b = exp(x) }
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 { .f = { .g = "Salut" } }
 { .f = { .g = "Salut" } }
 Salut and hello
 true
 { .h = { .a = 17, .n = true }, .e = { .f = { .g = "Salut" } }, .d = sin(x * 3.1415926535897932384626433832795028841971693993751), .a = 5, .b = exp(x) }
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 { .a = { .b = { .c = "Hallo" } } }
 { .a = { .b = { .c = 17 } } }
 { .a = { .b = "Blub" } }
@@ -949,18 +956,22 @@ false
 The tool has been restarted.
 =============== Test number 259 ================
 -1.3862943611198906188344642429163531361510002687205
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 17
 1
 1
 -1.3862943611198906188344642429163531361510002687205
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 sin(62)
 Warning: the tool is unable to decide a minimum computation by evaluation even though faithful evaluation of the terms has been possible. The terms will be considered to be equal.
 17 + log(13) / log(9)
 148.41315910257660342111558004055227962348766759388
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 17
 2
 2
 148.41315910257660342111558004055227962348766759388
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 exp(17)
 Warning: the tool is unable to decide a maximum computation by evaluation even though faithful evaluation of the terms has been possible. The terms will be considered to be equal.
 17 + log2(13) / log2(9)

@@ -16,6 +16,7 @@ Current state of the tool:
   hopitalrecursions = 2
 
 The diameter has been set to 1.00000000000000003643219731549774157916554706559964e-10
+Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Current state of the tool:
   prec = 165
   points = 501
