@@ -482,7 +482,8 @@ FPLLL_PROG=`printf "\
 FPLLL_NORMAL_HEADER=`printf "\
   #include <stdlib.h>\n\
   #include <fplll.h>\n\
-  #include <gmp.h>\
+  #include <gmp.h>\n\
+  using namespace fplll;\
 "`
 
 FPLLL_SPECIAL_HEADER=`printf "\

@@ -133,6 +133,7 @@ extern "C" void fplll_wrapper(mpq_t *reducedVect, mpq_t *exactMatrix, int dim, i
 
 
 #else /* New API */
+using namespace fplll;
 extern "C" void fplll_wrapper(mpq_t *reducedVect, mpq_t *exactMatrix, int dim, int nbpoints) {
   int i,j;
   ZZ_mat<mpz_t> * FPlllMat;
