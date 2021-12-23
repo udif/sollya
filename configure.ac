@@ -483,13 +483,21 @@ FPLLL_NORMAL_HEADER=`printf "\
   #include <stdlib.h>\n\
   #include <fplll.h>\n\
   #include <gmp.h>\n\
-  using namespace fplll;\
+"`
+
+# Starting with fplll 5.3 or so, explicitly using namespace fplll is
+# required. It prevents sollya to compile against fplll 3 though.
+FPLLL_NORMAL_HEADER_WITH_NAMESPACE=`printf "\
+  #include <stdlib.h>\n\
+  #include <fplll.h>\n\
+  #include <gmp.h>\n\
+  using namespace fplll;\n\
 "`
 
 FPLLL_SPECIAL_HEADER=`printf "\
   #include <stdlib.h>\n\
   #include <fplll/fplll.h>\n\
-  #include <gmp.h>\
+  #include <gmp.h>\n\
 "`
 
 FPLLLSPECIALINCLUDE="no"
@@ -502,7 +510,7 @@ OLD_LIBS="$LIBS";
 
 LIBS="-lfplll $LIBS";
 CXXFLAGS="$AM_CXXFLAGS $STDCXX11 $USER_CXXFLAGS"
-AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER]], [[$FPLLL_PROG]])],
+AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER_WITH_NAMESPACE]], [[$FPLLL_PROG]])],
                [
                   FPLLLSPECIALINCLUDE="no"
                   FPLLLISREALLIB="yes"
@@ -527,7 +535,7 @@ AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER]], [[$FPLLL_PROG]])],
                                         FPLLLMODERNAPI="no"
                                         AC_MSG_RESULT(yes)
                                      ],
-      [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER]], [[$FPLLL_PROG]])],
+      [AC_LINK_IFELSE([AC_LANG_PROGRAM([[$FPLLL_NORMAL_HEADER_WITH_NAMESPACE]], [[$FPLLL_PROG]])],
                                        [
                                           FPLLLSPECIALINCLUDE="no"
                                           FPLLLISREALLIB="yes"
