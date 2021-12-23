@@ -1745,7 +1745,7 @@ command&nbsp;<a href="help.php?name=externalproc">externalproc</a>. The same mec
       <tr> <td align="left"><code>SOLLYA_EXTERNALPROC_TYPE_OBJECT_LIST</code></td></tr>
   </table>
   
-In addition to binding external procedures to <span class="sollya">Sollya</span> and letting
+<p>In addition to binding external procedures to <span class="sollya">Sollya</span> and letting
 <span class="sollya">Sollya</span> know the signature of these external procedures, <span class="sollya">Sollya</span>
 supports the binding of opaque external symbols. The external symbol
 gets wrapped into a <span class="sollya">Sollya</span> object which <span class="sollya">Sollya</span> can assign to
@@ -1762,7 +1762,7 @@ object referenced by the pointer <code>data</code> as a <span class="sollya">Sol
 <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;void (*dealloc)(void *));</code><br>
 may be used.
 
-When called, the function <code>sollya_lib_externaldata</code> will return a
+<p>When called, the function <code>sollya_lib_externaldata</code> will return a
 <span class="sollya">Sollya</span> object that wraps the external object referenced by
 <code>data</code>. When the <span class="sollya">Sollya</span> object is printed, <code>name</code> will be
 used for the displaying inside <span class="sollya">Sollya</span>. As with library functions,
@@ -1780,7 +1780,7 @@ objects and <span class="sollya">Sollya</span> external data objects bound to <s
 means, such as other libraries using the <span class="sollya">Sollya</span> library or the
 interactive command <a href="help.php?name=externaldata">externaldata</a>.
 
-The external-data-functionnality seems to be disappointing at first
+<p>The external-data-functionnality seems to be disappointing at first
 sight, as <span class="sollya">Sollya</span> stays agnostic to the type and meaning of the
 external symbol. Together with the functionnality that allows external
 procedures to be bound to <span class="sollya">Sollya</span>, it however becomes possible to have
