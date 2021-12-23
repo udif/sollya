@@ -1150,6 +1150,16 @@ this point:
 
 \section{Commands and functions}
 \label{commandsAndFunctions}
+The documentation of any command can be obtained from within the interactive tool by typing
+\begin{center}
+\verb|help name_of_command;|
+\end{center}
+at prompt. Similarly, it can be obtained from within the library thanks to the function
+\begin{center}
+  \verb|const char *sollya_lib_get_help_text(const char *)|
+\end{center}
+that returns a string containing the documentation of the command whose name is stored in the input string argument. More precisely, that function returns \verb|NULL| in the case when there is no command with such a name, and a valid pointer containing the help text otherwise. That pointer does not need to be freed by the user.
+
 \input{CommandsAndFunctions}
 
 \newpage

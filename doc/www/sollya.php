@@ -1149,6 +1149,8 @@ this point:
 
 <p><a name="commandsAndFunctions"></a>
 <h1>8 - Commands and functions</h1>
+<p>The documentation of any command can be obtained from within the interactive tool by typing <code>help name_of_command;</code> at prompt. Similarly, it can be obtained from within the library thanks to the function <code>const char *sollya_lib_get_help_text(const char *)</code> that returns a string containing the documentation of the command whose name is stored in the input string argument. More precisely, that function returns <code>NULL</code> in the case when there is no command with such a name, and a valid pointer containing the help text otherwise. That pointer does not need to be freed by the user.
+
 <p>
 The list of commands of <span class="sollya">Sollya</span> is available in two flavours:
 <ul>
