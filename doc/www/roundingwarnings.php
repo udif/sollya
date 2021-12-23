@@ -50,7 +50,6 @@ occur.  When its value is <?php linkTo("command","off","off");?>, these warnings
 &nbsp;&nbsp;&nbsp;Rounding warning mode has been deactivated.<br> 
 &nbsp;&nbsp;&nbsp;&gt; exp(0.1);<br> 
 &nbsp;&nbsp;&nbsp;1.1051709180756476248117078264902466682245471947375<br> 
-&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

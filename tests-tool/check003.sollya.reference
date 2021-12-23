@@ -11,7 +11,6 @@ The tool has been restarted.
 The tool has been restarted.
 =============== Test number 44 ================
 1.0000000000000000000000000000007888609052210118054
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 1
 The tool has been restarted.
 =============== Test number 45 ================
@@ -21,11 +20,9 @@ The tool has been restarted.
 =============== Test number 46 ================
 0
 8.7098098162172166755761954947788722958591037427054e-603
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 47 ================
 -5.016557612668332023557327080330757013831561670255e-20
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Warning: at least one of the given expressions or a subexpression is not correctly typed
 or its evaluation has failed because of some error on a side-effect.
 The tool has been restarted.
@@ -75,15 +72,12 @@ false
 The tool has been restarted.
 =============== Test number 57 ================
 0.70710678118654752440084436210484903928483593768847
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 58 ================
 [-3.100365765139897619749121887390789523854170596558e-13490;5.3002401585857127605350842426029223241500776302528e-13489]
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 59 ================
 [-5.143390272677254630046998919961912407349224165421e-50;0.70710678118654752440084436210484903928483593768866]
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 60 ================
 sin((pi) * 2 + x * (pi) * 0.25)

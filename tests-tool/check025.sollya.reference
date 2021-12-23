@@ -6,9 +6,7 @@ The tool has been restarted.
 =============== Test number 2 ================
 The precision has been set to 53 bits.
 8388608, 5.908992726796372e-12
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 8388609, 1.1860607934483566e-13
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 3 ================
 2147483647 * x^2147483646

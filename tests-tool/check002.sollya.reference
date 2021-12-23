@@ -30,18 +30,15 @@ x^x * (1 + log(x))
 The tool has been restarted.
 =============== Test number 29 ================
 [|-3.1415926535897932384626433832795028841971693993751, 0, 3.1415926535897932384626433832795028841971693993751|]
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 30 ================
 The number of points has been set to 24.
 The precision has been set to 175 bits.
 [|-0.27620731976955658969395873271160757157430613176756617, -0.153375369093314463053373856415089923845367286245662016, -7.241334073292277341354279209158456757611929708835963e-2, -7.2413340732922771569268803462173581357399245626850215e-2, -6.8562001979847336855782392874984841492976000520805575e-36, 0.12868915582117545963368195688501287605691694181041506|]
-Warning: For at least 6 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 31 ================
 The number of points has been set to 8.
 [|-0.24713873073113257661364344444399504026877021645667, 0.49713702082313212554616915823819745799022465237171|]
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 32 ================
 18
@@ -49,7 +46,6 @@ The tool has been restarted.
 The tool has been restarted.
 =============== Test number 33 ================
 [|-0.24675695042278393475009541259944780067362448950599322, -0.19164513063974640135742136011628031325527988804464345, -0.145554248149418271721764550500169153912092301037746583, -0.107570572806048700953690068019994092347508577747527385, -7.486357314193808712365882447978637403239106362227434e-2, -4.7420860087340074816876054582176771338744375723325883e-2, -2.5569539511973301671265741938082704141119595025307828e-2, -9.6658829670910164628561398290543577718523826925691488e-3, -1.73030828251178554354835171964347180155527776809239316e-10|]
-Warning: For at least 9 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 34 ================
 dirtyinfnorm( sin(x) , [-10;10] ) at precision 165 returns a faithful result
@@ -81,16 +77,12 @@ NaN
 The tool has been restarted.
 =============== Test number 37 ================
 -0.54402111088936981340474766185137728168364301291622
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 -0.54400304905152629822448058882475382036536298356282
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 -0.54401997751158321972222697312583199035995837926893
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 38 ================
 Display mode is decimal numbers.
 0.70710678118654752440084436210484903928483593768847
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Display mode is binary numbers.
 1.01101010000010011110011001100111111100111011110011001001000010001011001011111011000100110110011011101010100101010111110100111110001110101101111011000001011101010001_2 * 2^(-1)
 Display mode is hexadecimal numbers.

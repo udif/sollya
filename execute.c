@@ -9850,7 +9850,9 @@ int executeCommand(node *tree) {
   res = executeCommandInner(tree);
 
   if (inexactPrinting != 0ull) {
-    printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+    }
   }
   inexactPrinting = 0ull;
 

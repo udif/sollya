@@ -4,7 +4,6 @@ x^2
 The tool has been restarted.
 =============== Test number 142 ================
 4.1152263374485596707818930041152263374485596707819e-3
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 =============== Test number 143 ================
 Warning: the given expression is undefined or numerically unstable.
@@ -63,7 +62,6 @@ The tool has been restarted.
 =============== Test number 159 ================
 Display mode is decimal numbers.
 0.70710678118654752440084436210484903928483593768847
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Display mode is binary numbers.
 1.01101010000010011110011001100111111100111011110011001001000010001011001011111011000100110110011011101010100101010111110100111110001110101101111011000001011101010001_2 * 2^(-1)
 Display mode is hexadecimal numbers.
@@ -75,7 +73,6 @@ Display mode is dyadic numbers in integer-power-of-2 notation.
 Display mode is decimal numbers.
 Midpoint mode has been deactivated.
 [0.70710678118654752440084436210484903928483593768845;0.70710678118654949743721782517557347782646274417049]
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Midpoint mode has been activated.
 0.7071067811865~4/5~
 Display mode is dyadic numbers.
