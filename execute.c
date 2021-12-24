@@ -6731,150 +6731,6 @@ int evaluateThingToExtendedExpansionFormatList(chain **ch, node *tree) {
   return 0;
 }
 
-
-void printThingWithFullStrings(node *thing) {
-  char *temp;
-  chain *curr;
-
-  if (isPureTree(thing)) {
-    printTree(thing);
-  } else {
-    if (isRange(thing)) {
-      if (midpointMode && (dyadic == 0)) {
-	temp = sprintMidpointMode(*(accessThruMemRef(accessThruMemRef(thing)->child1)->value), *(accessThruMemRef(accessThruMemRef(thing)->child2)->value));
-	if (temp != NULL) {
-	  sollyaPrintf("%s",temp);
-	  safeFree(temp);
-	} else {
-	  sollyaPrintf("[");
-	  printValue(accessThruMemRef(accessThruMemRef(thing)->child1)->value);
-	  sollyaPrintf(";");
-	  printValue(accessThruMemRef(accessThruMemRef(thing)->child2)->value);
-	  sollyaPrintf("]");
-	}
-      } else {
-	sollyaPrintf("[");
-	printValue(accessThruMemRef(accessThruMemRef(thing)->child1)->value);
-	sollyaPrintf(";");
-	printValue(accessThruMemRef(accessThruMemRef(thing)->child2)->value);
-	sollyaPrintf("]");
-      }
-    } else {
-      if (isList(thing)) {
-	setupRandomAccessOnLists(thing);
-	curr = accessThruMemRef(thing)->arguments;
-	sollyaPrintf("[|");
-	while (curr != NULL) {
-	  printThingWithFullStrings((node *) (curr->value));
-	  if (curr->next != NULL) sollyaPrintf(", ");
-	  curr = curr->next;
-	}
-	sollyaPrintf("|]");
-      } else {
-	if (isFinalEllipticList(thing)) {
-	  setupRandomAccessOnLists(thing);
-	  curr = accessThruMemRef(thing)->arguments;
-	  sollyaPrintf("[|");
-	  while (curr != NULL) {
-	    printThingWithFullStrings((node *) (curr->value));
-	    if (curr->next != NULL) sollyaPrintf(", ");
-	    curr = curr->next;
-	  }
-	  sollyaPrintf("...|]");
-	} else {
-	  if (isStructure(thing)) {
-	    sollyaPrintf("{ ");
-	    curr = accessThruMemRef(thing)->arguments;
-	    while (curr != NULL) {
-	      sollyaPrintf(".%s = ", ((entry *) (curr->value))->name);
-	      printThingWithFullStrings((node *) (((entry *) (curr->value))->value));
-	      if (curr->next != NULL) sollyaPrintf(", ");
-	      curr = curr->next;
-	    }
-	    sollyaPrintf(" }");
-	  } else {
-	    rawPrintThing(thing);
-	  }
-	}
-      }
-    }
-  }
-}
-
-
-void printThing(node *thing) {
-  char *temp;
-  chain *curr;
-
-  if (isPureTree(thing)) {
-    printTree(thing);
-  } else {
-    if (isRange(thing)) {
-      if (midpointMode && (dyadic == 0)) {
-	temp = sprintMidpointMode(*(accessThruMemRef(accessThruMemRef(thing)->child1)->value), *(accessThruMemRef(accessThruMemRef(thing)->child2)->value));
-	if (temp != NULL) {
-	  sollyaPrintf("%s",temp);
-	  safeFree(temp);
-	} else {
-	  sollyaPrintf("[");
-	  printValue(accessThruMemRef(accessThruMemRef(thing)->child1)->value);
-	  sollyaPrintf(";");
-	  printValue(accessThruMemRef(accessThruMemRef(thing)->child2)->value);
-	  sollyaPrintf("]");
-	}
-      } else {
-	sollyaPrintf("[");
-	printValue(accessThruMemRef(accessThruMemRef(thing)->child1)->value);
-	sollyaPrintf(";");
-	printValue(accessThruMemRef(accessThruMemRef(thing)->child2)->value);
-	sollyaPrintf("]");
-      }
-    } else {
-      if (isList(thing)) {
-	setupRandomAccessOnLists(thing);
-	curr = accessThruMemRef(thing)->arguments;
-	sollyaPrintf("[|");
-	while (curr != NULL) {
-	  printThingWithFullStrings((node *) (curr->value));
-	  if (curr->next != NULL) sollyaPrintf(", ");
-	  curr = curr->next;
-	}
-	sollyaPrintf("|]");
-      } else {
-	if (isFinalEllipticList(thing)) {
-	  setupRandomAccessOnLists(thing);
-	  curr = accessThruMemRef(thing)->arguments;
-	  sollyaPrintf("[|");
-	  while (curr != NULL) {
-	    printThingWithFullStrings((node *) (curr->value));
-	    if (curr->next != NULL) sollyaPrintf(", ");
-	    curr = curr->next;
-	  }
-	  sollyaPrintf("...|]");
-	} else {
-	  if (isString(thing)) {
-	    sollyaPrintf("%s",accessThruMemRef(thing)->string);
-	  } else {
-	    if (isStructure(thing)) {
-	      sollyaPrintf("{ ");
-	      curr = accessThruMemRef(thing)->arguments;
-	      while (curr != NULL) {
-		sollyaPrintf(".%s = ", ((entry *) (curr->value))->name);
-		printThingWithFullStrings((node *) (((entry *) (curr->value))->value));
-		if (curr->next != NULL) sollyaPrintf(", ");
-		curr = curr->next;
-	      }
-	      sollyaPrintf(" }");
-	    } else {
-	      rawPrintThing(thing);
-	    }
-	  }
-	}
-      }
-    }
-  }
-}
-
 char *newString(char *str) {
   char *newStr;
 
@@ -8656,7 +8512,37 @@ char *sPrintThingWithFullStrings(node *thing) {
 	  temp = temp2;
 	  return temp;
 	} else {
-	  return sRawPrintThing(thing);
+	  if (isStructure(thing)) {
+	    temp = (char *) safeCalloc(2 + 1, sizeof(char));
+	    sprintf(temp,"{ ");
+	    curr = accessThruMemRef(thing)->arguments;
+	    while (curr != NULL) {
+	      temp2 = (char *) safeCalloc(strlen(temp) + strlen(((entry *) (curr->value))->name) + 4 + 1, sizeof(char));
+	      sprintf(temp2,"%s.%s = ",temp, ((entry *) (curr->value))->name);
+	      safeFree(temp);
+	      temp = temp2;
+	      temp1 = sPrintThingWithFullStrings((node *) (((entry *) (curr->value))->value));
+	      temp2 = (char *) safeCalloc(strlen(temp) + strlen(temp1) + 1, sizeof(char));
+	      sprintf(temp2,"%s%s",temp,temp1);
+	      safeFree(temp);
+	      safeFree(temp1);
+	      temp = temp2;		
+	      if (curr->next != NULL) {
+		temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
+		sprintf(temp2,"%s, ",temp);
+		safeFree(temp);
+		temp = temp2;
+	      }
+	      curr = curr->next;
+	    }
+	    temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
+	    sprintf(temp2,"%s }",temp);
+	    safeFree(temp);
+	    temp = temp2;
+	    return temp;
+	  } else {
+	    return sRawPrintThing(thing);
+	  }
 	}
       }
     }
@@ -8753,152 +8639,36 @@ char *sPrintThing(node *thing) {
 	    sprintf(temp,"%s",accessThruMemRef(thing)->string);
 	    return temp;
 	  } else {
-	    return sRawPrintThing(thing);
-	  }
-	}
-      }
-    }
-  }
-}
-
-
-void fRawPrintThing(FILE *fd, node *thing);
-
-void fPrintThingWithFullStrings(FILE *fd, node *thing) {
-  char *temp;
-  chain *curr;
-
-  if (isPureTree(thing)) {
-    fprintTreeWithPrintMode(fd,thing);
-  } else {
-    if (isRange(thing)) {
-      if (midpointMode && (dyadic == 0)) {
-	temp = sprintMidpointMode(*(accessThruMemRef(accessThruMemRef(thing)->child1)->value), *(accessThruMemRef(accessThruMemRef(thing)->child2)->value));
-	if (temp != NULL) {
-	  sollyaFprintf(fd,"%s",temp);
-	  safeFree(temp);
-	} else {
-	  sollyaFprintf(fd,"[");
-	  fprintValueWithPrintMode(fd,*(accessThruMemRef(accessThruMemRef(thing)->child1)->value));
-	  sollyaFprintf(fd,";");
-	  fprintValueWithPrintMode(fd,*(accessThruMemRef(accessThruMemRef(thing)->child2)->value));
-	  sollyaFprintf(fd,"]");
-	}
-      } else {
-	sollyaFprintf(fd,"[");
-	fprintValueWithPrintMode(fd,*(accessThruMemRef(accessThruMemRef(thing)->child1)->value));
-	sollyaFprintf(fd,";");
-	fprintValueWithPrintMode(fd,*(accessThruMemRef(accessThruMemRef(thing)->child2)->value));
-	sollyaFprintf(fd,"]");
-      }
-    } else {
-      if (isList(thing)) {
-	setupRandomAccessOnLists(thing);
-	curr = accessThruMemRef(thing)->arguments;
-	sollyaFprintf(fd,"[|");
-	while (curr != NULL) {
-	  fPrintThingWithFullStrings(fd,(node *) (curr->value));
-	  if (curr->next != NULL) sollyaFprintf(fd,", ");
-	  curr = curr->next;
-	}
-	sollyaFprintf(fd,"|]");
-      } else {
-	if (isFinalEllipticList(thing)) {
-	  setupRandomAccessOnLists(thing);
-	  curr = accessThruMemRef(thing)->arguments;
-	  sollyaFprintf(fd,"[|");
-	  while (curr != NULL) {
-	    fPrintThingWithFullStrings(fd,(node *) (curr->value));
-	    if (curr->next != NULL) sollyaFprintf(fd,", ");
-	    curr = curr->next;
-	  }
-	  sollyaFprintf(fd,"...|]");
-	} else {
-	  if (isStructure(thing)) {
-	    sollyaFprintf(fd,"{ ");
-	    curr = accessThruMemRef(thing)->arguments;
-	    while (curr != NULL) {
-	      sollyaFprintf(fd,".%s = ", ((entry *) (curr->value))->name);
-	      fPrintThingWithFullStrings(fd,(node *) (((entry *) (curr->value))->value));
-	      if (curr->next != NULL) sollyaFprintf(fd,", ");
-	      curr = curr->next;
-	    }
-	    sollyaFprintf(fd," }");
-	  } else {
-	    fRawPrintThing(fd,thing);
-	  }
-	}
-      }
-    }
-  }
-}
-
-
-void fPrintThing(FILE *fd, node *thing) {
-  char *temp;
-  chain *curr;
-
-  if (isPureTree(thing)) {
-    fprintTreeWithPrintMode(fd,thing);
-  } else {
-    if (isRange(thing)) {
-      if (midpointMode && (dyadic == 0)) {
-	temp = sprintMidpointMode(*(accessThruMemRef(accessThruMemRef(thing)->child1)->value), *(accessThruMemRef(accessThruMemRef(thing)->child2)->value));
-	if (temp != NULL) {
-	  sollyaFprintf(fd,"%s",temp);
-	  safeFree(temp);
-	} else {
-	  sollyaFprintf(fd,"[");
-	  fprintValueWithPrintMode(fd,*(accessThruMemRef(accessThruMemRef(thing)->child1)->value));
-	  sollyaFprintf(fd,";");
-	  fprintValueWithPrintMode(fd,*(accessThruMemRef(accessThruMemRef(thing)->child2)->value));
-	  sollyaFprintf(fd,"]");
-	}
-      } else {
-	sollyaFprintf(fd,"[");
-	fprintValueWithPrintMode(fd,*(accessThruMemRef(accessThruMemRef(thing)->child1)->value));
-	sollyaFprintf(fd,";");
-	fprintValueWithPrintMode(fd,*(accessThruMemRef(accessThruMemRef(thing)->child2)->value));
-	sollyaFprintf(fd,"]");
-      }
-    } else {
-      if (isList(thing)) {
-	setupRandomAccessOnLists(thing);
-	curr = accessThruMemRef(thing)->arguments;
-	sollyaFprintf(fd,"[|");
-	while (curr != NULL) {
-	  fPrintThingWithFullStrings(fd,(node *) (curr->value));
-	  if (curr->next != NULL) sollyaFprintf(fd,", ");
-	  curr = curr->next;
-	}
-	sollyaFprintf(fd,"|]");
-      } else {
-	if (isFinalEllipticList(thing)) {
-	  setupRandomAccessOnLists(thing);
-	  curr = accessThruMemRef(thing)->arguments;
-	  sollyaFprintf(fd,"[|");
-	  while (curr != NULL) {
-	    fPrintThingWithFullStrings(fd,(node *) (curr->value));
-	    if (curr->next != NULL) sollyaFprintf(fd,", ");
-	    curr = curr->next;
-	  }
-	  sollyaFprintf(fd,"...|]");
-	} else {
-	  if (isString(thing)) {
-	    sollyaFprintf(fd,"%s",accessThruMemRef(thing)->string);
-	  } else {
 	    if (isStructure(thing)) {
-	      sollyaFprintf(fd,"{ ");
+	      temp = (char *) safeCalloc(2 + 1, sizeof(char));
+	      sprintf(temp,"{ ");
 	      curr = accessThruMemRef(thing)->arguments;
 	      while (curr != NULL) {
-		sollyaFprintf(fd,".%s = ", ((entry *) (curr->value))->name);
-		fPrintThingWithFullStrings(fd,(node *) (((entry *) (curr->value))->value));
-		if (curr->next != NULL) sollyaFprintf(fd,", ");
+		temp2 = (char *) safeCalloc(strlen(temp) + strlen(((entry *) (curr->value))->name) + 4 + 1, sizeof(char));
+		sprintf(temp2,"%s.%s = ",temp, ((entry *) (curr->value))->name);
+		safeFree(temp);
+		temp = temp2;
+		temp1 = sPrintThingWithFullStrings((node *) (((entry *) (curr->value))->value));
+		temp2 = (char *) safeCalloc(strlen(temp) + strlen(temp1) + 1, sizeof(char));
+		sprintf(temp2,"%s%s",temp,temp1);
+		safeFree(temp);
+		safeFree(temp1);
+		temp = temp2;		
+		if (curr->next != NULL) {
+		  temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
+		  sprintf(temp2,"%s, ",temp);
+		  safeFree(temp);
+		  temp = temp2;
+		}
 		curr = curr->next;
 	      }
-	      sollyaFprintf(fd," }");
+	      temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
+	      sprintf(temp2,"%s }",temp);
+	      safeFree(temp);
+	      temp = temp2;
+	      return temp;
 	    } else {
-	      fRawPrintThing(fd,thing);
+	      return sRawPrintThing(thing);
 	    }
 	  }
 	}
@@ -8907,6 +8677,56 @@ void fPrintThing(FILE *fd, node *thing) {
   }
 }
 
+void printThingImmediateWarning(node *thing) {
+  char *str;
+
+  if (thing == NULL) return;
+  
+  if (inexactPrinting != 0ull) {
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+    }
+  }
+  inexactPrinting = 0ull;
+  
+  str = sPrintThing(thing);
+
+  if (inexactPrinting != 0ull) {
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants displayed in decimal, rounding has happened.\n", inexactPrinting);
+    }
+  }
+  inexactPrinting = 0ull;
+  
+  sollyaPrintf("%s", str);
+  safeFree(str);
+}
+
+void fPrintThingWithFullStrings(FILE *fd, node *thing) {
+  char *str;
+
+  if (thing == NULL) return;
+  str = sPrintThingWithFullStrings(thing);
+  sollyaFprintf(fd, "%s", str);
+  safeFree(str);
+}
+
+void fPrintThing(FILE *fd, node *thing) {
+  char *str;
+
+  if (thing == NULL) return;
+  str = sPrintThing(thing);
+  sollyaFprintf(fd, "%s", str);
+  safeFree(str);
+}
+
+void printThingWithFullStrings(node *thing) {
+  fPrintThingWithFullStrings(stdout,thing);
+}
+
+void printThing(node *thing) {
+  fPrintThing(stdout,thing);
+}
 
 int assignThingToTable(char *identifier, node *thing) {
 
@@ -9028,121 +8848,144 @@ node *getThingFromTable(char *identifier, int doCopy, int *didCopy) {
   return (node *) getEntry(symbolTable, identifier, returnThingOnVoid);
 }
 
-void printExternalProcedureUsageOldStyle(node *tree) {
+char *sPrintExternalProcedureUsageOldStyle(node *tree) {
   chain *curr;
+  char *str;
+
+  str = newString("");
   if (isExternalProcedureUsage(tree)) {
-    sollyaPrintf("%s(",accessThruMemRef(tree)->libProc->procedureName);
+    str = concatAndFree(str, accessThruMemRef(tree)->libProc->procedureName);
+    str = concatAndFree(str, "(");
     curr = accessThruMemRef(tree)->libProc->signature->next;
     while (curr != NULL) {
       switch (*((int *) (curr->value))) {
       case VOID_TYPE:
-	sollyaPrintf("void");
+	str = concatAndFree(str, "void");
 	break;
       case CONSTANT_TYPE:
-	sollyaPrintf("constant");
+	str = concatAndFree(str, "constant");
 	break;
       case FUNCTION_TYPE:
-	sollyaPrintf("function");
+	str = concatAndFree(str, "function");
 	break;
       case OBJECT_TYPE:
-	sollyaPrintf("object");
+	str = concatAndFree(str, "object");
 	break;
       case RANGE_TYPE:
-	sollyaPrintf("range");
+	str = concatAndFree(str, "range");
 	break;
       case INTEGER_TYPE:
-	sollyaPrintf("integer");
+	str = concatAndFree(str, "integer");
 	break;
       case STRING_TYPE:
-	sollyaPrintf("string");
+	str = concatAndFree(str, "string");
 	break;
       case BOOLEAN_TYPE:
-	sollyaPrintf("boolean");
+	str = concatAndFree(str, "boolean");
 	break;
       case CONSTANT_LIST_TYPE:
-	sollyaPrintf("list of constant");
+	str = concatAndFree(str, "list of constant");
 	break;
       case FUNCTION_LIST_TYPE:
-	sollyaPrintf("list of function");
+	str = concatAndFree(str, "list of function");
 	break;
       case OBJECT_LIST_TYPE:
-	sollyaPrintf("list of object");
+	str = concatAndFree(str, "list of object");
 	break;
       case RANGE_LIST_TYPE:
-	sollyaPrintf("list of range");
+	str = concatAndFree(str, "list of range");
 	break;
       case INTEGER_LIST_TYPE:
-	sollyaPrintf("list of integer");
+	str = concatAndFree(str, "list of integer");
 	break;
       case STRING_LIST_TYPE:
-	sollyaPrintf("list of string");
+	str = concatAndFree(str, "list of string");
 	break;
       case BOOLEAN_LIST_TYPE:
-	sollyaPrintf("list of boolean");
+	str = concatAndFree(str, "list of boolean");
 	break;
       default:
-	sollyaPrintf("unknown type");
+	str = concatAndFree(str, "unknown type");
       }
-      if (curr->next != NULL) sollyaPrintf(", ");
+      if (curr->next != NULL) str = concatAndFree(str, ", "); 
       curr = curr->next;
     }
-    sollyaPrintf(") -> ");
+    str = concatAndFree(str, ") -> "); 
     switch (*((int *) (accessThruMemRef(tree)->libProc->signature->value))) {
     case VOID_TYPE:
-      sollyaPrintf("void");
+      str = concatAndFree(str, "void"); 
       break;
     case CONSTANT_TYPE:
-      sollyaPrintf("constant");
+      str = concatAndFree(str, "constant"); 
       break;
     case FUNCTION_TYPE:
-      sollyaPrintf("function");
+      str = concatAndFree(str, "function"); 
       break;
     case OBJECT_TYPE:
-      sollyaPrintf("object");
+      str = concatAndFree(str, "object"); 
       break;
     case RANGE_TYPE:
-      sollyaPrintf("range");
+      str = concatAndFree(str, "range"); 
       break;
     case INTEGER_TYPE:
-      sollyaPrintf("integer");
+      str = concatAndFree(str, "integer"); 
       break;
     case STRING_TYPE:
-      sollyaPrintf("string");
+      str = concatAndFree(str, "string"); 
       break;
     case BOOLEAN_TYPE:
-      sollyaPrintf("boolean");
+      str = concatAndFree(str, "boolean"); 
       break;
     case CONSTANT_LIST_TYPE:
-      sollyaPrintf("list of constant");
+      str = concatAndFree(str, "list of constant"); 
       break;
     case FUNCTION_LIST_TYPE:
-      sollyaPrintf("list of function");
+      str = concatAndFree(str, "list of function"); 
       break;
     case OBJECT_LIST_TYPE:
-      sollyaPrintf("list of object");
+      str = concatAndFree(str, "list of object"); 
       break;
     case RANGE_LIST_TYPE:
-      sollyaPrintf("list of range");
+      str = concatAndFree(str, "list of range"); 
       break;
     case INTEGER_LIST_TYPE:
-      sollyaPrintf("list of integer");
+      str = concatAndFree(str, "list of integer"); 
       break;
     case STRING_LIST_TYPE:
-      sollyaPrintf("list of string");
+      str = concatAndFree(str, "list of string"); 
       break;
     case BOOLEAN_LIST_TYPE:
-      sollyaPrintf("list of boolean");
+      str = concatAndFree(str, "list of boolean"); 
       break;
     default:
-      sollyaPrintf("unknown type");
+      str = concatAndFree(str, "unknown type"); 
     }
   }
+  return str;
+}
+
+void printExternalProcedureUsageOldStyle(node *tree) {
+  char *str;
+  str = sPrintExternalProcedureUsageOldStyle(tree);
+  sollyaPrintf("%s", str);
+  safeFree(str);
+}
+
+char * sPrintExternalProcedureUsage(node *tree) {
+  char *str;
+  if (isExternalProcedureUsage(tree)) {
+    str = newString(accessThruMemRef(tree)->libProc->procedureName);
+  } else {
+    str = newString("");
+  }
+  return str;
 }
 
 void printExternalProcedureUsage(node *tree) {
-  if (isExternalProcedureUsage(tree)) {
-    sollyaPrintf("%s",accessThruMemRef(tree)->libProc->procedureName);
-  }
+  char *str;
+  str = sPrintExternalProcedureUsage(tree);
+  sollyaPrintf("%s", str);
+  safeFree(str);
 }
 
 /* Try to display (-1)^s * 10^F * n as a decimal value. */
@@ -9239,7 +9082,7 @@ static inline int __autoprintRationalDecimalSmart(mpfr_t num, mpfr_t den) {
   return res;
 }
 
-static inline void __autoprintTree(node *tree) {
+static inline void __autoprintTree(int inList, int alone, node *tree) {
   if (rationalMode && (dyadic == 0) &&
       (accessThruMemRef(tree)->nodeType == DIV) &&
       (accessThruMemRef(accessThruMemRef(tree)->child1)->nodeType == CONSTANT) &&
@@ -9249,14 +9092,30 @@ static inline void __autoprintTree(node *tree) {
       (!mpfr_zero_p(*(accessThruMemRef(accessThruMemRef(tree)->child2)->value)))) {
     if (!__autoprintRationalDecimalSmart(*(accessThruMemRef(accessThruMemRef(tree)->child1)->value),
 					 *(accessThruMemRef(accessThruMemRef(tree)->child2)->value))) {
-      printTree(tree);
+      if (inList || (!alone)) {
+	printTree(tree);
+      } else {
+	printTreeImmediateWarning(tree);
+      }
     }
   } else {
-    printTree(tree);
+    if (inList || (!alone)) {
+      printTree(tree);
+    } else {
+      printTreeImmediateWarning(tree);
+    }
   }
 }
 
-void autoprint(node *thing, int inList, node *func, node *cst) {
+static inline void __autoprint_printValue(int inList, int alone, mpfr_t *val) {
+  if (inList || (!alone)) {
+    printValue(val);
+  } else {
+    printValueImmediateWarning(val);
+  }
+}
+
+void autoprint(node *thing, int inList, int alone, node *func, node *cst) {
   mpfr_t a,b;
   node *temp_node, *tempNode2, *tempNode3, *tempNode4, *tempNode5;
   chain *curr;
@@ -9290,7 +9149,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
     if (isConstant(tempNode2)) {
       if ((!((tempNode2->nodeType == MEMREF) && (tempNode2->child1 == NULL))) && (accessThruMemRef(tempNode2)->nodeType == CONSTANT)) {
 	if ((rationalMode) || (mpfr_get_prec(*(accessThruMemRef(tempNode2)->value)) < tools_precision * 4)) {
-	  printValue(accessThruMemRef(tempNode2)->value);
+	  __autoprint_printValue(inList, alone, accessThruMemRef(tempNode2)->value);
 	} else {
 	  mpfr_init2(a,tools_precision);
 	  tern = mpfr_set(a, *(accessThruMemRef(tempNode2)->value), GMP_RNDN);
@@ -9298,9 +9157,9 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 	    if ((tern != 0) && (!noRoundingWarnings)) {
 	      printMessage(1,SOLLYA_MSG_DISPLAYED_VALUE_IS_FAITHFULLY_ROUNDED,"Warning: rounding has happened. The value displayed is a faithful rounding to %d bits of the true result.\n", mpfr_get_prec(a));
 	    }
-	    printValue(&a);
+	    __autoprint_printValue(inList, alone, &a);
 	  } else {
-	    printValue(accessThruMemRef(tempNode2)->value);
+	    __autoprint_printValue(inList, alone, accessThruMemRef(tempNode2)->value);
 	  }
 	  mpfr_clear(a);
 	}
@@ -9313,9 +9172,9 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 	    mpfr_number_p(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value)) &&
 	    (!mpfr_zero_p(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value)))) {
 	  if (mpfr_cmp_si(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value),1) == 0) {
-	    __autoprintTree(accessThruMemRef(tempNode2)->child1);
+	    __autoprintTree(inList, alone, accessThruMemRef(tempNode2)->child1);
 	  } else {
-	    __autoprintTree(tempNode2);
+	    __autoprintTree(inList, alone, tempNode2);
 	  }
 	} else {
 	  mpfr_init2(a,tools_precision);
@@ -9360,7 +9219,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 		printMessage(1,SOLLYA_MSG_EXPRESSION_UNDEFINED_OR_UNSTABLE,"Warning: the given expression is undefined or numerically unstable.\n");
 	      }
 	    }
-	    printValue(&a);
+	    __autoprint_printValue(inList, alone, &a);
 	  } else {
 	    tempNode5 = simplifyRationalErrorfree(tempNode2);
 	    if (accessThruMemRef(tempNode5)->nodeType == CONSTANT) {
@@ -9433,7 +9292,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 		}
 	      }
 	    }
-	    printValue(&a);
+	    __autoprint_printValue(inList, alone, &a);
 	    freeThing(tempNode5);
 	  }
 	  mpfr_clear(a);
@@ -9500,7 +9359,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 	  counter++;
 	} while (!okay);
       }
-      __autoprintTree(temp_node);
+      __autoprintTree(inList, alone, temp_node);
       free_memory(temp_node);
       free_memory(tempNode3);
     }
@@ -9511,7 +9370,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
       sollyaPrintf("[|");
       curr = accessThruMemRef(thing)->arguments;
       while (curr != NULL) {
-	autoprint((node *) (curr->value),1,NULL,NULL);
+	autoprint((node *) (curr->value),1,0,NULL,NULL);
 	if (curr->next != NULL) sollyaPrintf(", ");
 	curr = curr->next;
       }
@@ -9522,7 +9381,7 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 	sollyaPrintf("[|");
 	curr = accessThruMemRef(thing)->arguments;
 	while (curr != NULL) {
-	  autoprint((node *) (curr->value),1,NULL,NULL);
+	  autoprint((node *) (curr->value),1,0,NULL,NULL);
 	  if (curr->next != NULL) sollyaPrintf(", ");
 	  curr = curr->next;
 	}
@@ -9533,16 +9392,21 @@ void autoprint(node *thing, int inList, node *func, node *cst) {
 	  curr = accessThruMemRef(thing)->arguments;
 	  while (curr != NULL) {
 	    sollyaPrintf(".%s = ", ((entry *) (curr->value))->name);
-	    autoprint((node *) (((entry *) (curr->value))->value),1,NULL,NULL);
+	    autoprint((node *) (((entry *) (curr->value))->value),1,0,NULL,NULL);
 	    if (curr->next != NULL) sollyaPrintf(", ");
 	    curr = curr->next;
 	  }
 	  sollyaPrintf(" }");
 	} else {
-	  if (inList)
+	  if (inList) {
 	    printThingWithFullStrings(thing);
-	  else
-	    printThing(thing);
+	  } else {
+	    if (!alone) {
+	      printThing(thing);
+	    } else {
+	      printThingImmediateWarning(thing);
+	    }
+	  }
 	}
       }
     }
@@ -10422,16 +10286,32 @@ int executeCommandInner(node *tree) {
     }
     break;
   case PRINT:
+    if (inexactPrinting != 0ull) {
+      if (!noRoundingWarnings) {
+	printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+      }
+    }
+    inexactPrinting = 0ull;
+    tempString = newString("");
     curr = tree->arguments;
-    outputMode();
     while (curr != NULL) {
       tempNode = evaluateThing((node *) (curr->value));
-      printThing(tempNode);
+      tempString = concatAndFree(tempString, sPrintThing(tempNode));
       freeThing(tempNode);
-      if (curr->next != NULL) sollyaPrintf(" ");
+      if (curr->next != NULL) {
+	tempString = concatAndFree(tempString, newString(" "));
+      }
       curr = curr->next;
     }
-    sollyaPrintf("\n");
+    if (inexactPrinting != 0ull) {
+      if (!noRoundingWarnings) {
+	printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants displayed in decimal, rounding has happened.\n", inexactPrinting);
+      }
+    }
+    inexactPrinting = 0ull;
+    outputMode();
+    sollyaPrintf("%s\n", tempString);
+    safeFree(tempString);
     break;
   case SUPPRESSMESSAGE:
     evaluateThingListToThingArray(&resA, &array, tree->arguments);
@@ -10922,14 +10802,29 @@ int executeCommandInner(node *tree) {
     safeFree(array);
     break;
   case WRITE:
-    outputMode();
+    if (inexactPrinting != 0ull) {
+      if (!noRoundingWarnings) {
+	printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+      }
+    }
+    inexactPrinting = 0ull;
+    tempString = newString("");
     curr = tree->arguments;
     while (curr != NULL) {
       tempNode = evaluateThing((node *) (curr->value));
-      printThing(tempNode);
+      tempString = concatAndFree(tempString, sPrintThing(tempNode));
       freeThing(tempNode);
       curr = curr->next;
     }
+    if (inexactPrinting != 0ull) {
+      if (!noRoundingWarnings) {
+	printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants displayed in decimal, rounding has happened.\n", inexactPrinting);
+      }
+    }
+    inexactPrinting = 0ull;
+    outputMode();
+    sollyaPrintf("%s", tempString);
+    safeFree(tempString);
     break;
   case NEWFILEWRITE:
     if (evaluateThingToString(&tempString, tree->child1)) {
@@ -11210,7 +11105,7 @@ int executeCommandInner(node *tree) {
 	    (!isConstant(tempNode4)) &&
 	    isConstant(tempNode5)) {
           outputMode();
-          autoprint(tempNode,0,tempNode4,tempNode5);
+          autoprint(tempNode,0,1,tempNode4,tempNode5);
           sollyaPrintf("\n");
           autoprintAlreadyDone = 1;
 	}
@@ -11223,7 +11118,7 @@ int executeCommandInner(node *tree) {
 	if ((!isUnit(tempNode)) || ((verbosity >= 2) && oldVoidPrint)) {
 	  if (!isExternalProcedureUsage(tempNode)) {
 	    outputMode();
-	    autoprint(tempNode,0,NULL,NULL);
+	    autoprint(tempNode,0,1,NULL,NULL);
 	  } else {
 	    outputMode();
 	    if (oldExternalProcedurePrint) {
@@ -11259,7 +11154,7 @@ int executeCommandInner(node *tree) {
 	      (!isConstant(tempNode4)) &&
 	      isConstant(tempNode5)) {
 	    outputMode();
-	    autoprint(tempNode,0,tempNode4,tempNode5);
+	    autoprint(tempNode,0,0,tempNode4,tempNode5);
 	    autoprintAlreadyDone = 1;
 	  }
 	  freeThing(tempNode2);
@@ -11270,7 +11165,7 @@ int executeCommandInner(node *tree) {
 	if (!autoprintAlreadyDone) {
 	  outputMode();
 	  if (!isExternalProcedureUsage(tempNode)) {
-	    autoprint(tempNode,0,NULL,NULL);
+	    autoprint(tempNode,0,0,NULL,NULL);
 	  } else {
 	    if (oldExternalProcedurePrint) {
 	      printExternalProcedureUsageOldStyle(tempNode);
@@ -16461,23 +16356,6 @@ void freeThing(node *tree) {
     sollyaFprintf(stderr,"Error: freeThing: unknown identifier (%d) in the tree\n",tree->nodeType);
     exit(1);
   }
-  return;
-}
-
-
-
-void fRawPrintThing(FILE *fd, node *tree) {
-  char *str;
-
-  if (tree == NULL) return;
-  str = sRawPrintThing(tree);
-  sollyaFprintf(fd,"%s",str);
-  safeFree(str);
-  return;
-}
-
-void rawPrintThing(node *tree) {
-  fRawPrintThing(stdout,tree);
   return;
 }
 

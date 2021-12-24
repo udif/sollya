@@ -56,16 +56,16 @@ other effect though.
 &nbsp;&nbsp;&nbsp;&gt; 0.1;<br> 
 &nbsp;&nbsp;&nbsp;Warning: Rounding occurred when converting the constant "0.1" to floating-point with 165 bits.<br> 
 &nbsp;&nbsp;&nbsp;If safe computation is needed, try to increase the precision.<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;0.1<br> 
-&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; suppressmessage(174);<br> 
 &nbsp;&nbsp;&nbsp;&gt; 0.1;<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;0.1<br> 
-&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; suppressmessage(407);<br> 
 &nbsp;&nbsp;&nbsp;&gt; 0.1;<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;0.1<br> 
-&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; verbosity = 12;<br> 
 &nbsp;&nbsp;&nbsp;The verbosity level has been set to 12.<br> 
 &nbsp;&nbsp;&nbsp;&gt; showmessagenumbers = on;<br> 
@@ -74,19 +74,21 @@ other effect though.
 &nbsp;&nbsp;&nbsp;Information (196): formally differentiating a function.<br> 
 &nbsp;&nbsp;&nbsp;Information (197): differentiating the expression 'exp(x * 0.1)'<br> 
 &nbsp;&nbsp;&nbsp;Information (207): no Horner simplification will be performed because the given tree is already in Horner form.<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 2 of the constants displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;exp(x * 0.1) * 0.1<br> 
-&nbsp;&nbsp;&nbsp;Warning (478): For at least 3 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; suppressmessage(207, 196);<br> 
 &nbsp;&nbsp;&nbsp;&gt; diff(exp(x * 0.1));<br> 
 &nbsp;&nbsp;&nbsp;Information (197): differentiating the expression 'exp(x * 0.1)'<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 2 of the constants displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;exp(x * 0.1) * 0.1<br> 
-&nbsp;&nbsp;&nbsp;Warning (478): For at least 3 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; unsuppressmessage(174);<br> 
 &nbsp;&nbsp;&nbsp;&gt; 0.1;<br> 
 &nbsp;&nbsp;&nbsp;Warning (174): Rounding occurred when converting the constant "0.1" to floating-point with 165 bits.<br> 
 &nbsp;&nbsp;&nbsp;If safe computation is needed, try to increase the precision.<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 1 of the constants displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;0.1<br> 
-&nbsp;&nbsp;&nbsp;Warning (478): For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 2: </h2> 
@@ -100,13 +102,15 @@ other effect though.
 &nbsp;&nbsp;&nbsp;Information (196): formally differentiating a function.<br> 
 &nbsp;&nbsp;&nbsp;Information (197): differentiating the expression 'exp(x * 0.1)'<br> 
 &nbsp;&nbsp;&nbsp;Information (207): no Horner simplification will be performed because the given tree is already in Horner form.<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 2 of the constants displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;exp(x * 0.1) * 0.1<br> 
-&nbsp;&nbsp;&nbsp;Warning (478): For at least 3 of the constants previously displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;&gt; suppressmessage([| 174, 207, 196 |]);<br> 
 &nbsp;&nbsp;&nbsp;&gt; diff(exp(x * 0.1));<br> 
 &nbsp;&nbsp;&nbsp;Information (197): differentiating the expression 'exp(x * 0.1)'<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
+&nbsp;&nbsp;&nbsp;Warning (478): For at least 2 of the constants displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;exp(x * 0.1) * 0.1<br> 
-&nbsp;&nbsp;&nbsp;Warning (478): For at least 3 of the constants previously displayed in decimal, rounding has happened.<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

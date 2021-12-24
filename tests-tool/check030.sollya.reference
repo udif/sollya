@@ -98,14 +98,14 @@ Annotation 2 (X=[0.75;0.75], f=2, p=45 res=[2;2])
 Annotation 1 (X=[0.75;0.75], f=1, p=45 res=[1;1])
 Warning: an inconsistency has been detected between the results obtained with the evaluation of two distinct annotations of the same function.
 Warning: an inconsistency has been detected between the results obtained with the evaluation of two distinct annotations of the same function.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Main function (X=[0.75;0.75], f=cos(x), p=35 res=[0.73168886887;0.7316888689])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Annotation 2 (X=[0.75;0.75], f=2, p=62 res=[2;2])
 Annotation 1 (X=[0.75;0.75], f=1, p=62 res=[1;1])
 Warning: an inconsistency has been detected between the results obtained with the evaluation of two distinct annotations of the same function.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.7317
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 =============== Check #4 ================
 The tool has been restarted.
 Rounding warning mode has been activated.
@@ -124,8 +124,8 @@ Warning: rounding has happened. The value displayed is a faithful rounding to 15
 Annotation 2 (X=[0.75;0.75], f=2, p=45 res=[2;2])
 Warning: an inconsistency has been detected between the results obtained with the evaluation of two distinct annotations of the same function.
 Warning: an inconsistency has been detected between the results obtained with the evaluation of two distinct annotations of the same function.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Main function (X=[0.75;0.75], f=cos(x), p=35 res=[0.73168886887;0.7316888689])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
 1
 =============== Check #6 ================
@@ -146,107 +146,107 @@ Annotation 2 (X=[0.75;0.75], f=2, p=80 res=[2;2])
 Annotation 1 (X=[0.75;0.75], f=1, p=80 res=[1;1])
 Warning: an inconsistency has been detected between the results obtained with the evaluation of two distinct annotations of the same function.
 Warning: an inconsistency has been detected between the results obtained with the evaluation of two distinct annotations of the same function.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Main function (X=[0.75;0.75], f=cos(x), p=70 res=[0.7316888688738208863116;0.731688868873820886312])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Annotation 2 (X=[0.75;0.75], f=2, p=115 res=[2;2])
 Annotation 1 (X=[0.75;0.75], f=1, p=115 res=[1;1])
 Warning: an inconsistency has been detected between the results obtained with the evaluation of two distinct annotations of the same function.
 Warning: rounding has happened. The value displayed is a faithful rounding to 50 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.731688868873821
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 =============== Check #8 ================
 The tool has been restarted.
 Rounding warning mode has been activated.
 The precision has been set to 15 bits.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 2 (X=[0.75;0.75], f=cos(x), p=45 res=[0.73168886887382;0.73168886887385])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.75;0.75], f=cos(x), p=45 res=[0.73168886887382;0.73168886887385])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 2 (X=[0.75;0.75], f=cos(x), p=62 res=[0.7316888688738208862;0.7316888688738208864])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.75;0.75], f=cos(x), p=62 res=[0.7316888688738208862;0.7316888688738208864])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.7317
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 =============== Check #9 ================
 The tool has been restarted.
 Rounding warning mode has been activated.
 The precision has been set to 15 bits.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 2 (X=[0.75;0.75], f=cos(x), p=45 res=[0.73168886887382;0.73168886887385])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.7317
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 =============== Check #10 ================
 The tool has been restarted.
 Rounding warning mode has been activated.
 The precision has been set to 15 bits.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.75;0.75], f=cos(x), p=45 res=[0.73168886887382;0.73168886887385])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.75;0.75], f=cos(x), p=62 res=[0.7316888688738208862;0.7316888688738208864])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.7317
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 2 (X=[0.75;0.75], f=cos(x), p=45 res=[0.73168886887382;0.73168886887385])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.7317
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 =============== Check #11 ================
 The tool has been restarted.
 Rounding warning mode has been activated.
 The precision has been set to 15 bits.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.75;0.75], f=cos(x), p=45 res=[0.73168886887382;0.73168886887385])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.7317
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 2 (X=[0.75;0.75], f=cos(x), p=45 res=[0.73168886887382;0.73168886887385])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.7317
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 =============== Check #12 ================
 The tool has been restarted.
 Rounding warning mode has been activated.
 The precision has been set to 50 bits.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 2 (X=[0.75;0.75], f=cos(x), p=80 res=[0.731688868873820886311838;0.731688868873820886311839])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.75;0.75], f=cos(x), p=80 res=[0.731688868873820886311838;0.731688868873820886311839])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 2 (X=[0.75;0.75], f=cos(x), p=115 res=[0.73168886887382088631183875300008453;0.73168886887382088631183875300008455])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.75;0.75], f=cos(x), p=115 res=[0.73168886887382088631183875300008453;0.73168886887382088631183875300008455])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 2 (X=[0.75;0.75], f=cos(x), p=125 res=[0.73168886887382088631183875300008454383;0.73168886887382088631183875300008454385])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.75;0.75], f=cos(x), p=125 res=[0.73168886887382088631183875300008454383;0.73168886887382088631183875300008454385])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Main function (X=[0.75;0.75], f=cos(x), p=70 res=[0.7316888688738208863116;0.731688868873820886312])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 50 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.731688868873821
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 =============== Check #13 ================
 The tool has been restarted.
 Rounding warning mode has been activated.
 The precision has been set to 15 bits.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 2 (X=[0.75;0.75], f=cos(x), p=45 res=[0.73168886887382;0.73168886887385])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.7317
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 =============== Check #14 ================
 The tool has been restarted.
 Rounding warning mode has been activated.
 The precision has been set to 15 bits.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.75;0.75], f=cos(x), p=45 res=[0.73168886887382;0.73168886887385])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.7317
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 =============== Check #15 ================
 The tool has been restarted.
 Rounding warning mode has been activated.
@@ -257,50 +257,50 @@ true
 true
 Annotation 1 (X=[0;0], f=cos(x), p=45 res=[1;1])
 1
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.125;0.125], f=cos(x), p=45 res=[0.9921976672293;0.99219766722933])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.9922
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 0.9689
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.5;0.5], f=cos(x), p=55 res=[0.8775825618903727;0.87758256189037273])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.5;0.5], f=cos(x), p=65 res=[0.8775825618903727161;0.87758256189037271613])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.5;0.5], f=cos(x), p=92 res=[0.8775825618903727161162815826;0.8775825618903727161162815828])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 1.87756
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 -0.81097
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.75;0.75], f=cos(x), p=55 res=[0.73168886887382087;0.7316888688738209])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 -0.9975
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 The tool has been restarted.
 Rounding warning mode has been activated.
 The precision has been set to 15 bits.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.5;0.5], f=exp(x), p=45 res=[1.6487212707001;1.64872127070015])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 1.64874
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Annotation 1 (X=[0.25;0.25], f=exp(x), p=45 res=[1.2840254166877;1.28402541668777])
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 1.284
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 1.1332
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 1.0645
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 true
 =============== Check #15 ================
 The tool has been restarted.

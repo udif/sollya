@@ -337,6 +337,7 @@ static inline node* accessThruMemRef(node *tree) {
 /* End of highly used functions */
 
 void printTree(node *tree);
+void printTreeImmediateWarning(node *tree);
 node* differentiate(node *tree);
 node* differentiateUnsimplified(node *tree);
 node* simplifyTree(node *tree);
@@ -344,6 +345,7 @@ void free_memory(node *tree);
 int evaluateConstantExpression(mpfr_t result, node *tree, mp_prec_t prec);
 void evaluate(mpfr_t result, node *tree, mpfr_t x, mp_prec_t prec);
 void printValue(mpfr_t *value);
+void printValueImmediateWarning(mpfr_t *value);
 node* copyTree(node *tree);
 int treeContainsHooks(node *tree);
 node* horner(node *tree);

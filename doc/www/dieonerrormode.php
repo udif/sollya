@@ -45,8 +45,8 @@ be printed in these cases at appropriate <?php linkTo("command","verbosity","ver
 &nbsp;&nbsp;&nbsp;The for loop will not be executed.<br> 
 &nbsp;&nbsp;&nbsp;&gt; exp(17);<br> 
 &nbsp;&nbsp;&nbsp;Warning: rounding has happened. The value displayed is a faithful rounding to 165 bits of the true result.<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;2.41549527535752982147754351803858238798675673527224e7<br> 
-&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 2: </h2> 
@@ -58,8 +58,8 @@ be printed in these cases at appropriate <?php linkTo("command","verbosity","ver
 &nbsp;&nbsp;&nbsp;Will skip input until next semicolon after the unexpected token. May leak memory.<br> 
 &nbsp;&nbsp;&nbsp;&nbsp; exp(17);<br> 
 &nbsp;&nbsp;&nbsp;Warning: rounding has happened. The value displayed is a faithful rounding to 165 bits of the true result.<br> 
+&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants displayed in decimal, rounding has happened.<br> 
 &nbsp;&nbsp;&nbsp;2.41549527535752982147754351803858238798675673527224e7<br> 
-&nbsp;&nbsp;&nbsp;Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 3: </h2> 

@@ -210,14 +210,14 @@ false
 false
 The precision has been set to 15 bits.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 1.64874
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 1.284
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 1.1332
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Comparison of an annotated function and its non-annotated version:
 true
 true
@@ -230,8 +230,8 @@ true
 true
 true
 Warning: rounding has happened. The value displayed is a faithful rounding to 15 bits of the true result.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 1.0645
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Same comparison with diff(exp):
 true
 true

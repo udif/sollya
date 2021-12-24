@@ -4,13 +4,13 @@ The tool has been restarted.
 Warning: rounding has happened.
 The displayed value is *NOT* guaranteed to be a faithful rounding of the true result.
 The displayed value has been computed using plain floating-point arithmetic and might be completely wrong.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 -5.2672331945605609510698374476395405103035179241388e12715
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened.
 The displayed value is *NOT* guaranteed to be a faithful rounding of the true result.
 The displayed value has been computed using plain floating-point arithmetic and might be completely wrong.
+Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 -0.6154138956554673381485474094428967527572078572788
-Warning: For at least 1 of the constants previously displayed in decimal, rounding has happened.
 Warning: the given expression is undefined or numerically unstable.
 NaN
 Warning: the given expression is undefined or numerically unstable.

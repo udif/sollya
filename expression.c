@@ -377,6 +377,29 @@ void printValue(mpfr_t *value) {
   safeFree(str);
 }
 
+void printValueImmediateWarning(mpfr_t *value) {
+  char *str;
+
+  if (inexactPrinting != 0ull) {
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+    }
+  }
+  inexactPrinting = 0ull;
+  
+  str = sprintValue(value);
+
+  if (inexactPrinting != 0ull) {
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants displayed in decimal, rounding has happened.\n", inexactPrinting);
+    }
+  }
+  inexactPrinting = 0ull;
+    
+  sollyaPrintf("%s",str);
+  safeFree(str);
+}
+
 char *sprintMidpointMode(mpfr_t a, mpfr_t b) {
   mp_exp_t e1, e2;
   char *str1, *str2, *str, *str3;
@@ -2689,194 +2712,6 @@ void fprintValueForXml(FILE *fd, mpfr_t value) {
   }
 }
 
-
-
-void printTree(node *tree) {
-  int pred, i;
-
-  if (tree->nodeType == MEMREF) {
-    printTree(getMemRefChild(tree));
-    return;
-  }
-
-  if (fullParentheses) pred = 100; else pred = precedence(tree);
-
-  switch (tree->nodeType) {
-  case VARIABLE:
-    if (variablename != NULL) {
-      sollyaPrintf("%s",variablename);
-    } else {
-      sollyaPrintf("_x_");
-    }
-    break;
-  case CONSTANT:
-    printValue(tree->value);
-    break;
-  case ADD:
-    if (isInfix(tree->child1) && (precedence(tree->child1) < pred) && (accessThruMemRef(tree->child1)->nodeType != CONSTANT))
-      sollyaPrintf("(");
-    printTree(tree->child1);
-    if (isInfix(tree->child1) && (precedence(tree->child1) < pred) && (accessThruMemRef(tree->child1)->nodeType != CONSTANT))
-      sollyaPrintf(")");
-    sollyaPrintf(" + ");
-    if (isInfix(tree->child2) && (precedence(tree->child2) < pred))
-      sollyaPrintf("(");
-    printTree(tree->child2);
-    if (isInfix(tree->child2) && (precedence(tree->child2) < pred))
-      sollyaPrintf(")");
-    break;
-  case SUB:
-    if (isInfix(tree->child1) && (precedence(tree->child1) < pred) && (accessThruMemRef(tree->child1)->nodeType != CONSTANT))
-      sollyaPrintf("(");
-    printTree(tree->child1);
-    if (isInfix(tree->child1) && (precedence(tree->child1) < pred) && (accessThruMemRef(tree->child1)->nodeType != CONSTANT))
-      sollyaPrintf(")");
-    sollyaPrintf(" - ");
-    if (isInfix(tree->child2) && (precedence(tree->child2) <= pred))
-      sollyaPrintf("(");
-    printTree(tree->child2);
-    if (isInfix(tree->child2) && (precedence(tree->child2) <= pred))
-      sollyaPrintf(")");
-    break;
-  case MUL:
-    if (isInfix(tree->child1) && (precedence(tree->child1) < pred) && (accessThruMemRef(tree->child1)->nodeType != CONSTANT))
-      sollyaPrintf("(");
-    printTree(tree->child1);
-    if (isInfix(tree->child1) && (precedence(tree->child1) < pred) && (accessThruMemRef(tree->child1)->nodeType != CONSTANT))
-      sollyaPrintf(")");
-    sollyaPrintf(" * ");
-    if (isInfix(tree->child2) && (precedence(tree->child2) < pred))
-      sollyaPrintf("(");
-    printTree(tree->child2);
-    if (isInfix(tree->child2) && (precedence(tree->child2) < pred))
-      sollyaPrintf(")");
-    break;
-  case DIV:
-    if (isInfix(tree->child1) && (precedence(tree->child1) < pred) && (accessThruMemRef(tree->child1)->nodeType != CONSTANT))
-      sollyaPrintf("(");
-    printTree(tree->child1);
-    if (isInfix(tree->child1) && (precedence(tree->child1) < pred) && (accessThruMemRef(tree->child1)->nodeType != CONSTANT))
-      sollyaPrintf(")");
-    sollyaPrintf(" / ");
-    if (isInfix(tree->child2) && (precedence(tree->child2) <= pred))
-      sollyaPrintf("(");
-    printTree(tree->child2);
-    if (isInfix(tree->child2) && (precedence(tree->child2) <= pred))
-      sollyaPrintf(")");
-    break;
-  case NEG:
-    sollyaPrintf("-");
-    if (isInfix(tree->child1) && (precedence(tree->child1) <= pred))
-      sollyaPrintf("(");
-    printTree(tree->child1);
-    if (isInfix(tree->child1) && (precedence(tree->child1) <= pred))
-      sollyaPrintf(")");
-    break;
-  case UNARY_BASE_FUNC:
-    sollyaPrintf("%s(",tree->baseFun->functionName);
-    printTree(tree->child1);
-    sollyaPrintf(")");
-    break;
-  case POW:
-    if (isInfix(tree->child1) && (precedence(tree->child1) <= pred))
-      sollyaPrintf("(");
-    printTree(tree->child1);
-    if (isInfix(tree->child1) && (precedence(tree->child1) <= pred))
-      sollyaPrintf(")");
-    sollyaPrintf("^");
-    if (isInfix(tree->child2) && ((precedence(tree->child2) <= pred)
-				  || ((accessThruMemRef(tree->child2)->nodeType == CONSTANT)
-				      && ((dyadic == 2) || (dyadic == 3))))) {
-      sollyaPrintf("(");
-    }
-    printTree(tree->child2);
-    if (isInfix(tree->child2) && ((precedence(tree->child2) <= pred)
-				  || ((accessThruMemRef(tree->child2)->nodeType == CONSTANT)
-				      && ((dyadic == 2) || (dyadic == 3))))) {
-      sollyaPrintf(")");
-    }
-    break;
-  case LIBRARYFUNCTION:
-    {
-      if (accessThruMemRef(tree->child1)->nodeType == VARIABLE) {
-	for (i=1;i<=tree->libFunDeriv;i++) {
-	  sollyaPrintf("diff(");
-	}
-	sollyaPrintf("%s",tree->libFun->functionName);
-	for (i=1;i<=tree->libFunDeriv;i++) {
-	  sollyaPrintf(")");
-	}
-      } else {
-	if (tree->libFunDeriv == 0) {
-	  sollyaPrintf("%s(",tree->libFun->functionName);
-	  printTree(tree->child1);
-	  sollyaPrintf(")");
-	} else {
-	  sollyaPrintf("(");
-	  for (i=1;i<=tree->libFunDeriv;i++) {
-	    sollyaPrintf("diff(");
-	  }
-	  sollyaPrintf("%s",tree->libFun->functionName);
-	  for (i=1;i<=tree->libFunDeriv;i++) {
-	    sollyaPrintf(")");
-	  }
-	  sollyaPrintf(")(");
-	  printTree(tree->child1);
-	  sollyaPrintf(")");
-	}
-      }
-    }
-    break;
-  case PROCEDUREFUNCTION:
-    {
-      if (accessThruMemRef(tree->child1)->nodeType == VARIABLE) {
-	for (i=1;i<=tree->libFunDeriv;i++) {
-	  sollyaPrintf("diff(");
-	}
-	sollyaPrintf("function(");
-	printThing(tree->child2);
-	sollyaPrintf(")");
-	for (i=1;i<=tree->libFunDeriv;i++) {
-	  sollyaPrintf(")");
-	}
-      } else {
-	if (tree->libFunDeriv == 0) {
-	  sollyaPrintf("(function(");
-	  printThing(tree->child2);
-	  sollyaPrintf("))(");
-	  printTree(tree->child1);
-	  sollyaPrintf(")");
-	} else {
-	  sollyaPrintf("(");
-	  for (i=1;i<=tree->libFunDeriv;i++) {
-	    sollyaPrintf("diff(");
-	  }
-	  sollyaPrintf("function(");
-	  printThing(tree->child2);
-	  sollyaPrintf(")");
-	  for (i=1;i<=tree->libFunDeriv;i++) {
-	    sollyaPrintf(")");
-	  }
-	  sollyaPrintf(")(");
-	  printTree(tree->child1);
-	  sollyaPrintf(")");
-	}
-      }
-    }
-    break;
-  case PI_CONST:
-    sollyaPrintf("pi");
-    break;
-  case LIBRARYCONSTANT:
-    sollyaPrintf("%s",tree->libFun->functionName);
-    break;
-  default:
-    sollyaFprintf(stderr,"Error: printTree: unknown identifier in the tree\n");
-    exit(1);
-  }
-  return;
-}
-
 char *sprintTree(node *tree) {
   int pred, i;
   char *buffer, *buffer1, *buffer2, *finalBuffer, *tempBuf;
@@ -3104,6 +2939,36 @@ char *sprintTree(node *tree) {
   return finalBuffer;
 }
 
+void printTree(node *tree) {
+  char *str;
+
+  str = sprintTree(tree);
+  sollyaPrintf("%s", str);
+  safeFree(str);
+}
+
+void printTreeImmediateWarning(node *tree) {
+  char *str;
+
+  if (inexactPrinting != 0ull) {
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+    }
+  }
+  inexactPrinting = 0ull;
+
+  str = sprintTree(tree);
+
+  if (inexactPrinting != 0ull) {
+    if (!noRoundingWarnings) {
+      printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants displayed in decimal, rounding has happened.\n", inexactPrinting);
+    }
+  }
+  inexactPrinting = 0ull;
+  
+  sollyaPrintf("%s", str);
+  safeFree(str);
+}
 
 void fprintTree(FILE *fd, node *tree) {
   int i;
