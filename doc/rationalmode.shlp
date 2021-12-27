@@ -14,20 +14,35 @@
 #PARAMETERS <activation value> controls if rational arithmetic should be used or not
 
 #DESCRIPTION 
-$COMMAND is a global variable. When its value is $OFF, which is the default,
-$SOLLYA will not use rational arithmetic to simplify expressions. All computations,
-including the evaluation of constant expressions given on the $SOLLYA prompt,
-will be performed using floating-point and interval arithmetic. Constant expressions
-will be approximated by floating-point numbers, which are in most cases faithful 
-roundings of the expressions, when shown at the prompt. 
+$COMMAND is a global variable. When its value is $OFF, which is the
+default, $SOLLYA will not use rational arithmetic to simplify expressions. All
+computations, including the evaluation of constant expressions given on the
+$SOLLYA prompt, will be performed using floating-point and interval
+arithmetic.
+Constant expressions will be approximated by floating-point numbers, which
+are in most cases faithful roundings of the expressions, when shown at the
+prompt.
 
 #DESCRIPTION
-When the value of the global variable $COMMAND is $ON, $SOLLYA will use 
-rational arithmetic when simplifying expressions. Constant expressions, given 
-at the $SOLLYA prompt, will be simplified to rational numbers and displayed 
-as such when they are in the set of the rational numbers. Otherwise, flaoting-point
-and interval arithmetic will be used to compute a floating-point approximation,
-which is in most cases a faithful rounding of the constant expression.
+When the value of the global variable $COMMAND is $ON, $SOLLYA will use
+rational arithmetic when simplifying expressions. Constant expressions, given
+at the $SOLLYA prompt, will be simplified to rational numbers and displayed
+as such when they are in the set of the rational numbers. Otherwise,
+floating-point and interval arithmetic will be used to compute a
+floating-point approximation, which is in most cases a faithful rounding of
+the constant expression.
+
+#DESCRIPTION
+When a decimal value is parsed, the behavior of $SOLLYA is different
+depending on the value of the global variable $COMMAND. If it is $OFF, the
+value gets rounded as a floating-point at precision $PREC. But if $COMMAND
+is set to $ON, the decimal value is interpreted exactly and converted as a
+rational number of the form §§M/10^N§$M/10^N$§§ where §§M§$M$§§ and §§N§$N$§§ are integers. Accordingly,
+when $COMMAND is set to $ON and $DISPLAY is set to $DECIMAL, all
+floating-point values are displayed exactly: indeed, any floating-point
+number with radix 2 has a finite decimal expansion. Therefore, any rational
+number of the form §§M/(2^P*5^Q)§$M/(2^P\cdot 5^Q)$§§ gets displayed as an exact decimal value
+(while other fractions get displayed as fractions).
 
 #EXAMPLE
 rationalmode=off!;
@@ -40,6 +55,18 @@ rationalmode=off!;
 exp(19/17 + 3/94);
 rationalmode=on!;
 exp(19/17 + 3/94);
+
+#EXAMPLE
+prec = 12!;
+rationalmode=off!;
+r = 0.1;
+r == 1/10;
+rationalmode=on!;
+s = 0.1;
+s == 1/10;
+r == s;
+r;
+s;
 
 #SEEALSO $ON
 #SEEALSO $OFF
