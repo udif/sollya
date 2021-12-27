@@ -192,8 +192,8 @@ Warning: For at least 1 of the constants displayed in decimal, rounding has happ
 Warning: rounding has happened. The value displayed is a faithful rounding to 53 bits of the true result.
 Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 1.2840254166877414
+Warning: For at least 2 of the constants displayed in decimal, rounding has happened.
 Using procedure function exponential with X = [0.333333333333333333333333333333333333333333333333333333333;0.3333333333333333333333333333333333333333333333333333333334], n = 0, p = 190
-Warning: For at least 2 of the constants previously displayed in decimal, rounding has happened.
 Warning: rounding has happened. The value displayed is a faithful rounding to 80 bits of the true result.
 Warning: For at least 1 of the constants displayed in decimal, rounding has happened.
 1.395612425086089528628125

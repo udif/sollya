@@ -44,7 +44,7 @@ such.
 <div class="divExample"> 
 <h2 class="category">Example 1: </h2> 
 &nbsp;&nbsp;&nbsp;&gt; bashevaluate("LANG=C date");<br> 
-&nbsp;&nbsp;&nbsp;Thu Dec 23 19:10:58 AKST 2021<br> 
+&nbsp;&nbsp;&nbsp;Sun Dec 26 17:05:16 AKST 2021<br> 
 </div> 
 <div class="divExample"> 
 <h2 class="category">Example 2: </h2> 

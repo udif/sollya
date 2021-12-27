@@ -8677,10 +8677,10 @@ char *sPrintThing(node *thing) {
   }
 }
 
-void printThingImmediateWarning(node *thing) {
+char *sPrintThingImmediateWarning(node *thing) {
   char *str;
 
-  if (thing == NULL) return;
+  if (thing == NULL) return newString("");
   
   if (inexactPrinting != 0ull) {
     if (!noRoundingWarnings) {
@@ -8697,9 +8697,8 @@ void printThingImmediateWarning(node *thing) {
     }
   }
   inexactPrinting = 0ull;
-  
-  sollyaPrintf("%s", str);
-  safeFree(str);
+
+  return str;
 }
 
 void fPrintThingWithFullStrings(FILE *fd, node *thing) {
@@ -8964,13 +8963,6 @@ char *sPrintExternalProcedureUsageOldStyle(node *tree) {
   return str;
 }
 
-void printExternalProcedureUsageOldStyle(node *tree) {
-  char *str;
-  str = sPrintExternalProcedureUsageOldStyle(tree);
-  sollyaPrintf("%s", str);
-  safeFree(str);
-}
-
 char * sPrintExternalProcedureUsage(node *tree) {
   char *str;
   if (isExternalProcedureUsage(tree)) {
@@ -8981,15 +8973,8 @@ char * sPrintExternalProcedureUsage(node *tree) {
   return str;
 }
 
-void printExternalProcedureUsage(node *tree) {
-  char *str;
-  str = sPrintExternalProcedureUsage(tree);
-  sollyaPrintf("%s", str);
-  safeFree(str);
-}
-
 /* Try to display (-1)^s * 10^F * n as a decimal value. */
-static inline int __autoprintRationalDecimalSmartInteger(int sign, mpz_t n, mpfr_exp_t F) {
+static inline int __autoprintRationalDecimalSmartInteger(char **res, int sign, mpz_t n, mpfr_exp_t F) {
   size_t s, ss;
   mp_prec_t k;
   char *str;
@@ -9002,15 +8987,11 @@ static inline int __autoprintRationalDecimalSmartInteger(int sign, mpz_t n, mpfr
   str = generateDecimalString(sign, n, F, k);
 
   if (str == NULL) return 0;
-
-  sollyaPrintf("%s",str);
-
-  safeFree(str);
-  
+  *res = str;  
   return 1;
 }
 
-static inline int __autoprintRationalDecimalSmart(mpfr_t num, mpfr_t den) {
+static inline int __autoprintRationalDecimalSmart(char **str, mpfr_t num, mpfr_t den) {
   mpfr_t n, d, t, dd;
   int res, s;
   mpz_t nn, k;
@@ -9062,7 +9043,7 @@ static inline int __autoprintRationalDecimalSmart(mpfr_t num, mpfr_t den) {
 	      kkk = (mpfr_exp_t) kk;
 	      kkkk = (signed long int) kkk;
 	      if (kkkk == kk) {
-		res = __autoprintRationalDecimalSmartInteger(s, nn, kkk);
+		res = __autoprintRationalDecimalSmartInteger(str, s, nn, kkk);
 	      }
 	    }
 	    
@@ -9082,7 +9063,9 @@ static inline int __autoprintRationalDecimalSmart(mpfr_t num, mpfr_t den) {
   return res;
 }
 
-static inline void __autoprintTree(int inList, int alone, node *tree) {
+static inline char *__autoprintTree(int inList, int alone, node *tree) {
+  char *str;
+  
   if (rationalMode && (dyadic == 0) &&
       (accessThruMemRef(tree)->nodeType == DIV) &&
       (accessThruMemRef(accessThruMemRef(tree)->child1)->nodeType == CONSTANT) &&
@@ -9090,32 +9073,36 @@ static inline void __autoprintTree(int inList, int alone, node *tree) {
       mpfr_number_p(*(accessThruMemRef(accessThruMemRef(tree)->child1)->value)) &&
       mpfr_number_p(*(accessThruMemRef(accessThruMemRef(tree)->child2)->value)) &&
       (!mpfr_zero_p(*(accessThruMemRef(accessThruMemRef(tree)->child2)->value)))) {
-    if (!__autoprintRationalDecimalSmart(*(accessThruMemRef(accessThruMemRef(tree)->child1)->value),
+    str = NULL;
+    if (!__autoprintRationalDecimalSmart(&str,
+					 *(accessThruMemRef(accessThruMemRef(tree)->child1)->value),
 					 *(accessThruMemRef(accessThruMemRef(tree)->child2)->value))) {
       if (inList || (!alone)) {
-	printTree(tree);
+	return sprintTree(tree);
       } else {
-	printTreeImmediateWarning(tree);
+	return sprintTreeImmediateWarning(tree);
       }
+    } else {
+      return str;
     }
   } else {
     if (inList || (!alone)) {
-      printTree(tree);
+      return sprintTree(tree);
     } else {
-      printTreeImmediateWarning(tree);
+      return sprintTreeImmediateWarning(tree);
     }
   }
 }
 
-static inline void __autoprint_printValue(int inList, int alone, mpfr_t *val) {
+static inline char *__autoprint_printValue(int inList, int alone, mpfr_t *val) {
   if (inList || (!alone)) {
-    printValue(val);
+    return sprintValue(val);
   } else {
-    printValueImmediateWarning(val);
+    return sprintValueImmediateWarning(val);
   }
 }
 
-void autoprint(node *thing, int inList, int alone, node *func, node *cst) {
+char *autoprint(node *thing, int inList, int alone, node *func, node *cst) {
   mpfr_t a,b;
   node *temp_node, *tempNode2, *tempNode3, *tempNode4, *tempNode5;
   chain *curr;
@@ -9132,7 +9119,9 @@ void autoprint(node *thing, int inList, int alone, node *func, node *cst) {
   int faithfulRoundingIsExact;
   int marker;
   int resEval;
+  char *str;
 
+  str = newString("");
   faithfulRoundingIsExact = 0;
   shown = 0; shown2 = 0;
   if (isPureTree(thing)) {
@@ -9149,7 +9138,7 @@ void autoprint(node *thing, int inList, int alone, node *func, node *cst) {
     if (isConstant(tempNode2)) {
       if ((!((tempNode2->nodeType == MEMREF) && (tempNode2->child1 == NULL))) && (accessThruMemRef(tempNode2)->nodeType == CONSTANT)) {
 	if ((rationalMode) || (mpfr_get_prec(*(accessThruMemRef(tempNode2)->value)) < tools_precision * 4)) {
-	  __autoprint_printValue(inList, alone, accessThruMemRef(tempNode2)->value);
+	  str = concatAndFree(str, __autoprint_printValue(inList, alone, accessThruMemRef(tempNode2)->value));
 	} else {
 	  mpfr_init2(a,tools_precision);
 	  tern = mpfr_set(a, *(accessThruMemRef(tempNode2)->value), GMP_RNDN);
@@ -9157,9 +9146,9 @@ void autoprint(node *thing, int inList, int alone, node *func, node *cst) {
 	    if ((tern != 0) && (!noRoundingWarnings)) {
 	      printMessage(1,SOLLYA_MSG_DISPLAYED_VALUE_IS_FAITHFULLY_ROUNDED,"Warning: rounding has happened. The value displayed is a faithful rounding to %d bits of the true result.\n", mpfr_get_prec(a));
 	    }
-	    __autoprint_printValue(inList, alone, &a);
+	    str = concatAndFree(str, __autoprint_printValue(inList, alone, &a));
 	  } else {
-	    __autoprint_printValue(inList, alone, accessThruMemRef(tempNode2)->value);
+	    str = concatAndFree(str, __autoprint_printValue(inList, alone, accessThruMemRef(tempNode2)->value));
 	  }
 	  mpfr_clear(a);
 	}
@@ -9172,9 +9161,9 @@ void autoprint(node *thing, int inList, int alone, node *func, node *cst) {
 	    mpfr_number_p(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value)) &&
 	    (!mpfr_zero_p(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value)))) {
 	  if (mpfr_cmp_si(*(accessThruMemRef(accessThruMemRef(tempNode2)->child2)->value),1) == 0) {
-	    __autoprintTree(inList, alone, accessThruMemRef(tempNode2)->child1);
+	    str = concatAndFree(str, __autoprintTree(inList, alone, accessThruMemRef(tempNode2)->child1));
 	  } else {
-	    __autoprintTree(inList, alone, tempNode2);
+	    str = concatAndFree(str, __autoprintTree(inList, alone, tempNode2));
 	  }
 	} else {
 	  mpfr_init2(a,tools_precision);
@@ -9219,7 +9208,7 @@ void autoprint(node *thing, int inList, int alone, node *func, node *cst) {
 		printMessage(1,SOLLYA_MSG_EXPRESSION_UNDEFINED_OR_UNSTABLE,"Warning: the given expression is undefined or numerically unstable.\n");
 	      }
 	    }
-	    __autoprint_printValue(inList, alone, &a);
+	    str = concatAndFree(str, __autoprint_printValue(inList, alone, &a));
 	  } else {
 	    tempNode5 = simplifyRationalErrorfree(tempNode2);
 	    if (accessThruMemRef(tempNode5)->nodeType == CONSTANT) {
@@ -9292,7 +9281,7 @@ void autoprint(node *thing, int inList, int alone, node *func, node *cst) {
 		}
 	      }
 	    }
-	    __autoprint_printValue(inList, alone, &a);
+	    str = concatAndFree(str, __autoprint_printValue(inList, alone, &a));
 	    freeThing(tempNode5);
 	  }
 	  mpfr_clear(a);
@@ -9359,7 +9348,7 @@ void autoprint(node *thing, int inList, int alone, node *func, node *cst) {
 	  counter++;
 	} while (!okay);
       }
-      __autoprintTree(inList, alone, temp_node);
+      str = concatAndFree(str, __autoprintTree(inList, alone, temp_node));
       free_memory(temp_node);
       free_memory(tempNode3);
     }
@@ -9367,50 +9356,54 @@ void autoprint(node *thing, int inList, int alone, node *func, node *cst) {
   } else {
     if (isList(thing)) {
       setupRandomAccessOnLists(thing);
-      sollyaPrintf("[|");
+      str = concatAndFree(str, newString("[|"));
       curr = accessThruMemRef(thing)->arguments;
       while (curr != NULL) {
-	autoprint((node *) (curr->value),1,0,NULL,NULL);
-	if (curr->next != NULL) sollyaPrintf(", ");
+	str = concatAndFree(str, autoprint((node *) (curr->value),1,0,NULL,NULL));
+	if (curr->next != NULL) str = concatAndFree(str, newString(", "));
 	curr = curr->next;
       }
-      sollyaPrintf("|]");
+      str = concatAndFree(str, newString("|]"));
     } else {
       if (isFinalEllipticList(thing)) {
 	setupRandomAccessOnLists(thing);
-	sollyaPrintf("[|");
+	str = concatAndFree(str, newString("[|"));
 	curr = accessThruMemRef(thing)->arguments;
 	while (curr != NULL) {
-	  autoprint((node *) (curr->value),1,0,NULL,NULL);
-	  if (curr->next != NULL) sollyaPrintf(", ");
+	  str = concatAndFree(str, autoprint((node *) (curr->value),1,0,NULL,NULL));
+	  if (curr->next != NULL) str = concatAndFree(str, newString(", "));
 	  curr = curr->next;
 	}
-	sollyaPrintf("...|]");
+	str = concatAndFree(str, newString("...|]"));
       } else {
 	if (isStructure(thing)) {
-	  sollyaPrintf("{ ");
+	  str = concatAndFree(str, newString("{ "));
 	  curr = accessThruMemRef(thing)->arguments;
 	  while (curr != NULL) {
-	    sollyaPrintf(".%s = ", ((entry *) (curr->value))->name);
-	    autoprint((node *) (((entry *) (curr->value))->value),1,0,NULL,NULL);
-	    if (curr->next != NULL) sollyaPrintf(", ");
+	    str = concatAndFree(str, newString("."));
+	    str = concatAndFree(str, newString(((entry *) (curr->value))->name));
+	    str = concatAndFree(str, newString(" = "));
+	    str = concatAndFree(str, autoprint((node *) (((entry *) (curr->value))->value),1,0,NULL,NULL));
+	    if (curr->next != NULL) str = concatAndFree(str, newString(", "));
 	    curr = curr->next;
 	  }
-	  sollyaPrintf(" }");
+	  str = concatAndFree(str, newString(" }"));
 	} else {
 	  if (inList) {
-	    printThingWithFullStrings(thing);
+	    str = concatAndFree(str, sPrintThingWithFullStrings(thing));
 	  } else {
 	    if (!alone) {
-	      printThing(thing);
+	      str = concatAndFree(str, sPrintThing(thing));
 	    } else {
-	      printThingImmediateWarning(thing);
+	      str = concatAndFree(str, sPrintThingImmediateWarning(thing));
 	    }
 	  }
 	}
       }
     }
   }
+
+  return str;
 }
 
 void evaluateThingListToThingArray(int *number, node ***array, chain *things) {
@@ -11082,6 +11075,12 @@ int executeCommandInner(node *tree) {
     }
     break;
   case AUTOPRINT:
+    if (inexactPrinting != 0ull) {
+      if (!noRoundingWarnings) {
+	printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+      }
+    }
+    tempString = newString("");
     curr = tree->arguments;
     if (curr->next == NULL) {
       tempNode = evaluateThing((node *) (curr->value));
@@ -11104,9 +11103,8 @@ int executeCommandInner(node *tree) {
 	    isPureTree(tempNode5) &&
 	    (!isConstant(tempNode4)) &&
 	    isConstant(tempNode5)) {
-          outputMode();
-          autoprint(tempNode,0,1,tempNode4,tempNode5);
-          sollyaPrintf("\n");
+          tempString = concatAndFree(tempString, autoprint(tempNode,0,1,tempNode4,tempNode5));
+	  tempString = concatAndFree(tempString, newString("\n"));
           autoprintAlreadyDone = 1;
 	}
 	freeThing(tempNode2);
@@ -11117,17 +11115,15 @@ int executeCommandInner(node *tree) {
       if (!autoprintAlreadyDone) {
 	if ((!isUnit(tempNode)) || ((verbosity >= 2) && oldVoidPrint)) {
 	  if (!isExternalProcedureUsage(tempNode)) {
-	    outputMode();
-	    autoprint(tempNode,0,1,NULL,NULL);
+	    tempString = concatAndFree(tempString, autoprint(tempNode,0,1,NULL,NULL));
 	  } else {
-	    outputMode();
 	    if (oldExternalProcedurePrint) {
-	      printExternalProcedureUsageOldStyle(tempNode);
+	      tempString = concatAndFree(tempString, sPrintExternalProcedureUsageOldStyle(tempNode));
 	    } else {
-	      printExternalProcedureUsage(tempNode);
+	      tempString = concatAndFree(tempString, sPrintExternalProcedureUsage(tempNode));
 	    }
 	  }
-	  sollyaPrintf("\n");
+	  tempString = concatAndFree(tempString, newString("\n"));
 	}
       }
       freeThing(tempNode);
@@ -11153,8 +11149,7 @@ int executeCommandInner(node *tree) {
 	      isPureTree(tempNode5) &&
 	      (!isConstant(tempNode4)) &&
 	      isConstant(tempNode5)) {
-	    outputMode();
-	    autoprint(tempNode,0,0,tempNode4,tempNode5);
+	    tempString = concatAndFree(tempString, autoprint(tempNode,0,0,tempNode4,tempNode5));
 	    autoprintAlreadyDone = 1;
 	  }
 	  freeThing(tempNode2);
@@ -11163,25 +11158,33 @@ int executeCommandInner(node *tree) {
 	  freeThing(tempNode5);
 	}
 	if (!autoprintAlreadyDone) {
-	  outputMode();
 	  if (!isExternalProcedureUsage(tempNode)) {
-	    autoprint(tempNode,0,0,NULL,NULL);
+	    tempString = concatAndFree(tempString, autoprint(tempNode,0,0,NULL,NULL));
 	  } else {
 	    if (oldExternalProcedurePrint) {
-	      printExternalProcedureUsageOldStyle(tempNode);
+	      tempString = concatAndFree(tempString, sPrintExternalProcedureUsageOldStyle(tempNode));
 	    } else {
-	      printExternalProcedureUsage(tempNode);
+	      tempString = concatAndFree(tempString, sPrintExternalProcedureUsage(tempNode));
 	    }
 	  }
 	  freeThing(tempNode);
 	}
 	if (oldAutoPrint) {
-	  if (curr->next != NULL) sollyaPrintf(", ");
+	  if (curr->next != NULL) tempString = concatAndFree(tempString, newString(", "));
 	}
 	curr = curr->next;
       }
-      sollyaPrintf("\n");
+      tempString = concatAndFree(tempString, newString("\n"));
     }
+    if (inexactPrinting != 0ull) {
+      if (!noRoundingWarnings) {
+	printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants displayed in decimal, rounding has happened.\n", inexactPrinting);
+      }
+    }
+    inexactPrinting = 0ull;
+    outputMode();
+    sollyaPrintf("%s", tempString);
+    safeFree(tempString);
     break;
   case EXTERNALPROC:
     if ((variablename != NULL) && (strcmp(variablename,tree->string) == 0)) {

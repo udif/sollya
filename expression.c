@@ -377,7 +377,7 @@ void printValue(mpfr_t *value) {
   safeFree(str);
 }
 
-void printValueImmediateWarning(mpfr_t *value) {
+char *sprintValueImmediateWarning(mpfr_t *value) {
   char *str;
 
   if (inexactPrinting != 0ull) {
@@ -395,9 +395,8 @@ void printValueImmediateWarning(mpfr_t *value) {
     }
   }
   inexactPrinting = 0ull;
-    
-  sollyaPrintf("%s",str);
-  safeFree(str);
+
+  return str;
 }
 
 char *sprintMidpointMode(mpfr_t a, mpfr_t b) {
@@ -2947,7 +2946,7 @@ void printTree(node *tree) {
   safeFree(str);
 }
 
-void printTreeImmediateWarning(node *tree) {
+char *sprintTreeImmediateWarning(node *tree) {
   char *str;
 
   if (inexactPrinting != 0ull) {
@@ -2966,8 +2965,7 @@ void printTreeImmediateWarning(node *tree) {
   }
   inexactPrinting = 0ull;
   
-  sollyaPrintf("%s", str);
-  safeFree(str);
+  return str;
 }
 
 void fprintTree(FILE *fd, node *tree) {

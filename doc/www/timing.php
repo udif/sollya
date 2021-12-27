@@ -40,8 +40,8 @@ command is measured and displayed (for <?php linkTo("command","verbosity","verbo
 &nbsp;&nbsp;&nbsp;Information: Remez: computing the quality of approximation spent 2 ms<br> 
 &nbsp;&nbsp;&nbsp;Information: Remez: computing the quality of approximation spent 2 ms<br> 
 &nbsp;&nbsp;&nbsp;Information: computing a minimax approximation spent 13 ms<br> 
-&nbsp;&nbsp;&nbsp;Information: assignment spent 15 ms<br> 
-&nbsp;&nbsp;&nbsp;Information: full execution of the last parse chunk spent 18 ms<br> 
+&nbsp;&nbsp;&nbsp;Information: assignment spent 16 ms<br> 
+&nbsp;&nbsp;&nbsp;Information: full execution of the last parse chunk spent 19 ms<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 
