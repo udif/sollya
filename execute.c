@@ -25295,7 +25295,19 @@ node *evaluateThingInnerst(node *tree) {
 	if (timingString != NULL) pushTimeCounter();
 	mpfr_init2(a,tools_precision);
 	if (evaluateThingToConstant(a, copy->child2, NULL,0,0)) {
+	  if (inexactPrinting != 0ull) {
+	    if (!noRoundingWarnings) {
+	      printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+	    }
+	  }
+	  inexactPrinting = 0ull;
 	  tempString2 = sprintValue(&a);
+	  if (inexactPrinting != 0ull) {
+	    if (!noRoundingWarnings) {
+	      printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants converted to a decimal string, rounding has happened.\n", inexactPrinting);
+	    }
+	  }
+	  inexactPrinting = 0ull;
 	  tempString = (char *) safeCalloc(strlen(accessThruMemRef(copy->child1)->string) + strlen(tempString2) + 1, sizeof(char));
 	  sprintf(tempString,"%s%s",accessThruMemRef(copy->child1)->string,tempString2);
 	  freeThing(copy->child1);
@@ -25311,7 +25323,19 @@ node *evaluateThingInnerst(node *tree) {
 	  if (timingString != NULL) pushTimeCounter();
 	  mpfr_init2(a,tools_precision);
 	  if (evaluateThingToConstant(a, copy->child1, NULL,0,0)) {
+	    if (inexactPrinting != 0ull) {
+	      if (!noRoundingWarnings) {
+		printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+	      }
+	    }
+	    inexactPrinting = 0ull;
 	    tempString2 = sprintValue(&a);
+	    if (inexactPrinting != 0ull) {
+	      if (!noRoundingWarnings) {
+		printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants converted to a decimal string, rounding has happened.\n", inexactPrinting);
+	      }
+	    }
+	    inexactPrinting = 0ull;
 	    tempString = (char *) safeCalloc(strlen(accessThruMemRef(copy->child2)->string) + strlen(tempString2) + 1, sizeof(char));
 	    sprintf(tempString,"%s%s",tempString2,accessThruMemRef(copy->child2)->string);
 	    freeThing(copy->child1);
@@ -25327,7 +25351,19 @@ node *evaluateThingInnerst(node *tree) {
 	    if (timingString != NULL) pushTimeCounter();
 	    tempNode2 = evaluateThing(copy->child2);
 	    if (!isError(tempNode2) || isError(copy->child2)) {
+	      if (inexactPrinting != 0ull) {
+		if (!noRoundingWarnings) {
+		  printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+		}
+	      }
+	      inexactPrinting = 0ull;
 	      tempString2 = sPrintThing(tempNode2);
+	      if (inexactPrinting != 0ull) {
+		if (!noRoundingWarnings) {
+		  printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants converted to a decimal string, rounding has happened.\n", inexactPrinting);
+		}
+	      }
+	      inexactPrinting = 0ull;
 	      tempString = (char *) safeCalloc(strlen(accessThruMemRef(copy->child1)->string) + strlen(tempString2) + 1, sizeof(char));
 	      sprintf(tempString,"%s%s",accessThruMemRef(copy->child1)->string,tempString2);
 	      freeThing(copy->child1);
@@ -25343,7 +25379,19 @@ node *evaluateThingInnerst(node *tree) {
 	      if (timingString != NULL) pushTimeCounter();
 	      tempNode2 = evaluateThing(copy->child1);
 	      if (!isError(tempNode2) || isError(copy->child1)) {
+		if (inexactPrinting != 0ull) {
+		  if (!noRoundingWarnings) {
+		    printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants previously displayed in decimal, rounding has happened.\n", inexactPrinting);
+		  }
+		}
+		inexactPrinting = 0ull;
 		tempString2 = sPrintThing(tempNode2);
+		if (inexactPrinting != 0ull) {
+		  if (!noRoundingWarnings) {
+		    printMessage(1,SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY,"Warning: For at least %llu of the constants converted to a decimal string, rounding has happened.\n", inexactPrinting);
+		  }
+		}
+		inexactPrinting = 0ull;
 		tempString = (char *) safeCalloc(strlen(accessThruMemRef(copy->child2)->string) + strlen(tempString2) + 1, sizeof(char));
 		sprintf(tempString,"%s%s",tempString2,accessThruMemRef(copy->child2)->string);
 		freeThing(copy->child1);
