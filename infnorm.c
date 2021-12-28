@@ -7235,6 +7235,8 @@ static inline int __evaluateSignInnerAux(int *s, node *func) {
   node *tempNode;
   sollya_mpfi_t valueI;
 
+  okay = 0;
+  
   if (func->nodeType == MEMREF) {
     if (func->cache->evaluateSignAuxCached) {
       if (func->cache->evaluateSignAuxResultOkay) {
@@ -7264,6 +7266,9 @@ static inline int __evaluateSignInnerAux(int *s, node *func) {
     sign = signA * signB;
     break;
   case DIV:
+    signA = 0;
+    signB = 0;
+    okay = 0;
     okayA = (evaluateSign(&signA, accessThruMemRef(func)->child1) && evaluateSign(&signB, accessThruMemRef(func)->child2));
     if (okayA && (signB != 0)) {
       okay = 1;
@@ -7351,6 +7356,7 @@ static inline int __evaluateSignInner(int *s, node *rawFunc) {
   int sign, okay;
   mpfr_t value, dummyX;
   node *func, *rawFunc2;
+  int ss, ok;
 
   okay = 0;
   if (!isConstant(rawFunc)) return 0;
@@ -7368,16 +7374,23 @@ static inline int __evaluateSignInner(int *s, node *rawFunc) {
   } else {
     rawFunc2 = simplifyRationalErrorfree(rawFunc);
     func = simplifyTreeErrorfree(rawFunc2);
-    free_memory(rawFunc2);
     if (evaluateFaithful(value, func, dummyX, defaultprecision) &&
 	mpfr_number_p(value)) {
       sign = mpfr_sgn(value);
       okay = 1;
     } else {
       sign = 0;
-      okay = __evaluateSignInnerAux(&sign, func);
+      okay = 0;
+      ss = 0;
+      ok = 0;
+      ok = __evaluateSignInnerAux(&ss, func);
+      if (ok) {
+	okay = 1;
+	sign = ss;
+      }
     }
     free_memory(func);
+    free_memory(rawFunc2);
   }
   mpfr_clear(value);
   mpfr_clear(dummyX);
