@@ -15258,6 +15258,37 @@ void freeThingOnVoid(void *tree) {
   freeThing((node *) tree);
 }
 
+static inline void freeThingCheckSelfReference(node *thing) {
+  long long int selfReferences;
+  
+  if (thing == NULL) return;
+  if (thing->nodeType != MEMREF) return;
+  if (thing->libFunDeriv > (6 + 1)) return; /* Adapt when adding if statements below */
+
+  selfReferences = 0;
+  if (thing->cache->derivCache == thing) selfReferences++;
+  if (thing->cache->derivUnsimplCache == thing) selfReferences++;
+  if (thing->cache->simplifyCache == thing) selfReferences++;
+  if (thing->cache->hornerCache == thing) selfReferences++;
+  if (thing->cache->substituteCacheX == thing) selfReferences++;
+  if (thing->cache->substituteCacheY == thing) selfReferences++;
+
+  if ((selfReferences >= thing->libFunDeriv) ||
+      (thing->libFunDeriv - selfReferences <= 1)) {
+    if (thing->cache->derivCache == thing) thing->cache->derivCache = NULL;
+    if (thing->cache->derivUnsimplCache == thing) thing->cache->derivUnsimplCache = NULL;
+    if (thing->cache->simplifyCache == thing) thing->cache->simplifyCache = NULL;
+    if (thing->cache->hornerCache == thing) thing->cache->hornerCache = NULL;
+    if (thing->cache->substituteCacheX == thing) thing->cache->substituteCacheX = NULL;
+    if (thing->cache->substituteCacheY == thing) thing->cache->substituteCacheY = NULL;
+    if (selfReferences >= thing->libFunDeriv) {
+      thing->libFunDeriv = 0;
+    } else {
+      thing->libFunDeriv -= selfReferences;
+    }
+  }
+}
+
 void freeThing(node *tree) {
   polynomial_t tmppoly;
   
@@ -15265,6 +15296,7 @@ void freeThing(node *tree) {
 
   if (tree->nodeType == MEMREF) {
     if (tree->libFunDeriv < 1) return;
+    freeThingCheckSelfReference(tree);
     tree->libFunDeriv--;
     if (tree->libFunDeriv < 1) {
       if (tree->cache->simplifyCache != NULL) {

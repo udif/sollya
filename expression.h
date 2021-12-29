@@ -196,7 +196,7 @@ struct nodeStruct
   node *child2;
   libraryFunction *libFun;
   baseFunction const *baseFun;
-  int libFunDeriv;
+  long long int libFunDeriv;
   char *string;
   chain *arguments;
   libraryProcedure *libProc;
