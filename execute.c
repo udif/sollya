@@ -22233,7 +22233,7 @@ int evaluateThingToPseudoMonomialsList(chain **monom, node *tree) {
       }
       prev = *(int *)(curr->value);
     }
-    if (failure) { freeChain(monomials,freeMemoryOnVoid); return 0; }
+    if (failure) { freeChain(monomials,freeIntPtr); return 0; }
     else {
       *monom = copyChainWithoutReversal(monomials, makeMonomialFromIntOnVoid);
       freeChain(monomials,freeIntPtr);
