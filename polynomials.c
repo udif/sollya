@@ -3562,6 +3562,18 @@ static inline node *__constantToExpressionImpl(constant_t a) {
   return NULL;
 }
 
+static inline int __constantGetsUsedByExpression(constant_t c, node *expr) {
+  if (c == NULL) return 0;
+  if (expr == NULL) return 0;
+  if (expr->nodeType != MEMREF) return 0;
+  if (expr->cache->polynomialRepresentation == NULL) return 0;
+  if (expr->cache->polynomialRepresentation->type != SPARSE) return 0;
+  if (expr->cache->polynomialRepresentation->value.sparse->monomialCount != 1u) return 0;
+  if (!constantIsZero(expr->cache->polynomialRepresentation->value.sparse->monomialDegrees[0u],1)) return 0;
+  if (expr->cache->polynomialRepresentation->value.sparse->coeffs[0] != c) return 0;
+  return 1;
+}
+
 static inline node *constantToExpression(constant_t a) {
   node *res;
 
@@ -3579,8 +3591,11 @@ static inline node *constantToExpression(constant_t a) {
   /* Try to write information back to cache */
   if ((!(a->expressionCache.cached)) &&
       (res->nodeType == MEMREF)) {
-    a->expressionCache.res = copyThing(res);
-    a->expressionCache.cached = 1;
+    /* Need to be careful not to create a reference loop */
+    if (!__constantGetsUsedByExpression(a, res)) {
+      a->expressionCache.res = copyThing(res);
+      a->expressionCache.cached = 1;
+    }
   }
 
   return res;
@@ -5419,6 +5434,53 @@ static inline int constantReferencesExpression(constant_t c, node *expr) {
   }
 
   return 0;
+}
+
+static inline size_t constantDeepReferenceCount(constant_t c, node *expr) {
+  size_t res;
+  
+  /* Handle stupid input */
+  if (c == NULL) return ((size_t) 0);
+  if (expr == NULL) return ((size_t) 0);
+
+  /* Evaluation depending on the representation type */
+  res = (size_t) 0;
+  switch (c->type) {
+  case EXPRESSION:
+    if (c->value.expr == expr) res++;
+    break;
+  case INTEGER:
+  case MPFR:
+  case SCALEDMPQ:    
+    break;
+  }
+
+  /* Account for caches */
+  if (c->expressionCache.cached) {
+    if (c->expressionCache.res == expr) res++;
+  }
+
+  /* Return result */
+  return res;
+}
+
+static inline void __constantInvalidateExpressionCache(constant_t c, node *expr) {
+  node *tmp;
+
+  /* Handle stupid input */
+  if (c == NULL) return;
+  if (expr == NULL) return;
+  
+  /* Invalidate cache if needed */
+  if (expr->nodeType != MEMREF) return;
+  if (c->expressionCache.cached) {
+    if (c->expressionCache.res == expr) {
+      c->expressionCache.cached = 0;
+      tmp = c->expressionCache.res;
+      c->expressionCache.res = NULL;
+      freeThing(tmp);
+    }
+  }
 }
 
 static inline int constantUsesExpressionConstant(constant_t c) {
@@ -11404,6 +11466,42 @@ static inline int sparsePolynomialReferencesExpression(sparse_polynomial_t p, no
   return 0;
 }
 
+static inline size_t sparsePolynomialDeepReferenceCount(sparse_polynomial_t p, node *expr) {
+  unsigned int i;
+  size_t res;
+  
+  /* Handle stupid input */
+  if (p == NULL) return 0;
+
+  /* Handle the case when the polynomial has no monomials */
+  if (p->monomialCount == 0u) return ((size_t) 0);
+
+  /* Go over all monomials and check the constants */
+  res = (size_t) 0;
+  for (i=0u;i<p->monomialCount;i++) {
+    res += constantDeepReferenceCount(p->coeffs[i], expr);
+    res += constantDeepReferenceCount(p->monomialDegrees[i], expr);
+  }
+  res += constantDeepReferenceCount(p->deg, expr);
+  
+  /* Return the result */
+  return res;
+}
+
+static inline void __sparsePolynomialConstantInvalidateExpressionCache(sparse_polynomial_t p, node *expr) {
+
+  /* Handle stupid input */
+  if (p == NULL) return;
+  if (expr == NULL) return;
+
+  /* Handle general case */
+  if (expr->nodeType != MEMREF) return;
+  if (p->monomialCount != 1u) return;
+  if (!constantIsZero(p->monomialDegrees[0u],1)) return;
+  if (!constantIsZero(p->deg,1)) return;
+  __constantInvalidateExpressionCache(p->coeffs[0u], expr);
+}
+
 static inline uint64_t sparsePolynomialHash(sparse_polynomial_t p) {
   uint64_t hash;
   unsigned int i;
@@ -17053,6 +17151,13 @@ int polynomialReferencesExpression(polynomial_t p, node *expr) {
   /* Handle stupid input */
   if (p == NULL) return 0;
 
+  /* If the polynomial is sparse, constant and uses the expression 
+     in its cache, we need to invalidate that cache.
+  */
+  if ((p->type == SPARSE) && ((expr != NULL) && (expr->nodeType == MEMREF))) {
+    __sparsePolynomialConstantInvalidateExpressionCache(p->value.sparse, expr);
+  }
+      
   /* If the polynomial does not use any expression, it cannot
      reference the given expression
   */
@@ -17083,6 +17188,34 @@ int polynomialReferencesExpression(polynomial_t p, node *expr) {
     break;
   }
   return 0;
+}
+
+size_t polynomialDeepReferenceCount(polynomial_t p, node *expr) {
+
+  /* Handle stupid input */
+  if (p == NULL) return ((size_t) 0);
+
+  /* Handle the problem recursively */
+  switch (p->type) {
+  case SPARSE:
+    return sparsePolynomialDeepReferenceCount(p->value.sparse, expr);
+    break;
+  case ADDITION:
+  case SUBTRACTION:
+  case MULTIPLICATION:
+  case COMPOSITION:
+    return polynomialDeepReferenceCount(p->value.pair.g, expr) + 
+      polynomialDeepReferenceCount(p->value.pair.h, expr);
+    break;
+  case NEGATE:
+    return polynomialDeepReferenceCount(p->value.g, expr);
+    break;
+  case POWER:
+    return constantDeepReferenceCount(p->value.powering.c, expr) + 
+      polynomialDeepReferenceCount(p->value.powering.g, expr);
+    break;
+  }
+  return ((size_t) 0);
 }
 
 uint64_t polynomialHash(polynomial_t p) {

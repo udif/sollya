@@ -166,8 +166,9 @@ int polynomialInterpolateFunctionWithExpressionsPermitError(polynomial_t *, stru
 int polynomialInterpolateWithPointsPermitError(polynomial_t *, mpfr_t *, mpfr_t *, unsigned int, sollya_mpfi_t, mpfr_t);
 int polynomialInterpolateFunctionWithPointsPermitError(polynomial_t *, mpfr_t *, struct nodeStruct *, unsigned int, sollya_mpfi_t, mpfr_t);
 
-/* A function to prevent memory reference loops */
+/* Function to prevent memory reference loops */
 int polynomialReferencesExpression(polynomial_t, struct nodeStruct *);
+size_t polynomialDeepReferenceCount(polynomial_t, struct nodeStruct *);
 
 /* A hashing function */
 uint64_t polynomialHash(polynomial_t);

@@ -15260,10 +15260,12 @@ void freeThingOnVoid(void *tree) {
 
 static inline void freeThingCheckSelfReference(node *thing) {
   long long int selfReferences;
+  size_t polyRefs;
+  polynomial_t p;
   
   if (thing == NULL) return;
-  if (thing->nodeType != MEMREF) return;
-  if (thing->libFunDeriv > (6 + 1)) return; /* Adapt when adding if statements below */
+  if (thing->nodeType != MEMREF) return;  
+  if (thing->libFunDeriv > (6 + 1 + 1)) return; /* Adapt when adding if statements below */
 
   selfReferences = 0;
   if (thing->cache->derivCache == thing) selfReferences++;
@@ -15285,6 +15287,16 @@ static inline void freeThingCheckSelfReference(node *thing) {
       thing->libFunDeriv = 0;
     } else {
       thing->libFunDeriv -= selfReferences;
+    }
+  }
+
+  if (thing->cache->polynomialRepresentation != NULL) {
+    polyRefs = polynomialDeepReferenceCount(thing->cache->polynomialRepresentation, thing);
+    if (polyRefs > ((size_t) 0)) {
+      p = thing->cache->polynomialRepresentation;
+      thing->cache->polynomialRepresentation = NULL;
+      thing->cache->tryRepresentAsPolynomialDoesNotWork = 0;
+      polynomialFree(p);
     }
   }
 }
