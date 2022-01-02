@@ -11707,7 +11707,16 @@ node *__makeVariableCache = NULL;
 int __makingAVariable = 0;
 
 void freeVariableCache() {
+  polynomial_t p;
+  
   if (__makeVariableCache != NULL) {
+    if (__makeVariableCache->nodeType == MEMREF) {
+      if (__makeVariableCache->cache->polynomialRepresentation != NULL) {
+	p = __makeVariableCache->cache->polynomialRepresentation;
+	__makeVariableCache->cache->polynomialRepresentation = NULL;
+	polynomialFree(p);
+      }
+    }
     free_memory(__makeVariableCache);
     __makeVariableCache = NULL;
   }

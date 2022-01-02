@@ -8516,6 +8516,7 @@ static inline int __sparsePolynomialDivIntegerCoefficientsInner(sparse_polynomia
   constantFree(one);
   constantFree(alpha);
   betaP = sparsePolynomialFromConstant(beta);
+  constantFree(beta);
 
   /* Compute q = beta * qq and r = beta * rr */
   q = sparsePolynomialMul(betaP, qq);
