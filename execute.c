@@ -9137,13 +9137,14 @@ char *autoprint(node *thing, int inList, int alone, node *func, node *cst) {
 
     if (isConstant(tempNode2)) {
       if ((!((tempNode2->nodeType == MEMREF) && (tempNode2->child1 == NULL))) && (accessThruMemRef(tempNode2)->nodeType == CONSTANT)) {
-	if ((rationalMode) || (mpfr_get_prec(*(accessThruMemRef(tempNode2)->value)) < tools_precision * 4)) {
+	if ((rationalMode) || (mpfr_get_prec(*(accessThruMemRef(tempNode2)->value)) < tools_precision * 512)) {
 	  str = concatAndFree(str, __autoprint_printValue(inList, alone, accessThruMemRef(tempNode2)->value));
 	} else {
 	  mpfr_init2(a,tools_precision);
 	  tern = mpfr_set(a, *(accessThruMemRef(tempNode2)->value), GMP_RNDN);
 	  if (mpfr_number_p(a) && (!mpfr_zero_p(a))) {
 	    if ((tern != 0) && (!noRoundingWarnings)) {
+	      printMessage(1,SOLLYA_MSG_CONSTANT_PRECISION_TOO_HIGH,"Warning: a constant to be displayed has a precision of %d bits, exceeding the tool's current precision of %d bits by a factor of at least %d.\nThe constant will be rounded before being displayed.\nUse other features of the tool than automatic printing at the prompt to avoid this rounding.\n", (int) mpfr_get_prec(*(accessThruMemRef(tempNode2)->value)), (int) tools_precision, (int) (mpfr_get_prec(*(accessThruMemRef(tempNode2)->value)) / tools_precision));
 	      printMessage(1,SOLLYA_MSG_DISPLAYED_VALUE_IS_FAITHFULLY_ROUNDED,"Warning: rounding has happened. The value displayed is a faithful rounding to %d bits of the true result.\n", mpfr_get_prec(a));
 	    }
 	    str = concatAndFree(str, __autoprint_printValue(inList, alone, &a));

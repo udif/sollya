@@ -597,7 +597,8 @@ static const messageEntry messageTextsTable[] = {
   { SOLLYA_MSG_FPMINIMAX_CHEBPOINTS_BECAUSE_EXACT                     , "fpminimax: the minimax is the function itself, so we choose Chebyshev points" },
   { SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_COEFFICIENTS                      , "fpminimax: not enough coefficients provided for the real minimax"},
   { SOLLYA_MSG_POLYNOMIAL_GCD_CANNOT_BE_DECIDED                       , "In a gcd computation for polynomials, the tool could not decide if the gcd is 1 or a polynomial of a higher degree" },
-  { SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY                            , "For a certain number of the constants displayed in decimal, rounding has happened" }, 
+  { SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY                            , "For a certain number of the constants displayed in decimal, rounding has happened" },
+  { SOLLYA_MSG_CONSTANT_PRECISION_TOO_HIGH                            , "A constant to be displayed has a precision that is too high for the current tool's precision setting when automatically printing the constant at the prompt." },
   
   /* Add your new warning message texts above here. */
 
