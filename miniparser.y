@@ -114,7 +114,7 @@ void miniyyerror(void *myScanner, const char *message) {
 
 %expect 2
 
-%pure-parser
+%define api.pure
 
 %union {
   doubleNode *dblnode;

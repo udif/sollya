@@ -141,7 +141,7 @@ int parserCheckEof() {
 %lex-param { void* scanner }
 %parse-param { void* scanner }
 
-%pure-parser
+%define api.pure
 
 %union {
   doubleNode *dblnode;

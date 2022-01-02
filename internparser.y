@@ -120,7 +120,7 @@ extern FILE *internyyget_in(void *scanner);
 
 %expect 2
 
-%pure-parser
+%define api.pure
 
 %union {
   doubleNode *dblnode;

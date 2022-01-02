@@ -12,6 +12,8 @@
 #include "config.h"
 #endif
 
+#pragma GCC diagnostic ignored "-Wunknown-pragmas"
+#pragma clang diagnostic ignored "-Wformat-security"
 
 #ifdef SYSTEM_DOES_NOT_ALLOW_COMPLETE_PRINTF
 int main(void) { return 77; }

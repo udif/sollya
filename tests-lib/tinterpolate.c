@@ -2,6 +2,7 @@
 
 int no_msg(sollya_msg_t msg, void *data) {
   (void)msg;
+  (void)data;
   return 0;
 }
 
