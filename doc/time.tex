@@ -27,7 +27,7 @@ Parameters:
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
 > t = time(p=remez(sin(x),10,[-1;1]));
 > write(t,"s were spent computing p = ",p,"\n");
-2.2240536999999999999999999999999999996147341151225e-2s were spent computing p =
+2.1063205999999999999999999999999999999561282186465e-2s were spent computing p =
  9.0486898749977990986908851357759191711354777014602e-17 * x^10 + 2.687625951151
 23596299959320959141640012683406736586e-6 * x^9 + -2.424797849252131334907323228
 9246205727856268698001e-16 * x^8 + -1.983448630209659297012456065035864612261309
@@ -44,14 +44,14 @@ Parameters:
 > write(time({ p=remez(sin(x),10,[-1;1]); write("The error is 2^(", log2(dirtyin
 fnorm(p-sin(x),[-1;1])), ")\n"); }), "s were spent\n");
 The error is 2^(log2(2.39601979446524486606649528289933482070294808074097e-11))
-3.5901948999999999999999999999999999995549202981911e-2s were spent
+3.603794599999999999999999999999999999715556999101e-2s were spent
 \end{Verbatim}
 \end{minipage}\end{center}
 \noindent Example 3: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
 > t = time(bashexecute("sleep 10"));
 > write(~(t-10),"s of execution overhead.\n");
-1.6124740000000000000000000000000012489647985631447e-3s of execution overhead.
+1.44589299999999999999999999999999980437790294474417e-3s of execution overhead.
 \end{Verbatim}
 \end{minipage}\end{center}
 \noindent Example 4: 
@@ -59,8 +59,8 @@ The error is 2^(log2(2.39601979446524486606649528289933482070294808074097e-11))
 > ratio := time(p=remez(sin(x),10,[-1;1]))/time(nop(10));
 > write("This ratio = ", ratio, " should somehow be independent of the type of m
 achine.\n");
-This ratio = 1.4003190363455949093847877529363846334559363437237 should somehow 
-be independent of the type of machine.
+This ratio = 1.37376118835864333320094163427942323193788535954774 should somehow
+ be independent of the type of machine.
 \end{Verbatim}
 \end{minipage}\end{center}
 See also: \textbf{timing} (\ref{labtiming}), \textbf{nop} (\ref{labnop})
