@@ -8061,7 +8061,7 @@ static inline int __sparsePolynomialDivIntegerCoefficientsOptimizedEvaluate(mpz_
   if ((s % ((mp_bitcnt_t) 64)) != ((mp_bitcnt_t) 0)) ww++;
   www = (size_t) ww;
   wwww = (mp_bitcnt_t) www;
-  if ((ww < ((mp_bitcnt_t) 0)) ||
+  if (((ww < ((mp_bitcnt_t) 1)) && (ww != ((mp_bitcnt_t) 0))) ||
       (wwww != ww) ||
       (www > w)) {
     __sollyaRecycleMpzClear(f);
@@ -8330,7 +8330,7 @@ static inline int __sparsePolynomialDivIntegerCoefficientsOptimized(sparse_polyn
   ss += (uint64_t) 130u;
   if (ss < ((uint64_t) 130u)) return 0;
   s = (mp_bitcnt_t) ss;
-  if (s < ((mp_bitcnt_t) 0)) return 0;
+  if ((s < ((mp_bitcnt_t) 1)) && (s != ((mp_bitcnt_t) 0))) return 0;
   sss = (uint64_t) s;
   if (sss != ss) return 0;
 
