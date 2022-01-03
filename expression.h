@@ -416,6 +416,7 @@ char *generateDecimalString(int, mpz_t, mpfr_exp_t, mp_prec_t);
 
 node *makeVariable();
 node *makeConstant(mpfr_t x);
+node *makeConstantMinPrec(mpfr_t x);
 node *makeConstantDouble(double x);
 node *makeConstantInt(int x);
 node *makeConstantUnsignedInt(unsigned int x);

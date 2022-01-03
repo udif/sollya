@@ -11819,6 +11819,27 @@ node *makeConstant(mpfr_t x) {
   return res;
 }
 
+node *makeConstantMinPrec(mpfr_t x) {
+  node *res;
+  mp_prec_t p;
+
+  res = allocateNode();
+  res->nodeType = CONSTANT;
+  res->value = (mpfr_t *) safeMalloc(sizeof(mpfr_t));
+  mpfr_init2(*(res->value),mpfr_get_prec(x));
+  if (mpfr_number_p(x) && (!mpfr_zero_p(x))) {
+    p = mpfr_min_prec(x);
+    if (p < ((mp_prec_t) 1)) {
+      p = (mp_prec_t) 1;
+    }
+    mpfr_set_prec(*(res->value), p);
+  }
+  mpfr_set(*(res->value),x,GMP_RNDN);
+
+  return res;
+}
+
+
 node *makeBinary(node *op1, node *op2, int opType) {
   node *res;
 

@@ -27815,7 +27815,7 @@ node *evaluateThingInnerst(node *tree) {
 		      }
 		    }
 		    if (resF) {
-		      tempNode = makeConstant(b);
+		      tempNode = makeConstantMinPrec(b);
 		      freeThing(copy);
 		      copy = tempNode;
 		    }
@@ -27847,7 +27847,7 @@ node *evaluateThingInnerst(node *tree) {
 		    }
 		  }
 		  if (resF) {
-		    tempNode = makeConstant(b);
+		    tempNode = makeConstantMinPrec(b);
 		    freeThing(copy);
 		    copy = tempNode;
 		  }
