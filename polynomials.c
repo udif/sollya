@@ -8034,6 +8034,7 @@ static inline int __sparsePolynomialDivIntegerCoefficientsOptimizedEvaluate(mpz_
   mp_bitcnt_t s, ww, wwww;
   size_t www;
   unsigned int i, k;
+  int ko;
 
   /* Decompose the polynomial p as follows:
 
@@ -8061,9 +8062,17 @@ static inline int __sparsePolynomialDivIntegerCoefficientsOptimizedEvaluate(mpz_
   if ((s % ((mp_bitcnt_t) 64)) != ((mp_bitcnt_t) 0)) ww++;
   www = (size_t) ww;
   wwww = (mp_bitcnt_t) www;
-  if (((ww < ((mp_bitcnt_t) 1)) && (ww != ((mp_bitcnt_t) 0))) ||
-      (wwww != ww) ||
-      (www > w)) {
+#if defined(__clang__)
+#   pragma clang diagnostic push
+#   pragma clang diagnostic ignored "-Wtautological-overlap-compare"
+#endif
+  ko = (((ww < ((mp_bitcnt_t) 1)) && (ww != ((mp_bitcnt_t) 0))) ||
+	(wwww != ww) ||
+	(www > w));
+#if defined(__clang__)
+#   pragma clang diagnostic pop
+#endif
+  if (ko) {
     __sollyaRecycleMpzClear(f);
     for (i=0u;i<k;i++) {
       __sollyaRecycleMpzClear(c[i]);
@@ -8330,7 +8339,14 @@ static inline int __sparsePolynomialDivIntegerCoefficientsOptimized(sparse_polyn
   ss += (uint64_t) 130u;
   if (ss < ((uint64_t) 130u)) return 0;
   s = (mp_bitcnt_t) ss;
+#if defined(__clang__)
+#   pragma clang diagnostic push
+#   pragma clang diagnostic ignored "-Wtautological-overlap-compare"
+#endif
   if ((s < ((mp_bitcnt_t) 1)) && (s != ((mp_bitcnt_t) 0))) return 0;
+#if defined(__clang__)
+#   pragma clang diagnostic pop
+#endif
   sss = (uint64_t) s;
   if (sss != ss) return 0;
 
