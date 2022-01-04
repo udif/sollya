@@ -1683,7 +1683,7 @@ static inline char *__sprintfValue_optimized(int s, mpfr_exp_t E, mpz_t m, mpfr_
   if (!__sprintfValue_optimized_determine_k(&k, E, m, F)) return NULL;
 
   /* If k is small, we let the proven legacy code take over */
-  if (k < ((mp_prec_t) 64)) return NULL;
+  if (k < ((mp_prec_t) 6)) return NULL;
   
   /* Here, we know the decimal precision k. We compute n, the decimal
      mantissa 
