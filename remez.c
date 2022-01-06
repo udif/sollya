@@ -743,98 +743,383 @@ void newton(mpfr_t res, node *f, node *f_diff, mpfr_t a, mpfr_t b, int sgnfa, mp
   return;
 }
 
+/******************************************/
+/* Implementation of uncertifiedFindZeros */
+/******************************************/
+
+/* Because the bounds of the interval might be mpfr_t with much higher
+   precision than prec, but we want the sample points to be at precion prec,
+   except when they are equal to a bound, we use a dedicated structure */
+typedef struct enhanced_mpfr_t_struct enhanced_mpfr_t;
+struct enhanced_mpfr_t_struct {
+  mpfr_t vals[2]; /* vals[0] used for regular sample points, vals[1] for the bounds */
+  int i; /* which one to choose */
+};
+#define REGULAR_POINT 0
+#define INTERVAL_BOUND 1
+#define enhanced_mpfr_init2(x, prec1, prec2)    \
+  do {                                          \
+    mpfr_init2((x).vals[0], (prec1));           \
+    mpfr_init2((x).vals[1], (prec2));           \
+  } while(0)
+#define enhanced_mpfr_clear(x)                  \
+  do {                                          \
+    mpfr_clear((x).vals[0]);                    \
+    mpfr_clear((x).vals[1]);                    \
+  } while(0)
+#define get_mpfr(x) (x).vals[(x).i]
+
+/* Intern function for uncertifiedFindZeros: assuming a step size h and a
+   current point oldx in the research interval [a,b], computes the next point
+   to be considered (that is, usually, oldx-h).  newxx is already initialized
+   and to be used, except in the case when the new point must be chosen as the
+   left bound a. */
+static inline void uncertifiedFindZeros_newpoint(enhanced_mpfr_t *newx, mpfr_t newy, mpfr_t oldx, mpfr_t a, mpfr_t h, node *tree, node *diff_tree, mpfr_t cutoff, mp_prec_t prec) {
+  int r;
+  newx->i = REGULAR_POINT; mpfr_sub(get_mpfr(*newx), oldx, h, GMP_RNDD);
+  if ( (mpfr_cmp(oldx, a) > 0) && (mpfr_cmp(get_mpfr(*newx), a) < 0) ) {
+    newx->i = INTERVAL_BOUND; mpfr_set(get_mpfr(*newx), a, GMP_RNDN);
+  }
+
+  if (mpfr_cmp(get_mpfr(*newx), a) < 0) {
+    /* This makes as if we were looking at f on an interval [a', b] where a' < a but with f undefined on [a', a] */
+    mpfr_set_nan(newy);
+  }
+  else {
+    r = evaluateFaithfulWithCutOffFast(newy, tree, diff_tree, get_mpfr(*newx), cutoff, prec);
+    if (r==0) mpfr_set_d(newy, 0, GMP_RNDN);
+  }
+}
+
+static inline void uncertfiedFindZeros_shift(enhanced_mpfr_t x[6], mpfr_t y[6], mpfr_t a, mpfr_t h, node *tree, node *diff_tree, mpfr_t cutoff, mp_prec_t prec) {
+  int k;
+  for(k=0;k<=4;k++) {
+    if (mpfr_cmp(get_mpfr(x[k+1]), a) == 0) {
+      x[k].i = INTERVAL_BOUND;
+    }
+    else {
+      x[k].i = REGULAR_POINT;
+    }
+    mpfr_set(get_mpfr(x[k]), get_mpfr(x[k+1]), GMP_RNDN); /* exact */
+    mpfr_set(y[k], y[k+1], GMP_RNDN); /* exact */
+  }
+  uncertifiedFindZeros_newpoint(&x[5], y[5], get_mpfr(x[4]), a, h, tree, diff_tree, cutoff, prec);
+}
+
+/* Look for a zero of f in [x_left_bound, x_right_bound] based on the fact that
+   f is known to evaluate well at x_left_pivot and x_right_pivot. Returns NULL
+   is no zero is found and a valid pointer to a dynamically allocated mpfr_t
+   whose content is initialized and contains the estimate of the zero. */
+static inline mpfr_t *uncertifiedFindZeros_handleInterval(mpfr_t x_left_bound, mpfr_t x_right_bound, mpfr_t x_left_pivot, mpfr_t x_right_pivot, mpfr_t y_left_bound, mpfr_t y_right_bound, node *f, node *diff_f, mpfr_t cutoff, mp_prec_t prec) {
+  node *tree;
+  node *x_left_pivot_as_node, *x_right_pivot_as_node;
+  node *diff_tree;
+  mpfr_t xl, xr, y;
+  mpfr_t *temp;
+  int sgn_left, sgn_right;
+  int r;
+
+  temp = NULL;
+  if (mpfr_zero_p(y_right_bound)) {
+    temp = safeMalloc(sizeof(mpfr_t));
+    mpfr_init2(*temp, prec);
+    mpfr_set(*temp, x_right_bound, GMP_RNDN);
+    return temp;
+  }
+  /* y_*_bound might be a regular number, NaN or Inf. The only problematic case
+     is when one of them is NaN (in which case mpfr_sgn returns 0) */
+  if (mpfr_sgn(y_left_bound) * mpfr_sgn(y_right_bound) < 0) {
+    temp = safeMalloc(sizeof(mpfr_t));
+    mpfr_init2(*temp, prec);
+    newton(*temp, f, diff_f, x_left_bound, x_right_bound, mpfr_sgn(y_left_bound), prec);
+    return temp;
+  }
+  if (mpfr_sgn(y_left_bound) * mpfr_sgn(y_right_bound) > 0) {
+    return NULL;
+  }
+  /* f does not evaluate to a number at at least one bound. Maybe L'Hospital
+     rule did not work, even though the function is well defined at the
+     bounds. We try to do something. */
+
+  /* First, we try to estimate the sign at left bound. We know that f does not
+     evaluate to a regular number here, but it might be an infinite. */
+  x_left_pivot_as_node = makeConstant(x_left_pivot);
+  x_right_pivot_as_node = makeConstant(x_right_pivot);
+  tree = makeAdd(makeMul(makeDiv(makeSub(substitute(f, x_right_pivot_as_node),
+                                         substitute(f, x_left_pivot_as_node)),
+                                 makeSub(makeConstant(x_right_pivot),
+                                         makeConstant(x_left_pivot))),
+                         makeSub(makeVariable(), makeConstant(x_left_pivot))),
+                 substitute(f, x_left_pivot_as_node));
+  free_memory(x_left_pivot_as_node);
+  free_memory(x_right_pivot_as_node);
+  diff_tree = differentiate(tree);
+  mpfr_init2(y, 5);
+
+  sgn_left = mpfr_sgn(y_left_bound);
+  if (!sgn_left) {
+    r = evaluateFaithfulWithCutOffFast(y, tree, diff_tree, x_left_bound, cutoff, prec);
+    if (r!=0) sgn_left = mpfr_sgn(y);
+  }
+  sgn_right = mpfr_sgn(y_right_bound);
+  if (!sgn_right) {
+    r = evaluateFaithfulWithCutOffFast(y, tree, diff_tree, x_right_bound, cutoff, prec);
+    if (r!=0) sgn_right = mpfr_sgn(y);
+  }
+
+  free_memory(tree);
+  free_memory(diff_tree);
+
+  if(sgn_left*sgn_right>=0) {
+    /* The case is desperate */
+    mpfr_clear(y);
+    return NULL;
+  }
+
+  /* OK. It seems that there might be a zero. Worth trying something */
+  mpfr_init2(xl, prec);
+  mpfr_init2(xr, prec);
+
+  /* We try to on an interval [xl,xr] slightly tighter that [x_left_bound, x_right_bound] */
+  mpfr_set(xl, x_left_bound, GMP_RNDU); /* exact */
+  if(mpfr_zero_p(xl)) {
+    mpfr_set_ui(xl, 1, GMP_RNDN);
+    mpfr_div_2ui(xl, xl, 2*prec, GMP_RNDU);
+  }
+  else mpfr_nextabove(xl);
+
+  mpfr_set(xr, x_right_bound, GMP_RNDD); /* exact */
+  if(mpfr_zero_p(xr)) {
+    mpfr_set_si(xr, -1, GMP_RNDN);
+    mpfr_div_2ui(xr, xr, 2*prec, GMP_RNDD);
+  }
+  else mpfr_nextbelow(xr);
+
+  if (mpfr_cmp(xl,xr)>0) {
+    /* [x_left_bound, x_right_bound] is just an ulp. We give up. */
+    mpfr_clear(xl);
+    mpfr_clear(xr);
+    mpfr_clear(y);
+    return NULL;
+  }
+
+  r = evaluateFaithfulWithCutOffFast(y, f, diff_f, xl, cutoff, prec);
+  if ( (r==0) || mpfr_zero_p(y) ) {
+    temp = safeMalloc(sizeof(mpfr_t));
+    mpfr_init2(*temp, prec);
+    mpfr_set(*temp, xl, GMP_RNDN);
+    mpfr_clear(xl);
+    mpfr_clear(xr);
+    mpfr_clear(y);
+    return temp;
+  }
+  /* else... */
+  sgn_left = mpfr_sgn(y);
+
+  r = evaluateFaithfulWithCutOffFast(y, f, diff_f, xr, cutoff, prec);
+  if ( (r==0) || mpfr_zero_p(y) ) {
+    temp = safeMalloc(sizeof(mpfr_t));
+    mpfr_init2(*temp, prec);
+    mpfr_set(*temp, xr, GMP_RNDN);
+    mpfr_clear(xl);
+    mpfr_clear(xr);
+    mpfr_clear(y);
+    return temp;
+  }
+  /* else... */
+  sgn_right = mpfr_sgn(y);
+
+  temp = NULL;
+  if (sgn_left*sgn_right<0) {
+    temp = safeMalloc(sizeof(mpfr_t));
+    mpfr_init2(*temp, prec);
+    newton(*temp, f, diff_f, xl, xr, sgn_left, prec);
+  }
+
+  mpfr_clear(xl);
+  mpfr_clear(xr);
+  mpfr_clear(y);
+  return temp;
+}
+
+
 /* Finds the zeros of a function on an interval. */
 chain *uncertifiedFindZeros(node *tree, mpfr_t a, mpfr_t b, unsigned long int points, mp_prec_t prec) {
-  mpfr_t cutoff, h, x1, x2, y1, y2;
+  mpfr_t cutoff, h;
+  enhanced_mpfr_t x[6];
+  mpfr_t y[6];
   mpfr_t *temp;
   node *diff_tree;
   chain *result=NULL;
+  int k;
+  int r;
+  int left_bound = -1;
+  int left_pivot = -1;
+  int right_pivot = -1;
+  int new_right_bound = -1;
+  int test = 0;
+  int test_discard = 0;
+  mp_prec_t prec_bounds = (mpfr_get_prec(a) > mpfr_get_prec(b)) ? mpfr_get_prec(a) : mpfr_get_prec(b);
 
   mpfr_init2(h,prec);
-  mpfr_init2(y1,5); /* Only the sign of this variable is required */
-  mpfr_init2(y2,5); /* Only the sign of this variable is required */
-  mpfr_init2(x1,prec);
-  mpfr_init2(x2,prec);
   mpfr_init2(cutoff,12);
 
+  for(k=0;k<=5;k++) {
+    enhanced_mpfr_init2(x[k], prec, prec_bounds);
+    mpfr_init2(y[k], 5); /* Only the sign of this variable is required */
+  }
+
   diff_tree = differentiate(tree);
-
   mpfr_set_si(cutoff, 0, GMP_RNDN);
+  mpfr_sub(h,b,a,GMP_RNDD);  mpfr_div_si(h,h,points,GMP_RNDD);
+  /* Little trick: if a=b, we set h to 1,
+     thus x[0]=a=b and x[k] < a for k >= 1
+     and we exit directly from the loop */
+  if(mpfr_equal_p(a,b)) { mpfr_set_ui(h, 1, GMP_RNDN); }
 
-  mpfr_sub(h,b,a,GMP_RNDD);
-  mpfr_div_si(h,h,points,GMP_RNDD);
+  /* We go from right to left of [a, b]
+     Loop invariant :
+       x[5] < x[4] < ... < x[0] <= b
+       x[0] >= a
+       for k=0..5, y[k] ~= f(x[k])
+       the zeros of f on the interval (x[0], b] have already been investigated
+       if y[0] is NaN, we have no way of discovering its possible value by looking at close points on its right
+     We will process a sub-interval of the form [x[left_bound], x[0]]
+     for which we can estimate the sign of f at its bound, using x[left_pivot] and x[right_pivot] with left_bound >= left_pivot >= right_pivot >= 0,
+     i.e., maybe y[left_bound] is NaN and x[0] is NaN, but y[left_pivot] and y[right_pivot] are regular numbers.
+     We determine 1 <= new_right_bound <= 5 such that, after handling the interval, we are left with [a, x[new_right_bound]].
+     If x[new_right_bound] == a, we possibly add this bound to the list of zeros and exit.
+  */
+  x[0].i = INTERVAL_BOUND; mpfr_set(get_mpfr(x[0]), b, GMP_RNDN);
+  r = evaluateFaithfulWithCutOffFast(y[0], tree, diff_tree, get_mpfr(x[0]), cutoff, prec);
+  if (r==0) mpfr_set_d(y[0], 0, GMP_RNDN);
+  for(k=1;k<=5;k++) {
+    uncertifiedFindZeros_newpoint(&x[k], y[k], get_mpfr(x[k-1]), a, h, tree, diff_tree, cutoff, prec);
+  }
 
-  mpfr_set(x1,b,GMP_RNDN);
-  mpfr_sub(x2,b,h,GMP_RNDD);
+  while(mpfr_cmp(a, get_mpfr(x[0])) < 0) {
+    test = 1;
 
-  evaluateFaithfulWithCutOffFast(y1, tree, diff_tree, x1, cutoff, prec);
-  /* Little trick: if a=b, h=0, thus x1=x2=a=b */
-  /* By doing this, we avoid entering the loop */
-  if(mpfr_equal_p(a,b)) { mpfr_nextbelow(x2); }
+    /* Determination of right_pivot */
+    if (mpfr_number_p(y[0])) right_pivot = 0;
+    else {
+      if (mpfr_number_p(y[1])) right_pivot = 1;
+      else {
+        /* f(x[0]) is undefined and cannot be estimated by looking at its neighbors
+           We move left */
+        test = 0;
+        uncertfiedFindZeros_shift(x, y, a, h, tree, diff_tree, cutoff, prec);
+      }
+    }
 
-  /* Invariants:
-       x2 = x1 - h
-       y1 = f(x1)
-   */
-  while(mpfr_greaterequal_p(x2,a)) {
-    evaluateFaithfulWithCutOffFast(y2, tree, diff_tree, x2, cutoff, prec);
-    if((mpfr_sgn(y1)==0) || (mpfr_sgn(y2)==0) || (mpfr_sgn(y1) != mpfr_sgn(y2))) {
-      if (mpfr_sgn(y1)==0) {
-        temp = safeMalloc(sizeof(mpfr_t));
-        mpfr_init2(*temp, prec);
-        mpfr_set(*temp, x1, GMP_RNDN);
-        result = addElement(result, temp);
+    /* Détermination of left_pivot, if necessary */
+    if (test) {
+      /* Notice that 0 <= right_pivot <= 1 */
+      if (mpfr_number_p(y[right_pivot + 1])) left_pivot = right_pivot + 1;
+      else {
+        if (mpfr_number_p(y[right_pivot + 2])) left_pivot = right_pivot + 2;
+        else {
+          /* We have NaN, NaN, f(x[right_pivot])  --> no candidate for left_pivot */
+          /* We will abandon and move left by 2 or 3 steps depending whether
+             right_pivot = 0 or 1. But before that, it might be that we can do
+             something on [x[right_pivot], x[0]]. Either right_pivot==0,
+             meaning that we just have to test whether f(x[right_pivot])==0, or
+             right_pivot==1, in which case, f(x[0]) is not a regular
+             number. Hence, two possibilities:
+
+               i) f(x[1]) == 0 and we add this point
+
+               ii) or f(x[1]) is a non zero regular number. Then
+               mpfr_sgn(f(x[0])) is 0 if f(x[0]) is NaN, and +/- if f(x[0]) is
+               +/-Inf. It means that there is a zero inside (x[1],x[0]) iff
+               mpfr_sgn(f(x[0]))*mpfr_sgn(f(x[1])) < 0.
+
+             Otherwise, we just discard x[right_pivot].
+          */
+
+          test = 0; /* Will stop looking for right_bound */
+          test_discard = 1;
+          if (mpfr_zero_p(y[right_pivot])) {
+            test_discard = 0;
+            temp = safeMalloc(sizeof(mpfr_t));
+            mpfr_init2(*temp, prec);
+            mpfr_set(*temp, get_mpfr(x[right_pivot]), GMP_RNDN); /* exact */
+            result = addElement(result, temp);
+          }
+          if (mpfr_sgn(y[right_pivot])*mpfr_sgn(y[0]) < 0) {
+            test_discard = 0;
+            temp = uncertifiedFindZeros_handleInterval(get_mpfr(x[right_pivot]), get_mpfr(x[0]), get_mpfr(x[right_pivot]), get_mpfr(x[0]), y[right_pivot], y[0], tree, diff_tree, cutoff, prec);
+            if (temp != NULL) { /* Should be true */
+              result = addElement(result, temp);
+            }
+          }
+          if (test_discard) {
+            printMessage(4, SOLLYA_MSG_DIRTYFINDZEROS_IGNORE_A_POINT, "dirtyfindzeros: the point %v is surrounded by points where the function evaluates to NaN. Will ignore it.\n", get_mpfr(x[right_pivot]));
+          }
+          for(k=1;k<=2+right_pivot;k++) {
+            uncertfiedFindZeros_shift(x, y, a, h, tree, diff_tree, cutoff, prec);
+          }
+        }
+      }
+    }
+
+    /* Détermination of left_bound, if necessary */
+    if (test) {
+      /* Notice that 1 <= left_pivot <= 3 */
+      if (mpfr_nan_p(y[left_pivot + 1]) && mpfr_nan_p(y[left_pivot + 2])) {
+        left_bound = left_pivot + 1;
+        new_right_bound = left_pivot + 2;
       }
       else {
-	if (mpfr_sgn(y2)!=0) {
-	  temp = safeMalloc(sizeof(mpfr_t));
-	  mpfr_init2(*temp, prec);
-	  newton(*temp, tree, diff_tree, x2, x1, mpfr_sgn(y2), prec);
-	  result = addElement(result, temp);
-	}
+        left_bound = left_pivot;
+        new_right_bound = left_pivot;
+      }
+      /* We handle here what could happen when passing the left bound of the
+         interval */
+      if (mpfr_cmp(get_mpfr(x[left_bound]), a) < 0) {
+        /* It is impossible that left_bound==left_pivot here, as it would mean
+           that x[left_pivot] < a, which contradicts y[left_pivot] is not nan.
+
+           Therefore left_bound = left_pivot+1 and since y[left_pivot] is a
+           regular number by definition of being a pivot, it means that we have
+           x[left_pivot] >= a. Finally, because a is a always a sample point,
+           x[left_pivot]==a.
+
+           Hence x[left_bound]=x[left_pivot+1] < a=x[left_pivot]. */
+        left_bound = left_pivot;
+        new_right_bound = left_pivot;
+      }
+
+      /* We now handle interval [x[left_bound], x[right_bound]] based on the
+         fact that the function evaluates correctly at x[left_pivot] and
+         x[right_pivot] inside that interval */
+      temp = uncertifiedFindZeros_handleInterval(get_mpfr(x[left_bound]), get_mpfr(x[0]), get_mpfr(x[left_pivot]), get_mpfr(x[right_pivot]), y[left_bound], y[0], tree, diff_tree, cutoff, prec);
+      if (temp != NULL) {
+        result = addElement(result, temp);
+      }
+
+      /* Finally we shift by the correct amount of points */
+      for(k=1;k<=new_right_bound;k++) {
+        uncertfiedFindZeros_shift(x, y, a, h, tree, diff_tree, cutoff, prec);
       }
     }
-    mpfr_set(x1,x2,GMP_RNDN);
-    mpfr_sub(x2,x2,h,GMP_RNDD);
-    mpfr_set(y1,y2,GMP_RNDN);
+  }
+  /* The whole interval (a, b] has been handled.
+     Finally add the left bound of the interval when necessary */
+  if (mpfr_equal_p(a, get_mpfr(x[0])) && mpfr_zero_p(y[0])) {
+    temp = safeMalloc(sizeof(mpfr_t));
+    mpfr_init2(*temp, mpfr_get_prec(get_mpfr(x[0])));
+    mpfr_set(*temp, get_mpfr(x[0]), GMP_RNDN); /* exact */
+    result = addElement(result, temp);
   }
 
-  if(! mpfr_equal_p(x1,a)) {
-    mpfr_set(x2,a,GMP_RNDU);
-    evaluateFaithfulWithCutOffFast(y2, tree, diff_tree, x2, cutoff, prec);
-    if (mpfr_sgn(y1)==0) {
-      temp = safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*temp, prec);
-      mpfr_set(*temp, x1, GMP_RNDN);
-      result = addElement(result, temp);
-    }
-    if (mpfr_sgn(y2)==0) {
-      temp = safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*temp, prec);
-      mpfr_set(*temp, x2, GMP_RNDN);
-      result = addElement(result, temp);
-    }
-    if( (mpfr_sgn(y1)!=0) && (mpfr_sgn(y2)!=0) && (mpfr_sgn(y1) != mpfr_sgn(y2)) ) {
-      temp = safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*temp, prec);
-      newton(*temp, tree, diff_tree, x2, x1, mpfr_sgn(y2), prec);
-      result = addElement(result, temp);
-    }
-  }
-  else { /* x1=a */
-    if (mpfr_sgn(y1)==0) {
-      temp = safeMalloc(sizeof(mpfr_t));
-      mpfr_init2(*temp, prec);
-      mpfr_set(*temp, x1, GMP_RNDN);
-      result = addElement(result, temp);
-    }
-  }
   mpfr_clear(h);
-  mpfr_clear(y1);
-  mpfr_clear(y2);
-  mpfr_clear(x1);
-  mpfr_clear(x2);
   mpfr_clear(cutoff);
+
+  for(k=0;k<=5;k++) {
+    enhanced_mpfr_clear(x[k]);
+    mpfr_clear(y[k]);
+  }
 
   free_memory(diff_tree);
 
