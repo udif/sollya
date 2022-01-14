@@ -106,7 +106,13 @@ AM_CONDITIONAL([HAVE_PDFLATEX], [test "x$PDFLATEX" != "xno"])
 #Check whether flex and bison support interactive and pure parsers
 AC_ARG_ENABLE(strict-lexer-parser-check,
               [[  --enable-strict-lexer-parser-check enables strict compatibility checking for building the lexer and parser files]],
-              [STRICTFLEXBISONTESTING="1"],
+              [ if test "x${enableval}y" = "xyesy"
+	      	then
+			STRICTFLEXBISONTESTING="1"
+		else
+			STRICTFLEXBISONTESTING=""
+		fi
+	      ],
               [STRICTFLEXBISONTESTING=""])
 
 AC_MSG_CHECKING([flex supports interactive and pure lexers])
@@ -124,7 +130,7 @@ else
 fi
 
 AC_MSG_CHECKING([bison supports interactive and pure parsers])
-if test `echo -e "%{\n#define YYERROR_VERBOSE 1\n#define YYPARSE_PARAM scanner\n#define YYLEX_PARAM scanner\n%}\n\n%defines\n%name-prefix \"internyy\"\n%define api.pure\n\n%%\nstart: \".\"\n{ }\n;\n\n" > conftest.y ; $YACC conftest.y > /dev/null 2> /dev/null ; echo $?; rm -f y.tab.*` -eq 0
+if test `echo -e "%{\n#define YYERROR_VERBOSE 1\n#define YYPARSE_PARAM scanner\n#define YYLEX_PARAM scanner\n%}\n\n%defines\n%name-prefix \"internyy\"\n%pure-parser\n\n%%\nstart: \".\"\n{ }\n;\n\n" > conftest.y ; $YACC conftest.y > /dev/null 2> /dev/null ; echo $?; rm -f y.tab.*` -eq 0
 then
   AC_MSG_RESULT(yes)
 else
@@ -711,29 +717,56 @@ AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]],
                ])
 LDFLAGS="$AM_LDFLAGS $USER_LDFLAGS"
 
-CFLAGS="$AM_CFLAGS -flto $USER_CFLAGS"
-CXXFLAGS="$AM_CXXFLAGS -flto $USER_CXXFLAGS"
-AC_MSG_CHECKING([for -flto support])
-AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
-                  [
-                     AC_LANG_PUSH([C++])
-                     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
-                                       [
-                                          AC_MSG_RESULT(yes)
-                                          AM_CFLAGS="$AM_CFLAGS -flto"
-                                          AM_CXXFLAGS="$AM_CXXFLAGS -flto"
-                                        ],
-                                        [
-                                          AC_MSG_RESULT(no)
-                                        ])
-                     AC_LANG_POP([C++])
-                  ],
-                  [
-                     AC_MSG_RESULT(no)
-                  ])
-CFLAGS="$AM_CFLAGS $USER_CFLAGS"
-CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
+AC_ARG_ENABLE(lto-compilation,
+              [[  --enable-lto-compilation enables the use of LTO compilation when available]],
+              [ if test "x${enableval}y" = "xyesy"
+	      	then
+			TRYUSELTO="1"
+		else
+			TRYUSELTO=""
+		fi
+	      ],
+              [TRYUSELTO="1"])
 
+if test "x${TRYUSELTO}y" = "x1y"
+then
+    CFLAGS="$AM_CFLAGS -flto $USER_CFLAGS"
+    CXXFLAGS="$AM_CXXFLAGS -flto $USER_CXXFLAGS"
+    AC_MSG_CHECKING([for -flto support])
+    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+                      [
+                         AC_LANG_PUSH([C++])
+                         AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+                                           [
+                                              AC_MSG_RESULT(yes)
+                                              AM_CFLAGS="$AM_CFLAGS -flto"
+                                              AM_CXXFLAGS="$AM_CXXFLAGS -flto"
+                                            ],
+                                            [
+                                              AC_MSG_RESULT(no)
+                                            ])
+                         AC_LANG_POP([C++])
+                      ],
+                      [
+                         AC_MSG_RESULT(no)
+                      ])
+    CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+    CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
+fi
+
+AC_ARG_ENABLE(visibility-attributes,
+              [[  --enable-visibility-attributes enables the use of visibility attributes where available]],
+              [ if test "x${enableval}y" = "xyesy"
+	      	then
+			TRYUSEVISIBILITY="1"
+		else
+			TRYUSEVISIBILITY=""
+		fi
+	      ],
+              [TRYUSEVISIBILITY="1"])
+
+if test "x${TRYUSEVISIBILITY}y" = "x1y"
+then
 CFLAGS="$AM_CFLAGS -fvisibility=hidden $USER_CFLAGS"
 CXXFLAGS="$AM_CXXFLAGS -fvisibility=hidden $USER_CXXFLAGS"
 VISIBILITY_HEADER=`printf "\
@@ -766,7 +799,7 @@ then
 fi
 CFLAGS="$AM_CFLAGS $USER_CFLAGS"
 CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
-
+fi
 
 AC_CACHE_CHECK([if compiler activates FTZ by default], [sollya_cv_features_ftz],
                [AC_RUN_IFELSE([AC_LANG_PROGRAM([[
