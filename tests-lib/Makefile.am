@@ -3,7 +3,7 @@ tabsolute.c \
 tacos.c \
 tacosh.c \
 tadd.c \
-tand.c \
+tlogical_and.c \
 tannotatefunction.c \
 tappend.c \
 tasin.c \
@@ -239,7 +239,7 @@ tmul.c \
 tname_free_variable.c \
 tnearestint.c \
 tneg.c \
-tnegate.c \
+tlogical_negate.c \
 tnumberroots.c \
 tnumerator.c \
 tobj_is_end_elliptic_list.c \
@@ -255,7 +255,7 @@ tobj_is_structure.c \
 tobject_list_ops.c \
 toff.c \
 ton.c \
-tor.c \
+tlogical_or.c \
 tperturb.c \
 tpi.c \
 tpostscript.c \

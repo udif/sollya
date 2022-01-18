@@ -75,7 +75,7 @@ i := i+1;
 /* Test #9 */
 i; r = x;
 t = time(r = dirtyinfnorm(pstar/exp(x)-1,[0,1]))/yardstick;
-if (t in 7e-3 * variance) then "Okay" else round(t,12,RN);
+if (t in 5e-3 * variance) then "Okay" else round(t,12,RN);
 i := i+1;
 
 /* Test #10 */
