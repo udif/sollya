@@ -561,5 +561,6 @@
 #define SOLLYA_MSG_POLYNOMIAL_GCD_CANNOT_BE_DECIDED                477
 #define SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY                     478
 #define SOLLYA_MSG_CONSTANT_PRECISION_TOO_HIGH                     479
+#define SOLLYA_MSG_MATCHING_OF_ERROR                               480
 
 #endif /* ifdef SOLLYA_MESSAGES_H*/

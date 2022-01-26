@@ -599,6 +599,7 @@ static const messageEntry messageTextsTable[] = {
   { SOLLYA_MSG_POLYNOMIAL_GCD_CANNOT_BE_DECIDED                       , "In a gcd computation for polynomials, the tool could not decide if the gcd is 1 or a polynomial of a higher degree" },
   { SOLLYA_MSG_ROUNDING_AT_DECIMAL_DISPLAY                            , "For a certain number of the constants displayed in decimal, rounding has happened" },
   { SOLLYA_MSG_CONSTANT_PRECISION_TOO_HIGH                            , "A constant to be displayed has a precision that is too high for the current tool's precision setting when automatically printing the constant at the prompt." },
+  { SOLLYA_MSG_MATCHING_OF_ERROR                                      , "The evaluation of the expression to be matched in a match... with construct yields error due to a syntax error or an error on a side-effect. The effect or return value of the match... with construct may be meaningless" },
   /* Add your new warning message texts above here. */
 
   { -1, "Unknown message number -1" }   /* Do not ever change the text in this default entry, which must be the last entry in the list */

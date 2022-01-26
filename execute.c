@@ -7716,7 +7716,7 @@ char *sRawPrintThingInner(node *tree, int forceDyadic) {
     break;
   case LIST:
     setupRandomAccessOnLists(tree);
-    res = newString("[|");
+    res = newString("[|"); // TODO
     curr = tree->arguments;
     while (curr != NULL) {
       res = concatAndFree(res,sRawPrintThingInner((node *) (curr->value), forceDyadic));
@@ -7739,7 +7739,7 @@ char *sRawPrintThingInner(node *tree, int forceDyadic) {
     break;
   case FINALELLIPTICLIST:
     setupRandomAccessOnLists(tree);
-    res = newString("[|");
+    res = newString("[|"); // TODO
     curr = tree->arguments;
     while (curr != NULL) {
       res = concatAndFree(res,sRawPrintThingInner((node *) (curr->value), forceDyadic));
@@ -8462,7 +8462,7 @@ char *sPrintThingWithFullStrings(node *thing) {
     } else {
       if (isList(thing)) {
 	setupRandomAccessOnLists(thing);
-	curr = accessThruMemRef(thing)->arguments;
+	curr = accessThruMemRef(thing)->arguments; // TODO
 	temp = (char *) safeCalloc(2 + 1, sizeof(char));
 	sprintf(temp,"[|");
 	while (curr != NULL) {
@@ -8488,7 +8488,7 @@ char *sPrintThingWithFullStrings(node *thing) {
       } else {
 	if (isFinalEllipticList(thing)) {
 	  setupRandomAccessOnLists(thing);
-	  curr = accessThruMemRef(thing)->arguments;
+	  curr = accessThruMemRef(thing)->arguments; // TODO
 	  temp = (char *) safeCalloc(2 + 1, sizeof(char));
 	  sprintf(temp,"[|");
 	  while (curr != NULL) {
@@ -8584,7 +8584,7 @@ char *sPrintThing(node *thing) {
     } else {
       if (isList(thing)) {
 	setupRandomAccessOnLists(thing);
-	curr = accessThruMemRef(thing)->arguments;
+	curr = accessThruMemRef(thing)->arguments; // TODO
 	temp = (char *) safeCalloc(2 + 1, sizeof(char));
 	sprintf(temp,"[|");
 	while (curr != NULL) {
@@ -8610,7 +8610,7 @@ char *sPrintThing(node *thing) {
       } else {
 	if (isFinalEllipticList(thing)) {
 	  setupRandomAccessOnLists(thing);
-	  curr = accessThruMemRef(thing)->arguments;
+	  curr = accessThruMemRef(thing)->arguments; // TODO
 	  temp = (char *) safeCalloc(2 + 1, sizeof(char));
 	  sprintf(temp,"[|");
 	  while (curr != NULL) {
@@ -9357,7 +9357,7 @@ char *autoprint(node *thing, int inList, int alone, node *func, node *cst) {
   } else {
     if (isList(thing)) {
       setupRandomAccessOnLists(thing);
-      str = concatAndFree(str, newString("[|"));
+      str = concatAndFree(str, newString("[|")); // TODO
       curr = accessThruMemRef(thing)->arguments;
       while (curr != NULL) {
 	str = concatAndFree(str, autoprint((node *) (curr->value),1,0,NULL,NULL));
@@ -9368,7 +9368,7 @@ char *autoprint(node *thing, int inList, int alone, node *func, node *cst) {
     } else {
       if (isFinalEllipticList(thing)) {
 	setupRandomAccessOnLists(thing);
-	str = concatAndFree(str, newString("[|"));
+	str = concatAndFree(str, newString("[|")); // TODO
 	curr = accessThruMemRef(thing)->arguments;
 	while (curr != NULL) {
 	  str = concatAndFree(str, autoprint((node *) (curr->value),1,0,NULL,NULL));
@@ -27082,9 +27082,9 @@ node *evaluateThingInnerst(node *tree) {
     }
     break;
   case MATCH:
-    copy->child1 = evaluateThingInner(tree->child1);
+    copy->child1 = evaluateThing(tree->child1);
     copy->arguments = copyChainWithoutReversal(tree->arguments, evaluateThingInnerOnVoid);
-    if (isCorrectlyTyped(copy->child1)) {
+    if (isCorrectlyTyped(copy->child1) || isError(copy->child1)) {
       resA = 1;
       for (curr = copy->arguments; curr != NULL; curr=curr->next) {
 	if (!isMatchElement((node *) (curr->value))) {
@@ -27112,6 +27112,10 @@ node *evaluateThingInnerst(node *tree) {
 	  }
 	}
 	if (resD) {
+	  if (isError(copy->child1) && (!isError(tree->child1))) {
+	    printMessage(1,SOLLYA_MSG_MATCHING_OF_ERROR,"Warning: the evaluation of the expression to be matched in a match... with construct yields error due to a syntax error or an error on a side-effect.\nThe effect or return value of the match... with construct may be meaningless.\n");
+
+	  }
 	  tempNode = NULL;
 	  if ((executeMatch(&tempNode,copy->child1,thingArray1,thingArray2,thingArray3,resB)) && (tempNode != NULL)) {
 	    tempNode = rewriteThingWithMemRefReuse(tempNode, copy->child1);
