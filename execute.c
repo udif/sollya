@@ -6731,20 +6731,44 @@ int evaluateThingToExtendedExpansionFormatList(chain **ch, node *tree) {
   return 0;
 }
 
-char *newString(char *str) {
+static inline char *newString(char *str) {
   char *newStr;
+  size_t l, s;
 
-  newStr = (char *) safeCalloc(strlen(str) + 1, sizeof(char));
+  l = strlen(str);
+  s = l + ((size_t) 1);
+  if (s < ((size_t) 1)) {
+    l >>= 2u;
+    l++;
+    newStr = (char *) safeCalloc(l, ((size_t) 4) * sizeof(char));
+  } else {
+    newStr = (char *) safeCalloc(s, sizeof(char));
+  }
   strcpy(newStr, str);
 
   return newStr;
 }
 
-char *concatAndFree(char *str1, char *str2) {
+static inline char *concatAndFree(char *str1, char *str2) {
   char *newStr;
+  size_t l1, l2, s, t, lq1, lq2;
 
-  newStr = (char *) safeCalloc(strlen(str1) + strlen(str2) + 1, sizeof(char));
-  sprintf(newStr,"%s%s", str1, str2);
+  l1 = strlen(str1);
+  l2 = strlen(str2);
+  t = l1 + l2;
+  s = t + ((size_t) 1);
+  if ((t < l2) || (s < ((size_t) 1))) {
+    lq1 = l1 >> 2u;
+    lq2 = l2 >> 2u;
+    lq1++;
+    lq2++;
+    t = lq1 + lq2;
+    newStr = (char *) safeCalloc(t, ((size_t) 4) * sizeof(char));    
+  } else {
+    newStr = (char *) safeCalloc(s, sizeof(char));
+  }
+  strcpy(newStr, str1);
+  strcpy(&newStr[l1], str2);
 
   safeFree(str1);
   safeFree(str2);
@@ -6752,10 +6776,252 @@ char *concatAndFree(char *str1, char *str2) {
   return newStr;
 }
 
+static inline void __careful_uint64_multiply_aux(uint64_t *ch,
+						 uint64_t *cl,
+						 uint64_t a,
+						 uint64_t b) {
+  uint64_t ah, al, bh, bl;
+  uint64_t ahbh, ahbl, albh, albl;
+  uint64_t ahblh, ahbll, albhh, albhl;
+  uint64_t rh, rl;
+
+  ah = a >> 32;        bh = a >> 32;
+  al = a - (ah << 32); bl = b - (bh << 32);
+
+  ahbh = ah * bh; ahbl = ah * bl;
+  albh = al * bh; albl = al * bl;
+
+  ahblh = ahbl >> 32; ahbll = ahbl - (ahblh << 32);
+  albhh = albh >> 32; albhl = albh - (albhh << 32);
+
+  ahbll <<= 32;
+  albhl <<= 32;
+
+  rl = albl + ahbll;
+  if (rl < ahbll) ahblh++;
+
+  rl += albhl;
+  if (rl < albhl) ahblh++;
+
+  rh = ahbh + ahblh + albhh;
+
+  *ch = rh;
+  *cl = rl;
+}
+
+static inline int careful_uint64_multiply(uint64_t *r, uint64_t a, uint64_t b) {
+  uint64_t rh, rl;
+
+  __careful_uint64_multiply_aux(&rh, &rl, a, b);
+  if (rh != ((uint64_t) 0)) return 0;
+  *r = rl;
+  return 1;
+}
+
+static inline int careful_size_multiply(size_t *r, size_t a, size_t b) {
+  uint64_t aa, bb, rr, rrrr;
+  size_t aaa, bbb, rrr, bh, bl, rh, rl;
+  
+  /* Special cases */
+  if (a == ((size_t) 0)) {
+    *r = a;
+    return 1;
+  }
+  if (b == ((size_t) 0)) {
+    *r = b;
+    return 1;
+  }
+  if (a == ((size_t) 1)) {
+    *r = b;
+    return 1;
+  }
+  if (b == ((size_t) 1)) {
+    *r = a;
+    return 1;
+  }
+
+  /* Try to use uint64_t */
+  aa = (uint64_t) a;
+  bb = (uint64_t) b;
+  aaa = (size_t) aa;
+  bbb = (size_t) bb;
+  if ((a != aaa) || (b != bbb)) {
+    /* Cannot use uint64_t
+
+       Use a variant of "paysans russes"
+       
+       We should not actually need this fallback case.
+
+    */
+    bh = b >> 1u;
+    bl = b - bh;
+    if (!careful_size_multiply(&rh, a, bh)) return 0;
+    if (!careful_size_multiply(&rl, a, bl)) return 0;
+    rrr = rh + rl;
+    if (rrr < rh) return 0;
+    *r = rrr;
+    return 1;
+  }
+
+  /* Can use uint64_t */
+  if (!careful_uint64_multiply(&rr, aa, bb)) return 0;
+  rrr = (size_t) rr;
+  rrrr = (uint64_t) rrr;
+  if (rrrr != rr) return 0;
+  *r = rrr;
+  return 1;
+}
+
+static inline int careful_sizes_add(size_t *r, size_t *sizes, size_t n) {
+  size_t s, i, si;
+
+  s = (size_t) 0;
+  for (i=((size_t) 0); i<n; i++) {
+    si = sizes[i];
+    s += si;
+    if (s < si) return 0;
+  }
+  *r = s;
+  return 1;
+}
+
+static inline char *__joinAndFreeAux(char **strs, size_t n, char *joiner, size_t *sizes) {
+  char *res, *resl, *resr, **strsl, **strsr;
+  size_t lj, r, nl, nr, s, i, off;
+  size_t *sizesl, *sizesr;
+  
+  /* Handle easy cases */
+  if (n == ((size_t) 0)) return newString("");
+  if (n == ((size_t) 1)) return strs[0]; 
+
+  /* General case */
+  lj = strlen(joiner);
+
+  if (!careful_size_multiply(&r, n-((size_t) 1), lj)) {
+    /* Special case: multiplication (n-1) * lj overflows */
+    nl = n >> 1u;
+    nr = n - nl;
+    strsl = strs;
+    strsr = &strs[nl];
+    sizesl = sizes;
+    sizesr = &sizes[nl];
+    resl = __joinAndFreeAux(strsl, nl, joiner, sizesl);
+    resr = __joinAndFreeAux(strsr, nr, joiner, sizesr);
+    res = concatAndFree(resl, resr);
+    return res;
+  }
+
+  /* Here we know that we need r chars for the n-1 joiners */
+  if (!careful_sizes_add(&s, sizes, n)) {
+    /* Special case: summation of all the sizes overflows */
+    nl = n >> 1u;
+    nr = n - nl;
+    strsl = strs;
+    strsr = &strs[nl];
+    sizesl = sizes;
+    sizesr = &sizes[nl];
+    resl = __joinAndFreeAux(strsl, nl, joiner, sizesl);
+    resr = __joinAndFreeAux(strsr, nr, joiner, sizesr);
+    res = concatAndFree(resl, resr);
+    return res;
+  }
+
+  /* Here we know that we need r chars for the n-1 joiners and that we
+     need s chars for the strings.
+  */
+  s += r;
+  if (s < r) {
+    /* Special case: addition of the size of all strings and the size
+       of the joiners overflows 
+    */
+    nl = n >> 1u;
+    nr = n - nl;
+    strsl = strs;
+    strsr = &strs[nl];
+    sizesl = sizes;
+    sizesr = &sizes[nl];
+    resl = __joinAndFreeAux(strsl, nl, joiner, sizesl);
+    resr = __joinAndFreeAux(strsr, nr, joiner, sizesr);
+    res = concatAndFree(resl, resr);
+    return res;
+  }
+
+  /* Here we need to add 1 for the final \0 character */
+  s++;
+  if (s < ((size_t) 1)) {
+    /* Special case: addition of 1 for the final end marker
+       overflows 
+    */
+    nl = n >> 1u;
+    nr = n - nl;
+    strsl = strs;
+    strsr = &strs[nl];
+    sizesl = sizes;
+    sizesr = &sizes[nl];
+    resl = __joinAndFreeAux(strsl, nl, joiner, sizesl);
+    resr = __joinAndFreeAux(strsr, nr, joiner, sizesr);
+    res = concatAndFree(resl, resr);
+    return res;
+  }
+
+  /* Here we know that we need s chars for the result string 
+
+     This includes the end marker.
+
+  */
+  res = (char *) safeCalloc(s, sizeof(char));
+  off = (size_t) 0;
+  for (i=((size_t) 0);i<n;i++) {
+    strcpy(&res[off], strs[i]);
+    off += sizes[i]; /* Cannot overflow as overall sum is s */
+    safeFree(strs[i]);
+    if (i < (n-((size_t) 1))) {
+      strcpy(&res[off], joiner);
+      off += lj; /* Cannot overflow as overall sum is s */
+    }
+  }
+  return res;
+}
+
+static inline char *joinAndFree(char **strs, size_t n, char *joiner) {
+  size_t *sizes;
+  char *res;
+  size_t i;
+  
+  /* Handle easy cases */
+  if (n == ((size_t) 0)) return newString("");
+  if (n == ((size_t) 1)) return strs[0]; 
+
+  /* General case */
+  sizes = (size_t *) safeCalloc(n, sizeof(size_t));
+  for (i=((size_t) 0);i<n;i++) {
+    sizes[i] = strlen(strs[i]);
+  }
+  res = __joinAndFreeAux(strs, n, joiner, sizes);
+  safeFree(sizes);
+
+  /* Return result */
+  return res;
+}
+
+static inline size_t __length_chain_size_t(chain *l) {
+  size_t n;
+  chain *c;
+
+  n = (size_t) 0;
+  for (c=l; c!=NULL; c=c->next) {
+    n++;
+  }
+  
+  return n;
+}
+
 char *sRawPrintThingInner(node *tree, int forceDyadic) {
   int i;
   chain *curr;
   char *res;
+  size_t j, n, s;
+  char **strs;
 
   if (tree == NULL) {
     res = (char *) safeCalloc(1, sizeof(char));
@@ -7716,14 +7982,17 @@ char *sRawPrintThingInner(node *tree, int forceDyadic) {
     break;
   case LIST:
     setupRandomAccessOnLists(tree);
-    res = newString("[|"); // TODO
-    curr = tree->arguments;
-    while (curr != NULL) {
-      res = concatAndFree(res,sRawPrintThingInner((node *) (curr->value), forceDyadic));
-      if (curr->next != NULL) res = concatAndFree(res, newString(", "));
-      curr = curr->next;
+    n = __length_chain_size_t(tree->arguments);
+    s = n;
+    if (s == ((size_t) 0)) s++;
+    strs = (char **) safeCalloc(s, sizeof(char *));
+    for (curr=tree->arguments, j=((size_t) 0); curr!=NULL; curr=curr->next, j++) {
+      strs[j] = sRawPrintThingInner((node *) (curr->value), forceDyadic);
     }
-    res = concatAndFree(res, newString("|]"));
+    res = concatAndFree(concatAndFree(newString("[|"),
+				      joinAndFree(strs, n, ", ")), 
+			newString("|]"));
+    safeFree(strs);
     break;
   case STRUCTURE:
     res = newString("{ ");
@@ -7739,14 +8008,17 @@ char *sRawPrintThingInner(node *tree, int forceDyadic) {
     break;
   case FINALELLIPTICLIST:
     setupRandomAccessOnLists(tree);
-    res = newString("[|"); // TODO
-    curr = tree->arguments;
-    while (curr != NULL) {
-      res = concatAndFree(res,sRawPrintThingInner((node *) (curr->value), forceDyadic));
-      if (curr->next != NULL) res = concatAndFree(res, newString(", "));
-      curr = curr->next;
+    n = __length_chain_size_t(tree->arguments);
+    s = n;
+    if (s == ((size_t) 0)) s++;
+    strs = (char **) safeCalloc(s, sizeof(char *));
+    for (curr=tree->arguments, j=((size_t) 0); curr!=NULL; curr=curr->next, j++) {
+      strs[j] = sRawPrintThingInner((node *) (curr->value), forceDyadic);
     }
-    res = concatAndFree(res, newString("...|]"));
+    res = concatAndFree(concatAndFree(newString("[|"),
+				      joinAndFree(strs, n, ", ")), 
+			newString("...|]"));
+    safeFree(strs);
     break;
   case ELLIPTIC:
     res = newString("...");
@@ -8432,6 +8704,8 @@ char *sPrintThingWithFullStrings(node *thing) {
   char *temp;
   chain *curr;
   char *temp1, *temp2;
+  size_t n, s, j;
+  char **strs;
 
   if (isPureTree(thing)) {
     return sprintTree(thing);
@@ -8462,54 +8736,32 @@ char *sPrintThingWithFullStrings(node *thing) {
     } else {
       if (isList(thing)) {
 	setupRandomAccessOnLists(thing);
-	curr = accessThruMemRef(thing)->arguments; // TODO
-	temp = (char *) safeCalloc(2 + 1, sizeof(char));
-	sprintf(temp,"[|");
-	while (curr != NULL) {
-	  temp1 = sPrintThingWithFullStrings((node *) (curr->value));
-	  temp2 = (char *) safeCalloc(strlen(temp) + strlen(temp1) + 1, sizeof(char));
-	  sprintf(temp2,"%s%s",temp,temp1);
-	  safeFree(temp);
-	  safeFree(temp1);
-	  temp = temp2;
-	  if (curr->next != NULL) {
-	    temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
-	    sprintf(temp2,"%s, ",temp);
-	    safeFree(temp);
-	    temp = temp2;
-	  }
-	  curr = curr->next;
+	n = __length_chain_size_t(accessThruMemRef(thing)->arguments);
+	s = n;
+	if (s == ((size_t) 0)) s++;
+	strs = (char **) safeCalloc(s, sizeof(char *));
+	for (curr=accessThruMemRef(thing)->arguments, j=((size_t) 0); curr!=NULL; curr=curr->next, j++) {
+	  strs[j] = sPrintThingWithFullStrings((node *) (curr->value));
 	}
-	temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
-	sprintf(temp2,"%s|]",temp);
-	safeFree(temp);
-	temp = temp2;
+	temp = concatAndFree(concatAndFree(newString("[|"),
+					  joinAndFree(strs, n, ", ")), 
+			    newString("|]"));
+	safeFree(strs);
 	return temp;
       } else {
 	if (isFinalEllipticList(thing)) {
 	  setupRandomAccessOnLists(thing);
-	  curr = accessThruMemRef(thing)->arguments; // TODO
-	  temp = (char *) safeCalloc(2 + 1, sizeof(char));
-	  sprintf(temp,"[|");
-	  while (curr != NULL) {
-	    temp1 = sPrintThingWithFullStrings((node *) (curr->value));
-	    temp2 = (char *) safeCalloc(strlen(temp) + strlen(temp1) + 1, sizeof(char));
-	    sprintf(temp2,"%s%s",temp,temp1);
-	    safeFree(temp);
-	    safeFree(temp1);
-	    temp = temp2;
-	    if (curr->next != NULL) {
-	      temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
-	      sprintf(temp2,"%s, ",temp);
-	      safeFree(temp);
-	      temp = temp2;
-	    }
-	    curr = curr->next;
+	  n = __length_chain_size_t(accessThruMemRef(thing)->arguments);
+	  s = n;
+	  if (s == ((size_t) 0)) s++;
+	  strs = (char **) safeCalloc(s, sizeof(char *));
+	  for (curr=accessThruMemRef(thing)->arguments, j=((size_t) 0); curr!=NULL; curr=curr->next, j++) {
+	    strs[j] = sPrintThingWithFullStrings((node *) (curr->value));
 	  }
-	  temp2 = (char *) safeCalloc(strlen(temp) + 5 + 1, sizeof(char));
-	  sprintf(temp2,"%s...|]",temp);
-	  safeFree(temp);
-	  temp = temp2;
+	  temp = concatAndFree(concatAndFree(newString("[|"),
+					     joinAndFree(strs, n, ", ")), 
+			       newString("...|]"));
+	  safeFree(strs);
 	  return temp;
 	} else {
 	  if (isStructure(thing)) {
@@ -8554,6 +8806,8 @@ char *sPrintThing(node *thing) {
   char *temp;
   chain *curr;
   char *temp1, *temp2;
+  size_t n, s, j;
+  char **strs;
 
   if (isPureTree(thing)) {
     return sprintTree(thing);
@@ -8584,54 +8838,32 @@ char *sPrintThing(node *thing) {
     } else {
       if (isList(thing)) {
 	setupRandomAccessOnLists(thing);
-	curr = accessThruMemRef(thing)->arguments; // TODO
-	temp = (char *) safeCalloc(2 + 1, sizeof(char));
-	sprintf(temp,"[|");
-	while (curr != NULL) {
-	  temp1 = sPrintThingWithFullStrings((node *) (curr->value));
-	  temp2 = (char *) safeCalloc(strlen(temp) + strlen(temp1) + 1, sizeof(char));
-	  sprintf(temp2,"%s%s",temp,temp1);
-	  safeFree(temp);
-	  safeFree(temp1);
-	  temp = temp2;
-	  if (curr->next != NULL) {
-	    temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
-	    sprintf(temp2,"%s, ",temp);
-	    safeFree(temp);
-	    temp = temp2;
-	  }
-	  curr = curr->next;
+	n = __length_chain_size_t(accessThruMemRef(thing)->arguments);
+	s = n;
+	if (s == ((size_t) 0)) s++;
+	strs = (char **) safeCalloc(s, sizeof(char *));
+	for (curr=accessThruMemRef(thing)->arguments, j=((size_t) 0); curr!=NULL; curr=curr->next, j++) {
+	  strs[j] = sPrintThingWithFullStrings((node *) (curr->value));
 	}
-	temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
-	sprintf(temp2,"%s|]",temp);
-	safeFree(temp);
-	temp = temp2;
+	temp = concatAndFree(concatAndFree(newString("[|"),
+					   joinAndFree(strs, n, ", ")), 
+			     newString("|]"));
+	safeFree(strs);
 	return temp;
       } else {
 	if (isFinalEllipticList(thing)) {
 	  setupRandomAccessOnLists(thing);
-	  curr = accessThruMemRef(thing)->arguments; // TODO
-	  temp = (char *) safeCalloc(2 + 1, sizeof(char));
-	  sprintf(temp,"[|");
-	  while (curr != NULL) {
-	    temp1 = sPrintThingWithFullStrings((node *) (curr->value));
-	    temp2 = (char *) safeCalloc(strlen(temp) + strlen(temp1) + 1, sizeof(char));
-	    sprintf(temp2,"%s%s",temp,temp1);
-	    safeFree(temp);
-	    safeFree(temp1);
-	    temp = temp2;
-	    if (curr->next != NULL) {
-	      temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
-	      sprintf(temp2,"%s, ",temp);
-	      safeFree(temp);
-	      temp = temp2;
-	    }
-	    curr = curr->next;
+	  n = __length_chain_size_t(accessThruMemRef(thing)->arguments);
+	  s = n;
+	  if (s == ((size_t) 0)) s++;
+	  strs = (char **) safeCalloc(s, sizeof(char *));
+	  for (curr=accessThruMemRef(thing)->arguments, j=((size_t) 0); curr!=NULL; curr=curr->next, j++) {
+	    strs[j] = sPrintThingWithFullStrings((node *) (curr->value));
 	  }
-	  temp2 = (char *) safeCalloc(strlen(temp) + 5 + 1, sizeof(char));
-	  sprintf(temp2,"%s...|]",temp);
-	  safeFree(temp);
-	  temp = temp2;
+	  temp = concatAndFree(concatAndFree(newString("[|"),
+					     joinAndFree(strs, n, ", ")), 
+			       newString("...|]"));
+	  safeFree(strs);
 	  return temp;
 	} else {
 	  if (isString(thing)) {
@@ -9120,6 +9352,8 @@ char *autoprint(node *thing, int inList, int alone, node *func, node *cst) {
   int marker;
   int resEval;
   char *str;
+  size_t n, s, j;
+  char **strs;
 
   str = newString("");
   faithfulRoundingIsExact = 0;
@@ -9357,25 +9591,31 @@ char *autoprint(node *thing, int inList, int alone, node *func, node *cst) {
   } else {
     if (isList(thing)) {
       setupRandomAccessOnLists(thing);
-      str = concatAndFree(str, newString("[|")); // TODO
-      curr = accessThruMemRef(thing)->arguments;
-      while (curr != NULL) {
-	str = concatAndFree(str, autoprint((node *) (curr->value),1,0,NULL,NULL));
-	if (curr->next != NULL) str = concatAndFree(str, newString(", "));
-	curr = curr->next;
+      n = __length_chain_size_t(accessThruMemRef(thing)->arguments);
+      s = n;
+      if (s == ((size_t) 0)) s++;
+      strs = (char **) safeCalloc(s, sizeof(char *));
+      for (curr=accessThruMemRef(thing)->arguments, j=((size_t) 0); curr!=NULL; curr=curr->next, j++) {
+	strs[j] = autoprint((node *) (curr->value),1,0,NULL,NULL);
       }
-      str = concatAndFree(str, newString("|]"));
+      str = concatAndFree(concatAndFree(newString("[|"),
+					joinAndFree(strs, n, ", ")), 
+			  newString("|]"));
+      safeFree(strs);
     } else {
       if (isFinalEllipticList(thing)) {
 	setupRandomAccessOnLists(thing);
-	str = concatAndFree(str, newString("[|")); // TODO
-	curr = accessThruMemRef(thing)->arguments;
-	while (curr != NULL) {
-	  str = concatAndFree(str, autoprint((node *) (curr->value),1,0,NULL,NULL));
-	  if (curr->next != NULL) str = concatAndFree(str, newString(", "));
-	  curr = curr->next;
+	n = __length_chain_size_t(accessThruMemRef(thing)->arguments);
+	s = n;
+	if (s == ((size_t) 0)) s++;
+	strs = (char **) safeCalloc(s, sizeof(char *));
+	for (curr=accessThruMemRef(thing)->arguments, j=((size_t) 0); curr!=NULL; curr=curr->next, j++) {
+	  strs[j] = autoprint((node *) (curr->value),1,0,NULL,NULL);
 	}
-	str = concatAndFree(str, newString("...|]"));
+	str = concatAndFree(concatAndFree(newString("[|"),
+					  joinAndFree(strs, n, ", ")), 
+			    newString("...|]"));
+	safeFree(strs);
       } else {
 	if (isStructure(thing)) {
 	  str = concatAndFree(str, newString("{ "));
