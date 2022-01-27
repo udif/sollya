@@ -94,7 +94,7 @@ chain *makeIntPtrChain(int n);
 chain *makeIntPtrChainFromTo(int m, int n);
 chain *makeConstantIntChain(int n);
 chain *makeConstantIntChainFromTo(int m, int n);
-int lengthChain(chain *c);
+unsigned long long int lengthChain(chain *c);
 void sortChain(chain *c,  int (*f) (void *, void *));
 int cmpIntPtr(void *a, void *b);
 int cmpMpfrPtr(void *a, void *b);

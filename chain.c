@@ -341,11 +341,11 @@ chain *makeConstantIntChainFromTo(int m, int n) {
 }
 
 
-int lengthChain(chain *c) {
-  int i;
+unsigned long long int lengthChain(chain *c) {
+  unsigned long long int i;
   chain *curr;
 
-  i = 0;
+  i = 0ull;
   curr = c;
   while (curr != NULL) {
     i++;

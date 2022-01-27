@@ -3800,7 +3800,8 @@ EXPORTED_FUNC_DEF(int, sollya_lib_get_list_elements, sollya_obj_t **objects, int
 
 EXPORTED_FUNC_DEF(int, sollya_lib_get_element_in_list, sollya_obj_t *res, sollya_obj_t obj1, int n) {
   sollya_obj_t evaluatedObj;
-  int tempVal, num;
+  int tempVal;
+  long long int num;
   sollya_obj_t indexObj, protoObj;
   mpfr_t nAsMpfr;
   sollya_obj_t result;

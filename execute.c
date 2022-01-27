@@ -8718,19 +8718,13 @@ char *sPrintThingWithFullStrings(node *thing) {
 	} else {
 	  temp1 = sprintValue(accessThruMemRef(accessThruMemRef(thing)->child1)->value);
 	  temp2 = sprintValue(accessThruMemRef(accessThruMemRef(thing)->child2)->value);
-	  temp = (char *) safeCalloc(strlen(temp1) + strlen(temp2) + 3 + 1, sizeof(char));
-	  sprintf(temp, "[%s;%s]",temp1,temp2);
-	  safeFree(temp1);
-	  safeFree(temp2);
+	  temp = concatAndFree(newString("["), concatAndFree(temp1, concatAndFree(newString(";"), concatAndFree(temp2, newString("]")))));
 	  return temp;
 	}
       } else {
 	temp1 = sprintValue(accessThruMemRef(accessThruMemRef(thing)->child1)->value);
 	temp2 = sprintValue(accessThruMemRef(accessThruMemRef(thing)->child2)->value);
-	temp = (char *) safeCalloc(strlen(temp1) + strlen(temp2) + 3 + 1, sizeof(char));
-	sprintf(temp, "[%s;%s]",temp1,temp2);
-	safeFree(temp1);
-	safeFree(temp2);
+	temp = concatAndFree(newString("["), concatAndFree(temp1, concatAndFree(newString(";"), concatAndFree(temp2, newString("]")))));
 	return temp;
       }
     } else {
@@ -8769,27 +8763,18 @@ char *sPrintThingWithFullStrings(node *thing) {
 	    sprintf(temp,"{ ");
 	    curr = accessThruMemRef(thing)->arguments;
 	    while (curr != NULL) {
-	      temp2 = (char *) safeCalloc(strlen(temp) + strlen(((entry *) (curr->value))->name) + 4 + 1, sizeof(char));
-	      sprintf(temp2,"%s.%s = ",temp, ((entry *) (curr->value))->name);
-	      safeFree(temp);
+	      temp2 = concatAndFree(concatAndFree(temp, concatAndFree(newString("."), newString(((entry *) (curr->value))->name))), newString(" = "));
 	      temp = temp2;
 	      temp1 = sPrintThingWithFullStrings((node *) (((entry *) (curr->value))->value));
-	      temp2 = (char *) safeCalloc(strlen(temp) + strlen(temp1) + 1, sizeof(char));
-	      sprintf(temp2,"%s%s",temp,temp1);
-	      safeFree(temp);
-	      safeFree(temp1);
+	      temp2 = concatAndFree(temp, temp1);
 	      temp = temp2;		
 	      if (curr->next != NULL) {
-		temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
-		sprintf(temp2,"%s, ",temp);
-		safeFree(temp);
+		temp2 = concatAndFree(temp, newString(", "));
 		temp = temp2;
 	      }
 	      curr = curr->next;
 	    }
-	    temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
-	    sprintf(temp2,"%s }",temp);
-	    safeFree(temp);
+	    temp2 = concatAndFree(temp, newString(" }"));
 	    temp = temp2;
 	    return temp;
 	  } else {
@@ -8820,19 +8805,13 @@ char *sPrintThing(node *thing) {
 	} else {
 	  temp1 = sprintValue(accessThruMemRef(accessThruMemRef(thing)->child1)->value);
 	  temp2 = sprintValue(accessThruMemRef(accessThruMemRef(thing)->child2)->value);
-	  temp = (char *) safeCalloc(strlen(temp1) + strlen(temp2) + 3 + 1, sizeof(char));
-	  sprintf(temp, "[%s;%s]",temp1,temp2);
-	  safeFree(temp1);
-	  safeFree(temp2);
+	  temp = concatAndFree(newString("["), concatAndFree(temp1, concatAndFree(newString(";"), concatAndFree(temp2, newString("]")))));
 	  return temp;
 	}
       } else {
 	temp1 = sprintValue(accessThruMemRef(accessThruMemRef(thing)->child1)->value);
 	temp2 = sprintValue(accessThruMemRef(accessThruMemRef(thing)->child2)->value);
-	temp = (char *) safeCalloc(strlen(temp1) + strlen(temp2) + 3 + 1, sizeof(char));
-	sprintf(temp, "[%s;%s]",temp1,temp2);
-	safeFree(temp1);
-	safeFree(temp2);
+	temp = concatAndFree(newString("["), concatAndFree(temp1, concatAndFree(newString(";"), concatAndFree(temp2, newString("]")))));
 	return temp;
       }
     } else {
@@ -8876,27 +8855,18 @@ char *sPrintThing(node *thing) {
 	      sprintf(temp,"{ ");
 	      curr = accessThruMemRef(thing)->arguments;
 	      while (curr != NULL) {
-		temp2 = (char *) safeCalloc(strlen(temp) + strlen(((entry *) (curr->value))->name) + 4 + 1, sizeof(char));
-		sprintf(temp2,"%s.%s = ",temp, ((entry *) (curr->value))->name);
-		safeFree(temp);
+		temp2 = concatAndFree(concatAndFree(temp, concatAndFree(newString("."), newString(((entry *) (curr->value))->name))), newString(" = "));
 		temp = temp2;
 		temp1 = sPrintThingWithFullStrings((node *) (((entry *) (curr->value))->value));
-		temp2 = (char *) safeCalloc(strlen(temp) + strlen(temp1) + 1, sizeof(char));
-		sprintf(temp2,"%s%s",temp,temp1);
-		safeFree(temp);
-		safeFree(temp1);
+		temp2 = concatAndFree(temp, temp1);
 		temp = temp2;		
 		if (curr->next != NULL) {
-		  temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
-		  sprintf(temp2,"%s, ",temp);
-		  safeFree(temp);
+		  temp2 = concatAndFree(temp, newString(", "));
 		  temp = temp2;
 		}
 		curr = curr->next;
 	      }
-	      temp2 = (char *) safeCalloc(strlen(temp) + 2 + 1, sizeof(char));
-	      sprintf(temp2,"%s }",temp);
-	      safeFree(temp);
+	      temp2 = concatAndFree(temp, newString(" }"));
 	      temp = temp2;
 	      return temp;
 	    } else {
@@ -23494,6 +23464,7 @@ node *evaluateThingInnerst(node *tree) {
   node *copy, *tempNode, *tempNode2, *tempNode3, *tempNode4, *tempNode5, *tempNode6;
   int *intptr;
   int resA, resB, i, resC, resD, resE, resF, resG, resH, resI, resJ, resK, resL, resM, resN;
+  size_t resAS;
   char *tempString, *tempString2, *timingString, *tempString3, *tempString4, *tempString5;
   char *str1, *str2, *str3;
   mpfr_t a, b, c, d, e;
@@ -25568,8 +25539,7 @@ node *evaluateThingInnerst(node *tree) {
     copy->child2 = evaluateThingInner(tree->child2);
     if (isString(copy->child1) && isString(copy->child2)) {
       if (timingString != NULL) pushTimeCounter();
-      tempString = (char *) safeCalloc(strlen(accessThruMemRef(copy->child1)->string) + strlen(accessThruMemRef(copy->child2)->string) + 1, sizeof(char));
-      sprintf(tempString,"%s%s",accessThruMemRef(copy->child1)->string,accessThruMemRef(copy->child2)->string);
+      tempString = concatAndFree(newString(accessThruMemRef(copy->child1)->string), newString(accessThruMemRef(copy->child2)->string));
       freeThing(copy->child1);
       freeThing(copy->child2);
       copy->nodeType = STRING;
@@ -25593,13 +25563,11 @@ node *evaluateThingInnerst(node *tree) {
 	    }
 	  }
 	  inexactPrinting = 0ull;
-	  tempString = (char *) safeCalloc(strlen(accessThruMemRef(copy->child1)->string) + strlen(tempString2) + 1, sizeof(char));
-	  sprintf(tempString,"%s%s",accessThruMemRef(copy->child1)->string,tempString2);
+	  tempString = concatAndFree(newString(accessThruMemRef(copy->child1)->string), tempString2);
 	  freeThing(copy->child1);
 	  freeThing(copy->child2);
 	  copy->nodeType = STRING;
 	  copy->string = tempString;
-	  safeFree(tempString2);
 	}
 	mpfr_clear(a);
 	if (timingString != NULL) popTimeCounter(timingString);
@@ -25621,13 +25589,11 @@ node *evaluateThingInnerst(node *tree) {
 	      }
 	    }
 	    inexactPrinting = 0ull;
-	    tempString = (char *) safeCalloc(strlen(accessThruMemRef(copy->child2)->string) + strlen(tempString2) + 1, sizeof(char));
-	    sprintf(tempString,"%s%s",tempString2,accessThruMemRef(copy->child2)->string);
+	    tempString = concatAndFree(tempString2, newString(accessThruMemRef(copy->child2)->string));
 	    freeThing(copy->child1);
 	    freeThing(copy->child2);
 	    copy->nodeType = STRING;
 	    copy->string = tempString;
-	    safeFree(tempString2);
 	  }
 	  mpfr_clear(a);
 	  if (timingString != NULL) popTimeCounter(timingString);
@@ -25649,13 +25615,11 @@ node *evaluateThingInnerst(node *tree) {
 		}
 	      }
 	      inexactPrinting = 0ull;
-	      tempString = (char *) safeCalloc(strlen(accessThruMemRef(copy->child1)->string) + strlen(tempString2) + 1, sizeof(char));
-	      sprintf(tempString,"%s%s",accessThruMemRef(copy->child1)->string,tempString2);
+	      tempString = concatAndFree(newString(accessThruMemRef(copy->child1)->string), tempString2);
 	      freeThing(copy->child1);
 	      freeThing(copy->child2);
 	      copy->nodeType = STRING;
 	      copy->string = tempString;
-	      safeFree(tempString2);
 	    }
 	    freeThing(tempNode2);
 	    if (timingString != NULL) popTimeCounter(timingString);
@@ -25677,13 +25641,11 @@ node *evaluateThingInnerst(node *tree) {
 		  }
 		}
 		inexactPrinting = 0ull;
-		tempString = (char *) safeCalloc(strlen(accessThruMemRef(copy->child2)->string) + strlen(tempString2) + 1, sizeof(char));
-		sprintf(tempString,"%s%s",tempString2,accessThruMemRef(copy->child2)->string);
+		tempString = concatAndFree(tempString2, newString(accessThruMemRef(copy->child2)->string));
 		freeThing(copy->child1);
 		freeThing(copy->child2);
 		copy->nodeType = STRING;
 		copy->string = tempString;
-		safeFree(tempString2);
 	      }
 	      freeThing(tempNode2);
 	      if (timingString != NULL) popTimeCounter(timingString);
@@ -29370,13 +29332,13 @@ node *evaluateThingInnerst(node *tree) {
       if (isPureList(copy->child1)) {
 	if (timingString != NULL) pushTimeCounter();
 	if (accessThruMemRef(copy->child1)->argArray != NULL) {
-	  resA = accessThruMemRef(copy->child1)->argArraySize;
+	  resAS = accessThruMemRef(copy->child1)->argArraySize;
 	} else {
 	  setupRandomAccessOnLists(copy->child1);
-	  resA = lengthChain(accessThruMemRef(copy->child1)->arguments);
+	  resAS = __length_chain_size_t(accessThruMemRef(copy->child1)->arguments);
 	}
-	mpfr_init2(a,sizeof(int) * 8);
-	mpfr_set_si(a,resA,GMP_RNDN);
+	mpfr_init2(a,sizeof(uintmax_t) * 8 + 5);
+	mpfr_set_uj(a,(uintmax_t) resAS,GMP_RNDN);
 	freeThing(copy);
 	copy = makeConstant(a);
 	mpfr_clear(a);
@@ -29393,9 +29355,9 @@ node *evaluateThingInnerst(node *tree) {
 	} else {
 	  if (isString(copy->child1)) {
 	    if (timingString != NULL) pushTimeCounter();
-	    resA = strlen(accessThruMemRef(copy->child1)->string);
-	    mpfr_init2(a,sizeof(int) * 8);
-	    mpfr_set_si(a,resA,GMP_RNDN);
+	    resAS = strlen(accessThruMemRef(copy->child1)->string);
+	    mpfr_init2(a,sizeof(uintmax_t) * 8 + 5);
+	    mpfr_set_sj(a,(uintmax_t)resAS,GMP_RNDN);
 	    freeThing(copy);
 	    copy = makeConstant(a);
 	    mpfr_clear(a);

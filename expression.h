@@ -202,7 +202,7 @@ struct nodeStruct
   libraryProcedure *libProc;
   libraryData *libData;
   node **argArray;
-  int argArraySize;
+  size_t argArraySize;
   size_t argArrayAllocSize;
   memRefCache cache;
 };
