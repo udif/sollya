@@ -11568,7 +11568,7 @@ int executeCommandInner(node *tree) {
 	    if (resB >= 0) {
 	      curr = curr->next;
 	      tempNode2 = evaluateThing(accessThruMemRef((node *) (curr->value)));
-	      if (resB == lengthChain(accessThruMemRef(tempNode)->arguments)) {
+	      if (resB == (int)lengthChain(accessThruMemRef(tempNode)->arguments)) {
 		tempList = addElement(copyChain(accessThruMemRef(tempNode)->arguments,copyThingOnVoid),copyThing(tempNode2));
 		tempList2 = copyChain(tempList,copyThingOnVoid);
 		freeChain(tempList,freeThingOnVoid);
@@ -11577,7 +11577,7 @@ int executeCommandInner(node *tree) {
 		setupRandomAccessOnLists(tempNode3);
 		resC = 1;
 	      } else {
-		if (resB < lengthChain(accessThruMemRef(tempNode)->arguments)) {
+		if (resB < (int)lengthChain(accessThruMemRef(tempNode)->arguments)) {
 		  tempNode3 = makeList(copyChainAndReplaceNth(accessThruMemRef(tempNode)->arguments, resB, tempNode2, copyThingOnVoid));
 		  tempNode3->nodeType = accessThruMemRef(tempNode)->nodeType;
 		  setupRandomAccessOnLists(tempNode3);
@@ -11805,7 +11805,7 @@ int executeCommandInner(node *tree) {
 		}
 		mpfr_clear(a);
 	      }
-	      if (resB == lengthChain(accessThruMemRef(tempNode)->arguments)) {
+	      if (resB == (int)lengthChain(accessThruMemRef(tempNode)->arguments)) {
 		tempList = addElement(copyChain(accessThruMemRef(tempNode)->arguments,copyThingOnVoid),copyThing(tempNode2));
 		tempList2 = copyChain(tempList,copyThingOnVoid);
 		freeChain(tempList,freeThingOnVoid);
@@ -11814,7 +11814,7 @@ int executeCommandInner(node *tree) {
 		setupRandomAccessOnLists(tempNode3);
 		resC = 1;
 	      } else {
-		if (resB < lengthChain(accessThruMemRef(tempNode)->arguments)) {
+		if (resB < (int)lengthChain(accessThruMemRef(tempNode)->arguments)) {
 		  tempNode3 = makeList(copyChainAndReplaceNth(accessThruMemRef(tempNode)->arguments, resB, tempNode2, copyThingOnVoid));
 		  tempNode3->nodeType = accessThruMemRef(tempNode)->nodeType;
 		  setupRandomAccessOnLists(tempNode3);
@@ -19479,12 +19479,12 @@ int evaluateFormatsListForFPminimax(chain **res, node *list, int n, int mode) {
   int *intptr;
   int last_element_is_int = 0;
 
-  if( (accessThruMemRef(list)->nodeType==LIST) && (lengthChain(accessThruMemRef(list)->arguments) < n) ) {
+  if( (accessThruMemRef(list)->nodeType==LIST) && ((int)lengthChain(accessThruMemRef(list)->arguments) < n) ) {
     printMessage(1, SOLLYA_MSG_FPMINIMAX_LESS_FORMATS_THAN_MONOMIALS, "Error in fpminimax: there is less formats indications than monomials\n");
     considerDyingOnError();
     return 0;
   }
-  if( (accessThruMemRef(list)->nodeType==LIST) && (lengthChain(accessThruMemRef(list)->arguments) > n) ) {
+  if( (accessThruMemRef(list)->nodeType==LIST) && ((int)lengthChain(accessThruMemRef(list)->arguments) > n) ) {
     printMessage(1, SOLLYA_MSG_FPMINIMAX_LESS_MONOMIALS_THAN_FORMATS, "Warning in fpminimax: there is more formats indications than monomials\nthe formats list will be truncated\n");
   }
 
@@ -20221,7 +20221,7 @@ int executeExternalProcedureInner(node **resultThing, libraryProcedure *proc, ch
     myResultSignature = *((int *) (proc->signature->value));
   }
 
-  if ((numberArgs = lengthChain(myArgs)) != lengthChain(myArgSignature)) {
+  if ((numberArgs = (int)lengthChain(myArgs)) != (int)lengthChain(myArgSignature)) {
     freeChain(myArgSignature, freeIntPtr);
     *resultThing = NULL;
     return 1;
@@ -24366,7 +24366,7 @@ node *evaluateThingInnerst(node *tree) {
 	} else {
 	  if (isPureList(copy->child1)) {
 	    if ((accessThruMemRef(copy->child1)->argArray != NULL) &&
-		((resA >= 0) && (resA < accessThruMemRef(copy->child1)->argArraySize))) {
+		((resA >= 0) && ((size_t)resA < accessThruMemRef(copy->child1)->argArraySize))) {
               if (timingString != NULL) pushTimeCounter();
               tempNode = copyThing((accessThruMemRef(copy->child1)->argArray)[(accessThruMemRef(copy->child1)->argArraySize - 1) - resA]);
               freeThing(copy);
@@ -24375,7 +24375,7 @@ node *evaluateThingInnerst(node *tree) {
 	    } else {
 	      if (resA >= 0) {
 		setupRandomAccessOnLists(copy->child1);
-		if (resA < lengthChain(accessThruMemRef(copy->child1)->arguments)) {
+		if ((unsigned long long int)resA < lengthChain(accessThruMemRef(copy->child1)->arguments)) {
 		  if (timingString != NULL) pushTimeCounter();
 		  tempNode = copyThing((node *) accessInList(accessThruMemRef(copy->child1)->arguments, resA));
 		  freeThing(copy);
@@ -24387,7 +24387,7 @@ node *evaluateThingInnerst(node *tree) {
 	  } else {
 	    if (isPureFinalEllipticList(copy->child1)) {
 	      if ((accessThruMemRef(copy->child1)->argArray != NULL) &&
-		  ((resA >= 0) && (resA < accessThruMemRef(copy->child1)->argArraySize))) {
+		  ((resA >= 0) && ((size_t)resA < accessThruMemRef(copy->child1)->argArraySize))) {
 		if (timingString != NULL) pushTimeCounter();
 		tempNode = copyThing((accessThruMemRef(copy->child1)->argArray)[(accessThruMemRef(copy->child1)->argArraySize - 1) - resA]);
 		freeThing(copy);
@@ -24396,7 +24396,7 @@ node *evaluateThingInnerst(node *tree) {
 	      } else {
 		if (resA >= 0) {
 		  setupRandomAccessOnLists(copy->child1);
-		  if (resA < lengthChain(accessThruMemRef(copy->child1)->arguments)) {
+		  if ((unsigned long long int)resA < lengthChain(accessThruMemRef(copy->child1)->arguments)) {
 		    if (timingString != NULL) pushTimeCounter();
 		    tempNode = copyThing((node *) accessInList(accessThruMemRef(copy->child1)->arguments, resA));
 		    freeThing(copy);

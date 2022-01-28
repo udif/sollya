@@ -467,7 +467,7 @@ node *FPminimax(node *f,
 
     // Tests if there is enough points
     // if not, Chebychev points are used and we approximate pstar instead of f
-    if(lengthChain(pointslist)< dim) {
+    if((int)lengthChain(pointslist)< dim) {
       printMessage(2, SOLLYA_MSG_FPMINIMAX_MINIMAX_DOES_NOT_GIVE_ENOUGH_POINTS, (const char *) "Information: FPminimax: the minimax does not provide enough points.\n");
       printMessage(2, SOLLYA_MSG_CONTINUATION, (const char *) "Switching to Chebyshev points.\n");
 
@@ -635,7 +635,7 @@ node *FPminimaxMain(node *f,
     printMessage(1,SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_POINTS,(const char *) "Error: FPminimax: not enough points!\n");
     return NULL;
   }
-  if(lengthChain(formats) < dim) {
+  if((int)lengthChain(formats) < dim) {
     printMessage(1,SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_FORMATS,(const char *) "Error: FPminimax: not enough formats!\n");
     return NULL;
   }
