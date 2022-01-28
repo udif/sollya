@@ -10000,7 +10000,7 @@ void doNothing(int n) {
       t += mpfr_get_ui(z, GMP_RNDN);
     }
   }
-
+  (void)t;
   mpfr_clear(x);
   mpfr_clear(y);
   mpfr_clear(z);
