@@ -23,16 +23,16 @@ force_compilation_SOURCES =
 
 MOSTLYCLEANFILES = $(TESTS) libraryexample.a
 
-libraryexample.$(OBJEXT): libraryexample.c
-	$(CC) $(CFLAGS) $(AM_CPPFLAGS) -fPIC -Wall -c '$(srcdir)/libraryexample.c'
-
-libraryexample.a: libraryexample.$(OBJEXT)
-	$(CC) $(LDFLAGS) $(AM_LDFLAGS) -L$(top_builddir)/.libs/ -shared -o libraryexample.a libraryexample.$(OBJEXT) -lsollya -lmpfi -lmpfr -lgmp
-
 .PHONY: force_compilation$(EXEEXT)
 
 force_compilation$(EXEEXT):
 	@echo "Recompiling sollya";cd $(top_builddir); $(MAKE) sollya$(EXEEXT)
+
+libraryexample.$(OBJEXT): libraryexample.c
+	$(CC) $(CFLAGS) $(AM_CPPFLAGS) -fPIC -Wall -c '$(srcdir)/libraryexample.c'
+
+libraryexample.a: libraryexample.$(OBJEXT) | force_compilation$(EXEEXT)
+	$(CC) $(LDFLAGS) $(AM_LDFLAGS) -L$(top_builddir)/.libs/ -shared -o libraryexample.a libraryexample.$(OBJEXT) -lsollya -lmpfi -lmpfr -lgmp
 
 $(REGULAR_TESTS): check.proto
 	@echo "Building "$@

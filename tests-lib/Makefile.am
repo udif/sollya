@@ -359,18 +359,18 @@ LDADD = $(top_builddir)/libsollya.la -lstdc++
 
 MOSTLYCLEANFILES = $(TESTS) libraryexample.a
 
-libraryexample.$(OBJEXT): libraryexample.c
-	$(CC) $(CFLAGS) $(CPPFLAGS) $(AM_CPPFLAGS) -fPIC -Wall -c '$(srcdir)/libraryexample.c'
-
-libraryexample.a: libraryexample.$(OBJEXT)
-	$(CC) $(LDFLAGS) $(AM_LDFLAGS) -L$(top_builddir)/.libs/ -shared -o libraryexample.a libraryexample.$(OBJEXT) -lsollya -lmpfi -lmpfr -lgmp
-
 .PHONY: force_compilation$(EXEEXT)
 
 force_compilation_SOURCES=
 
 force_compilation$(EXEEXT):
 	@echo "Recompiling sollya";cd $(top_builddir); $(MAKE) libsollya.la
+
+libraryexample.$(OBJEXT): libraryexample.c
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(AM_CPPFLAGS) -fPIC -Wall -c '$(srcdir)/libraryexample.c'
+
+libraryexample.a: libraryexample.$(OBJEXT) | force_compilation$(EXEEXT)
+	$(CC) $(LDFLAGS) $(AM_LDFLAGS) -L$(top_builddir)/.libs/ -shared -o libraryexample.a libraryexample.$(OBJEXT) -lsollya -lmpfi -lmpfr -lgmp
 
 $(TESTS): check.proto
 	@echo "Building "$@
