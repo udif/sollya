@@ -234,11 +234,24 @@ if (t in 5.86064062e-2 * variance) then "Okay" else round(t,12,RN);
 i := i + 1;
 
 /* Test #18 */
-
-
-
+/* Tests that displaying list is done in roughly linear time.
+   Non-regression test for https://gitlab.inria.fr/sollya/sollya/-/issues/30147 */
 prec=default!;
-i := i+1;
+i;
+n=50000;
+L=[||]; for k from 1 to n do L="a".:L;
+t := time(r=""@L);
+P = ceil( (1/t)/10) * 10; /* how many times should be repeated to last roughly one second */
+t1 = time(for k from 1 to P do r=""@L)/P;
+L=[||]; for k from 1 to 10*n do L="a".:L;
+P = P/10; /* exact */
+t2 = time(for k from 1 to P do r=""@L)/P;
+if (8 <= t2/t1) && (t2/t1 <= 12)
+  then "Okay"
+  else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
 
+/* Test #19 */
+i := i+1;
+prec = default!;
 
 "End of test";
