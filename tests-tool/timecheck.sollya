@@ -251,6 +251,52 @@ if (8 <= t2/t1) && (t2/t1 <= 12)
   else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
 
 /* Test #19 */
+/* Non-regression test for https://gitlab.inria.fr/sollya/sollya/-/issues/30130
+   As of February 9, 2022, we observe roughly the following complexity of decimal display of precision p:
+     - if p <= 2500, complexity in O(p)
+     - if 2500 < p <= 20000, complexity in O(p^1.5)
+     - if 20000 < p, complexity in O(p^1.6)
+   These values have been experimentally obtained.
+   We check them below. */
+
+i := i+1;
+prec = default!;
+i;
+
+/* Return the average time required to display a value in decimal at precision n */
+procedure test19(n) {
+  var oldprec, oldrw, val, t, c, P, k, r;
+  oldprec=prec; prec=n!;
+  oldrw=roundingwarnings; roundingwarnings=off!;
+  val := exp(1);
+  t = time(c=""@val); P = ceil(1/t);
+  t = time(for k from 1 to P do c=""@val)/P;
+  prec=oldprec!; roundingwarnings=oldrw!; return t;
+};
+
+p1=300; p2=2500;
+t1 = test19(p1); t2 = test19(p2);
+if ((7/10)*(p2/p1) <= t2/t1) && (t2/t1 <= (13/10)*(p2/p1))
+  then "Okay"
+  else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
+
+
+p1=2500; p2=20000;
+t1 = test19(p1); t2 = test19(p2);
+if ((7/10)*(p2/p1)^(1.5) <= t2/t1) && (t2/t1 <= (13/10)*(p2/p1)^(1.5))
+  then "Okay"
+  else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
+
+
+p1=20000; p2=150000;
+t1 = test19(p1); t2 = test19(p2);
+if ((7/10)*(p2/p1)^(1.6) <= t2/t1) && (t2/t1 <= (13/10)*(p2/p1)^(1.6))
+  then "Okay"
+  else print("t1 = ", round(t1,12,RN), " and t2 = ", round(t2, 12, RN));
+
+
+
+/* Test #20 */
 i := i+1;
 prec = default!;
 
