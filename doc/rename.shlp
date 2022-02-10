@@ -77,5 +77,18 @@ str = "rename(_x_, " @ new_varname @ ");";
 (parse("proc () { " @ str @ "}"))();
 f;
 
+#EXAMPLE
+verbosity=1!;
+f = sin(x);
+f;
+rename(x, _x_);
+f;
+g = cos(y);
+f;
+g;
+rename(_x_, _x_);
+f;
+g;
+
 #SEEALSO $ISBOUND
 #SEEALSO $PARSE

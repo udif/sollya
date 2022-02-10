@@ -102,4 +102,27 @@ Information: the free variable has been renamed from "x" to "foo".
 sin(foo)
 \end{Verbatim}
 \end{minipage}\end{center}
+\noindent Example 6: 
+\begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
+> verbosity=1!;
+> f = sin(x);
+> f;
+sin(x)
+> rename(x, _x_);
+Information: the free variable has been renamed from "x" to "_x_".
+> f;
+sin(_x_)
+> g = cos(y);
+> f;
+sin(y)
+> g;
+cos(y)
+> rename(_x_, _x_);
+Information: the free variable has been renamed from "y" to "_x_".
+> f;
+sin(_x_)
+> g;
+cos(_x_)
+\end{Verbatim}
+\end{minipage}\end{center}
 See also: \textbf{isbound} (\ref{labisbound}), \textbf{parse} (\ref{labparse})

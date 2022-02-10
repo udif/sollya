@@ -100,6 +100,28 @@ then evaluate it thanks to <?php linkTo("command","parse","parse");?> (see examp
 &nbsp;&nbsp;&nbsp;&gt; f;<br> 
 &nbsp;&nbsp;&nbsp;sin(foo)<br> 
 </div> 
+<div class="divExample"> 
+<h2 class="category">Example 6: </h2> 
+&nbsp;&nbsp;&nbsp;&gt; verbosity=1!;<br> 
+&nbsp;&nbsp;&nbsp;&gt; f = sin(x);<br> 
+&nbsp;&nbsp;&nbsp;&gt; f;<br> 
+&nbsp;&nbsp;&nbsp;sin(x)<br> 
+&nbsp;&nbsp;&nbsp;&gt; rename(x, _x_);<br> 
+&nbsp;&nbsp;&nbsp;Information: the free variable has been renamed from "x" to "_x_".<br> 
+&nbsp;&nbsp;&nbsp;&gt; f;<br> 
+&nbsp;&nbsp;&nbsp;sin(_x_)<br> 
+&nbsp;&nbsp;&nbsp;&gt; g = cos(y);<br> 
+&nbsp;&nbsp;&nbsp;&gt; f;<br> 
+&nbsp;&nbsp;&nbsp;sin(y)<br> 
+&nbsp;&nbsp;&nbsp;&gt; g;<br> 
+&nbsp;&nbsp;&nbsp;cos(y)<br> 
+&nbsp;&nbsp;&nbsp;&gt; rename(_x_, _x_);<br> 
+&nbsp;&nbsp;&nbsp;Information: the free variable has been renamed from "y" to "_x_".<br> 
+&nbsp;&nbsp;&nbsp;&gt; f;<br> 
+&nbsp;&nbsp;&nbsp;sin(_x_)<br> 
+&nbsp;&nbsp;&nbsp;&gt; g;<br> 
+&nbsp;&nbsp;&nbsp;cos(_x_)<br> 
+</div> 
 </div> 
 <div class="divSeeAlso"> 
 <span class="category">See also: </span><?php linkTo("command","isbound","isbound");?>, <?php linkTo("command","parse","parse");?> 
