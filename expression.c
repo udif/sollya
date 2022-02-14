@@ -4960,7 +4960,8 @@ node* simplifyTreeErrorfreeInnerst(node *tree, int rec, int doRational) {
 		  simplified->child1->child1 = simplChild1;
 		  free_memory(simplChild2);
 		} else {
-		  if (accessThruMemRef(simplChild2)->nodeType == DIV) {
+		  if ((accessThruMemRef(simplChild2)->nodeType == DIV) &&
+		      (isNotUniformlyZero(accessThruMemRef(simplChild2)->child2))) {
 		    simplified->nodeType = MUL;
 		    simplified->child1 = simplChild1;
 		    simplified->child2 = allocateNode();
