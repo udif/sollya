@@ -5206,6 +5206,7 @@ int isMatchableStructure(node *tree) {
 
 int isMatchable(node *tree) {
   if (tree->nodeType == MEMREF) return isMatchable(getMemRefChild(tree));
+  if (isError(tree)) return 1;
   if (isExtendedPureTree(tree)) return 1;
   if (isCorrectlyTypedBaseSymbol(tree)) return 1;
   if ((tree->nodeType == RANGE) &&

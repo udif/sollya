@@ -1525,6 +1525,15 @@ int tryMatchInner(chain **associations, node *thingToMatch, node *possibleMatche
   /* Default case: a match for everything, no association to perform */
   if (accessThruMemRef(possibleMatcher)->nodeType == DEFAULT) return 1;
 
+  /* Special case: error is not considered correctly typed nor equal
+     to itself but does match itself.
+
+     We do not have to perform any association, though.
+
+  */
+  if ((accessThruMemRef(possibleMatcher)->nodeType == ERRORSPECIAL) &&
+      (accessThruMemRef(thingToMatch)->nodeType == ERRORSPECIAL)) return 1;
+  
   /* Base symbols: a match is obtained if the thing to match is equal
      to the matcher */
   if (isCorrectlyTypedBaseSymbol(possibleMatcher)) {
