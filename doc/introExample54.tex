@@ -1,9 +1,10 @@
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
+> autosimplify = off!;
 > match 5 + 1 with 
       1 + 5 : ("One plus five")
       6     : ("Six")
       5 + 1 : ("Five plus one");
-Six
+Five plus one
 > 
 > match 6 with 
       1 + 5 : ("One plus five")
@@ -15,7 +16,7 @@ Six
       1 + 5 : ("One plus five")
       6     : ("Six")
       5 + 1 : ("Five plus one");
-Six
+One plus five
 > 
 > match [1; 5 + 1] with
       [1; 1 + 5] : ("Interval from one to one plus five")

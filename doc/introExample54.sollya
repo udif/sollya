@@ -1,3 +1,4 @@
+autosimplify = off!;
 match 5 + 1 with 
     1 + 5 : ("One plus five")
     6     : ("Six")
