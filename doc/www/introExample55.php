@@ -23,5 +23,7 @@
 &nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;default&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ("Something else");<br>
 &nbsp;&nbsp;&nbsp;Warning: at least one of the given expressions or a subexpression is not correctly typed<br>
 &nbsp;&nbsp;&nbsp;or its evaluation has failed because of some error on a side-effect.<br>
-&nbsp;&nbsp;&nbsp;error<br>
+&nbsp;&nbsp;&nbsp;Warning: the evaluation of the expression to be matched in a match... with construct yields error due to a syntax error or an error on a side-effect.<br>
+&nbsp;&nbsp;&nbsp;The effect or return value of the match... with construct may be meaningless.<br>
+&nbsp;&nbsp;&nbsp;Something else<br>
 </div>

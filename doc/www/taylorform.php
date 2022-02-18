@@ -106,7 +106,7 @@ The same difference exists between commands <?php linkTo("command","diff","diff"
 &nbsp;&nbsp;&nbsp;&gt; for epsi in errors do epsi;<br> 
 &nbsp;&nbsp;&nbsp;[0;0]<br> 
 &nbsp;&nbsp;&nbsp;[0;0]<br> 
-&nbsp;&nbsp;&nbsp;[0;5.3455294201843912922810729343029637576303937602101e-51]<br> 
+&nbsp;&nbsp;&nbsp;[0;5.34552942018439129228107293430296375763039376021e-51]<br> 
 &nbsp;&nbsp;&nbsp;[0;0]<br> 
 &nbsp;&nbsp;&nbsp;[-3.3409558876152445576756705839393523485189961001313e-52;3.3409558876152445576756705839393523485189961001313e-52]<br> 
 &nbsp;&nbsp;&nbsp;[0;0]<br> 

@@ -149,7 +149,7 @@ testing if <span class="arg">a</span> contains @NaN@, [@NaN@, @NaN@] or <?php li
 &nbsp;&nbsp;&nbsp;&nbsp;  @NaN@ : ("a contains @NaN@")<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;  [@NaN@, @NaN@] : ("a contains [@NaN@, @NaN@]")<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;  default:("a contains something else");<br> 
-&nbsp;&nbsp;&nbsp;error<br> 
+&nbsp;&nbsp;&nbsp;a contains something else<br> 
 &nbsp;&nbsp;&nbsp;&gt; a = @NaN@;<br> 
 &nbsp;&nbsp;&nbsp;&gt; match a with<br> 
 &nbsp;&nbsp;&nbsp;&nbsp;  @NaN@ : ("a contains @NaN@")<br> 
