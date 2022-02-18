@@ -1093,3 +1093,85 @@ if (okay) then {
 };
 
 
+/* New tests for dirtyfindzeros */
+restart;
+
+roundingwarnings = off!;
+
+procedure generate_unevaluable_at(x0) {
+	  var c, f;
+
+	  f = abs(_x_) / _x_;
+
+	  if (x0 == 0) then {
+	     c = 1;
+	  } else {
+	     c = x0/points;
+	  };
+
+	  return c * f(_x_ - x0);
+};
+
+procedure generate_hopital_zero_at(x0) {
+	  var c, f;
+
+	  f = (sin(_x_) - _x_) / _x_;
+
+	  if (x0 == 0) then {
+	     c = 1;
+	  } else {
+	     c = x0/points;
+	  };
+
+	  return c * f(_x_ - x0);
+};
+
+procedure generate_zero_at(x0) {
+	  var c, f;
+
+	  f = tanh(_x_);
+
+	  if (x0 == 0) then {
+	     c = 1;
+	  } else {
+	     c = x0/points;
+	  };
+
+	  return c * f(_x_ - x0);
+};
+
+procedure generate_no_zero_at(x0) {
+	  var c, f;
+
+	  f = 2 + atan(_x_);
+
+	  if (x0 == 0) then {
+	     c = 1;
+	  } else {
+	     c = x0/points;
+	  };
+
+	  return c * f(_x_ - x0);
+};
+
+f = 1;
+n = 15;
+for i from 0 to n-1 do {
+    f = f * (match (mod(i, 4)) with
+      	     	   0 : (generate_no_zero_at(nearestint(i/n * points)))
+		   1 : (generate_zero_at(nearestint(i/n * points)))
+		   2 : (generate_hopital_zero_at(nearestint(i/n * points)))
+		   3 : (generate_unevaluable_at(nearestint(i/n * points))));
+};
+
+zeros = dirtyfindzeros(f, [0; points]);
+
+MY = 0;
+for z in zeros do {
+    X = z;
+    Y := f(z);
+    MY = max(MY, abs(Y));
+    write("X = ", X, ", Y = ", Y, "\n");
+};
+write("maximum |Y|: ", MY, "\n");
+
