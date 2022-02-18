@@ -17,3 +17,34 @@ match atan(exp(x)^2) with
 match exp("Hello world") with 
     exp(default)    : ("A miracle has happened")
     default         : ("Something else");
+
+match error with
+    @NaN@           : ("Not A Number")
+    [@NaN@, @NaN@]  : ("Interval of Not A Numbers")
+    error           : ("Error")
+    default         : ("Something else");
+
+match [@NaN@, @NaN@] with
+    @NaN@           : ("Not A Number")
+    [@NaN@, @NaN@]  : ("Interval of Not A Numbers")
+    error           : ("Error")
+    default         : ("Something else");
+
+match @NaN@ with
+    @NaN@           : ("Not A Number")
+    [@NaN@, @NaN@]  : ("Interval of Not A Numbers")
+    error           : ("Error")
+    default         : ("Something else");
+
+match exp(17) with
+    @NaN@           : ("Not A Number")
+    [@NaN@, @NaN@]  : ("Interval of Not A Numbers")
+    error           : ("Error")
+    default         : ("Something else");
+
+match exp("This is wrong") with
+    @NaN@           : ("Not A Number")
+    [@NaN@, @NaN@]  : ("Interval of Not A Numbers")
+    error           : ("Error")
+    default         : ("Something else");
+

@@ -1086,7 +1086,10 @@ The \sollya keyword \key{default} has a special meaning in patterns.
 It acts like a wild-card, matching any (sub-)expression, as long as
 the whole expression stays correctly typed. Upon matching with
 \key{default}, no variable gets bound. This feature is illustrated in
-the next example:
+the next example. Remark that \key{default} does match \key{error}, as well.
+If \key{error} is the result of an evaluation error on that very pattern
+mathing construct, a warning message is displayed. Here are illustrations
+for \key{default} and \key{error}:
 
 \input{introExample55}
 
@@ -1098,7 +1101,9 @@ types and operations defined on them:
 \item Character sequences, literate or defined using the \key{@} operator, possibly with a variable on one of the sides of the \key{@} operator,
 \item Lists, literate, literate with variables or defined using the \key{.:}, \key{:.} and \key{@} operators, possibly with a variable on one of the sides of the \key{@} operator or one or two variables for \key{.:} and \key{:.},
 \item Structures, literate or literate with variables, and
-\item All other \sollya objects, matchable with themselves (\key{DE} matches \key{DE}, \key{on} matches \key{on}, \key{perturb} matches \key{perturb} etc.)
+\item All other \sollya objects, matchable with themselves (\key{DE} matches \key{DE}, \key{on} matches \key{on}, \key{perturb} matches \key{perturb} etc.) Remark
+  that this includes \key{error}, which may be literally given or may be the result of a syntax error or an evaluation error. See the example above 
+for an illustration.
 \end{itemize}
 
 \input{introExample56}

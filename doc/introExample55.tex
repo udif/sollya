@@ -28,5 +28,59 @@ Warning: the evaluation of the expression to be matched in a match... with const
 ruct yields error due to a syntax error or an error on a side-effect.
 The effect or return value of the match... with construct may be meaningless.
 Something else
+> 
+> match error with
+      @NaN@           : ("Not A Number")
+      [@NaN@, @NaN@]  : ("Interval of Not A Numbers")
+      error           : ("Error")
+      default         : ("Something else");
+Warning: at least one of the given expressions or a subexpression is not correct
+ly typed
+or its evaluation has failed because of some error on a side-effect.
+error
+> 
+> match [@NaN@, @NaN@] with
+      @NaN@           : ("Not A Number")
+      [@NaN@, @NaN@]  : ("Interval of Not A Numbers")
+      error           : ("Error")
+      default         : ("Something else");
+Warning: at least one of the given expressions or a subexpression is not correct
+ly typed
+or its evaluation has failed because of some error on a side-effect.
+error
+> 
+> match @NaN@ with
+      @NaN@           : ("Not A Number")
+      [@NaN@, @NaN@]  : ("Interval of Not A Numbers")
+      error           : ("Error")
+      default         : ("Something else");
+Warning: at least one of the given expressions or a subexpression is not correct
+ly typed
+or its evaluation has failed because of some error on a side-effect.
+error
+> 
+> match exp(17) with
+      @NaN@           : ("Not A Number")
+      [@NaN@, @NaN@]  : ("Interval of Not A Numbers")
+      error           : ("Error")
+      default         : ("Something else");
+Warning: at least one of the given expressions or a subexpression is not correct
+ly typed
+or its evaluation has failed because of some error on a side-effect.
+error
+> 
+> match exp("This is wrong") with
+      @NaN@           : ("Not A Number")
+      [@NaN@, @NaN@]  : ("Interval of Not A Numbers")
+      error           : ("Error")
+      default         : ("Something else");
+Warning: at least one of the given expressions or a subexpression is not correct
+ly typed
+or its evaluation has failed because of some error on a side-effect.
+Warning: at least one of the given expressions or a subexpression is not correct
+ly typed
+or its evaluation has failed because of some error on a side-effect.
+error
+> 
 \end{Verbatim}
 \end{minipage}\end{center}

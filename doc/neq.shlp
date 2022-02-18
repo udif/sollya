@@ -28,6 +28,11 @@ unequal to itself.
 Note that the expressions $NOT(<expr1> $COMMAND <expr2>) and <expr1> $EQUAL <expr2>
 do not always evaluate to the same boolean value. See $ERROR for details.
 
+#DESCRIPTION
+Notice that @NaN@, [@NaN, @NaN@] and $ERROR have special properties 
+with respect to comparison for equality with $EQUAL and $COMMAND. See
+documentation for $EQUAL for a detailed description.
+
 
 #EXAMPLE
 "Hello" != "Hello";
