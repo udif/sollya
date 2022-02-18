@@ -9568,6 +9568,7 @@ char *autoprint(node *thing, int inList, int alone, node *func, node *cst) {
       for (curr=accessThruMemRef(thing)->arguments, j=((size_t) 0); curr!=NULL; curr=curr->next, j++) {
 	strs[j] = autoprint((node *) (curr->value),1,0,NULL,NULL);
       }
+      safeFree(str);
       str = concatAndFree(concatAndFree(newString("[|"),
 					joinAndFree(strs, n, ", ")), 
 			  newString("|]"));
@@ -9582,6 +9583,7 @@ char *autoprint(node *thing, int inList, int alone, node *func, node *cst) {
 	for (curr=accessThruMemRef(thing)->arguments, j=((size_t) 0); curr!=NULL; curr=curr->next, j++) {
 	  strs[j] = autoprint((node *) (curr->value),1,0,NULL,NULL);
 	}
+        safeFree(str);
 	str = concatAndFree(concatAndFree(newString("[|"),
 					  joinAndFree(strs, n, ", ")), 
 			    newString("...|]"));
