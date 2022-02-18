@@ -1,7 +1,7 @@
 #!/bin/sh
 
 sollyaBin="../sollya"
-tempfile="/tmp/hlp2tex_tempfile"
+tempfile="/tmp/hlp2tex_examples_tempfile"
 
 
 
