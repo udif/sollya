@@ -1086,7 +1086,10 @@ The <span class="sollya">Sollya</span> keyword <code class="key">default</code> 
 It acts like a wild-card, matching any (sub-)expression, as long as
 the whole expression stays correctly typed. Upon matching with
 <code class="key">default</code>, no variable gets bound. This feature is illustrated in
-the next example:
+the next example. Remark that <code class="key">default</code> does match <code class="key">error</code>, as well.
+If <code class="key">error</code> is the result of an evaluation error on that very pattern
+matching construct, a warning message is displayed. Here are illustrations
+for <code class="key">default</code> and <code class="key">error</code>:
 <p>
 <?php include("introExample55.php"); ?>
 <p>
@@ -1098,7 +1101,9 @@ types and operations defined on them:
 </li><li> Character sequences, literate or defined using the <code class="key">@</code> operator, possibly with a variable on one of the sides of the <code class="key">@</code> operator,
 </li><li> Lists, literate, literate with variables or defined using the <code class="key">.:</code>, <code class="key">:.</code> and <code class="key">@</code> operators, possibly with a variable on one of the sides of the <code class="key">@</code> operator or one or two variables for <code class="key">.:</code> and <code class="key">:.</code>,
 </li><li> Structures, literate or literate with variables, and
-</li><li> All other <span class="sollya">Sollya</span> objects, matchable with themselves (<code class="key">DE</code> matches <code class="key">DE</code>, <code class="key">on</code> matches <code class="key">on</code>, <code class="key">perturb</code> matches <code class="key">perturb</code> etc.)
+</li><li> All other <span class="sollya">Sollya</span> objects, matchable with themselves (<code class="key">DE</code> matches <code class="key">DE</code>, <code class="key">on</code> matches <code class="key">on</code>, <code class="key">perturb</code> matches <code class="key">perturb</code> etc.) Remark
+  that this includes <code class="key">error</code>, which may be literally given or may be the result of a syntax error or an evaluation error. See the example above 
+for an illustration.
 </li></ul>
 <p>
 <?php include("introExample56.php"); ?>
