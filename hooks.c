@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2014-2018 by
+  Copyright 2014-2021 by
 
   Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
   UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
@@ -17,16 +17,21 @@
   Sorbonne Université
   CNRS, Laboratoire d'Informatique de Paris 6, LIP6
   F - 75005 Paris
-  France
+  France,
+
+  Department of Computer Science & Engineering
+  UAA College of Engineering
+  University of Alaska Anchorage
 
   and by
 
   Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe FACTAS,
   Sophia Antipolis, France.
 
-  Contributor Ch. Lauter
+  Contributors Ch. Lauter, S. Chevillard
 
   christoph.lauter@christoph-lauter.org
+  sylvain.chevillard@ens-lyon.org
 
   This software is a computer program whose purpose is to provide an
   environment for safe floating-point code development. It is

@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2006-2014 by
+  Copyright 2006-2021 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -10,7 +10,8 @@
 
   and by
 
-  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
+  Centre de recherche INRIA Sophia Antipolis Mediterranee,
+  Equipes APICS, FACTAS,
   Sophia Antipolis, France.
 
   Contributors Ch. Lauter, S. Chevillard

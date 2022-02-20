@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2010-2016 by
+  Copyright 2010-2021 by
 
   Laboratoire d'Informatique de Paris 6, equipe PEQUAN,
   UPMC Universite Paris 06 - CNRS - UMR 7606 - LIP6, Paris, France,
@@ -19,7 +19,8 @@
 
   and by
 
-  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
+  Centre de recherche INRIA Sophia Antipolis Mediterranee,
+  Equipes APICS, FACTAS,
   Sophia Antipolis, France.
 
   Contributors Ch. Lauter, M. Joldes, S. Chevillard

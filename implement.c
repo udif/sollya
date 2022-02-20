@@ -97,7 +97,7 @@ void emitLegalNoticeAndDisclaimer(FILE *fd) {
   sollyaFprintf(fd, "    \n");
   sollyaFprintf(fd, "    Sollya is\n");
   sollyaFprintf(fd, "    \n");
-  sollyaFprintf(fd, "    Copyright 2006-2018 by\n");
+  sollyaFprintf(fd, "    Copyright 2006-2022 by\n");
   sollyaFprintf(fd, "    \n");
   sollyaFprintf(fd, "    Laboratoire de l'Informatique du Parallelisme, UMR CNRS - ENS Lyon -\n");
   sollyaFprintf(fd, "    UCB Lyon 1 - INRIA 5668,\n");

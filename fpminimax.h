@@ -1,9 +1,15 @@
 /*
 
-  Copyright 2008-2009 by
+  Copyright 2008-2021 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668
+
+  and by
+
+  Centre de recherche INRIA Sophia Antipolis Mediterranee,
+  Equipe FACTAS,
+  Sophia Antipolis, France.
 
   Contributor S. Chevillard
 

@@ -1,6 +1,6 @@
 /*
 
-  Copyright 2007-2018 by
+  Copyright 2007-2021 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
@@ -19,7 +19,8 @@
 
   LORIA (CNRS, INPL, INRIA, UHP, U-Nancy 2)
 
-  Centre de recherche INRIA Sophia Antipolis Mediterranee, equipe APICS,
+  Centre de recherche INRIA Sophia Antipolis Mediterranee,
+  Equipes APICS, FACTAS,
   Sophia Antipolis, France
 
   and by
