@@ -375,6 +375,7 @@ attached to a block of statements, <em>i.e.</em>, a begin-end-block. These
 programming language variables may hold any object of the <span class="sollya">Sollya</span>
 language, as for example functional expressions, strings, intervals,
 constant values, procedures, external functions and procedures, etc.
+<p>Notice that the variable <code>__program_name</code> is filled when <span class="sollya">Sollya</span> is started (either as an interactive tool or as a library). It contains the executable's 0th argument (in the library case, we mean the executable that loaded the library). It is however a normal variable (not protected) and it can be subsequently assigned any value. Please take care that there is no way to recover its original value after it has been replaced by something else.
 <p>
 Global variables need not to be declared. They start existing,
 <em>i.e.</em>, can be correctly used in expressions that are not left-hand-sides

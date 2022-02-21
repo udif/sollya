@@ -389,6 +389,8 @@ programming language variables may hold any object of the \sollya
 language, as for example functional expressions, strings, intervals,
 constant values, procedures, external functions and procedures, etc.
 
+Notice that the variable \texttt{\_\_program\_name} is filled when \sollya is started (either as an interactive tool or as a library). It contains the executable's 0th argument (in the library case, we mean the executable that loaded the library). It is however a normal variable (not protected) and it can be subsequently assigned any value. Please take care that there is no way to recover its original value after it has been replaced by something else.
+
 Global variables need not to be declared. They start existing,
 \emph{i.e.}, can be correctly used in expressions that are not left-hand-sides
 of assignments, when they are assigned a value in an assignment. Since
