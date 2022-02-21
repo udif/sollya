@@ -59,11 +59,13 @@ expression 1/10).
 </li><li>Notice that @NaN@, [@NaN, @NaN@] and <?php linkTo("command","error","error");?> share the property that they 
 compare not equal to anything, including themselves. This means if a variable 
 <span class="arg">a</span> contains @NaN@, [@NaN, @NaN@] or <?php linkTo("command","error","error");?> and whatever the content of 
-variable <span class="arg">b</span> is, the test <span class="arg">a</span> <?php linkTo("command","equal","==");?> <span class="arg">b</span> returns <?php linkTo("command","false","false");?>. The standard way of 
+variable <span class="arg">b</span> is, the test <span class="arg">a</span> <?php linkTo("command","equal","==");?> <span class="arg">b</span> returns <?php linkTo("command","false","false");?>. The traditional way of 
 testing if <span class="arg">a</span> contains @NaN@, [@NaN@, @NaN@] or <?php linkTo("command","error","error");?> is indeed to check if 
 <span class="arg">a</span> <?php linkTo("command","equal","==");?> <span class="arg">a</span> returns false. <?php linkTo("command","error","error");?> can be distinguished from @NaN@ and 
 [@NaN@, @NaN@] using the <?php linkTo("command","neq","!=");?> operator. In order to distinguish @NaN@ from 
-[@NaN@, @NaN@], a match ... with ... construct must be used. 
+[@NaN@, @NaN@], a match ... with ... construct must be used. In general, 
+match ... with ... constructs work on all of @NaN@, [@NaN, @NaN@] and <?php linkTo("command","error","error");?> 
+and are able to distinguish between all of these. 
 </ul> 
 </div> 
 <div class="divExamples"> 

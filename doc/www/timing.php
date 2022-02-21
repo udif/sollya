@@ -37,11 +37,11 @@ command is measured and displayed (for <?php linkTo("command","verbosity","verbo
 &nbsp;&nbsp;&nbsp;Timing has been activated.<br> 
 &nbsp;&nbsp;&nbsp;&gt; p=remez(sin(x),10,[-1;1]);<br> 
 &nbsp;&nbsp;&nbsp;Information: Remez: computing the quality of approximation spent 5 ms<br> 
-&nbsp;&nbsp;&nbsp;Information: Remez: computing the quality of approximation spent 5 ms<br> 
-&nbsp;&nbsp;&nbsp;Information: Remez: computing the quality of approximation spent 5 ms<br> 
-&nbsp;&nbsp;&nbsp;Information: computing a minimax approximation spent 30 ms<br> 
-&nbsp;&nbsp;&nbsp;Information: assignment spent 36 ms<br> 
-&nbsp;&nbsp;&nbsp;Information: full execution of the last parse chunk spent 42 ms<br> 
+&nbsp;&nbsp;&nbsp;Information: Remez: computing the quality of approximation spent 4 ms<br> 
+&nbsp;&nbsp;&nbsp;Information: Remez: computing the quality of approximation spent 4 ms<br> 
+&nbsp;&nbsp;&nbsp;Information: computing a minimax approximation spent 27 ms<br> 
+&nbsp;&nbsp;&nbsp;Information: assignment spent 33 ms<br> 
+&nbsp;&nbsp;&nbsp;Information: full execution of the last parse chunk spent 39 ms<br> 
 </div> 
 </div> 
 <div class="divSeeAlso"> 

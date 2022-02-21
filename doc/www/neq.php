@@ -40,6 +40,9 @@ unequal to itself.
 <br><br> 
 Note that the expressions <?php linkTo("command","not","!");?>(<span class="arg">expr1</span> <?php linkTo("command","neq","!=");?> <span class="arg">expr2</span>) and <span class="arg">expr1</span> <?php linkTo("command","equal","==");?> <span class="arg">expr2</span> 
 do not always evaluate to the same boolean value. See <?php linkTo("command","error","error");?> for details. 
+</li><li>Notice that @NaN@, [@NaN, @NaN@] and <?php linkTo("command","error","error");?> have special properties  
+with respect to comparison for equality with <?php linkTo("command","equal","==");?> and <?php linkTo("command","neq","!=");?>. See 
+documentation for <?php linkTo("command","equal","==");?> for a detailed description. 
 </ul> 
 </div> 
 <div class="divExamples"> 

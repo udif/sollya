@@ -55,11 +55,13 @@ Parameters:
 \item Notice that @NaN@, [@NaN, @NaN@] and \textbf{error} share the property that they
    compare not equal to anything, including themselves. This means if a variable
    \emph{a} contains @NaN@, [@NaN, @NaN@] or \textbf{error} and whatever the content of
-   variable \emph{b} is, the test \emph{a} \textbf{$==$} \emph{b} returns \textbf{false}. The standard way of
+   variable \emph{b} is, the test \emph{a} \textbf{$==$} \emph{b} returns \textbf{false}. The traditional way of
    testing if \emph{a} contains @NaN@, [@NaN@, @NaN@] or \textbf{error} is indeed to check if
    \emph{a} \textbf{$==$} \emph{a} returns false. \textbf{error} can be distinguished from @NaN@ and
    [@NaN@, @NaN@] using the \textbf{!$=$} operator. In order to distinguish @NaN@ from
-   [@NaN@, @NaN@], a match ... with ... construct must be used.
+   [@NaN@, @NaN@], a match ... with ... construct must be used. In general,
+   match ... with ... constructs work on all of @NaN@, [@NaN, @NaN@] and \textbf{error}
+   and are able to distinguish between all of these.
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
