@@ -31,69 +31,62 @@
 </div> 
 <div class="divDescription"> 
 <h2 class="category">Description: </h2><ul> 
-<li><?php linkTo("command","interpolate","interpolate");?> computes an interpolation polynomial p such that for 
-all given abscissa points xi in the list <span class="arg">X</span> the 
-interpolation condition is fullfilled with p(xi) = yi, 
-where yi is the corresponding entry in the list of 
-ordinates <span class="arg">Y</span>. All entries of the lists <span class="arg">X</span> and <span class="arg">Y</span> need to be 
-constant expressions; the entries in the list of abscissas <span class="arg">X</span> need to 
-be pairwise distinct. If no parameter <span class="arg">D</span> is given, the interpolation 
-is exact, i.e. an interpolation polynomial (expression) is formed such 
-that the interpolation condition is satisfied without error. 
+<li><?php linkTo("command","interpolate","interpolate");?> computes an interpolation polynomial p of minimal degree such 
+that for all given abscissa points xi in the list <span class="arg">X</span> the interpolation 
+condition is fullfilled with p(xi) = yi, where yi is the corresponding entry 
+in the list of ordinates <span class="arg">Y</span>. All entries of the lists <span class="arg">X</span> and <span class="arg">Y</span> need to be 
+constant expressions; the entries in the list of abscissas <span class="arg">X</span> need to be 
+pairwise distinct. If no parameter <span class="arg">D</span> is given, the interpolation is exact, 
+i.e., an interpolation polynomial (expression) is formed such that the 
+interpolation condition is satisfied without error. 
 </li><li><?php linkTo("command","interpolate","interpolate");?> accepts a function <span class="arg">f</span> instead of a list of ordinates. When 
-called in this manner, <?php linkTo("command","interpolate","interpolate");?> computes a polynomial p such 
-that for all given abscissa points xi in the list <span class="arg">X</span> the 
-interpolation condition is fullfilled with p(xi) = f(xi). 
-All entries in the list <span class="arg">X</span> still need to be constant expressions 
-and they must be pairwise distinct. If no parameter <span class="arg">D</span> is given, 
-the interpolation stays exact, even if this means forming constant 
+called in this manner, <?php linkTo("command","interpolate","interpolate");?> computes a polynomial p such that for all 
+given abscissa points xi in the list <span class="arg">X</span> the interpolation condition is 
+fullfilled with p(xi) = f(xi). All entries in the list <span class="arg">X</span> still need to be 
+constant expressions and they must be pairwise distinct. If no parameter <span class="arg">D</span> 
+is given, the interpolation stays exact, even if this means forming constant 
 expressions for the ordinates f(xi). 
 </li><li>As exact interpolation is often not needed and in order to speed up 
 computations, <?php linkTo("command","interpolate","interpolate");?> accepts an optional parameter <span class="arg">D</span>, a positive 
-constant, that defines the maximum permissible error. In this case, 
-instead of computing the exact interpolation polynomial p as 
-it is defined above, <?php linkTo("command","interpolate","interpolate");?> computes and returns an approximate 
-interpolation polynomial p~ that does not differ from 
-p more than the amount <span class="arg">D</span> with supremum norm over the 
-interval I that is given by the intervall of all abscissa 
-points in <span class="arg">X</span>. 
-Formally, let I be the interval hull of all abscissa points in 
-<span class="arg">X</span>; typically, the lower bound of I is the minimum value 
-amongst all <span class="arg">X</span>, the upper bound is the maximum value amongst all 
-<span class="arg">X</span>. Let p be the unique polynomial such that p(xi) = yi 
-for all xi in the list <span class="arg">X</span> and yi either the 
-corresponding entry in the list <span class="arg">Y</span> or yi = f(xi). 
-Then <?php linkTo("command","interpolate","interpolate");?> returns p~ such that 
-||p~ - p ||^I &lt;= D. 
-The support for <span class="arg">D</span> works for any list of distinct abscissa points <span class="arg">X</span> 
-and for any list of ordinate points <span class="arg">Y</span> or function <span class="arg">f</span>. The algorithm 
-is however optimized for the case when <span class="arg">X</span> is a list of floating-point 
-(or rational) constants and a function <span class="arg">f</span>. When <span class="arg">f</span> is a polynomial 
-of degree n and <span class="arg">X</span> contains at least n+1 abscissa points, 
-<?php linkTo("command","interpolate","interpolate");?> may return <span class="arg">f</span> as-is, even though <span class="arg">D</span> has been provided; typically 
-without performing any rounding on the coefficients of the polynomial <span class="arg">f</span>. 
-</li><li>When a permissible-error-argument <span class="arg">D</span> is given to <?php linkTo("command","interpolate","interpolate");?>, the command 
-additionnally supports an optional interval parameter <span class="arg">I</span>. If this 
-parameter is specified, the interval I to consider the error 
-between p~ and p on is not taken as the 
-interval hull of the abscissa points <span class="arg">X</span> but assumed to be the 
-interval I. This parameter is supported to both allow for 
-interpolation over intervals where the first (or last) interpolation 
-point does not lie on the lower (resp. upper) bound of the interval 
-and to speed up computation: determining the minimum and maximum 
-values in <span class="arg">X</span> may be expensive. 
-</li><li><?php linkTo("command","interpolate","interpolate");?> is completely insensible to the tool's working precision 
-<?php linkTo("command","prec","prec");?>. It adapts its own working precision entirely 
-automatically. However the user should be aware that precision 
-adaption comes at a price: if the interpolation problem requires high 
-precision to be solved, the execution time of <?php linkTo("command","interpolate","interpolate");?> will be 
-high. This can typically be observed when the list of abscissas <span class="arg">X</span> 
-contains two values that are mathematically different but for which 
-high precision is needed to distinguish them. 
-</li><li>In case of error, e.g. when the abscissa points in <span class="arg">X</span> are not 
-all distinct, when the function does not evaluate at one of the 
-abscissa points or when the permissible error <span class="arg">D</span> or domain interval <span class="arg">I</span> 
-are not acceptable, <?php linkTo("command","interpolate","interpolate");?> evaluates to <?php linkTo("command","error","error");?>. 
+constant, that defines the maximum permissible error. In this case, instead 
+of computing the exact interpolation polynomial p as it is defined above, 
+<?php linkTo("command","interpolate","interpolate");?> computes and returns an approximate interpolation polynomial p~ 
+that does not differ from p more than the amount <span class="arg">D</span> with supremum norm over 
+the interval I that is given by the interval of all abscissa points in <span class="arg">X</span>. 
+<br> 
+Formally, let I be the convex hull of all abscissa points in <span class="arg">X</span>; typically, 
+the lower bound of I is the minimum value amongst all <span class="arg">X</span>, the upper bound is 
+the maximum value amongst all <span class="arg">X</span>. Let p be the unique polynomial such that 
+p(xi) = yi for all xi in the list <span class="arg">X</span> and yi either the corresponding entry 
+in the list <span class="arg">Y</span> or yi = f(xi). Then <?php linkTo("command","interpolate","interpolate");?> returns p~ such that 
+                           ||p~ - p ||^I &lt;= D. 
+  
+The support for <span class="arg">D</span> works for any list of distinct abscissa points <span class="arg">X</span> and 
+for any list of ordinate points <span class="arg">Y</span> or function <span class="arg">f</span>. The algorithm is however 
+optimized for the case when <span class="arg">X</span> is a list of floating-point (or rational) 
+constants and a function <span class="arg">f</span>. When <span class="arg">f</span> is a polynomial of degree n and <span class="arg">X</span> 
+contains at most n+1 abscissa points, <?php linkTo("command","interpolate","interpolate");?> may return <span class="arg">f</span> as-is, even 
+though <span class="arg">D</span> has been provided; typically without performing any rounding on 
+the coefficients of the polynomial <span class="arg">f</span>. 
+</li><li>When a permissible-error argument <span class="arg">D</span> is given to <?php linkTo("command","interpolate","interpolate");?>, the command 
+additionnally supports an optional interval parameter <span class="arg">I</span>. If this parameter 
+is specified, the interval I to consider the error between p~ and p on is not 
+taken as the convex hull of the abscissa points <span class="arg">X</span> but assumed to be the 
+interval I. This parameter is supported to both allow for interpolation over 
+intervals where the first (or last) interpolation point does not lie on the 
+lower (resp. upper) bound of the interval and to speed up computation: 
+determining the minimum and maximum values in <span class="arg">X</span> may be expensive. 
+</li><li><?php linkTo("command","interpolate","interpolate");?> is completely insensible to the tool's working precision <?php linkTo("command","prec","prec");?>. 
+It adapts its own working precision entirely automatically. However the user 
+should be aware that precision adaption comes at a price: if the 
+interpolation problem requires high precision to be solved, the execution 
+time of <?php linkTo("command","interpolate","interpolate");?> will be high. This can typically be observed when the 
+list of abscissas <span class="arg">X</span> contains two values that are mathematically different 
+but for which high precision is needed to distinguish them. 
+</li><li>In case of error, e.g., when the abscissa points in <span class="arg">X</span> are not all 
+distinct, when the function does not evaluate at one of the abscissa points 
+or when the permissible error <span class="arg">D</span> or domain interval <span class="arg">I</span> are not acceptable, 
+<?php linkTo("command","interpolate","interpolate");?> evaluates to <?php linkTo("command","error","error");?>. 
 </ul> 
 </div> 
 <div class="divExamples"> 

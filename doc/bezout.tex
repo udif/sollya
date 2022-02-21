@@ -15,67 +15,54 @@ Parameters:
 \end{itemize}
 \noindent Description: \begin{itemize}
 
-\item When both \emph{p} and \emph{q} are integers, \textbf{bezout}(\emph{p},\emph{q}) computes the
-   greatest common divisor $g$ of these two integers, i.e. the
-   greatest non-negative integer $g$ dividing both \emph{p} and \emph{q}, as
-   well as the co-factors (Bezout coefficients), i.e. $a$ and
-   $b$ such that $a \, p + b \, b = g$.
+\item When both \emph{p} and \emph{q} are integers, \textbf{bezout}(\emph{p},\emph{q}) computes the greatest
+   common divisor $g$ of these two integers, \emph{i.e.}, the greatest non-negative
+   integer $g$ dividing both \emph{p} and \emph{q}, as well as co-factors (Bezout
+   coefficients), \emph{i.e.}, $a$ and $b$ such that $a \, p + b \, q = g$.
 
-\item \textbf{bezout} always returns a structure containing four elements,
-   \texttt{g}, \texttt{r}, \texttt{a} and
-   \texttt{b}. These four elements always satisfy the following two
-   properties: $\gcd(g,r) = \gcd(p,q)$ and
-   $a \, p + b \, b = g$. In addition, the tool
-   tries to ensure $r = 0$. This latter property cannot
-   always be ensured, in particular, it cannot be ensured for
-   constant expression such that $r$ becomes zero but the
-   tool is unable to prove this fact. \textbf{bezout} ensures that
-   $g$ is the greatest common divisor of \emph{p} and \emph{q} only if
-   $r$ ends up being zero.
+\item \textbf{bezout} always returns a structure containing four elements, \texttt{g}, \texttt{r}, \texttt{a} and \texttt{b}.
+   These four elements always satisfy the following two properties:
+   $\gcd(g,r) = \gcd(p,q)$ and $a \, p + b \, q = g$. In addition, the tool tries to
+   ensure $r = 0$. This latter property cannot always be ensured, in particular,
+   it cannot be ensured for constant expression such that $r$ becomes zero but
+   the tool is unable to prove this fact. \textbf{bezout} ensures that $g$ is the greatest
+   common divisor of \emph{p} and \emph{q} only if $r$ ends up being zero.
 
-\item When both \emph{p} and \emph{q} are rational numbers, say $s/t$ and
-   $u/v$, \textbf{bezout}(\emph{p},\emph{q}) computes the greatest common divisor
-   of $s \cdot v$ and $u \cdot t$, divided by the
-   product of the denominators, $t \cdot v$, as well as
-   the co-factors, still satisfying $a \, p + b \, b = g$.
+\item When both \emph{p} and \emph{q} are rational numbers, say $s/t$ and $u/v$,
+   \textbf{bezout}(\emph{p},\emph{q}) computes the greatest common divisor of $s \cdot v$ and $u \cdot t$,
+   divided by the product of the denominators, $t \cdot v$, as well as co-factors,
+   still satisfying $a \, p + b \, q = g$.
 
-\item When both \emph{p} and \emph{q} are constants but at least one of them is no
-   rational number, \textbf{bezout} does not run the extended Euclidian
-   algorithm to reduce $\gcd(p,q)$, i.e. the two elements
-   \texttt{g}, \texttt{r} of the returned structure contain
-   copies of the inputs \emph{p} and \emph{q}. The elements \texttt{a} and
-   \texttt{b} are set to $0$ and $1$
+\item When both \emph{p} and \emph{q} are constants but at least one of them is no rational
+   number, \textbf{bezout} does not run the extended Euclidian algorithm to reduce
+   $\gcd(p,q)$, \emph{i.e.}, the two elements \texttt{g}, \texttt{r} of the returned structure contain
+   copies of the inputs \emph{p} and \emph{q}. The elements \texttt{a} and \texttt{b} are set to $0$ and $1$
    accordingly. \textbf{bezout} differs from the \textbf{gcd} command in this point.
 
-\item When both \emph{p} and \emph{q} are polynomials with at least one being
-   non-constant, \textbf{bezout}(\emph{p},\emph{q}) returns the polynomial of greatest
-   degree dividing both \emph{p} and \emph{q}, and whose leading coefficient is the
-   greatest common divisor of the leading coefficients of \emph{p} and
-   \emph{q}. The polynomial co-factors (Bezout coefficients), i.e. $a$
-   and $b$ such that $a \, p + b \, b = g$,
-   are returned as well.
+\item When both \emph{p} and \emph{q} are polynomials with at least one being non-constant,
+   \textbf{bezout}(\emph{p},\emph{q}) returns the polynomial of greatest degree dividing both \emph{p}
+   and \emph{q}, and whose leading coefficient is the greatest common divisor of the
+   leading coefficients of \emph{p} and \emph{q}. Polynomial co-factors (Bezout
+   coefficients), \emph{i.e.}, $a$ and $b$ such that $a \, p + b \, q = g$, are returned as
+   well.
 
-\item Similarly to the cases documented for \textbf{div} and \textbf{mod}, \textbf{bezout}
-   may fail to return the unique polynomial of largest degree dividing
-   both \emph{p} and \emph{q} in cases when certain coefficients of either \emph{p} or
-   \emph{q} are constant expressions for which the tool is unable to determine
-   whether they are zero or not. These cases typically involve
-   polynomials whose leading coefficient is zero but the tool is unable
-   to detect this fact. In contrast to the \textbf{gcd} command, the \textbf{bezout}
-   command is completely safe in this respect, as it returns not only an
-   alleged greatest common divisor \texttt{g} but also the final
-   remainder \texttt{r} obtained in the extended Euclidian
-   algorithm. The two properties $\gcd(g,r) = \gcd(p,q)$
-   and $a \, p + b \, b = g$ are always
-   satisfied for the four elements of the returned structure.
+\item Similarly to the cases documented for \textbf{div} and \textbf{mod}, \textbf{bezout} may fail to
+   return the unique polynomial of largest degree dividing both \emph{p} and \emph{q} in
+   cases when certain coefficients of either \emph{p} or \emph{q} are constant expressions
+   for which the tool is unable to determine whether they are zero or not. These
+   cases typically involve polynomials whose leading coefficient is zero but the
+   tool is unable to detect this fact. In contrast to the \textbf{gcd} command, the
+   \textbf{bezout} command is completely safe in this respect, as it returns not only
+   an alleged greatest common divisor \texttt{g} but also the final remainder \texttt{r} obtained
+   in the extended Euclidian algorithm. The two properties $\gcd(g,r) = \gcd(p,q)$
+   and $a \, p + b \, q = g$ are always satisfied for the four elements of the
+   returned structure.
 
-\item When at least one of \emph{p} or \emph{q} is a function that is no polynomial,
-   \textbf{bezout} does not run the extended Euclidian algorithm to reduce
-   $\gcd(p,q)$, i.e. the two elements \texttt{g},
-   \texttt{r} of the returned structure contain copies of the
-   inputs \emph{p} and \emph{q}. The elements \texttt{a} and \texttt{b}
-   are set to $0$ and $1$ accordingly. \textbf{bezout} differs from
-   the \textbf{gcd} command in this point.
+\item When at least one of \emph{p} or \emph{q} is a function that is no polynomial, \textbf{bezout}
+   does not run the extended Euclidian algorithm to reduce $\gcd(p,q)$, \emph{i.e.}, the
+   two elements \texttt{g}, \texttt{r} of the returned structure contain copies of the inputs \emph{p}
+   and \emph{q}. The elements \texttt{a} and \texttt{b} are set to $0$ and $1$ accordingly. \textbf{bezout} differs
+   from the \textbf{gcd} command in this point.
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]

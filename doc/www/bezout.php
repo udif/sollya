@@ -22,61 +22,48 @@
 </div> 
 <div class="divDescription"> 
 <h2 class="category">Description: </h2><ul> 
-<li>When both <span class="arg">p</span> and <span class="arg">q</span> are integers, <?php linkTo("command","bezout","bezout");?>(<span class="arg">p</span>,<span class="arg">q</span>) computes the 
-greatest common divisor g of these two integers, i.e. the 
-greatest non-negative integer g dividing both <span class="arg">p</span> and <span class="arg">q</span>, as 
-well as the co-factors (Bezout coefficients), i.e. a and 
-b such that a * p + b * q = g. 
-</li><li><?php linkTo("command","bezout","bezout");?> always returns a structure containing four elements, 
-g, r, a and 
-b. These four elements always satisfy the following two 
-properties: gcd(g,r) = gcd(p,q) and 
-a * p + b * q = g. In addition, the tool 
-tries to ensure r = 0. This latter property cannot 
-always be ensured, in particular, it cannot be ensured for 
-constant expression such that r becomes zero but the 
-tool is unable to prove this fact. <?php linkTo("command","bezout","bezout");?> ensures that 
-g is the greatest common divisor of <span class="arg">p</span> and <span class="arg">q</span> only if 
-r ends up being zero. 
-</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are rational numbers, say s/t and 
-u/v, <?php linkTo("command","bezout","bezout");?>(<span class="arg">p</span>,<span class="arg">q</span>) computes the greatest common divisor 
-of s * v and u * t, divided by the 
-product of the denominators, t * v, as well as 
-the co-factors, still satisfying a * p + b * q = g. 
-</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are constants but at least one of them is no 
-rational number, <?php linkTo("command","bezout","bezout");?> does not run the extended Euclidian 
-algorithm to reduce gcd(p,q), i.e. the two elements 
-g, r of the returned structure contain 
-copies of the inputs <span class="arg">p</span> and <span class="arg">q</span>. The elements a and 
-b are set to 0 and 1 
+<li>When both <span class="arg">p</span> and <span class="arg">q</span> are integers, <?php linkTo("command","bezout","bezout");?>(<span class="arg">p</span>,<span class="arg">q</span>) computes the greatest 
+common divisor g of these two integers, i.e., the greatest non-negative 
+integer g dividing both <span class="arg">p</span> and <span class="arg">q</span>, as well as co-factors (Bezout 
+coefficients), i.e., a and b such that a * p + b * q = g. 
+</li><li><?php linkTo("command","bezout","bezout");?> always returns a structure containing four elements, g, r, a and b. 
+These four elements always satisfy the following two properties: 
+gcd(g,r) = gcd(p,q) and a * p + b * q = g. In addition, the tool tries to 
+ensure r = 0. This latter property cannot always be ensured, in particular, 
+it cannot be ensured for constant expression such that r becomes zero but 
+the tool is unable to prove this fact. <?php linkTo("command","bezout","bezout");?> ensures that g is the greatest 
+common divisor of <span class="arg">p</span> and <span class="arg">q</span> only if r ends up being zero. 
+</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are rational numbers, say s/t and u/v, 
+<?php linkTo("command","bezout","bezout");?>(<span class="arg">p</span>,<span class="arg">q</span>) computes the greatest common divisor of s * v and u * t, 
+divided by the product of the denominators, t * v, as well as co-factors, 
+still satisfying a * p + b * q = g. 
+</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are constants but at least one of them is no rational 
+number, <?php linkTo("command","bezout","bezout");?> does not run the extended Euclidian algorithm to reduce 
+gcd(p,q), i.e., the two elements g, r of the returned structure contain 
+copies of the inputs <span class="arg">p</span> and <span class="arg">q</span>. The elements a and b are set to 0 and 1 
 accordingly. <?php linkTo("command","bezout","bezout");?> differs from the <?php linkTo("command","gcd","gcd");?> command in this point. 
-</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are polynomials with at least one being 
-non-constant, <?php linkTo("command","bezout","bezout");?>(<span class="arg">p</span>,<span class="arg">q</span>) returns the polynomial of greatest 
-degree dividing both <span class="arg">p</span> and <span class="arg">q</span>, and whose leading coefficient is the 
-greatest common divisor of the leading coefficients of <span class="arg">p</span> and 
-<span class="arg">q</span>. The polynomial co-factors (Bezout coefficients), i.e. a 
-and b such that a * p + b * q = g, 
-are returned as well. 
-</li><li>Similarly to the cases documented for <?php linkTo("command","diveucl","div");?> and <?php linkTo("command","modeucl","mod");?>, <?php linkTo("command","bezout","bezout");?> 
-may fail to return the unique polynomial of largest degree dividing 
-both <span class="arg">p</span> and <span class="arg">q</span> in cases when certain coefficients of either <span class="arg">p</span> or 
-<span class="arg">q</span> are constant expressions for which the tool is unable to determine 
-whether they are zero or not. These cases typically involve 
-polynomials whose leading coefficient is zero but the tool is unable 
-to detect this fact. In contrast to the <?php linkTo("command","gcd","gcd");?> command, the <?php linkTo("command","bezout","bezout");?> 
-command is completely safe in this respect, as it returns not only an 
-alleged greatest common divisor g but also the final 
-remainder r obtained in the extended Euclidian 
-algorithm. The two properties gcd(g,r) = gcd(p,q) 
-and a * p + b * q = g are always 
-satisfied for the four elements of the returned structure. 
-</li><li>When at least one of <span class="arg">p</span> or <span class="arg">q</span> is a function that is no polynomial, 
-<?php linkTo("command","bezout","bezout");?> does not run the extended Euclidian algorithm to reduce 
-gcd(p,q), i.e. the two elements g, 
-r of the returned structure contain copies of the 
-inputs <span class="arg">p</span> and <span class="arg">q</span>. The elements a and b 
-are set to 0 and 1 accordingly. <?php linkTo("command","bezout","bezout");?> differs from 
-the <?php linkTo("command","gcd","gcd");?> command in this point. 
+</li><li>When both <span class="arg">p</span> and <span class="arg">q</span> are polynomials with at least one being non-constant, 
+<?php linkTo("command","bezout","bezout");?>(<span class="arg">p</span>,<span class="arg">q</span>) returns the polynomial of greatest degree dividing both <span class="arg">p</span> 
+and <span class="arg">q</span>, and whose leading coefficient is the greatest common divisor of the 
+leading coefficients of <span class="arg">p</span> and <span class="arg">q</span>. Polynomial co-factors (Bezout 
+coefficients), i.e., a and b such that a * p + b * q = g, are returned as 
+well. 
+</li><li>Similarly to the cases documented for <?php linkTo("command","diveucl","div");?> and <?php linkTo("command","modeucl","mod");?>, <?php linkTo("command","bezout","bezout");?> may fail to 
+return the unique polynomial of largest degree dividing both <span class="arg">p</span> and <span class="arg">q</span> in 
+cases when certain coefficients of either <span class="arg">p</span> or <span class="arg">q</span> are constant expressions 
+for which the tool is unable to determine whether they are zero or not. These 
+cases typically involve polynomials whose leading coefficient is zero but the 
+tool is unable to detect this fact. In contrast to the <?php linkTo("command","gcd","gcd");?> command, the 
+<?php linkTo("command","bezout","bezout");?> command is completely safe in this respect, as it returns not only 
+an alleged greatest common divisor g but also the final remainder r obtained 
+in the extended Euclidian algorithm. The two properties gcd(g,r) = gcd(p,q) 
+and a * p + b * q = g are always satisfied for the four elements of the 
+returned structure. 
+</li><li>When at least one of <span class="arg">p</span> or <span class="arg">q</span> is a function that is no polynomial, <?php linkTo("command","bezout","bezout");?> 
+does not run the extended Euclidian algorithm to reduce gcd(p,q), i.e., the 
+two elements g, r of the returned structure contain copies of the inputs <span class="arg">p</span> 
+and <span class="arg">q</span>. The elements a and b are set to 0 and 1 accordingly. <?php linkTo("command","bezout","bezout");?> differs 
+from the <?php linkTo("command","gcd","gcd");?> command in this point. 
 </ul> 
 </div> 
 <div class="divExamples"> 

@@ -24,74 +24,66 @@ Parameters:
 \end{itemize}
 \noindent Description: \begin{itemize}
 
-\item \textbf{interpolate} computes an interpolation polynomial $p$ such that for
-   all given abscissa points $x_i$ in the list \emph{X} the
-   interpolation condition is fullfilled with $p(x_i) = y_i$,
-   where $y_i$ is the corresponding entry in the list of
-   ordinates \emph{Y}. All entries of the lists \emph{X} and \emph{Y} need to be
-   constant expressions; the entries in the list of abscissas \emph{X} need to
-   be pairwise distinct. If no parameter \emph{D} is given, the interpolation
-   is exact, i.e. an interpolation polynomial (expression) is formed such
-   that the interpolation condition is satisfied without error.
+\item \textbf{interpolate} computes an interpolation polynomial $p$ of minimal degree such
+   that for all given abscissa points $x_i$ in the list \emph{X} the interpolation
+   condition is fullfilled with $p(x_i) = y_i$, where $y_i$ is the corresponding entry
+   in the list of ordinates \emph{Y}. All entries of the lists \emph{X} and \emph{Y} need to be
+   constant expressions; the entries in the list of abscissas \emph{X} need to be
+   pairwise distinct. If no parameter \emph{D} is given, the interpolation is exact,
+   \emph{i.e.}, an interpolation polynomial (expression) is formed such that the
+   interpolation condition is satisfied without error.
 
 \item \textbf{interpolate} accepts a function \emph{f} instead of a list of ordinates. When
-   called in this manner, \textbf{interpolate} computes a polynomial $p$ such
-   that for all given abscissa points $x_i$ in the list \emph{X} the
-   interpolation condition is fullfilled with $p(x_i) = f(x_i)$.
-   All entries in the list \emph{X} still need to be constant expressions
-   and they must be pairwise distinct. If no parameter \emph{D} is given,
-   the interpolation stays exact, even if this means forming constant
+   called in this manner, \textbf{interpolate} computes a polynomial $p$ such that for all
+   given abscissa points $x_i$ in the list \emph{X} the interpolation condition is
+   fullfilled with $p(x_i) = f(x_i)$. All entries in the list \emph{X} still need to be
+   constant expressions and they must be pairwise distinct. If no parameter \emph{D}
+   is given, the interpolation stays exact, even if this means forming constant
    expressions for the ordinates $f(x_i)$.
 
 \item As exact interpolation is often not needed and in order to speed up
    computations, \textbf{interpolate} accepts an optional parameter \emph{D}, a positive
-   constant, that defines the maximum permissible error. In this case,
-   instead of computing the exact interpolation polynomial $p$ as
-   it is defined above, \textbf{interpolate} computes and returns an approximate
-   interpolation polynomial $\tilde{p}$ that does not differ from
-   $p$ more than the amount \emph{D} with supremum norm over the
-   interval $I$ that is given by the intervall of all abscissa
-   points in \emph{X}.
-   Formally, let $I$ be the interval hull of all abscissa points in
-   \emph{X}; typically, the lower bound of $I$ is the minimum value
-   amongst all \emph{X}, the upper bound is the maximum value amongst all
-   \emph{X}. Let $p$ be the unique polynomial such that $p(x_i) = y_i$
-   for all $x_i$ in the list \emph{X} and $y_i$ either the
-   corresponding entry in the list \emph{Y} or $y_i = f(x_i)$.
-   Then \textbf{interpolate} returns $\tilde{p}$ such that
-   $$\| \tilde{p} - p \|_\infty^I \leq D.$$
-   The support for \emph{D} works for any list of distinct abscissa points \emph{X}
-   and for any list of ordinate points \emph{Y} or function \emph{f}. The algorithm
-   is however optimized for the case when \emph{X} is a list of floating-point
-   (or rational) constants and a function \emph{f}. When \emph{f} is a polynomial
-   of degree $n$ and \emph{X} contains at least $n+1$ abscissa points,
-   \textbf{interpolate} may return \emph{f} as-is, even though \emph{D} has been provided; typically
-   without performing any rounding on the coefficients of the polynomial \emph{f}.
+   constant, that defines the maximum permissible error. In this case, instead
+   of computing the exact interpolation polynomial $p$ as it is defined above,
+   \textbf{interpolate} computes and returns an approximate interpolation polynomial $\tilde{p}$
+   that does not differ from $p$ more than the amount \emph{D} with supremum norm over
+   the interval $I$ that is given by the interval of all abscissa points in \emph{X}.
+   \\
+   Formally, let $I$ be the convex hull of all abscissa points in \emph{X}; typically,
+   the lower bound of $I$ is the minimum value amongst all \emph{X}, the upper bound is
+   the maximum value amongst all \emph{X}. Let $p$ be the unique polynomial such that
+   $p(x_i) = y_i$ for all $x_i$ in the list \emph{X} and $y_i$ either the corresponding entry
+   in the list \emph{Y} or $y_i = f(x_i)$. Then \textbf{interpolate} returns $\tilde{p}$ such that
+   $$\| \tilde{p} - p \|_{\infty,I} \leq D.$$
+   The support for \emph{D} works for any list of distinct abscissa points \emph{X} and
+   for any list of ordinate points \emph{Y} or function \emph{f}. The algorithm is however
+   optimized for the case when \emph{X} is a list of floating-point (or rational)
+   constants and a function \emph{f}. When \emph{f} is a polynomial of degree $n$ and \emph{X}
+   contains at most $n+1$ abscissa points, \textbf{interpolate} may return \emph{f} as-is, even
+   though \emph{D} has been provided; typically without performing any rounding on
+   the coefficients of the polynomial \emph{f}.
 
-\item When a permissible-error-argument \emph{D} is given to \textbf{interpolate}, the command
-   additionnally supports an optional interval parameter \emph{I}. If this
-   parameter is specified, the interval $I$ to consider the error
-   between $\tilde{p}$ and $p$ on is not taken as the
-   interval hull of the abscissa points \emph{X} but assumed to be the
-   interval $I$. This parameter is supported to both allow for
-   interpolation over intervals where the first (or last) interpolation
-   point does not lie on the lower (resp. upper) bound of the interval
-   and to speed up computation: determining the minimum and maximum
-   values in \emph{X} may be expensive.
+\item When a permissible-error argument \emph{D} is given to \textbf{interpolate}, the command
+   additionnally supports an optional interval parameter \emph{I}. If this parameter
+   is specified, the interval $I$ to consider the error between $\tilde{p}$ and $p$ on is not
+   taken as the convex hull of the abscissa points \emph{X} but assumed to be the
+   interval $I$. This parameter is supported to both allow for interpolation over
+   intervals where the first (or last) interpolation point does not lie on the
+   lower (resp. upper) bound of the interval and to speed up computation:
+   determining the minimum and maximum values in \emph{X} may be expensive.
 
-\item \textbf{interpolate} is completely insensible to the tool's working precision
-   \textbf{prec}. It adapts its own working precision entirely
-   automatically. However the user should be aware that precision
-   adaption comes at a price: if the interpolation problem requires high
-   precision to be solved, the execution time of \textbf{interpolate} will be
-   high. This can typically be observed when the list of abscissas \emph{X}
-   contains two values that are mathematically different but for which
-   high precision is needed to distinguish them.
+\item \textbf{interpolate} is completely insensible to the tool's working precision \textbf{prec}.
+   It adapts its own working precision entirely automatically. However the user
+   should be aware that precision adaption comes at a price: if the
+   interpolation problem requires high precision to be solved, the execution
+   time of \textbf{interpolate} will be high. This can typically be observed when the
+   list of abscissas \emph{X} contains two values that are mathematically different
+   but for which high precision is needed to distinguish them.
 
-\item In case of error, e.g. when the abscissa points in \emph{X} are not
-   all distinct, when the function does not evaluate at one of the
-   abscissa points or when the permissible error \emph{D} or domain interval \emph{I}
-   are not acceptable, \textbf{interpolate} evaluates to \textbf{error}.
+\item In case of error, \emph{e.g.}, when the abscissa points in \emph{X} are not all
+   distinct, when the function does not evaluate at one of the abscissa points
+   or when the permissible error \emph{D} or domain interval \emph{I} are not acceptable,
+   \textbf{interpolate} evaluates to \textbf{error}.
 \end{itemize}
 \noindent Example 1: 
 \begin{center}\begin{minipage}{15cm}\begin{Verbatim}[frame=single]
