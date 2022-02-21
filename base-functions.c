@@ -27,7 +27,7 @@
 
   Contributors Ch. Lauter, M. Joldes, S. Chevillard
 
-  christoph.lauter@ens-lyon.org
+  christoph.lauter@christoph-lauter.org
   joldes@laas.fr
   sylvain.chevillard@ens-lyon.org
 

@@ -40,7 +40,7 @@
 
   Contributors Ch. Lauter, S. Chevillard, M. Mezzarobba
 
-  christoph.lauter@ens-lyon.org
+  christoph.lauter@christoph-lauter.org
   sylvain.chevillard@ens-lyon.org
   marc@mezzarobba.net
 

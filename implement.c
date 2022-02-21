@@ -29,7 +29,7 @@
 
   Contributors Ch. Lauter, S. Chevillard
 
-  christoph.lauter@ens-lyon.org
+  christoph.lauter@christoph-lauter.org
   sylvain.chevillard@ens-lyon.org
 
   This software is a computer program whose purpose is to provide an
@@ -136,7 +136,7 @@ void emitLegalNoticeAndDisclaimer(FILE *fd) {
   sollyaFprintf(fd, "    Contributors Ch. Lauter, S. Chevillard, M. Joldes, N. Jourdan,\n");
   sollyaFprintf(fd, "                 M. Mezzarobba, J. Benoit\n");
   sollyaFprintf(fd, "    \n");
-  sollyaFprintf(fd, "    christoph.lauter@ens-lyon.org\n");
+  sollyaFprintf(fd, "    christoph.lauter@christoph-lauter.org\n");
   sollyaFprintf(fd, "    sylvain.chevillard@ens-lyon.org\n");
   sollyaFprintf(fd, "    joldes@laas.fr\n");
   sollyaFprintf(fd, "    marc@mezzarobba.net\n");
