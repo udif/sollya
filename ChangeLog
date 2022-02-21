@@ -1,3 +1,1322 @@
+2022-02-21  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* sollya.map: Forgot to update sollya.map after changing
+	version-info at commit 76256ec7
+
+2022-02-21  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/sollya.pdf, doc/sollya.tex, doc/www/sollya.php: Added a
+	mention abount __program_name variable in sollya.tex and sollya.php.
+	TeX and PHP are in sync.
+
+2022-02-21  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/bashevaluate.tex, doc/bashexecute.tex, doc/equal.tex,
+	doc/neq.tex, doc/remez.tex, doc/sollya.pdf, doc/time.tex,
+	doc/timing.tex, doc/www/bashevaluate.php, doc/www/bashexecute.php,
+	doc/www/equal.php, doc/www/neq.php, doc/www/remez.php,
+	doc/www/time.php, doc/www/timing.php, help.h: Recompiled the whole
+	doc
+
+2022-02-21  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* assignment.c, assignment.h, autodiff.c, autodiff.h,
+	base-functions.c, base-functions.h, bitfields.c, bitfields.h,
+	chain.c, chain.h, chebyshevformaux.c, chebyshevformaux.h,
+	doc/sollya.tex, doc/www/sollya.php, double.c, double.h, execute.c,
+	execute.h, expression.c, expression.h, external.c, external.h,
+	externalfun.c, externalproc.c, fplll_wrapper.cpp, fpminimax.c,
+	general.c, general.h, help.h, implement.c, implement.h,
+	implementconst.c, infnorm.c, infnorm.h, integral.c, integral.h,
+	internlexer.l, internparser.y, lexer.l, library.c, library.h,
+	main.c, match.c, match.h, minilexer.l, miniparser.y, mpfi-compat.c,
+	mpfi-compat.h, parser.y, plot.c, plot.h, printf.c, printf.h,
+	proof.c, proof.h, remez.c, remez.h, signalhandling.c,
+	signalhandling.h, sollya-library-wrappers.c,
+	sollya-library-wrappers.h, sollya-messages.h, sollya-messaging.c,
+	sollya-messaging.h, sollya.h, sturm.c, sturm.h, supnorm.c,
+	supnorm.h, taylor.c, taylor.h, taylorform.c,
+	tests-lib/timplementpoly.reference,
+	tests-lib/tv_implementpoly.reference, version.h, worstcase.c,
+	worstcase.h, xml.c, xml.h: Unified Christoph's email address
+
+2022-02-21  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/bezout.shlp, doc/bezout.tex, doc/interpolate.shlp,
+	doc/interpolate.tex, doc/sollya.pdf, doc/www/bezout.php,
+	doc/www/interpolate.php, help.h: A few corrections in the doc of
+	bezout and interpolate.
+
+2022-02-21  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* Makefile.am: Updated version-info in Makefile.am
+
+2022-02-20  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* base-functions.c, doc/sollya.tex, doc/www/sollya.php, double.c,
+	execute.c, execute.h, expression.c, expression.h,
+	fplll_wrapper.cpp, fpminimax.c, fpminimax.h, general.c, general.h,
+	help.h, hooks.c, implement.c, infnorm.c, internlexer.l,
+	internparser.y, lexer.l, library.c, library.h, match.c,
+	minilexer.l, miniparser.y, mpfi-compat.c, mpfi-compat.h, parser.y,
+	polynomials.h, proof.c, remez.c, remez.h, signalhandling.c,
+	sollya-messages.h, sollya-messaging.h, sollya.h, supnorm.c,
+	tests-lib/timplementpoly.reference,
+	tests-lib/tv_implementpoly.reference: Updated copyrights.
+
+2022-02-20  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/sollya.pdf, doc/sollya.tex, doc/www/sollya.php: TeX and PHP
+	doc are now synchonized again.
+
+2022-02-18  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/sollya.pdf: Recompiled the PDF.
+
+2022-02-18  Christoph Lauter <christoph.lauter@intel.com>
+
+	* doc/introExample51.tex, doc/introExample55.tex,
+	doc/www/introExample51.php, doc/www/introExample55.php, execute.c,
+	match.c: Fixing a small bug with error as a literal matcher in match
+	with.
+
+2022-02-18  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/sollya.pdf: Recompiled the documentation in pdf format
+
+2022-02-18  Christoph Lauter <christoph.lauter@intel.com>
+
+	* doc/equal.shlp, doc/introExample51.tex,
+	doc/introExample55.sollya, doc/introExample55.tex, doc/neq.shlp,
+	doc/sollya.tex, doc/www/introExample51.php,
+	doc/www/introExample55.php: Documented behavior of error with ==, !=
+	and match.
+
+2022-02-18  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/introExample54.sollya, doc/introExample54.tex,
+	doc/sollya.pdf, doc/www/introExample54.php: Fixed a little bug in
+	the intro examples
+
+2022-02-18  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* execute.c: Patched a leak
+
+2022-02-10  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* NEWS: Updated the NEWS file in prevision of the upcoming release.
+
+
+2022-02-18  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/bashevaluate.tex, doc/bashexecute.tex,
+	doc/composepolynomials.tex, doc/equal.tex, doc/introExample51.tex,
+	doc/introExample54.tex, doc/introExample55.tex, doc/remez.tex,
+	doc/taylorform.tex, doc/time.tex, doc/timing.tex,
+	doc/www/bashevaluate.php, doc/www/bashexecute.php,
+	doc/www/composepolynomials.php, doc/www/equal.php,
+	doc/www/introExample51.php, doc/www/introExample54.php,
+	doc/www/introExample55.php, doc/www/remez.php,
+	doc/www/taylorform.php, doc/www/time.php, doc/www/timing.php,
+	help.h: Recompiled the whole documentation.
+
+2022-02-18  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/compileExamples.sh: Allows the compilation of introduction
+	examples in parallel with the shlp files
+
+2022-02-17  Christoph Lauter <christoph.lauter@intel.com>
+
+	* tests-tool/check032.sollya, tests-tool/check032.sollya.reference: 
+	Adding a couple of extra tests for dirtyfindzeros
+
+2022-02-14  Christoph Lauter <christoph.lauter@intel.com>
+
+	* expression.c: Patching a bug found in evaluation of f = abs(x) / x
+	at 0
+
+2022-02-10  Christoph Lauter <christoph.lauter@intel.com>
+
+	* internlexer.l, lexer.l, minilexer.l: Making hexadecimal constants
+	correct again. 0x3.ap- not longer gets parsed.
+
+2022-02-10  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/rename.shlp, doc/rename.tex, doc/www/rename.php, help.h: Added
+	an explicit example for the new rename(_x_, _x_) behavior.
+
+2022-02-09  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-tool/timecheck.sollya,
+	tests-tool/timecheck.sollya.reference: Added non-regression tests
+	for https://gitlab.inria.fr/sollya/sollya/-/issues/30130
+
+2022-02-09  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-tool/timecheck.sollya,
+	tests-tool/timecheck.sollya.reference: Added non regressions test
+	for https://gitlab.inria.fr/sollya/sollya/-/issues/30147
+
+2022-02-01  Christoph Lauter <christoph.lauter@intel.com>
+
+	* tests-lib/Makefile.am, tests-tool/Makefile.am: Trying to overcome
+	a bug seen when running "make -j4 check" without having compiled
+	Sollya before.
+
+2022-02-01  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-lib/Makefile.am, tests-tool/Makefile.am: Fixed a compilation
+	bug appearing when doing make check on Cygwin
+
+2022-01-28  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* execute.c: Yet another warning signaled by gcc
+
+2022-01-28  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* execute.c, fpminimax.c: Removed some warnings after the recent
+	changes on lengthChain
+
+2022-01-27  Christoph Lauter <christoph.lauter@intel.com>
+
+	* chain.c, chain.h, execute.c, expression.h,
+	sollya-library-wrappers.c: Fixing two bugs found while running 'n =
+	28; s = "A"; l = [| s, s |]; for i from 0 to n-1 do l = [| l, l |];
+	s = "" @ l; length(s);'  This commit may provoke additional compiler
+	warnings found by certain compilers. Those ones are to be fixed.
+
+2022-01-26  Christoph Lauter <christoph.lauter@intel.com>
+
+	* execute.c: Fixing a regression bug that made printing of lists
+	have quadratic complexity
+
+2022-01-26  Christoph Lauter <christoph.lauter@intel.com>
+
+	* execute.c, sollya-messages.h, sollya-messaging.h,
+	tests-tool/check016.sollya.reference,
+	tests-tool/check029.sollya.reference: Trying to make match on error
+	slightly less confusing.
+
+2022-01-18  Christoph Lauter <christoph.lauter@intel.com>
+
+	* tests-lib/Makefile.am, tests-lib/{tand.c => tlogical_and.c},
+	tests-lib/{tand.reference => tlogical_and.reference},
+	tests-lib/{tnegate.c => tlogical_negate.c},
+	tests-lib/{tnegate.reference => tlogical_negate.reference},
+	tests-lib/{tor.c => tlogical_or.c}, tests-lib/{tor.reference =>
+	tlogical_or.reference}, tests-tool/timecheck.sollya: Fixed issues
+	with the test environment on Cygwin.
+
+2022-01-18  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* remez.c, sollya-messages.h, sollya-messaging.h: Simplified the new
+	logic of dirtyfindzeros quite a lot.
+
+2022-01-13  Christoph Lauter <christoph.lauter@intel.com>
+
+	* configure.ac: Adding options to disable lto compilation and
+	visibility attributes.
+
+2022-01-06  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* remez.c, sollya-messages.h, sollya-messaging.h: Changed the logic
+	of uncertifiedFindzeros.  This addresses the issue described here:
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30142 In a word: when
+	the function evaluates to NaN at a sample point, we look at the
+	neighboring sample points. If it still evaluates to NaN, the
+	original point is discarded, and otherwise we look for a zero in the
+	bigger interval formed by both neighboring sample points (if the
+	sign changes between its bounds).
+
+2022-01-06  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-lib/tprintf.c: Improved the pragma to remove warnings of
+	clang on tests-lib/tprintf
+
+2022-01-03  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Changed the syntax for pure parsers also in
+	configure.ac
+
+2022-01-06  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* tests-lib/tget_constant_as_double.reference,
+	tests-lib/tget_constant_as_int.reference,
+	tests-lib/tget_constant_as_int64.reference,
+	tests-lib/tget_constant_as_mpq.reference,
+	tests-lib/tget_constant_as_mpz.reference,
+	tests-lib/tget_constant_as_uint64.reference,
+	tests-lib/tget_constant_as_uint64_array.reference,
+	tests-tool/check013.sollya.reference,
+	tests-tool/check014.sollya.reference: Correcting the reference
+	results for rounding wiggles.
+
+2022-01-04  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* expression.c: Changed the constant that decides which algorithm is
+	used to display in decimal  Changed it from 64 to 6 based on
+	experiments: the new algorithm is always faster than the legacy one.
+	But the new algorithm is not proven when the number of digits is
+	smaller or equal to 5.
+
+2022-01-03  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Trying to eliminate an annoying warning on clang.
+
+2022-01-03  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, expression.c, expression.h: Patched a bug where
+	round(35/100, 1000, RN) and %1000%0.35 would be equal but print
+	differently in decimal.
+
+2022-01-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/bashevaluate.tex, doc/bashexecute.tex,
+	doc/dieonerrormode.tex, doc/doubledouble.tex,
+	doc/introExample51.tex, doc/parse.tex, doc/remez.tex,
+	doc/sollya.pdf, doc/time.tex, doc/tripledouble.tex,
+	doc/www/bashevaluate.php, doc/www/bashexecute.php,
+	doc/www/dieonerrormode.php, doc/www/doubledouble.php,
+	doc/www/introExample51.php, doc/www/parse.php, doc/www/remez.php,
+	doc/www/time.php, doc/www/tripledouble.php, help.h: Recompiled the
+	documentation.
+
+2022-01-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Circumventing 2 weird warnings found with certain
+	compilers.
+
+2022-01-03  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* internparser.y, miniparser.y, parser.y, tests-lib/tinterpolate.c,
+	tests-lib/tprintf.c, tests-lib/tv_interpolate.c: Removed some
+	compiler warnings.
+
+2022-01-01  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* expression.c, polynomials.c: Patching a memory leak.
+
+2022-01-01  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, sollya-messages.h, sollya-messaging.h,
+	tests-tool/check003.sollya.reference,
+	tests-tool/check012.sollya.reference: Fixing a slightly weird
+	behavior with the displaying of constants with autoprint. A warning
+	message has been added.
+
+2021-12-30  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, polynomials.c, polynomials.h: Handling a very
+	complicated case of reference counting and reference cycles.
+
+2021-12-30  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* execute.c: Fixed a bad call to freeChain
+
+2021-12-29  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, expression.h, tests-tool/memoryleaks.sollya: Fixing a
+	complicated memory leak.
+
+2021-12-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* infnorm.c: Patching a strange bug seen on evaluation of "3 / 0",
+	with gcc (Debian 10.2.1-6) 10.2.1 20210110 at optimization level -O2
+	only (-O0, -O1, -O3 all worked fine).
+
+2021-12-27  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/bashevaluate.tex, doc/bashexecute.tex,
+	doc/introExample51.tex, doc/remez.tex, doc/sollya.pdf,
+	doc/time.tex, doc/www/bashevaluate.php, doc/www/bashexecute.php,
+	doc/www/introExample51.php, doc/www/remez.php, doc/www/time.php,
+	execute.c, help.h, tests-tool/check030.sollya.reference: Final
+	change for the addition of the decimal rounding warning.
+
+2021-12-28  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/rationalmode.shlp, doc/rationalmode.tex, doc/sollya.pdf,
+	doc/www/rationalmode.php, help.h, tests-tool/check024.sollya,
+	tests-tool/check024.sollya.reference: Documentation and non
+	regression tests for the new behavior of rationalmode.  This closes
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30133
+
+2021-12-24  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Made sollya compile again even with fplll version <=
+	3
+
+2021-12-26  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/bashevaluate.tex, doc/bashexecute.tex,
+	doc/introExample51.tex, doc/introExample57.tex, doc/remez.tex,
+	doc/sollya.pdf, doc/time.tex, doc/timing.tex,
+	doc/www/bashevaluate.php, doc/www/bashexecute.php,
+	doc/www/introExample51.php, doc/www/introExample57.php,
+	doc/www/remez.php, doc/www/time.php, doc/www/timing.php, execute.c,
+	expression.c, expression.h, help.h,
+	tests-tool/check029.sollya.reference: Finished the changes required
+	by the recent addition of a warning for inexact decimal displaying.
+
+
+2021-12-23  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/annotatefunction.tex, doc/bashevaluate.tex,
+	doc/bashexecute.tex, doc/dieonerrormode.tex, doc/doubledouble.tex,
+	doc/doubleextended.tex, doc/getsuppressedmessages.tex,
+	doc/introExample12.tex, doc/introExample15.tex,
+	doc/introExample17.tex, doc/introExample34.tex,
+	doc/introExample38.tex, doc/introExample4.tex,
+	doc/introExample40.tex, doc/introExample42.tex,
+	doc/introExample43.tex, doc/introExample46.tex,
+	doc/introExample47.tex, doc/introExample5.tex,
+	doc/introExample51.tex, doc/pi.tex, doc/remez.tex,
+	doc/roundingwarnings.tex, doc/showmessagenumbers.tex,
+	doc/sollya.pdf, doc/suppressmessage.tex, doc/time.tex,
+	doc/timing.tex, doc/tripledouble.tex, doc/unsuppressmessage.tex,
+	doc/verbosity.tex, doc/www/annotatefunction.php,
+	doc/www/bashevaluate.php, doc/www/bashexecute.php,
+	doc/www/dieonerrormode.php, doc/www/doubledouble.php,
+	doc/www/doubleextended.php, doc/www/getsuppressedmessages.php,
+	doc/www/introExample12.php, doc/www/introExample15.php,
+	doc/www/introExample17.php, doc/www/introExample34.php,
+	doc/www/introExample38.php, doc/www/introExample4.php,
+	doc/www/introExample40.php, doc/www/introExample42.php,
+	doc/www/introExample43.php, doc/www/introExample46.php,
+	doc/www/introExample47.php, doc/www/introExample5.php,
+	doc/www/introExample51.php, doc/www/pi.php, doc/www/remez.php,
+	doc/www/roundingwarnings.php, doc/www/showmessagenumbers.php,
+	doc/www/suppressmessage.php, doc/www/time.php, doc/www/timing.php,
+	doc/www/tripledouble.php, doc/www/unsuppressmessage.php,
+	doc/www/verbosity.php, execute.c, expression.c, expression.h,
+	help.h, sollya-messaging.h, tests-lib/tbezout.reference,
+	tests-lib/tcmp_objs_structurally.reference,
+	tests-tool/check001.sollya.reference,
+	tests-tool/check029.sollya.reference,
+	tests-tool/check030.sollya.reference: Improving the handling of
+	warning messages in print, write and autoprint.
+
+2021-12-23  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac, fplll_wrapper.cpp: Making sollya compile again with
+	recent versions of the git master of fplll
+
+2021-12-23  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/www/sollya.php: Fixed html grammar errors
+
+2021-12-23  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/sollya.pdf, doc/sollya.tex, doc/www/sollya.php: Documented how
+	to access help on commands.  In particular, in relation with
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30131
+
+2021-12-22  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/bashevaluate.tex, doc/bashexecute.tex,
+	doc/introExample51.tex, doc/introExample8.tex, doc/remez.tex,
+	doc/roundingwarnings.tex, doc/sollya.pdf, doc/time.tex,
+	doc/timing.tex, doc/www/bashevaluate.php, doc/www/bashexecute.php,
+	doc/www/introExample51.php, doc/www/introExample8.php,
+	doc/www/remez.php, doc/www/roundingwarnings.php, doc/www/time.php,
+	doc/www/timing.php, execute.c, help.h,
+	tests-tool/check001.sollya.reference,
+	tests-tool/check002.sollya.reference,
+	tests-tool/check003.sollya.reference,
+	tests-tool/check004.sollya.reference,
+	tests-tool/check005.sollya.reference,
+	tests-tool/check007.sollya.reference,
+	tests-tool/check008.sollya.reference,
+	tests-tool/check009.sollya.reference,
+	tests-tool/check011.sollya.reference,
+	tests-tool/check012.sollya.reference,
+	tests-tool/check013.sollya.reference,
+	tests-tool/check014.sollya.reference,
+	tests-tool/check015.sollya.reference,
+	tests-tool/check016.sollya.reference,
+	tests-tool/check025.sollya.reference,
+	tests-tool/check029.sollya.reference,
+	tests-tool/check030.sollya.reference,
+	tests-tool/check032.sollya.reference: Added a forgotten if statement
+	and had to recompile the tests and the documentation due to the
+	consequences that stupidness entailed
+
+2021-12-21  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* .gitignore, tests-lib/Makefile.am, tests-lib/tget_help_text.c,
+	tests-lib/tget_help_text.reference: Added non-regression tests for
+	the feature of accessing help from within the lib  See
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30131
+
+2021-12-21  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/annotatefunction.tex, doc/bashevaluate.tex,
+	doc/bashexecute.tex, doc/dieonerrormode.tex, doc/doubledouble.tex,
+	doc/doubleextended.tex, doc/getsuppressedmessages.tex,
+	doc/introExample12.tex, doc/introExample15.tex,
+	doc/introExample17.tex, doc/introExample34.tex,
+	doc/introExample38.tex, doc/introExample4.tex,
+	doc/introExample40.tex, doc/introExample42.tex,
+	doc/introExample43.tex, doc/introExample46.tex,
+	doc/introExample47.tex, doc/introExample5.tex,
+	doc/introExample51.tex, doc/introExample57.tex,
+	doc/introExample8.tex, doc/pi.tex, doc/power.tex,
+	doc/rationalmode.tex, doc/remez.tex, doc/roundingwarnings.tex,
+	doc/showmessagenumbers.tex, doc/sollya.pdf,
+	doc/suppressmessage.tex, doc/time.tex, doc/timing.tex,
+	doc/tripledouble.tex, doc/unsuppressmessage.tex, doc/verbosity.tex,
+	doc/www/annotatefunction.php, doc/www/bashevaluate.php,
+	doc/www/bashexecute.php, doc/www/dieonerrormode.php,
+	doc/www/doubledouble.php, doc/www/doubleextended.php,
+	doc/www/getsuppressedmessages.php, doc/www/introExample12.php,
+	doc/www/introExample15.php, doc/www/introExample17.php,
+	doc/www/introExample34.php, doc/www/introExample38.php,
+	doc/www/introExample4.php, doc/www/introExample40.php,
+	doc/www/introExample42.php, doc/www/introExample43.php,
+	doc/www/introExample46.php, doc/www/introExample47.php,
+	doc/www/introExample5.php, doc/www/introExample51.php,
+	doc/www/introExample57.php, doc/www/introExample8.php,
+	doc/www/pi.php, doc/www/power.php, doc/www/rationalmode.php,
+	doc/www/remez.php, doc/www/roundingwarnings.php,
+	doc/www/showmessagenumbers.php, doc/www/suppressmessage.php,
+	doc/www/time.php, doc/www/timing.php, doc/www/tripledouble.php,
+	doc/www/unsuppressmessage.php, doc/www/verbosity.php, execute.c,
+	expression.c, general.c, general.h, help.h,
+	sollya-library-wrappers.c, sollya-messages.h, sollya-messaging.h,
+	tests-lib/tcheckinfnorm.reference, tests-lib/tcmp_equal.reference,
+	tests-lib/tcmp_greater.reference,
+	tests-lib/tcmp_greater_equal.reference,
+	tests-lib/tcmp_less.reference, tests-lib/tcmp_less_equal.reference,
+	tests-lib/tcmp_not_equal.reference,
+	tests-lib/tcmp_objs_structurally.reference,
+	tests-lib/tconstant_from_mpq.reference,
+	tests-lib/tconstant_from_mpz.reference,
+	tests-lib/tconstruct_function.reference,
+	tests-lib/tdecompose_externalprocedure_with_data.reference,
+	tests-lib/tdirtyintegral.reference,
+	tests-lib/tdirtysimplify.reference,
+	tests-lib/texternalprocedure.reference,
+	tests-lib/texternalprocedure_with_data.reference,
+	tests-lib/tget_bounds_from_range.reference,
+	tests-lib/tget_constant_as_double.reference,
+	tests-lib/tget_constant_as_int.reference,
+	tests-lib/tget_constant_as_int64.reference,
+	tests-lib/tget_constant_as_mpq.reference,
+	tests-lib/tget_constant_as_mpz.reference,
+	tests-lib/tget_constant_as_uint64.reference,
+	tests-lib/tget_constant_as_uint64_array.reference,
+	tests-lib/tintegral.reference, tests-lib/tnumberroots.reference,
+	tests-lib/trationalapprox.reference,
+	tests-lib/tsearchgal.reference,
+	tests-lib/tset_diam_and_print.reference,
+	tests-lib/tv_construct_function.reference,
+	tests-tool/check001.sollya.reference,
+	tests-tool/check002.sollya.reference,
+	tests-tool/check003.sollya.reference,
+	tests-tool/check004.sollya.reference,
+	tests-tool/check005.sollya.reference,
+	tests-tool/check007.sollya.reference,
+	tests-tool/check008.sollya.reference,
+	tests-tool/check009.sollya.reference,
+	tests-tool/check011.sollya.reference,
+	tests-tool/check012.sollya.reference,
+	tests-tool/check013.sollya.reference,
+	tests-tool/check014.sollya.reference,
+	tests-tool/check015.sollya.reference,
+	tests-tool/check016.sollya.reference,
+	tests-tool/check025.sollya.reference,
+	tests-tool/check029.sollya.reference,
+	tests-tool/check030.sollya.reference,
+	tests-tool/check032.sollya.reference: Trying to finally address
+	"Displaying of integers is sometimes really surprising"  As an
+	important behavior changes with a warning, the whole documentation
+	has been recompiled.
+
+2021-11-30  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* expression.c: Patching a bug introduced with the last commit.
+
+2021-11-30  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, expression.c, expression.h: Made rationalmode = on;
+	fully exact, even when decimal constants are involved in input and
+	output.
+
+2021-11-29  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, expression.c: Some progress with making decimal
+	displaying and decimal input exact for rationalmode = on;
+
+2021-11-27  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-tool/check023.sollya, tests-tool/check023.sollya.reference: 
+	Non regression tests for
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30132
+
+2021-11-24  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/remez.shlp, doc/remez.tex, doc/sollya.pdf, doc/www/remez.php,
+	help.h: Mentioned in the doc of remez that the result is not
+	necessarily dyadic.
+
+2021-11-24  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* expression.c: Implemented L'Hôpital's rule for substitution with
+	constant expressions.
+
+2021-11-24  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* expression.c: Started working on an implementation of L'Hôpital's
+	rule for substitution with constant expressions.
+
+2021-11-18  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Attempt to patch issue
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30145  Replacing
+	[[:blank:]] by what is supposed to be its definition: [ \t] In order
+	to avoid using brackets, we chain a replacement of ' ' with a
+	replacement of '\t'.
+
+2021-11-12  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* expression.c, tests-tool/check032.sollya.reference: Trying to
+	address the issue "Complexity for displaying decimal values does not
+	seem very good"
+
+2021-11-11  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/infnorm.shlp, doc/infnorm.tex, doc/sollya.pdf,
+	doc/www/infnorm.php, help.h, proof.c: Deprecated the proof
+	generation feature of the infnorm command.
+
+2021-11-11  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/introExample12.tex, doc/introExample2.tex,
+	doc/introExample37bis.tex, doc/introExample51.tex, doc/sollya.pdf,
+	doc/www/introExample12.php, doc/www/introExample2.php,
+	doc/www/introExample37bis.php, doc/www/introExample51.php: 
+	Recompiled the introductory examples.
+
+2021-11-11  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/autodiff.tex, doc/bashevaluate.tex, doc/bashexecute.tex,
+	doc/doubledouble.tex, doc/hopitalrecursions.tex,
+	doc/interpolate.tex, doc/remez.tex, doc/simplify.tex,
+	doc/sollya.pdf, doc/time.tex, doc/timing.tex, doc/tripledouble.tex,
+	doc/www/autodiff.php, doc/www/bashevaluate.php,
+	doc/www/bashexecute.php, doc/www/doubledouble.php,
+	doc/www/hopitalrecursions.php, doc/www/interpolate.php,
+	doc/www/remez.php, doc/www/simplify.php, doc/www/time.php,
+	doc/www/timing.php, doc/www/tripledouble.php, help.h: Recompiled the
+	whole documentation.
+
+2021-11-07  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Finished optimizing division of polynomials. This
+	feature should be tested, in particular from a complexity
+	standpoint.
+
+2021-11-07  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Some very small progress optimizing the division of
+	polynomials.
+
+2021-11-05  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Trying to optimize division of constants in
+	polynomials.
+
+2021-11-05  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* configure.ac, infnorm.c, polynomials.c, remez.c: Hunting for
+	compiler warnings found with -Wall -O3
+
+2021-11-05  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, expression.h, library.c: Made sure that all calls to
+	dlclose() are done in the inverse order of the corresponding
+	dlopen() and that we never call dlsym() on a library that has
+	already been dlclose()d.
+
+2021-11-03  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* general.c, library.c, library.h: Starting to try to fix a very
+	subtle bug with external functions
+
+2021-11-03  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* expression.c, general.c, library.c, library.h, polynomials.c,
+	tests-lib/tcanonical.reference,
+	tests-tool/check009.sollya.reference: Improved canonicalization of
+	polynomials in weird corner cases.
+
+2021-10-29  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Made configure.ac fully compatible with cross
+	compilation.  We now use configure cache mechanism for all the
+	AC_RUN_IFELSE where it makes sense.
+
+2021-10-29  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Patch proposed by Helmut Grohne through the Debian
+	Bug Report system.  See
+	https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=979030
+
+2021-10-29  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* Makefile.am, parser.y, sollya-help.c, sollya-help.h,
+	sollya-library-wrappers.c, sollya.h: Implementing the feature
+	requested in "Make the online help accessible through the C library
+	interface"
+
+2021-10-29  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* double.c: Fixing "printexpansion(0) prints nothing instead of
+	printing 0"
+
+2021-10-29  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* expression.c, tests-tool/check012.sollya.reference,
+	tests-tool/check019.sollya.reference,
+	tests-tool/check032.sollya.reference: Trying to do something about
+	"Displaying of integers is sometimes really surprising"
+
+2021-10-29  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Did some work to speed up division of polynomials
+	with rational and integer coefficients. This speeds up bezout as
+	well.
+
+2021-10-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: An easy trick to speed up bezout for rational
+	polynomials. Now we need a better polynomial division for rational
+	polynomials.
+
+2021-10-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Revert "Starting to modify the code for the gcd
+	heuristic to recycle it for bezout."  This reverts commit
+	69b7e6aabc58b5491062bc959f67ca03465d859a.
+
+2021-10-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Revert "Some alledged progress with heuristical
+	bezout. However, I have come to a dead-end, as the math I supposed
+	to be correct does not work out as intended."  This reverts commit
+	6da46b57b7ba125318d128a24961fa89f3e92fdf.
+
+2021-10-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Some alledged progress with heuristical bezout.
+	However, I have come to a dead-end, as the math I supposed to be
+	correct does not work out as intended.
+
+2021-10-27  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Starting to modify the code for the gcd heuristic
+	to recycle it for bezout.
+
+2021-10-21  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* tests-tool/check032.sollya, tests-tool/check032.sollya.reference: 
+	Finished the tests for bezout and gcd.
+
+2021-10-21  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* tests-lib/Makefile.am, tests-lib/tbezout.c,
+	tests-lib/tbezout.reference: First version of tests for the bezout
+	command (library version).
+
+2021-10-21  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/bezout.shlp, doc/bezout.tex, doc/sollya.pdf,
+	doc/www/bezout.php, expression.c, help.h: Corrected a corner-case
+	behavior for bezout and changed the documentation accordingly.
+
+2021-10-20  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Corrected a stupid copy paste error found by
+	reading old code.
+
+2021-10-20  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/bezout.shlp, doc/bezout.tex, doc/sollya.pdf,
+	doc/www/bezout.php, help.h: Finished the documentation for bezout.
+
+2021-10-20  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/CommandsAndFunctions.tex, doc/Makefile.am, doc/bezout.shlp,
+	doc/bezout.tex, doc/diveucl.shlp, doc/diveucl.tex, doc/gcd.shlp,
+	doc/gcd.tex, doc/keywords.def, doc/modeucl.shlp, doc/modeucl.tex,
+	doc/www/ListOfCommands.php, doc/www/bezout.php,
+	doc/www/diveucl.php, doc/www/gcd.php, doc/www/modeucl.php, help.h: 
+	Starting to work on documentation for the bezout command.
+
+2021-10-18  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* Makefile.am: This should really fix
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30144
+
+2021-10-18  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* lto-compat.h: Committing a forgotten file.
+
+2021-10-15  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: First complete working version of the bezout
+	command. No complete tests done. No documentation available. No
+	heuristic version implemented for polynomials.
+
+2021-10-15  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Correcting a mistake.
+
+2021-10-15  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Again some small progress with bezout.
+
+2021-10-15  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* hash.c, hash.h, hooks.c, hooks.h, polynomials.c, polynomials.h: 
+	Updating email addresses
+
+2021-10-15  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Again some small progress with extended Euclid
+	(bezout).
+
+2021-10-14  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, expression.c, expression.h, polynomials.h: Some small
+	progress with implementing the bezout command.
+
+2021-10-13  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, execute.h, internlexer.l, internparser.y, lexer.l,
+	library.c, minilexer.l, miniparser.y, parser.y, polynomials.c,
+	sollya-library-wrappers.c, sollya.h: Started working on a command
+	implementing the extended Euclid algorithm to compute the gcd and
+	the co-factors (Bezout coefficients)
+
+2021-10-12  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* configure.ac, general.c, sollya-library-wrappers.c,
+	tests-tool/libraryexample.c: Added support for working LTO
+	compilation (with visibility attributes).
+
+2021-10-07  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* configure.ac: Why do we need an autoconf version 2.71 or better?
+	2.69 should be enough.
+
+2021-10-06  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: One fix signaled by the -Wall option of automake.
+	And removed -Wall -Werror  -> because I do not know how to fix the
+	remaining warnings.
+
+2021-10-04  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac, general.c, signalhandling.c,
+	tests-lib/tget_element_in_list_timecomplexity.c: Followed advices
+	from autoconf about obsolete code.
+
+2021-10-04  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Just ran autoupdate as was suggested by autoconf
+	after adding the -Wall flag.
+
+2021-10-04  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Adding -Wall -Werror options to automake as is
+	recommended by the official doc.  ->
+	https://www.gnu.org/software/automake/manual/automake.html
+
+2021-10-04  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* expression.h, infnorm.c, polynomials.c, sollya-messages.h,
+	sollya-messaging.h, tests-tool/check032.sollya.reference: Finished
+	working on an issue with gcd for polynomials.
+
+2021-10-03  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* infnorm.c, polynomials.c: Started working on an issue with gcd.
+	one = log2(10)*log10(2); p = canonical((x-one)^2); pp = diff(p);
+	gcd(p,pp);
+
+2021-09-27  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* infnorm.c: Made Hopital rule cases like evaluate((x-17)/sin(x *
+	pi),[16.75;17.25]); work.
+
+2021-09-08  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/sollya.pdf, doc/sollya.tex, doc/www/sollya.php: Changed the
+	documentation to account for recent changes in interval mul/div
+
+2021-09-03  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* mpfi-compat.c: Refactoring and documenting code after the
+	modifications of interval mul and div
+
+2021-09-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* hooks.c, tests-lib/tintegral.reference,
+	tests-tool/check001.sollya.reference,
+	tests-tool/check004.sollya.reference, tests-tool/check013.sollya,
+	tests-tool/check013.sollya.reference,
+	tests-tool/check014.sollya.reference,
+	tests-tool/check027.sollya.reference,
+	tests-tool/check028.sollya.reference: Fixing the last issues that
+	have shown up with the bug fix for interval multiplication and
+	division.
+
+2021-09-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* mpfi-compat.c, tests-tool/check032.sollya,
+	tests-tool/check032.sollya.reference: Verifying changed interval
+	multiplication and division, modyifing division again.
+
+2021-08-31  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* infnorm.c: Improved the situation with Hopital's Rule discovered
+	while fixing #30143 Sollya is very wrong on an interval evaluation,
+	without a warning
+
+2021-08-31  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* infnorm.c, mpfi-compat.c: Working towards fixing the bug #30143
+	Sollya is very wrong on an interval evaluation, without a warning
+
+2021-08-27  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/fpminimax.shlp, doc/fpminimax.tex, doc/sollya.pdf,
+	doc/www/fpminimax.php, help.h: A mention about how to perform
+	weighted approximations in the doc of fpminimax.  This closes the
+	feature-request https://gitlab.inria.fr/sollya/sollya/-/issues/30140
+
+
+2021-08-28  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* remez.c, tests-tool/check020.sollya,
+	tests-tool/check020.sollya.reference: Patched a regression
+	introduced with 35d53a300bb2ecfc6eff7cee1108821c8765ee8b  When
+	testing whether an expression is a linear combination of some
+	functions, we failed when the expression was provably evaluating to
+	0. This was especially visible when using a basis of monomials that
+	were polynomials though not the regular monomials x^i (e.g., when
+	the monomials are the Chebyshev basis).  A non-regression test has
+	been added.
+
+2021-08-26  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* mpfi-compat.c: Yet some optimizations to the mpfi wrapper. Credit:
+	Neven Sajko.  Patch proposed by Neven Sajko on sollya.users@inria.fr
+	on August 26, 2021.
+
+2021-08-26  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-tool/check011.sollya, tests-tool/check011.sollya.reference: 
+	Added non-regression tests for the bug revealed at c7104e01 and
+	patched at d842a1d3.
+
+2021-08-24  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* expression.c, tests-lib/teuclidian_mod.reference,
+	tests-tool/check011.sollya.reference,
+	tests-tool/check015.sollya.reference: Patching a small bug in
+	simplification of certain polynomials.  The bug can be seen with
+	autosimplify = off; fullparentheses = on; p = 0 + 1 + x^2 + x^3;
+	print(p); print(simplify(p));
+
+2021-08-20  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* fpminimax.c, remez.c, remez.h, tests-tool/check029.sollya,
+	tests-tool/check029.sollya.reference: Chebyshev points in fpminimax
+	are now perturbed as they are with remez.  This fixes issues such as
+	the one mentioned in the feature request
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30135
+
+2021-08-20  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* mpfi-compat.c: Some optimizations to the mpfi wrapper. Credit:
+	Neven Sajko.  Patch proposed by Neven Sajko on sollya.users@inria.fr
+	on August 12, 2021.
+
+2021-08-20  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/fpminimax.shlp, doc/fpminimax.tex, doc/sollya.pdf,
+	doc/www/fpminimax.php, execute.c, fpminimax.c, fpminimax.h, help.h,
+	remez.c, remez.h, sollya-messages.h, sollya-messaging.h,
+	tests-tool/check029.sollya, tests-tool/check029.sollya.reference: In
+	fpminimax, it is possible to replace the real minimax by a list of
+	coefficients.  This provides the feature request
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30141
+
+2021-08-19  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-tool/check020.sollya.reference: Changed a reference test
+	file after commit c7104e01.  A warning is displayed now only once
+	when it used to be displayed several times. This is expected after
+	the changes of commit c7104e01.
+
+2021-08-12  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* fpminimax.c, remez.c: Display some warnings only once.  This
+	concerns the "degenerated system" warning (at most once) per remez
+	iteration and the "coefficient is an exact 0" of fpminimax (at most
+	once per call).
+
+2021-08-12  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* fpminimax.c, remez.c, remez.h, sollya-messages.h,
+	sollya-messaging.h: Avoid choosing thousands of points in fpminimax
+	when f is its own real minimax.
+
+2021-08-11  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* fpminimax.c, remez.c, remez.h, sollya-messages.h,
+	sollya-messaging.h, tests-tool/check020.sollya,
+	tests-tool/check020.sollya.reference: Unified the functions used to
+	detect the coefficients of a pseudo-polynomial.  This fixes an issue
+	with fpminimax not recognizing, e.g., 3*x as being a linear
+	combination of x and x^2.  Also, this allows now remez also to
+	(heuristically) detect that the function to approximate is already a
+	linear combination of the monomials (and immediately return), even
+	when the monomials are not all of the form x^i. This comes as a
+	complement to resolve issue
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30139  Non-regression
+	tests have been added.
+
+2021-08-09  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* execute.h, remez.c, tests-tool/check020.sollya,
+	tests-tool/check020.sollya.reference: remez now tests whether its
+	input function is a polynomial.  Should fix
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30139  Whenever the
+	function to approximate is clearly a polynomial of degree d (or the
+	weight function is 1 over such a polynomial) and remez is called
+	with a list of monomials that includes all monomials necessary to
+	represent it, we can immediately conclude that the function itself
+	is its best approximation.  When the monomials are not all of the
+	form x^i, we could in principle do something similar by testing
+	whether the function is in the field generated by the monomial
+	functions (say, compute the interpolant to an arbitrary set of
+	points and checks that the corresponding error function is very
+	small all over the interval) but this is not implemented here: we
+	only do true polynomial manipulations.
+
+2021-02-16  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* supnorm.c, tests-tool/check015.sollya,
+	tests-tool/check015.sollya.reference: Fix and non-regression test
+	for bug "supnorm fails on an rather easy case"  cf.
+	https://gitlab.inria.fr/sollya/sollya/-/issues/30137
+
+2020-07-17  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* general.c: Define _POSIX_C_SOURCE appropriately for gettimeofday.
+	gettimeofday didn't appear in POSIX until POSIX 2001, after it was
+	introduced in X/OPEN issue 4 version 2 according to
+
+	<http://pubs.opengroup.org/onlinepubs/009604599/functions/gettimeofday.html>.  Thus, the earliest appropriate definition of _POSIX_C_SOURCE is 200112L; gettimeofday was not in the version of POSIX corresponding to _POSIX_C_SOURCE=199309L.  This fixes compilation on NetBSD.  Kindly reported and patched by Taylor R. Campbell.
+
+2020-07-17  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Fix shell portability: POSIX `test' takes `=', not
+	`=='.  Kindly reported and patched by Taylor R. Campbell.
+
+2020-06-19  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-lib/tfpminimax.c, tests-lib/tv_fpminimax.c: Yet updated
+	tests, now in tests-lib
+
+2020-06-19  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-tool/check012.sollya: Changed a test to conform to the
+	changes introduced @ 4dde1139
+
+2020-02-04  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/fpminimax.shlp, doc/fpminimax.tex, doc/sollya.pdf,
+	doc/www/fpminimax.php, execute.c, help.h, sollya-messages.h,
+	sollya-messaging.h: Deprecated end-elliptic lists ending with a
+	number as a format list in fpminimax
+
+2020-02-04  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* fpminimax.c: Some comments in fpminimax.c
+
+2019-06-25  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/externalproc.shlp, doc/externalproc.tex, doc/round.shlp,
+	doc/round.tex, doc/sollya.pdf, doc/www/externalproc.php,
+	doc/www/round.php, externalproc.c, help.h: Fixed a typo
+
+2019-06-19  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* Makefile.am: Integrated a patch proposed by the Debian team.  See
+	https://sources.debian.org/patches/sollya/7.0+ds-3/
+
+2019-07-02  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* Makefile.am: Removed the explicit dependency to sollya in check-*,
+	which seems useless
+
+2019-07-02  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* Makefile.am: Added dependencies so that the BUILT_SOURCES be
+	automatically built if necessary  Suppression de la règle
+	BUILT_SOURCES de Christoph  Essai de compilation sans built_sources
+
+
+2019-06-27  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-tool/check004.sollya, tests-tool/check005.sollya,
+	tests-tool/check029.sollya: Modified the checks so as to allow
+	parallel execution of them.
+
+2019-06-26  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* Makefile.am: Working on parallel compilation again.
+
+2019-06-20  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* Makefile.am, sollya.1, tests-lib/tv_implementpoly.c,
+	tests-lib/tv_implementpoly.reference: Made parallel compilation
+	possible even in cases when help2man is installed and the number of
+	parallel jobs is larger than the maximum number of possible parallel
+	compilations in the dependecy tree of the sollya tool.  There was a
+	bug in a recursive rule used only for help2man usage. There was a
+	second bug in the use of a temporary file for tv_implementpoly.
+
+2019-06-19  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c: Trying to make a header-dependency explicit.
+
+2019-06-18  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/sollya.pdf: Strange recompilation after fast-forward.
+
+2019-06-18  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* double.c, execute.c: Improved round for DD and TD.  Things like  c
+	= 0x7fefffffffffffff - 0x0000000000000001; d =
+	round(log(c),2200,RN); printexpansion(round(exp(d),DD,RN));
+	round(c,DD,RN) == c;  now work.  There might still be a problem with
+	the case when 2 binary64 numbers exist to represent a number with
+	their sum but for which the binary64 number closest to the sum
+	overflows. Typically, 0x7fefffffffffffff + 0x7fefffffffffffff.
+
+2019-06-15  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* doc/fpminimax.shlp, doc/fpminimax.tex, doc/parse.shlp,
+	doc/parse.tex, doc/rename.shlp, doc/rename.tex, doc/sollya.pdf,
+	doc/www/fpminimax.php, doc/www/parse.php, doc/www/rename.php,
+	doc/www/xfreevariable.php, doc/xfreevariable.shlp,
+	doc/xfreevariable.tex, help.h: Improved a little bit the
+	documentation.
+
+2019-06-11  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* base-functions.c, tests-tool/check003.sollya.reference,
+	tests-tool/check012.sollya.reference: Patching an issue with the
+	simplification of constant expressions involving certain rounding
+	operators.
+
+2019-06-11  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-tool/check016.sollya, tests-tool/check016.sollya.reference: 
+	Add non-regression test for the bug patched at 6d2449af
+
+2019-06-07  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Improved GCD by making constants better suited for
+	modern computers.
+
+2019-06-04  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c, tests-tool/check032.sollya.reference: Performance
+	improvement for an intricate combination of representations.
+
+2019-05-30  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c, tests-lib/tinterpolate.reference,
+	tests-lib/tv_interpolate.reference,
+	tests-tool/check032.sollya.reference: Improved performance of
+	interpolation with error quite a bit.
+
+2019-05-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/sollya.pdf, execute.c: Correcting a bug in match constructs
+	used on unary minus.
+
+2019-05-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/bind.shlp, doc/bind.tex, doc/sollya.pdf, doc/www/bind.php,
+	execute.c, help.h, sollya-messages.h, sollya-messaging.h: Improved
+	bind in order to allow for procedures with an arbitrary number of
+	arguments.
+
+2019-05-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, internparser.y, miniparser.y, parser.y,
+	sollya-library-wrappers.c: Improving rename a tiny little bit.
+
+2019-04-26  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Some progress with a heuristic for interpolation
+	with a possible error.
+
+2019-04-23  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Improved interpolation for certain rational
+	abscissa/ordinate cases.
+
+2019-04-18  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* internparser.y: Trying to address bug [#21760] chebyshevform
+	cannot be used out of execute() statements
+
+2019-01-11  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* general.c: Patching a complicated segfault arising from a
+	sollyapython -> pythonsollya circular binding.
+
+2019-01-03  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* library.c: Slightly changed behavior of dlopen behind externalproc
+	to make sollyapython possible.
+
+2019-01-03  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* general.c: Added support for a global Sollya variable
+	__program_name initialized with argv[0] in interactive mode (if
+	available) and with "sollya" if unavailable or in library mode.
+
+2018-12-17  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* general.c: Patching an issue with dieonerrormode used in certain
+	pythonsollya settings.  In [1]: import sollya  In [2]: p =
+	sollya.parse("proc(n) { return n + 1; }")  In [3]:
+	sollya.settings.dieonerrormode = sollya.on  In [4]: p("Coucou")
+
+2018-11-22  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* .gitignore, doc/bashevaluate.tex, doc/bashexecute.tex,
+	doc/relative.shlp, doc/relative.tex, doc/remez.tex, doc/sollya.pdf,
+	doc/sollya.tex, doc/time.shlp, doc/time.tex, doc/timing.shlp,
+	doc/timing.tex, doc/www/bashevaluate.php, doc/www/bashexecute.php,
+	doc/www/relative.php, doc/www/remez.php, doc/www/sollya.php,
+	doc/www/time.php, doc/www/timing.php, general.c, help.h, sollya.1,
+	tests-lib/Makefile.am, tests-lib/tannotatefunction.reference,
+	tests-lib/tobj_is_end_elliptic_list.c, tests-lib/tobj_is_error.c,
+	tests-lib/tobj_is_externaldata.c,
+	tests-lib/tobj_is_externaldata.reference,
+	tests-lib/tobj_is_externalprocedure.c,
+	tests-lib/tobj_is_function.c, tests-lib/tobj_is_list.c,
+	tests-lib/tobj_is_procedure.c, tests-lib/tobj_is_range.c,
+	tests-lib/tobj_is_string.c, tests-lib/tobj_is_structure.c,
+	tests-lib/tv_annotatefunction.reference: doc + copyright + test for
+	obj_is_externaldata  A few modification in the doc (including the
+	recent doc of externaldata, but not only). Doc entirely recompiled.
+	PHP and tex are synchronized.  One missing copyright after the
+	introduction of externaldata  Added a test for the library function
+	obj_is_externaldata and updated the tests for tobj_is_* to include
+	this new type in their tests.  Updated .gitignore with recent
+	additions (but also with products of the documentation that we
+	historically forgot to include)  Restored
+	tannotatefunction.reference and tv_annotatefunction.reference that
+	have been accidentally altered some time ago (they have been made
+	empty, and as a special rule, an empty reference file does not lead
+	to a check failure by itself, but only if the exit code of the
+	executable test is non-zero; which explains why it remained
+	unnoticed until now).
+
+2018-11-20  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/CommandsAndFunctions.tex, doc/Makefile.am,
+	doc/externaldata.shlp, doc/externaldata.tex,
+	doc/externaldataexample.c, doc/externalproc.shlp,
+	doc/externalproc.tex, doc/keywords.def, doc/library.shlp,
+	doc/library.tex, doc/libraryconstant.shlp, doc/libraryconstant.tex,
+	doc/sollya.pdf, doc/sollya.tex, doc/www/ListOfCommands.php,
+	doc/www/externaldata.php, doc/www/externalproc.php,
+	doc/www/library.php, doc/www/libraryconstant.php,
+	doc/www/sollya.php, execute.c, execute.h, expression.h, general.c,
+	help.h, internlexer.l, internparser.y, lexer.l, library.c,
+	library.h, minilexer.l, miniparser.y, parser.y,
+	sollya-library-wrappers.c, sollya-messages.h, sollya-messaging.h,
+	sollya.h, tests-lib/Makefile.am,
+	tests-lib/tdecompose_externaldata.c,
+	tests-lib/tdecompose_externaldata.reference,
+	tests-lib/texternaldata.c, tests-lib/texternaldata.reference,
+	tests-tool/check029.sollya, tests-tool/check029.sollya.reference,
+	tests-tool/libraryexample.c: Added an externaldata functionnality.
+
+2018-11-15  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* internparser.y, miniparser.y, parser.y: Trying to fix '[#21727]
+	Behavior of parser highly illogical'
+
+2018-10-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* mpfi-compat.c: Addressing a compiler warning.
+
+2018-10-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, execute.h, expression.h, infnorm.c, internlexer.l,
+	internparser.y, lexer.l, library.c, minilexer.l, miniparser.y,
+	mpfi-compat.c, mpfi-compat.h, parser.y, polynomials.c,
+	polynomials.h, sollya-library-wrappers.c, sollya.h: Updated
+	copyright notices.
+
+2018-10-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Still working on the strange, circular memory
+	dependency provoking a leak.
+
+2018-10-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, expression.h, polynomials.c: Patching a very intricate
+	memory leak with circular dependencies in caches.
+
+2018-10-02  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Trying to patch a memory leak.
+
+2018-10-01  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/interpolate.shlp, doc/interpolate.tex, doc/remez.tex,
+	doc/sollya.pdf, doc/www/interpolate.php, doc/www/remez.php, help.h: 
+	Added documentation for interpolate.
+
+2018-09-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/CommandsAndFunctions.tex, doc/Makefile.am, doc/keywords.def,
+	doc/remez.shlp, doc/remez.tex, doc/sollya.pdf,
+	doc/www/ListOfCommands.php, doc/www/remez.php, execute.c, help.h: 
+	Started to document interpolate. Found a bug and fixed it.
+
+2018-09-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* sollya-library-wrappers.c, tests-lib/Makefile.am,
+	tests-lib/tinterpolate.c, tests-lib/tinterpolate.reference,
+	tests-lib/tv_interpolate.c, tests-lib/tv_interpolate.reference: 
+	Added testing for the library binding of interpolate. Found a bug
+	and fixed it.
+
+2018-09-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* doc/sollya.pdf, tests-tool/check032.sollya,
+	tests-tool/check032.sollya.reference: Added two additional tests for
+	interpolation.
+
+2018-09-20  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* ChangeLog: Regenerated ChangeLog
+
 2018-09-20  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
 
 	* doc/bashevaluate.tex, doc/bashexecute.tex,
@@ -26,15 +1345,93 @@
 
 2018-09-18  Christoph Lauter <christoph.lauter@lip6.fr>
 
+	* mpfi-compat.c, mpfi-compat.h, polynomials.c: Made polynomials a
+	little faster with caches.
+
+2018-09-18  Christoph Lauter <christoph.lauter@lip6.fr>
+
 	* mpfi-compat.c: Still trying to patch '#21716 evaluate returns
 	incoherent results'  And some clean-up for the MPFI compat
 	functions.
 
 2018-09-17  Christoph Lauter <christoph.lauter@lip6.fr>
 
+	* polynomials.c, tests-tool/check032.sollya,
+	tests-tool/check032.sollya.reference: Improved speed of
+	interpolation with error.
+
+2018-09-17  Christoph Lauter <christoph.lauter@lip6.fr>
+
 	* mpfi-compat.c, polynomials.c: Trying to patch '#21716 evaluate
 	returns incoherent results'  Non-regression tests still need to be
 	added.
+
+2018-09-14  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* tests-tool/check032.sollya, tests-tool/check032.sollya.reference: 
+	Added a couple of last tests for interpolation.
+
+2018-09-14  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* mpfi-compat.c, tests-tool/check032.sollya,
+	tests-tool/check032.sollya.reference: Patched a bug in interval
+	erfc.  Added additional testing for interpolation.
+
+2018-08-30  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c, tests-tool/Makefile.am,
+	tests-tool/check032.sollya, tests-tool/check032.sollya.reference: 
+	Started testing interpolation.
+
+2018-08-30  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Improved DAG handling in polynomials.
+
+2018-08-29  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Added a TODO for the polynomials code.
+
+2018-08-29  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* infnorm.c: Improved faithful evaluation of polynomials at points
+	where the condition number is high.
+
+2018-08-29  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* infnorm.c, polynomials.c: Made certain memory (DAG) optimizations.
+
+
+2018-08-29  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Some progress with debugging and testing of the new
+	interpolation routines.
+
+2018-08-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Analyzing an issue with cancellation in point to
+	interval polynomial evaluation.
+
+2018-08-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c: Added timing code for interpolation.
+
+2018-08-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, execute.h, internlexer.l, internparser.y, lexer.l,
+	library.c, minilexer.l, miniparser.y, parser.y,
+	sollya-library-wrappers.c, sollya.h: Wrote the glue to have
+	interpolate as a new Sollya CLI command and library function.  The
+	current code is untested.
+
+2018-08-28  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* mpfi-compat.c, mpfi-compat.h, polynomials.c: Again some progress
+	with the interpolation routines.  The code is complete now but still
+	untested, as it is not yet bound to the Sollya interface.
+
+2018-08-27  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Some progress with interpolation.
 
 2018-08-24  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
 
@@ -66,6 +1463,45 @@
 	* Makefile.am, configure.ac: Yet improved support of locale with
 	help2man  We now test whether the --locale=C.UTF-8 option works or
 	not in configure.
+
+2018-08-10  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c, polynomials.h: Some progress with interpolation
+	with error.
+
+2018-08-08  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.h: Header file.
+
+2018-08-08  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Added a basic routine to interpolate functions
+	directly.
+
+2018-08-08  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.h: Adapted the header file.
+
+2018-08-08  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Some small changes to constant allocation handling.
+
+
+2018-08-08  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Some progress on interpolation routines.
+	Everything's untested for now.
+
+2018-08-08  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c: Still working on interpolation with error control.
+
+
+2018-08-07  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* polynomials.c, polynomials.h: Rigorous interpolation: function to
+	round coefficients of polynomial with maximum error bound on
+	evaluation error over interval.
 
 2018-08-03  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
 
