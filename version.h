@@ -72,7 +72,7 @@
 #define PACKAGE_BUGREPORT error@error.com
 #endif
 
-#define VERSION_COPYRIGHT_YEARS "2006-2018"
+#define VERSION_COPYRIGHT_YEARS "2006-2022"
 #define VERSION_COPYRIGHT_TEXT                                          \
   "Copyright " VERSION_COPYRIGHT_YEARS " by\n"                          \
   "\n"                                                                  \
