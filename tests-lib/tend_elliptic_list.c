@@ -2,7 +2,6 @@
 
 int main(void) {
   sollya_obj_t L[3];
-  volatile void *ptr;
   sollya_obj_t listobj, tmp;
   sollya_lib_init();
 
@@ -14,12 +13,6 @@ int main(void) {
   L[0] = SOLLYA_COS(SOLLYA_X_);
   L[1] = SOLLYA_CONST(3.);
   L[2] = sollya_lib_double_obj();
-
-  /* Empty end-elliptic list from an invalid pointer: expecting error */
-  ptr = (void *) 17;
-  listobj = sollya_lib_end_elliptic_list((sollya_obj_t *)ptr, 0);
-  sollya_lib_printf("%b\n", listobj);
-  sollya_lib_clear_obj(listobj);
 
   /* Empty end-elliptic list from a valid pointer: expecting error */
   listobj = sollya_lib_end_elliptic_list(L, 0);

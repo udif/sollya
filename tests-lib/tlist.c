@@ -2,7 +2,6 @@
 
 int main(void) {
   sollya_obj_t L[3];
-  void *ptr;
   sollya_obj_t listobj;
   sollya_lib_init();
 
@@ -14,12 +13,6 @@ int main(void) {
   L[0] = SOLLYA_COS(SOLLYA_X_);
   L[1] = SOLLYA_CONST(3.);
   L[2] = sollya_lib_double_obj();
-
-  /* Empty list from an invalid pointer */
-  ptr = (void *) 17;
-  listobj = sollya_lib_list((sollya_obj_t *)ptr, 0);
-  sollya_lib_printf("%b\n", listobj);
-  sollya_lib_clear_obj(listobj);
 
   /* Empty list from a valid pointer */
   listobj = sollya_lib_list(L, 0);
