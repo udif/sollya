@@ -169,7 +169,7 @@ extern int inputFileOpened;
 extern int flushOutput;
 extern int executingExternalCode;
 
-extern node *memRefChainStart;
+extern node *memref_chain_start;
 
 extern void *rpl_malloc(size_t n);
 extern void *rpl_realloc(void *, size_t n);

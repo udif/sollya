@@ -144,6 +144,8 @@ typedef struct nodeStruct node;
 
 typedef struct memRefCacheStruct *memRefCache;
 struct memRefCacheStruct {
+  node *prev;
+  node *next;
   sollya_mpfi_t *evalCacheX, *evalCacheY;
   mp_prec_t evalCachePrec;
   node *derivCache;
@@ -233,6 +235,69 @@ void safeFree(void *);
 
 /* Highly important and often used functions */
 
+extern node *memref_chain_start;
+void deferSignalHandling();
+void resumeSignalHandling();
+
+static inline void memref_chain_manipulate_start() {
+  deferSignalHandling();
+}
+
+static inline void memref_chain_manipulate_end() {
+  resumeSignalHandling();
+}
+
+static inline void link_memref(node *ptr) {
+  if (ptr == NULL) return;
+  if (ptr->nodeType != MEMREF) return;
+  if (ptr->cache == NULL) return;
+  memref_chain_manipulate_start();
+  ptr->cache->prev = NULL;
+  ptr->cache->next = memref_chain_start;
+  if (memref_chain_start != NULL) {
+    if (memref_chain_start->nodeType == MEMREF) {
+      if (memref_chain_start->cache != NULL) {
+	memref_chain_start->cache->prev = ptr;
+      }
+    }
+  }
+  memref_chain_start = ptr;
+  memref_chain_manipulate_end();
+}
+
+static inline void unlink_memref(node *ptr) {
+  if (ptr == NULL) return;
+  if (ptr->nodeType != MEMREF) return;
+  if (ptr->cache == NULL) return;
+  memref_chain_manipulate_start();
+  if (ptr->cache->prev == NULL) {
+    memref_chain_start = ptr->cache->next;
+    if (memref_chain_start != NULL) {
+      if (memref_chain_start->nodeType == MEMREF) {
+	if (memref_chain_start->cache != NULL) {
+	  memref_chain_start->cache->prev = NULL;
+	}
+      }
+    }
+  } else {
+    if (ptr->cache->prev->nodeType == MEMREF) {
+      if (ptr->cache->prev->cache != NULL) {
+	ptr->cache->prev->cache->next = ptr->cache->next;
+      }
+    }
+  }
+  if (ptr->cache->next != NULL) {
+    if (ptr->cache->next->nodeType == MEMREF) {
+      if (ptr->cache->next->cache != NULL) {
+	ptr->cache->next->cache->prev = ptr->cache->prev;
+      }
+    }
+  }
+  ptr->cache->prev = NULL;
+  ptr->cache->next = NULL;
+  memref_chain_manipulate_end();
+}
+
 static inline node* allocateNode() {
   node *res;
   res = (node *) safeMalloc(sizeof(node));
@@ -240,10 +305,13 @@ static inline node* allocateNode() {
 }
 
 static inline void freeNode(node *ptr) {
+  if (ptr == NULL) return;
   safeFree(ptr);
 }
 
 static inline void freeMemRef(node *ptr) {
+  if (ptr == NULL) return;
+  unlink_memref(ptr);
   safeFree(ptr);
 }
 
@@ -304,6 +372,7 @@ static inline node* addMemRefEvenOnNull(node *tree) {
   res->cache->evaluateSignAuxResultSign = 0;
   res->cache->evaluateSignAuxResultOkay = 0;
   res->cache->tryRepresentAsPolynomialDoesNotWork = 0;
+  link_memref(res);
   
   return res;
 }

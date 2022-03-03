@@ -202,7 +202,7 @@ int executingExternalCode = 0;
 pid_t externalCodePid = ((pid_t) 0);
 int externalCodePidSet = 0;
 
-node *memRefChainStart = NULL;
+node *memref_chain_start = NULL;
 
 /* END OF STATE OF THE TOOL */
 
@@ -340,6 +340,79 @@ void freeGlobalReusedMPFRVars();
 void freeTool();
 
 void unqueueMode();
+
+static inline void __freeMemrefChainCachesUpdateChain() {
+  node *prev, *curr;
+  for (prev=NULL, curr=memref_chain_start;
+       (curr!=NULL) && ((curr->nodeType == MEMREF) && (curr->cache != NULL));
+       curr=(prev=curr)->cache->next) {
+    curr->cache->prev = prev;
+  }
+}
+
+static inline int __freeMemrefChainCachesHandleOne(node *ptr) {
+  int changed;
+  
+  if (ptr == NULL) return 0;
+  if (ptr->nodeType != MEMREF) return 0;
+  if (ptr->cache == NULL) return 0;
+  if (ptr->libFunDeriv < 1) return 0;
+  changed = 0;
+  if (ptr->cache->simplifyCache != NULL) {
+    freeThing(ptr->cache->simplifyCache);
+    ptr->cache->simplifyCache = NULL;
+    changed = 1;
+  }
+  if (ptr->cache->hornerCache != NULL) {
+    freeThing(ptr->cache->hornerCache);
+    ptr->cache->hornerCache = NULL;
+    changed = 1;
+  }
+  if (ptr->cache->derivCache != NULL) {
+    freeThing(ptr->cache->derivCache);
+    ptr->cache->derivCache = NULL;
+    changed = 1;
+  }
+  if (ptr->cache->derivUnsimplCache != NULL) {
+    freeThing(ptr->cache->derivUnsimplCache);
+    ptr->cache->derivUnsimplCache = NULL;
+    changed = 1;
+  }
+  if (ptr->cache->substituteCacheY != NULL) {
+    freeThing(ptr->cache->substituteCacheY);
+    ptr->cache->substituteCacheY = NULL;
+  }
+  if (ptr->cache->substituteCacheX != NULL) {
+    freeThing(ptr->cache->substituteCacheX);
+    ptr->cache->substituteCacheX = NULL;
+    changed = 1;
+  }
+  return changed;
+}
+
+static inline int __freeMemrefChainCachesDoWork() {
+  node *curr;
+  int changed, ch;
+  changed = 0;
+  for (curr=memref_chain_start;
+       (curr!=NULL) && ((curr->nodeType == MEMREF) && (curr->cache != NULL));
+       curr=curr->cache->next) {
+    ch = __freeMemrefChainCachesHandleOne(curr);
+    if (ch) changed = 1;
+  }
+  return changed;
+}
+
+void freeMemrefChainCaches() {
+  int changed;
+  deferSignalHandling();
+  do {
+    __freeMemrefChainCachesUpdateChain();
+    changed = __freeMemrefChainCachesDoWork();
+    __freeMemrefChainCachesUpdateChain();
+  } while (changed);
+  resumeSignalHandling();
+}
 
 void enterExternalCode() {
   deferSignalHandling();
@@ -1527,6 +1600,7 @@ void freeTool() {
   freeGlobalReusedMPFRVars();
   freeVariableCache();
   polynomialFreeCaches();
+  freeMemrefChainCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
   mpfr_clear(statediam);
@@ -1534,6 +1608,7 @@ void freeTool() {
   safeFree(gnuplotName); gnuplotName = NULL;
   safeFree(uniqueIdentifier); uniqueIdentifier = NULL;
   mpfr_free_cache();
+  memref_chain_start = NULL;
   normalMode();
 }
 
@@ -1553,7 +1628,6 @@ void initToolDefaults() {
   tools_precision = DEFAULTPRECISION;
   defaultpoints = DEFAULTPOINTS;
   taylorrecursions = DEFAULTTAYLORRECURSIONS;
-  memRefChainStart = NULL;
   dyadic = 0;
   verbosity = 1;
   activateMessageNumbers = 0;
@@ -1660,6 +1734,7 @@ void restartTool() {
   freeGlobalReusedMPFRVars();
   freeVariableCache();
   polynomialFreeCaches();
+  freeMemrefChainCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
   freeLibraries();
@@ -1943,6 +2018,7 @@ int initializeLibraryMode(void *(*myActualMalloc)(size_t),
   void *ptr;
   int k, allArgsOkay;
   libraryMode = 1;
+  memref_chain_start = NULL;
   oldGMPMalloc = NULL;
   oldGMPRealloc = NULL;
   oldGMPFree = NULL;
@@ -2036,6 +2112,7 @@ int finalizeLibraryMode() {
   freeGlobalReusedMPFRVars();
   freeVariableCache();
   polynomialFreeCaches();
+  freeMemrefChainCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
   mpfr_clear(statediam);
@@ -2056,6 +2133,7 @@ int finalizeLibraryMode() {
   oldGMPMalloc = NULL;
   oldGMPRealloc = NULL;
   oldGMPFree = NULL;
+  memref_chain_start = NULL;
   libraryMode = 0;
   return 1;
 }
@@ -2471,6 +2549,7 @@ static int general(int argc, char *argv[]) {
   int printBanner;
   int printBuiltInfo;
 
+  memref_chain_start = NULL;
   oldGMPMalloc = NULL;
   oldGMPRealloc = NULL;
   oldGMPFree = NULL;
