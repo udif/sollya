@@ -359,46 +359,120 @@ static inline int __freeMemrefChainCachesHandleOne(node *ptr) {
   if (ptr->libFunDeriv < 1) return 0;
   changed = 0;
   if (ptr->cache->simplifyCache != NULL) {
+    if ((ptr == ptr->cache->simplifyCache) && (ptr->libFunDeriv == 1)) {
+      freeThing(ptr);
+      return 1;
+    }
+    changed = 1;
     freeThing(ptr->cache->simplifyCache);
+    if ((ptr == NULL) ||
+	(ptr->nodeType != MEMREF) ||
+	(ptr->cache == NULL) ||
+	(ptr->libFunDeriv < 1)) return changed;
     ptr->cache->simplifyCache = NULL;
-    changed = 1;
   }
+  if ((ptr == NULL) ||
+      (ptr->nodeType != MEMREF) ||
+      (ptr->cache == NULL) ||
+      (ptr->libFunDeriv < 1)) return changed;
   if (ptr->cache->hornerCache != NULL) {
+    if ((ptr == ptr->cache->hornerCache) && (ptr->libFunDeriv == 1)) {
+      freeThing(ptr);
+      return 1;
+    }
+    changed = 1;
     freeThing(ptr->cache->hornerCache);
+    if ((ptr == NULL) ||
+	(ptr->nodeType != MEMREF) ||
+	(ptr->cache == NULL) ||
+	(ptr->libFunDeriv < 1)) return changed;
     ptr->cache->hornerCache = NULL;
-    changed = 1;
   }
+  if ((ptr == NULL) ||
+      (ptr->nodeType != MEMREF) ||
+      (ptr->cache == NULL) ||
+      (ptr->libFunDeriv < 1)) return changed;
   if (ptr->cache->derivCache != NULL) {
+    if ((ptr == ptr->cache->derivCache) && (ptr->libFunDeriv == 1)) {
+      freeThing(ptr);
+      return 1;
+    }
+    changed = 1;
     freeThing(ptr->cache->derivCache);
+    if ((ptr == NULL) ||
+	(ptr->nodeType != MEMREF) ||
+	(ptr->cache == NULL) ||
+	(ptr->libFunDeriv < 1)) return changed;
     ptr->cache->derivCache = NULL;
-    changed = 1;
   }
+  if ((ptr == NULL) ||
+      (ptr->nodeType != MEMREF) ||
+      (ptr->cache == NULL) ||
+      (ptr->libFunDeriv < 1)) return changed;
   if (ptr->cache->derivUnsimplCache != NULL) {
-    freeThing(ptr->cache->derivUnsimplCache);
-    ptr->cache->derivUnsimplCache = NULL;
+    if ((ptr == ptr->cache->derivUnsimplCache) && (ptr->libFunDeriv == 1)) {
+      freeThing(ptr);
+      return 1;
+    }
     changed = 1;
+    freeThing(ptr->cache->derivUnsimplCache);
+    if ((ptr == NULL) ||
+	(ptr->nodeType != MEMREF) ||
+	(ptr->cache == NULL) ||
+	(ptr->libFunDeriv < 1)) return changed;
+    ptr->cache->derivUnsimplCache = NULL;
   }
+  if ((ptr == NULL) ||
+      (ptr->nodeType != MEMREF) ||
+      (ptr->cache == NULL) ||
+      (ptr->libFunDeriv < 1)) return changed;
   if (ptr->cache->substituteCacheY != NULL) {
+    if ((ptr == ptr->cache->substituteCacheY) && (ptr->libFunDeriv == 1)) {
+      freeThing(ptr);
+      return 1;
+    }
+    changed = 1;
     freeThing(ptr->cache->substituteCacheY);
+    if ((ptr == NULL) ||
+	(ptr->nodeType != MEMREF) ||
+	(ptr->cache == NULL) ||
+	(ptr->libFunDeriv < 1)) return changed;
     ptr->cache->substituteCacheY = NULL;
   }
+  if ((ptr == NULL) ||
+      (ptr->nodeType != MEMREF) ||
+      (ptr->cache == NULL) ||
+      (ptr->libFunDeriv < 1)) return changed;
   if (ptr->cache->substituteCacheX != NULL) {
-    freeThing(ptr->cache->substituteCacheX);
-    ptr->cache->substituteCacheX = NULL;
+    if ((ptr == ptr->cache->substituteCacheX) && (ptr->libFunDeriv == 1)) {
+      freeThing(ptr);
+      return 1;
+    }
     changed = 1;
+    freeThing(ptr->cache->substituteCacheX);
+    if ((ptr == NULL) ||
+	(ptr->nodeType != MEMREF) ||
+	(ptr->cache == NULL) ||
+	(ptr->libFunDeriv < 1)) return changed;
+    ptr->cache->substituteCacheX = NULL;
   }
+  if ((ptr == NULL) ||
+      (ptr->nodeType != MEMREF) ||
+      (ptr->cache == NULL) ||
+      (ptr->libFunDeriv < 1)) return changed;
   return changed;
 }
 
 static inline int __freeMemrefChainCachesDoWork() {
-  node *curr;
+  node *curr, *tempNext;
   int changed, ch;
   changed = 0;
-  for (curr=memref_chain_start;
-       (curr!=NULL) && ((curr->nodeType == MEMREF) && (curr->cache != NULL));
-       curr=curr->cache->next) {
+  curr=memref_chain_start;
+  while ((curr!=NULL) && ((curr->nodeType == MEMREF) && (curr->cache != NULL))) {
+    tempNext=curr->cache->next;
     ch = __freeMemrefChainCachesHandleOne(curr);
     if (ch) changed = 1;
+    curr=tempNext;
   }
   return changed;
 }
