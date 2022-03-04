@@ -26,7 +26,8 @@
 </div> 
 <div class="divDescription"> 
 <h2 class="category">Description: </h2><ul> 
-<li><?php linkTo("command","printxml","printxml");?>(<span class="arg">expr</span>) prints the functional expression <span class="arg">expr</span> as a tree of 
+<li>The command <?php linkTo("command","printxml","printxml");?> is now considered DEPRECATED in Sollya. 
+</li><li><?php linkTo("command","printxml","printxml");?>(<span class="arg">expr</span>) prints the functional expression <span class="arg">expr</span> as a tree of 
 MathML Content Definition Markups. This XML tree can be re-read in 
 external tools or by usage of the <?php linkTo("command","readxml","readxml");?> command. 
 <br><br> 

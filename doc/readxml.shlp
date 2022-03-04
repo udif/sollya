@@ -6,6 +6,9 @@
 
 #PARAMETERS <filename> represents a character sequence indicating a file name
 
+#DESCRIPTION
+The command $COMMAND is now considered DEPRECATED in $SOLLYA.
+
 #DESCRIPTION 
 $COMMAND(<filename>) reads the first occurrence of a lambda
 application with one bounded variable on applications of the supported

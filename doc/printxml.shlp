@@ -13,6 +13,9 @@
 #PARAMETERS <expr> represents a functional expression
 #PARAMETERS <filename> represents a character sequence indicating a file name
 
+#DESCRIPTION
+The command $COMMAND is now considered DEPRECATED in $SOLLYA.
+
 #DESCRIPTION 
 $COMMAND(<expr>) prints the functional expression <expr> as a tree of
 MathML Content Definition Markups. This XML tree can be re-read in

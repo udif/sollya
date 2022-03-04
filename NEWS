@@ -73,6 +73,7 @@ Others:
   * configure now allows for cross-compilation.
 
 Deprecated functionalities:
+  * Deprecated readxml and printxml.
   * Deprecated the proof generation feature of the infnorm command.
   * Deprecated end-elliptic lists ending with a number as a format
     list in fpminimax.

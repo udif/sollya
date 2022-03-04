@@ -21,7 +21,8 @@
 </div> 
 <div class="divDescription"> 
 <h2 class="category">Description: </h2><ul> 
-<li><?php linkTo("command","readxml","readxml");?>(<span class="arg">filename</span>) reads the first occurrence of a lambda 
+<li>The command <?php linkTo("command","readxml","readxml");?> is now considered DEPRECATED in Sollya. 
+</li><li><?php linkTo("command","readxml","readxml");?>(<span class="arg">filename</span>) reads the first occurrence of a lambda 
 application with one bounded variable on applications of the supported 
 basic functions in file <span class="arg">filename</span> and returns it as a Sollya 
 functional expression. 
