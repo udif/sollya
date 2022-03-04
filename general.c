@@ -396,7 +396,7 @@ static inline int __freeMemrefChainCachesHandleOnePrepare(node *ptr) {
     numPtrs++;
   }
   
-  if (numPtrs < ((size_t) 0)) return 0;
+  if (numPtrs < ((size_t) 1)) return 0;
   for (i=((size_t) 0);i<numPtrs;i++) {
     freeThing(tempPtrs[i]);
   }
