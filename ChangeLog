@@ -1,3 +1,48 @@
+2022-03-04  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* NEWS, doc/printxml.shlp, doc/printxml.tex, doc/readxml.shlp,
+	doc/readxml.tex, doc/sollya.pdf, doc/www/printxml.php,
+	doc/www/readxml.php, help.h: Deprecated readxml and printxml
+
+2022-03-04  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* execute.h, general.c: Updated copyrights
+
+2022-03-04  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* general.c: Fixed an infinite loop in handling of memref freeing.
+
+2022-03-03  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* execute.c, execute.h, general.c: Addressing a memory leak/bug seen
+	with valgrind on g = (2^x-1)/x; L = [|exp(x)|]; fpminimax(g, L,
+	[|D...|], [-1/16;1/16],absolute);
+
+2022-03-03  Christoph Lauter <christoph.lauter@intel.com>
+
+	* general.c: Avoiding segfaults for complicated reference-counted
+	object patterns
+
+2022-03-02  Christoph Lauter <christoph.lauter@intel.com>
+
+	* expression.h, general.c, general.h: Trying to fix a complicated
+	memory leak.
+
+2022-03-01  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-lib/tend_elliptic_list.c,
+	tests-lib/tend_elliptic_list.reference, tests-lib/tlist.c,
+	tests-lib/tlist.reference: Removed a test that was not really
+	important and led to a warning of gcc
+
+2022-02-22  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* version.h: One missing copyright.
+
+2022-02-21  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* ChangeLog: Generated ChangeLog
+
 2022-02-21  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
 
 	* sollya.map: Forgot to update sollya.map after changing
