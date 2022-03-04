@@ -1,5 +1,5 @@
 /*
-  Copyright 2007-2021 by
+  Copyright 2007-2022 by
 
   Laboratoire de l'Informatique du Parallelisme,
   UMR CNRS - ENS Lyon - UCB Lyon 1 - INRIA 5668,
