@@ -350,13 +350,69 @@ static inline void __freeMemrefChainCachesUpdateChain() {
   }
 }
 
-static inline int __freeMemrefChainCachesHandleOne(node *ptr) {
+static inline int __freeMemrefChainCachesHandleOnePrepare(node *ptr) {
+  const size_t maxNumPtrs = 6; /* Adapt if adding instructions below */
+  node *tempPtrs[maxNumPtrs];
+  size_t i, numPtrs;
+  
+  if (ptr == NULL) return 0;
+  if (ptr->nodeType != MEMREF) return 0;
+  if (ptr->cache == NULL) return 0;
+  if (ptr->libFunDeriv < 1) return 0;
+
+  for (i=((size_t) 0);i<maxNumPtrs;i++) {
+    tempPtrs[i] = NULL;
+  }
+  numPtrs = (size_t) 0;
+
+  if (ptr->cache->simplifyCache != NULL) {
+    tempPtrs[numPtrs] = ptr->cache->simplifyCache;
+    ptr->cache->simplifyCache = NULL;
+    numPtrs++;
+  }
+  if (ptr->cache->hornerCache != NULL) {
+    tempPtrs[numPtrs] = ptr->cache->hornerCache;
+    ptr->cache->hornerCache = NULL;
+    numPtrs++;
+  }
+  if (ptr->cache->derivCache != NULL) {
+    tempPtrs[numPtrs] = ptr->cache->derivCache;
+    ptr->cache->derivCache = NULL;
+    numPtrs++;
+  }
+  if (ptr->cache->derivUnsimplCache != NULL) {
+    tempPtrs[numPtrs] = ptr->cache->derivUnsimplCache;
+    ptr->cache->derivUnsimplCache = NULL;
+    numPtrs++;
+  }
+  if (ptr->cache->substituteCacheY != NULL) {
+    tempPtrs[numPtrs] = ptr->cache->substituteCacheY;
+    ptr->cache->substituteCacheY = NULL;
+    numPtrs++;
+  }
+  if (ptr->cache->substituteCacheX != NULL) {
+    tempPtrs[numPtrs] = ptr->cache->substituteCacheX;
+    ptr->cache->substituteCacheX = NULL;
+    numPtrs++;
+  }
+  
+  if (numPtrs < ((size_t) 0)) return 0;
+  for (i=((size_t) 0);i<numPtrs;i++) {
+    freeThing(tempPtrs[i]);
+  }
+  return 1;
+}
+
+static inline int __freeMemrefChainCachesHandleOneInner(node *ptr, int careful) {
   int changed;
   
   if (ptr == NULL) return 0;
   if (ptr->nodeType != MEMREF) return 0;
   if (ptr->cache == NULL) return 0;
   if (ptr->libFunDeriv < 1) return 0;
+  if (careful) {
+    if (__freeMemrefChainCachesHandleOnePrepare(ptr)) return 1;
+  }
   changed = 0;
   if (ptr->cache->simplifyCache != NULL) {
     if ((ptr == ptr->cache->simplifyCache) && (ptr->libFunDeriv == 1)) {
@@ -364,7 +420,8 @@ static inline int __freeMemrefChainCachesHandleOne(node *ptr) {
       return 1;
     }
     changed = 1;
-    freeThing(ptr->cache->simplifyCache);
+    if (freeThing(ptr->cache->simplifyCache) == ptr) return changed;
+    if (careful) return changed;
     if ((ptr == NULL) ||
 	(ptr->nodeType != MEMREF) ||
 	(ptr->cache == NULL) ||
@@ -381,7 +438,8 @@ static inline int __freeMemrefChainCachesHandleOne(node *ptr) {
       return 1;
     }
     changed = 1;
-    freeThing(ptr->cache->hornerCache);
+    if (freeThing(ptr->cache->hornerCache) == ptr) return changed;
+    if (careful) return changed;
     if ((ptr == NULL) ||
 	(ptr->nodeType != MEMREF) ||
 	(ptr->cache == NULL) ||
@@ -398,7 +456,8 @@ static inline int __freeMemrefChainCachesHandleOne(node *ptr) {
       return 1;
     }
     changed = 1;
-    freeThing(ptr->cache->derivCache);
+    if (freeThing(ptr->cache->derivCache) == ptr) return changed;
+    if (careful) return changed;
     if ((ptr == NULL) ||
 	(ptr->nodeType != MEMREF) ||
 	(ptr->cache == NULL) ||
@@ -415,7 +474,8 @@ static inline int __freeMemrefChainCachesHandleOne(node *ptr) {
       return 1;
     }
     changed = 1;
-    freeThing(ptr->cache->derivUnsimplCache);
+    if (freeThing(ptr->cache->derivUnsimplCache) == ptr) return 1;
+    if (careful) return changed;
     if ((ptr == NULL) ||
 	(ptr->nodeType != MEMREF) ||
 	(ptr->cache == NULL) ||
@@ -432,7 +492,8 @@ static inline int __freeMemrefChainCachesHandleOne(node *ptr) {
       return 1;
     }
     changed = 1;
-    freeThing(ptr->cache->substituteCacheY);
+    if (freeThing(ptr->cache->substituteCacheY) == ptr) return 1;
+    if (careful) return changed;
     if ((ptr == NULL) ||
 	(ptr->nodeType != MEMREF) ||
 	(ptr->cache == NULL) ||
@@ -449,7 +510,8 @@ static inline int __freeMemrefChainCachesHandleOne(node *ptr) {
       return 1;
     }
     changed = 1;
-    freeThing(ptr->cache->substituteCacheX);
+    if (freeThing(ptr->cache->substituteCacheX) == ptr) return 1;
+    if (careful) return changed;
     if ((ptr == NULL) ||
 	(ptr->nodeType != MEMREF) ||
 	(ptr->cache == NULL) ||
@@ -461,6 +523,17 @@ static inline int __freeMemrefChainCachesHandleOne(node *ptr) {
       (ptr->cache == NULL) ||
       (ptr->libFunDeriv < 1)) return changed;
   return changed;
+}
+
+static inline int __freeMemrefChainCachesHandleOne(node *ptr) {
+  if (ptr == NULL) return 0;
+  if (ptr->nodeType != MEMREF) return 0;
+  if (ptr->cache == NULL) return 0;
+  if (ptr->libFunDeriv < 1) return 0;
+  if (ptr->libFunDeriv > (((long long int) 1) << 14)) {
+    __freeMemrefChainCachesHandleOneInner(ptr, 0);
+  } 
+  return __freeMemrefChainCachesHandleOneInner(ptr, 1);
 }
 
 static inline int __freeMemrefChainCachesDoWork() {
@@ -1675,6 +1748,7 @@ void freeTool() {
   freeVariableCache();
   polynomialFreeCaches();
   freeMemrefChainCaches();
+  polynomialFreeCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
   mpfr_clear(statediam);
@@ -1809,6 +1883,7 @@ void restartTool() {
   freeVariableCache();
   polynomialFreeCaches();
   freeMemrefChainCaches();
+  polynomialFreeCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
   freeLibraries();
@@ -2187,6 +2262,7 @@ int finalizeLibraryMode() {
   freeVariableCache();
   polynomialFreeCaches();
   freeMemrefChainCaches();
+  polynomialFreeCaches();
   declaredSymbolTable = NULL;
   backtraceStack = NULL;
   mpfr_clear(statediam);

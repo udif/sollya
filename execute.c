@@ -15516,30 +15516,30 @@ static inline void freeThingCheckSelfReference(node *thing) {
   }
 }
 
-void freeThing(node *tree) {
+node *freeThing(node *tree) {
   polynomial_t tmppoly;
   
-  if (tree == NULL) return;
+  if (tree == NULL) return NULL;
 
   if (tree->nodeType == MEMREF) {
-    if (tree->libFunDeriv < 1) return;
+    if (tree->libFunDeriv < 1) return NULL;
     freeThingCheckSelfReference(tree);
     tree->libFunDeriv--;
     if (tree->libFunDeriv < 1) {
       if (tree->cache->simplifyCache != NULL) {
-	freeThing(tree->cache->simplifyCache);
+	if (freeThing(tree->cache->simplifyCache) == tree) return tree;
 	tree->cache->simplifyCache = NULL;
       }
       if (tree->cache->hornerCache != NULL) {
-	freeThing(tree->cache->hornerCache);
+	if (freeThing(tree->cache->hornerCache) == tree) return tree;
 	tree->cache->hornerCache = NULL;
       }
       if (tree->cache->derivCache != NULL) {
-	freeThing(tree->cache->derivCache);
+	if (freeThing(tree->cache->derivCache) == tree) return tree;
 	tree->cache->derivCache = NULL;
       }
       if (tree->cache->derivUnsimplCache != NULL) {
-	freeThing(tree->cache->derivUnsimplCache);
+	if (freeThing(tree->cache->derivUnsimplCache) == tree) return tree;
 	tree->cache->derivUnsimplCache = NULL;
       }
       freeEvaluationHook(&(tree->cache->evaluationHook));
@@ -15573,16 +15573,17 @@ void freeThing(node *tree) {
 	safeFree(tree->cache->pointEvalCacheY);
       }
       if (tree->cache->substituteCacheY != NULL) {
-	freeThing(tree->cache->substituteCacheY);
+	if (freeThing(tree->cache->substituteCacheY) == tree) return tree;
 	tree->cache->substituteCacheY = NULL;
       }
       if (tree->cache->substituteCacheX != NULL) {
-	freeThing(tree->cache->substituteCacheX);
+	if (freeThing(tree->cache->substituteCacheX) == tree) return tree;
 	tree->cache->substituteCacheX = NULL;
       }
       freeMemRef(tree);
+      return tree;
     }
-    return;
+    return NULL;
   }
 
   switch (tree->nodeType) {
@@ -16618,7 +16619,7 @@ void freeThing(node *tree) {
     sollyaFprintf(stderr,"Error: freeThing: unknown identifier (%d) in the tree\n",tree->nodeType);
     exit(1);
   }
-  return;
+  return tree;
 }
 
 int isEqualThingOnVoid(void *tree, void *tree2) {

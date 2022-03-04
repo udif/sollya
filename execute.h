@@ -329,7 +329,7 @@ int executeCommand(node *);
 node *copyThing(node *);
 node *deepCopyThing(node *);
 void *copyThingOnVoid(void *);
-void freeThing(node *);
+node *freeThing(node *);
 void rawPrintThing(node *);
 void freeThingOnVoid(void *);
 node *rewriteThingWithMemRefReuse(node *, node *);
