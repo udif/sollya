@@ -1,3 +1,18 @@
+2022-03-08  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* sollya.1: Recompiled the man page.
+
+2022-03-08  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: xml2-config is becoming obsolete as signaled by
+	Debian.  See
+	https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=949498  It gets
+	replaced by pkg-config. configure.ac now searches for both.
+
+2022-03-04  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* ChangeLog: Generated ChangeLog
+
 2022-03-04  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
 
 	* NEWS, doc/printxml.shlp, doc/printxml.tex, doc/readxml.shlp,
