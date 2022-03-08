@@ -326,8 +326,10 @@ AC_ARG_WITH(xml2,
             ])
 
 
-#Add xml2 include and lib
+# The xml2 include and lib can be found either by xml2-config or pkg-config
+# depending on what is available or provided by the user.
 XML2CONFIGGIVEN=""
+XML2CONFIG=""
 AC_ARG_WITH(xml2-config,
             [  --with-xml2-config=executable XML2 config tool ],
             [if test "x$withval" != "xyes" -a "x$withval" != "x"
@@ -337,21 +339,50 @@ AC_ARG_WITH(xml2-config,
 	     fi
             ])
 
-if test "x$XML2CONFIGGIVEN" = "x"
+PKGCONFIGGIVEN=""
+PKGCONFIG=""
+AC_ARG_WITH(pkg-config,
+            [  --with-pkg-config=executable pkg-config tool ],
+            [if test "x$withval" != "xyes" -a "x$withval" != "x"
+             then
+               PKGCONFIG="$withval"
+               PKGCONFIGGIVEN=1
+	     fi
+            ])
+
+# If none of xml2-config and pkg-config is provided by the user, we pick one
+if test "x$XML2CONFIGGIVEN" = "x" -a "x$PKGCONFIGGIVEN" = "x"
 then
-  AC_CHECK_PROG(XML2CONFIG, xml2-config, [xml2-config], [false])
+  AC_CHECK_PROG(PKGCONFIG, pkg-config, [pkg-config])
+  if test "x$PKGCONFIG" = "x"
+  then
+    AC_CHECK_PROG(XML2CONFIG, xml2-config, [xml2-config])
+  fi
 fi
 
-if test "x$XML2INCLUDEGIVEN" = "x"
+XML2CFLAGS=""
+XML2LIBS=""
+if test "x$PKGCONFIG" != "x"
 then
-  AM_CPPFLAGS="$AM_CPPFLAGS "`$XML2CONFIG --cflags`
+  XML2CFLAGS=`$PKGCONFIG --cflags libxml-2.0`
+  XML2LIBS=`$PKGCONFIG --libs libxml-2.0`
+else
+  if test "x$XML2CONFIG" != "x"
+  then
+    XML2CFLAGS=`$XML2CONFIG --cflags`
+    XML2LIBS=`$XML2CONFIG --libs`
+  fi
 fi
 
-if test "x$XML2LIBGIVEN" = "x"
+if test "x$XML2INCLUDEGIVEN" = "x" -a "x$XML2CFLAGS" != "x"
 then
-  XML2LIBS=`$XML2CONFIG --libs --static`
-  XML2LIBSPURE=`$XML2CONFIG --libs | $SED -e 's/^-l//g;s/ -l//g;s/\t-l//g;'`
-  AC_SEARCH_LIBS([xmlTextReaderIsEmptyElement], [$XML2LIBSPURE], [], [], [$XML2LIBS])
+  AM_CPPFLAGS="$AM_CPPFLAGS $XML2CFLAGS"
+fi
+
+if test "x$XML2LIBGIVEN" = "x" -a "x$XML2LIBS" != "x"
+then
+  XML2LIBSPURE=`echo $XML2LIBS | $SED -e 's/^-l//g;s/ -l//g;s/\t-l//g;'`
+  AC_SEARCH_LIBS([xmlTextReaderIsEmptyElement], [$XML2LIBSPURE], [], [], [$XML2LFLAGS])
 fi
 
 
