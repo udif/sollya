@@ -11835,8 +11835,8 @@ node *makeConstantMinPrec(mpfr_t x) {
   mpfr_init2(*(res->value),mpfr_get_prec(x));
   if (mpfr_number_p(x) && (!mpfr_zero_p(x))) {
     p = mpfr_min_prec(x);
-    if (p < ((mp_prec_t) 1)) {
-      p = (mp_prec_t) 1;
+    if (p < ((mp_prec_t) 12)) {
+      p = (mp_prec_t) 12;
     }
     mpfr_set_prec(*(res->value), p);
   }
