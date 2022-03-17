@@ -757,17 +757,17 @@ AC_ARG_ENABLE(lto-compilation,
 			TRYUSELTO=""
 		fi
 	      ],
-              [TRYUSELTO="1"])
+              [TRYUSELTO=""])
 
 if test "x${TRYUSELTO}y" = "x1y"
 then
     CFLAGS="$AM_CFLAGS -flto $USER_CFLAGS"
     CXXFLAGS="$AM_CXXFLAGS -flto $USER_CXXFLAGS"
     AC_MSG_CHECKING([for -flto support])
-    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+    AC_RUN_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
                       [
                          AC_LANG_PUSH([C++])
-                         AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+                         AC_RUN_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
                                            [
                                               AC_MSG_RESULT(yes)
                                               AM_CFLAGS="$AM_CFLAGS -flto"
@@ -775,12 +775,14 @@ then
                                             ],
                                             [
                                               AC_MSG_RESULT(no)
-                                            ])
+                                            ],
+					    [AC_MSG_RESULT([skipped (cross-compilation)])])
                          AC_LANG_POP([C++])
                       ],
                       [
                          AC_MSG_RESULT(no)
-                      ])
+                      ],
+		      [AC_MSG_RESULT([skipped (cross-compilation)])])
     CFLAGS="$AM_CFLAGS $USER_CFLAGS"
     CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
 fi
