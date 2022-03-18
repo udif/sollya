@@ -55,10 +55,11 @@ Minor new functionalities:
 Others:
   * In certain circumstances, the printing of a list may have had
     quadratic complexity in the past. This has been corrected.
-  * If the compiler supports the -flto flag this option is now enabled
-    by default. On certain systems the flag is supported but lto
-    compilation does not work. In this case --disable-lto-compilation
-    may be used.
+  * If the compiler supports the -flto flag; this option is disabled
+    by default though. To enable LTO compilation, use
+    --enable-lto-compilation. On certain systems the -flto flag is
+    supported by the compiler but LTO compilation fails. In this case,
+    it is recommended not to enable LTO compilation.
   * dirtyfindzeros used to include in the list of zeros any point
     where the expression given as input evaluated to NaN. Such points
     are now included only when there is a real suspicion that it could

@@ -759,6 +759,7 @@ AC_ARG_ENABLE(lto-compilation,
 	      ],
               [TRYUSELTO=""])
 
+TRYUSEFATOBJECTS=""
 if test "x${TRYUSELTO}y" = "x1y"
 then
     CFLAGS="$AM_CFLAGS -flto $USER_CFLAGS"
@@ -772,6 +773,35 @@ then
                                               AC_MSG_RESULT(yes)
                                               AM_CFLAGS="$AM_CFLAGS -flto"
                                               AM_CXXFLAGS="$AM_CXXFLAGS -flto"
+					      TRYUSEFATOBJECTS="1"
+                                            ],
+                                            [
+                                              AC_MSG_RESULT(no)
+                                            ],
+					    [AC_MSG_RESULT([skipped (cross-compilation)])])
+                         AC_LANG_POP([C++])
+                      ],
+                      [
+                         AC_MSG_RESULT(no)
+                      ],
+		      [AC_MSG_RESULT([skipped (cross-compilation)])])
+    CFLAGS="$AM_CFLAGS $USER_CFLAGS"
+    CXXFLAGS="$AM_CXXFLAGS $USER_CXXFLAGS"
+fi
+
+if test "x${TRYUSEFATOBJECTS}y" = "x1y"
+then
+    CFLAGS="$AM_CFLAGS -ffat-lto-objects $USER_CFLAGS"
+    CXXFLAGS="$AM_CXXFLAGS -ffat-lto-objects $USER_CXXFLAGS"
+    AC_MSG_CHECKING([for -ffat-lto-objects support])
+    AC_RUN_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+                      [
+                         AC_LANG_PUSH([C++])
+                         AC_RUN_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+                                           [
+                                              AC_MSG_RESULT(yes)
+                                              AM_CFLAGS="$AM_CFLAGS -ffat-lto-objects"
+                                              AM_CXXFLAGS="$AM_CXXFLAGS -ffat-lto-objects"
                                             ],
                                             [
                                               AC_MSG_RESULT(no)
