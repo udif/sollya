@@ -364,8 +364,8 @@ XML2CFLAGS=""
 XML2LIBS=""
 if test "x$PKGCONFIG" != "x"
 then
-  XML2CFLAGS=`$PKGCONFIG --cflags libxml-2.0`
-  XML2LIBS=`$PKGCONFIG --libs libxml-2.0`
+  XML2CFLAGS=`$PKGCONFIG --cflags libxml-2.0 2> /dev/null`
+  XML2LIBS=`$PKGCONFIG --libs libxml-2.0 2> /dev/null`
 else
   if test "x$XML2CONFIG" != "x"
   then
