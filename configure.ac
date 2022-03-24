@@ -33,14 +33,17 @@ AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <stdlib.h>]], [[exit(0);]])],
                 AC_MSG_ERROR([C++ compiler does not work])])
 AC_LANG_POP([C++])
 AC_PROG_LEX(yywrap)
-if test "$missing_dir" = ""; then
-   missing_dir="."
-fi
-if test "$LEX" != flex; then
+missing_dir=`cd $ac_aux_dir && pwd`
+FLEX_IS_MISSING="no"
+# Checks that $LEX contains something that looks like a lexer
+if test "x$LEX" = "x:" || test `echo -e "%{\n%}\n\n%option prefix=\"coucou\"\n\n%%\n"test" { }\n%%\n" > conftest.l ; $LEX conftest.l > /dev/null 2> /dev/null ; echo $?; rm -f lex.coucou.c` -ne 0
+then
   LEX="$SHELL $missing_dir/missing flex"
   AC_SUBST(LEX_OUTPUT_ROOT, lex.yy)
   AC_SUBST(LEXLIB, '')
+  FLEX_IS_MISSING="yes"
 fi
+
 AC_PROG_INSTALL
 AC_PROG_LN_S
 AC_PROG_MAKE_SET
@@ -115,31 +118,44 @@ AC_ARG_ENABLE(strict-lexer-parser-check,
 	      ],
               [STRICTFLEXBISONTESTING=""])
 
-AC_MSG_CHECKING([flex supports interactive and pure lexers])
-if test `echo -e "%{\n%}\n\n%option always-interactive\n%option reentrant\n%option prefix=\"coucou\"\n%option bison-bridge\n%option nounput\n\n%%\n"test" { }\n%%\n" > conftest.l ; $LEX conftest.l > /dev/null 2> /dev/null ; echo $?; rm -f lex.coucou.c` -eq 0
+if test "x$FLEX_IS_MISSING" = "xno"
 then
-  AC_MSG_RESULT(yes)
-else
-  if test "x$STRICTFLEXBISONTESTING" = "x"
-  then
-    AC_MSG_RESULT([flex version unable to compile the lexer from the grammar files])
-  else
-    AC_MSG_RESULT(no)
-    AC_MSG_ERROR([flex does not support interactive and pure lexers])
-  fi
+    AC_MSG_CHECKING([flex supports all required features])
+    if test `echo -e "%{\n%}\n\n%option always-interactive\n%option reentrant\n%option prefix=\"coucou\"\n%option bison-bridge\n%option nounput\n\n%%\n"test" { }\n%%\n" > conftest.l ; $LEX conftest.l > /dev/null 2> /dev/null ; echo $?; rm -f lex.coucou.c` -eq 0
+    then
+       AC_MSG_RESULT(yes)
+    else
+       if test "x$STRICTFLEXBISONTESTING" = "x"
+       then
+          AC_MSG_RESULT([flex version unable to compile the lexer from the grammar files])
+       else
+          AC_MSG_RESULT(no)
+          AC_MSG_ERROR([flex does not support all required features])
+       fi
+    fi
 fi
 
-AC_MSG_CHECKING([bison supports interactive and pure parsers])
-if test `echo -e "%{\n#define YYERROR_VERBOSE 1\n#define YYPARSE_PARAM scanner\n#define YYLEX_PARAM scanner\n%}\n\n%defines\n%name-prefix \"internyy\"\n%pure-parser\n\n%%\nstart: \".\"\n{ }\n;\n\n" > conftest.y ; $YACC conftest.y > /dev/null 2> /dev/null ; echo $?; rm -f y.tab.*` -eq 0
+
+YACC_IS_MISSING="no"
+# Checks that $YACC contains something that looks like a yacc parser
+if test "x$YACC" = "x:" || test `echo -e "%{\n%}\n\n%%\nstart: \".\"\n{ }\n;\n" > conftest.y ; rm -f y.tab.* ; $YACC conftest.y > /dev/null 2> /dev/null && test -e y.tab.c ; echo $?; rm -f y.tab.*` -ne 0
 then
-  AC_MSG_RESULT(yes)
-else
-  if test "x$STRICTFLEXBISONTESTING" = "x"; then
-    AC_MSG_RESULT([bison version unable to compile the parser from the grammar files])
-  else
-    AC_MSG_RESULT(no)
-    AC_MSG_ERROR([bison does not support interactive and pure parsers])
-  fi
+    YACC_IS_MISSING="yes"
+fi
+if test "x$YACC_IS_MISSING" = "xno"
+then
+    AC_MSG_CHECKING([bison supports all required features])
+    if test `echo -e "%{\n#define YYERROR_VERBOSE 1\n#define YYPARSE_PARAM scanner\n#define YYLEX_PARAM scanner\n%}\n\n%defines\n%name-prefix \"internyy\"\n%pure-parser\n\n%%\nstart: \".\"\n{ }\n;\n\n" > conftest.y ; $YACC conftest.y > /dev/null 2> /dev/null ; echo $?; rm -f y.tab.*` -eq 0
+    then
+      AC_MSG_RESULT(yes)
+    else
+      if test "x$STRICTFLEXBISONTESTING" = "x"; then
+        AC_MSG_RESULT([bison version unable to compile the parser from the grammar files])
+      else
+        AC_MSG_RESULT(no)
+        AC_MSG_ERROR([bison does not support all required features])
+      fi
+    fi
 fi
 
 # withs...
