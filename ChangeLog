@@ -1,3 +1,36 @@
+2022-03-28  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* tests-lib/tprintf.c: Fixed a "bus error" seen on SPARCs with
+	tprintf.c
+
+2022-03-24  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Made configure test if flex and bison support all
+	required features *only if* the corresponding executables have been
+	found before.
+
+2022-03-22  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* configure.ac: Made pkg-config silent when looking for libxml2
+
+2022-03-17  Christoph Lauter <christoph.lauter@lip6.fr>
+
+	* NEWS, configure.ac: Made LTO compilation a little more robust and
+	documented the change of the default value.
+
+2022-03-17  Christoph Lauter <christoph.lauter@intel.com>
+
+	* configure.ac: Trying to improve lto logic in configure
+
+2022-03-17  Christoph Lauter <quirin@grille.christoph-lauter.org>
+
+	* expression.c: Fixing a precision issue seen with certain versions
+	of MPFR.
+
+2022-03-08  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
+
+	* ChangeLog: Generated ChangeLog
+
 2022-03-08  Sylvain Chevillard <sylvain.chevillard@ens-lyon.org>
 
 	* sollya.1: Recompiled the man page.
