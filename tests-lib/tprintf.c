@@ -160,19 +160,19 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
     else {
       n = ptr-result[0];
       switch(length) {
-      case 0: *((hh_t *)(test3[0]+9)) = (hh_t)n; break;
-      case 1: *((hhu_t *)(test3[0]+9)) = (hhu_t)n; break;
-      case 2: *((h_t *)(test3[0]+9)) = (h_t)n; break;
-      case 3: *((hu_t *)(test3[0]+9)) = (hu_t)n; break;
-      case 4: *((l_t *)(test3[0]+9)) = (l_t)n; break;
-      case 5: *((lu_t *)(test3[0]+9)) = (lu_t)n; break;
-      case 6: *((ll_t *)(test3[0]+9)) = (ll_t)n; break;
-      case 7: *((llu_t *)(test3[0]+9)) = (llu_t)n; break;
-      case 8: *((j_t *)(test3[0]+9)) = (j_t)n; break;
-      case 9: *((ju_t *)(test3[0]+9)) = (ju_t)n; break;
-      case 10: *((z_t *)(test3[0]+9)) = (z_t)n; break;
-      case 11: *((zu_t *)(test3[0]+9)) = (zu_t)n; break;
-      default: *((t_t *)(test3[0]+9)) = (t_t)n; break;
+      case 0: *((hh_t *)(test3[0]+8)) = (hh_t)n; break;
+      case 1: *((hhu_t *)(test3[0]+8)) = (hhu_t)n; break;
+      case 2: *((h_t *)(test3[0]+8)) = (h_t)n; break;
+      case 3: *((hu_t *)(test3[0]+8)) = (hu_t)n; break;
+      case 4: *((l_t *)(test3[0]+8)) = (l_t)n; break;
+      case 5: *((lu_t *)(test3[0]+8)) = (lu_t)n; break;
+      case 6: *((ll_t *)(test3[0]+8)) = (ll_t)n; break;
+      case 7: *((llu_t *)(test3[0]+8)) = (llu_t)n; break;
+      case 8: *((j_t *)(test3[0]+8)) = (j_t)n; break;
+      case 9: *((ju_t *)(test3[0]+8)) = (ju_t)n; break;
+      case 10: *((z_t *)(test3[0]+8)) = (z_t)n; break;
+      case 11: *((zu_t *)(test3[0]+8)) = (zu_t)n; break;
+      default: *((t_t *)(test3[0]+8)) = (t_t)n; break;
       }
     }
 
@@ -202,19 +202,19 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
     else {
       n = ptr-result[0];
       switch(length) {
-      case 0: *((hh_t *)(test3[1]+9)) = (hh_t)n; break;
-      case 1: *((hhu_t *)(test3[1]+9)) = (hhu_t)n; break;
-      case 2: *((h_t *)(test3[1]+9)) = (h_t)n; break;
-      case 3: *((hu_t *)(test3[1]+9)) = (hu_t)n; break;
-      case 4: *((l_t *)(test3[1]+9)) = (l_t)n; break;
-      case 5: *((lu_t *)(test3[1]+9)) = (lu_t)n; break;
-      case 6: *((ll_t *)(test3[1]+9)) = (ll_t)n; break;
-      case 7: *((llu_t *)(test3[1]+9)) = (llu_t)n; break;
-      case 8: *((j_t *)(test3[1]+9)) = (j_t)n; break;
-      case 9: *((ju_t *)(test3[1]+9)) = (ju_t)n; break;
-      case 10: *((z_t *)(test3[1]+9)) = (z_t)n; break;
-      case 11: *((zu_t *)(test3[1]+9)) = (zu_t)n; break;
-      default: *((t_t *)(test3[1]+9)) = (t_t)n; break;
+      case 0: *((hh_t *)(test3[1]+8)) = (hh_t)n; break;
+      case 1: *((hhu_t *)(test3[1]+8)) = (hhu_t)n; break;
+      case 2: *((h_t *)(test3[1]+8)) = (h_t)n; break;
+      case 3: *((hu_t *)(test3[1]+8)) = (hu_t)n; break;
+      case 4: *((l_t *)(test3[1]+8)) = (l_t)n; break;
+      case 5: *((lu_t *)(test3[1]+8)) = (lu_t)n; break;
+      case 6: *((ll_t *)(test3[1]+8)) = (ll_t)n; break;
+      case 7: *((llu_t *)(test3[1]+8)) = (llu_t)n; break;
+      case 8: *((j_t *)(test3[1]+8)) = (j_t)n; break;
+      case 9: *((ju_t *)(test3[1]+8)) = (ju_t)n; break;
+      case 10: *((z_t *)(test3[1]+8)) = (z_t)n; break;
+      case 11: *((zu_t *)(test3[1]+8)) = (zu_t)n; break;
+      default: *((t_t *)(test3[1]+8)) = (t_t)n; break;
       }
     }
 
@@ -276,8 +276,8 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
             flags, width[w], length[L], conv[c], length[L]);            \
   for(i=0;i<2;i++)                                                      \
     r[i] = prntf[i](result[i], format,                                  \
-                    (cast)(val[v]), (cast *)(test1[i]+9), str,          \
-                    (cast)(val[v]), (cast *)(test2[i]+9), str);         \
+                    (cast)(val[v]), (cast *)(test1[i]+8), str,          \
+                    (cast)(val[v]), (cast *)(test2[i]+8), str);         \
   if(!verif(r, result, test1, test2, 2*L+(!c), 1, 17))                  \
     printf("Tested format string was: \"%s\", %d\n\n", format, val[v]); \
   snlength[3] = (size_t)(r[0]); snlength[4] = (size_t)(r[0])+1;         \
@@ -285,8 +285,8 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
     clean(test1, test2, result);                                        \
     for(i=0;i<2;i++) {                                                  \
       r[i] = snprntf[i]( (j==0)?NULL:result[i], snlength[j], format,    \
-                         (cast)(val[v]), (cast *)(test1[i]+9), str,     \
-                         (cast)(val[v]), (cast *)(test2[i]+9), str);    \
+                         (cast)(val[v]), (cast *)(test1[i]+8), str,     \
+                         (cast)(val[v]), (cast *)(test2[i]+8), str);    \
       result[i][BUFSIZE-1] = '\0';                                      \
     }                                                                   \
     if(!verif(r, result, test1, test2, 2*L+(!c), (j==4), snlength[j]))  \
@@ -306,8 +306,8 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
             flags, length[L], conv[c], length[L]);                      \
   for(i=0;i<2;i++)                                                      \
     r[i] = prntf[i](result[i], format,                                  \
-                    width[w], (cast)(val[v]), (cast *)(test1[i]+9), str, \
-                    width[w], (cast)(val[v]), (cast *)(test2[i]+9), str); \
+                    width[w], (cast)(val[v]), (cast *)(test1[i]+8), str, \
+                    width[w], (cast)(val[v]), (cast *)(test2[i]+8), str); \
   if(!verif(r, result, test1, test2, 2*L+(!c), 1, 17))                  \
     printf("Tested format string was: \"%s\", %d, %d\n\n", format, width[w], val[v]); \
   snlength[3] = (size_t)(r[0]); snlength[4] = (size_t)(r[0])+1;         \
@@ -315,8 +315,8 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
     clean(test1, test2, result);                                        \
     for(i=0;i<2;i++) {                                                  \
       r[i] = snprntf[i]( (j==0)?NULL:result[i], snlength[j], format,    \
-                         width[w], (cast)(val[v]), (cast *)(test1[i]+9), str, \
-                         width[w], (cast)(val[v]), (cast *)(test2[i]+9), str); \
+                         width[w], (cast)(val[v]), (cast *)(test1[i]+8), str, \
+                         width[w], (cast)(val[v]), (cast *)(test2[i]+8), str); \
       result[i][BUFSIZE-1] = '\0';                                      \
     }                                                                   \
     if(!verif(r, result, test1, test2, 2*L+(!c), (j==4), snlength[j]))  \
@@ -329,8 +329,8 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
           flags, width[w], length[L], conv[c], length[L]);              \
   for(i=0;i<2;i++)                                                      \
     r[i] = prntf[i](result[i], format,                                  \
-                    prec[p], (cast)(val[v]), (cast *)(test1[i]+9), str, \
-                    prec[p], (cast)(val[v]), (cast *)(test2[i]+9), str); \
+                    prec[p], (cast)(val[v]), (cast *)(test1[i]+8), str, \
+                    prec[p], (cast)(val[v]), (cast *)(test2[i]+8), str); \
   if(!verif(r, result, test1, test2, 2*L+(!c), 1, 17))                  \
     printf("Tested format string was: \"%s\", %d, %d\n\n", format, prec[p], val[v]); \
   snlength[3] = (size_t)(r[0]); snlength[4] = (size_t)(r[0])+1;         \
@@ -338,8 +338,8 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
     clean(test1, test2, result);                                        \
     for(i=0;i<2;i++) {                                                  \
       r[i] = snprntf[i]( (j==0)?NULL:result[i], snlength[j], format,    \
-                         prec[p], (cast)(val[v]), (cast *)(test1[i]+9), str, \
-                         prec[p], (cast)(val[v]), (cast *)(test2[i]+9), str); \
+                         prec[p], (cast)(val[v]), (cast *)(test1[i]+8), str, \
+                         prec[p], (cast)(val[v]), (cast *)(test2[i]+8), str); \
       result[i][BUFSIZE-1] = '\0';                                      \
     }                                                                   \
     if(!verif(r, result, test1, test2, 2*L+(!c), (j==4), snlength[j]))  \
@@ -353,8 +353,8 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
           flags, length[L], conv[c], length[L]);                        \
   for(i=0;i<2;i++)                                                      \
     r[i] = prntf[i](result[i], format,                                  \
-                    width[w], prec[p], (cast)(val[v]), (cast *)(test1[i]+9), str, \
-                    width[w], prec[p], (cast)(val[v]), (cast *)(test2[i]+9), str); \
+                    width[w], prec[p], (cast)(val[v]), (cast *)(test1[i]+8), str, \
+                    width[w], prec[p], (cast)(val[v]), (cast *)(test2[i]+8), str); \
   if(!verif(r, result, test1, test2, 2*L+(!c), 1, 17))                  \
     printf("Tested format string was: \"%s\", %d, %d, %d\n\n", format, width[w], prec[p], val[v]); \
   snlength[3] = (size_t)(r[0]); snlength[4] = (size_t)(r[0])+1;         \
@@ -362,8 +362,8 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
     clean(test1, test2, result);                                        \
     for(i=0;i<2;i++) {                                                  \
       r[i] = snprntf[i]( (j==0)?NULL:result[i], snlength[j], format,    \
-                         width[w], prec[p], (cast)(val[v]), (cast *)(test1[i]+9), str, \
-                         width[w], prec[p], (cast)(val[v]), (cast *)(test2[i]+9), str); \
+                         width[w], prec[p], (cast)(val[v]), (cast *)(test1[i]+8), str, \
+                         width[w], prec[p], (cast)(val[v]), (cast *)(test2[i]+8), str); \
       result[i][BUFSIZE-1] = '\0';                                      \
     }                                                                   \
     if(!verif(r, result, test1, test2, 2*L+(!c), (j==4), snlength[j]))  \
@@ -383,7 +383,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
   else                                                                  \
     sprintf(format, "|%%%s%.0d.%c| %%ln %%s |%%%s%.0d.%c| %%ln %%s", flags, width[w], sollya_modifier[v], flags, width[w], sollya_modifier[v]); \
   clean_simple_tab(test1[0]); clean_simple_tab(test2[0]); clean_buffer(result[0]); \
-  r[0] = sollya_lib_sprintf(result[0], format, *((cast *)(a[v])), (long int *)(test1[0]+9), str, *((cast *)(a[v])), (long int *)(test2[0]+9), str); \
+  r[0] = sollya_lib_sprintf(result[0], format, *((cast *)(a[v])), (long int *)(test1[0]+8), str, *((cast *)(a[v])), (long int *)(test2[0]+8), str); \
   snlength[3] = (size_t)(r[0]); snlength[4] = (size_t)(r[0])+1;         \
   sprintf(log_format, "%%s  [Given by format \"%%s\", %%%c]\n", sollya_modifier[v]); \
   sollya_lib_printf(log_format, result[0], format, *((cast *)(a[v])));  \
@@ -395,7 +395,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
     else                                                                \
       sprintf(format, "|%%%s%.0d.%c| %%ln %%s |%%%s%.0d.%c| %%ln %%s", flags, width[w], sollya_modifier[v], flags, width[w], sollya_modifier[v]); \
     clean_simple_tab(test1[1]); clean_simple_tab(test2[1]); clean_buffer(result[1]); \
-    r[1] = sollya_lib_sprintf(result[1], format, *((cast *)(a[v])), (long int *)(test1[1]+9), str, *((cast *)(a[v])), (long int *)(test2[1]+9), str); \
+    r[1] = sollya_lib_sprintf(result[1], format, *((cast *)(a[v])), (long int *)(test1[1]+8), str, *((cast *)(a[v])), (long int *)(test2[1]+8), str); \
     /* 4 is for long int conversion in %n */                            \
     if(!verif(r, result, test1, test2, 4, 1, 17)) {                     \
       sprintf(log_format, "Flag characters are not ignored as they should be. Format string was: \"%%s\", %%%c\n\n", sollya_modifier[v]); \
@@ -404,7 +404,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
                                                                         \
     for(j=0;j<5;j++) {                                                  \
       clean_simple_tab(test1[1]); clean_simple_tab(test2[1]); clean_buffer(result[1]); \
-      sollya_lib_snprintf( (j==0)?NULL:result[1], snlength[j], format, *((cast *)(a[v])), (long int *)(test1[1]+9), str, *((cast *)(a[v])), (long int *)(test2[1]+9), str); \
+      sollya_lib_snprintf( (j==0)?NULL:result[1], snlength[j], format, *((cast *)(a[v])), (long int *)(test1[1]+8), str, *((cast *)(a[v])), (long int *)(test2[1]+8), str); \
                                                                         \
       /* 4 is for long iny converstion in %n */                         \
       sprintf(str_bak, result[0]);                                      \
@@ -426,7 +426,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
   else                                                                  \
     sprintf(format, "|%%%s*.%c| %%ln %%s |%%%s*.%c| %%ln %%s", flags, sollya_modifier[v], flags, sollya_modifier[v]); \
   clean_simple_tab(test1[0]); clean_simple_tab(test2[0]); clean_buffer(result[0]); \
-  r[0] = sollya_lib_sprintf(result[0], format, width[w], *((cast *)(a[v])), (long int *)(test1[0]+9), str, width[w], *((cast *)(a[v])), (long int *)(test2[0]+9), str); \
+  r[0] = sollya_lib_sprintf(result[0], format, width[w], *((cast *)(a[v])), (long int *)(test1[0]+8), str, width[w], *((cast *)(a[v])), (long int *)(test2[0]+8), str); \
   snlength[3] = (size_t)(r[0]); snlength[4] = (size_t)(r[0])+1;         \
   sprintf(log_format, "%%s  [Given by format \"%%s\", %%d, %%%c]\n", sollya_modifier[v]); \
   sollya_lib_printf(log_format, result[0], format, width[w], *((cast *)(a[v]))); \
@@ -438,7 +438,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
     else                                                                \
       sprintf(format, "|%%%s*.%c| %%ln %%s |%%%s*.%c| %%ln %%s", flags, sollya_modifier[v], flags, sollya_modifier[v]); \
     clean_simple_tab(test1[1]); clean_simple_tab(test2[1]); clean_buffer(result[1]); \
-    r[1] = sollya_lib_sprintf(result[1], format, width[w], *((cast *)(a[v])), (long int *)(test1[1]+9), str, width[w], *((cast *)(a[v])), (long int *)(test2[1]+9), str); \
+    r[1] = sollya_lib_sprintf(result[1], format, width[w], *((cast *)(a[v])), (long int *)(test1[1]+8), str, width[w], *((cast *)(a[v])), (long int *)(test2[1]+8), str); \
   /* 4 is for long int conversion in %n */                              \
     if(!verif(r, result, test1, test2, 4, 1, 17)) {                     \
       sprintf(log_format, "Flag characters are not ignored as they should be. Format string was: \"%%s\", %%%c\n\n", sollya_modifier[v]); \
@@ -447,7 +447,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
                                                                         \
     for(j=0;j<5;j++) {                                                  \
       clean_simple_tab(test1[1]); clean_simple_tab(test2[1]); clean_buffer(result[1]); \
-      sollya_lib_snprintf( (j==0)?NULL:result[1], snlength[j], format, width[w], *((cast *)(a[v])), (long int *)(test1[1]+9), str, width[w], *((cast *)(a[v])), (long int *)(test2[1]+9), str); \
+      sollya_lib_snprintf( (j==0)?NULL:result[1], snlength[j], format, width[w], *((cast *)(a[v])), (long int *)(test1[1]+8), str, width[w], *((cast *)(a[v])), (long int *)(test2[1]+8), str); \
                                                                         \
       /* 4 is for long iny converstion in %n */                         \
       sprintf(str_bak, result[0]);                                      \
@@ -465,7 +465,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
   sprintf(flags, (i==0)?"":"-");                                        \
   sprintf(format, "|%%%s%.0d.*%c| %%ln %%s |%%%s%.0d.*%c| %%ln %%s", flags, width[w], sollya_modifier[v], flags, width[w], sollya_modifier[v]); \
   clean_simple_tab(test1[0]); clean_simple_tab(test2[0]); clean_buffer(result[0]); \
-  r[0] = sollya_lib_sprintf(result[0], format, prec[p], *((cast *)(a[v])), (long int *)(test1[0]+9), str, prec[p], *((cast *)(a[v])), (long int *)(test2[0]+9), str); \
+  r[0] = sollya_lib_sprintf(result[0], format, prec[p], *((cast *)(a[v])), (long int *)(test1[0]+8), str, prec[p], *((cast *)(a[v])), (long int *)(test2[0]+8), str); \
   snlength[3] = (size_t)(r[0]); snlength[4] = (size_t)(r[0])+1;         \
   sprintf(log_format, "%%s  [Given by format \"%%s\", %%d, %%%c]\n", sollya_modifier[v]); \
   sollya_lib_printf(log_format, result[0], format, prec[p], *((cast *)(a[v]))); \
@@ -474,7 +474,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
     sprintf(flags, "%s%s%s%s%s", (flag2 & 1)?"-":"", (flag2 & 2)?"#":"", (flag2 & 4)?"+":"", (flag2 & 8)?" ":"", (flag2 & 16)?"0":""); \
     sprintf(format, "|%%%s%.0d.*%c| %%ln %%s |%%%s%.0d.*%c| %%ln %%s", flags, width[w], sollya_modifier[v], flags, width[w], sollya_modifier[v]); \
     clean_simple_tab(test1[1]); clean_simple_tab(test2[1]); clean_buffer(result[1]); \
-    r[1] = sollya_lib_sprintf(result[1], format, prec[p], *((cast *)(a[v])), (long int *)(test1[1]+9), str, prec[p], *((cast *)(a[v])), (long int *)(test2[1]+9), str); \
+    r[1] = sollya_lib_sprintf(result[1], format, prec[p], *((cast *)(a[v])), (long int *)(test1[1]+8), str, prec[p], *((cast *)(a[v])), (long int *)(test2[1]+8), str); \
     /* 4 is for long int conversion in %n */                            \
     if(!verif(r, result, test1, test2, 4, 1, 17)) {                     \
       sprintf(log_format, "Flag characters are not ignored as they should be. Format string was: \"%%s\", %%%c\n\n", sollya_modifier[v]); \
@@ -483,7 +483,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
                                                                         \
     for(j=0;j<5;j++) {                                                  \
       clean_simple_tab(test1[1]); clean_simple_tab(test2[1]); clean_buffer(result[1]); \
-      sollya_lib_snprintf( (j==0)?NULL:result[1], snlength[j], format, prec[p], *((cast *)(a[v])), (long int *)(test1[1]+9), str, prec[p], *((cast *)(a[v])), (long int *)(test2[1]+9), str); \
+      sollya_lib_snprintf( (j==0)?NULL:result[1], snlength[j], format, prec[p], *((cast *)(a[v])), (long int *)(test1[1]+8), str, prec[p], *((cast *)(a[v])), (long int *)(test2[1]+8), str); \
                                                                         \
       /* 4 is for long iny converstion in %n */                         \
       sprintf(str_bak, result[0]);                                      \
@@ -502,7 +502,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
   sprintf(flags, (i==0)?"":"-");                                        \
   sprintf(format, "|%%%s*.*%c| %%ln %%s |%%%s*.*%c| %%ln %%s", flags, sollya_modifier[v], flags, sollya_modifier[v]); \
   clean_simple_tab(test1[0]); clean_simple_tab(test2[0]); clean_buffer(result[0]); \
-  r[0] = sollya_lib_sprintf(result[0], format, width[w], prec[p], *((cast *)(a[v])), (long int *)(test1[0]+9), str, width[w], prec[p], *((cast *)(a[v])), (long int *)(test2[0]+9), str); \
+  r[0] = sollya_lib_sprintf(result[0], format, width[w], prec[p], *((cast *)(a[v])), (long int *)(test1[0]+8), str, width[w], prec[p], *((cast *)(a[v])), (long int *)(test2[0]+8), str); \
   snlength[3] = (size_t)(r[0]); snlength[4] = (size_t)(r[0])+1;         \
   sprintf(log_format, "%%s  [Given by format \"%%s\", %%d, %%d, %%%c]\n", sollya_modifier[v]); \
   sollya_lib_printf(log_format, result[0], format, width[w], prec[p], *((cast *)(a[v]))); \
@@ -511,7 +511,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
     sprintf(flags, "%s%s%s%s%s", (flag2 & 1)?"-":"", (flag2 & 2)?"#":"", (flag2 & 4)?"+":"", (flag2 & 8)?" ":"", (flag2 & 16)?"0":""); \
     sprintf(format, "|%%%s*.*%c| %%ln %%s |%%%s*.*%c| %%ln %%s", flags, sollya_modifier[v], flags, sollya_modifier[v]); \
     clean_simple_tab(test1[1]); clean_simple_tab(test2[1]); clean_buffer(result[1]); \
-    r[1] = sollya_lib_sprintf(result[1], format, width[w], prec[p], *((cast *)(a[v])), (long int *)(test1[1]+9), str, width[w], prec[p], *((cast *)(a[v])), (long int *)(test2[1]+9), str); \
+    r[1] = sollya_lib_sprintf(result[1], format, width[w], prec[p], *((cast *)(a[v])), (long int *)(test1[1]+8), str, width[w], prec[p], *((cast *)(a[v])), (long int *)(test2[1]+8), str); \
     /* 4 is for long int conversion in %n */                            \
     if(!verif(r, result, test1, test2, 4, 1, 17)) {                     \
       sprintf(log_format, "Flag characters are not ignored as they should be. Format string was: \"%%s\", %%%c\n\n", sollya_modifier[v]); \
@@ -520,7 +520,7 @@ int verif(int r[2], char result[2][BUFSIZE], char test1[2][SIZE], char test2[2][
                                                                         \
     for(j=0;j<5;j++) {                                                  \
       clean_simple_tab(test1[1]); clean_simple_tab(test2[1]); clean_buffer(result[1]); \
-      sollya_lib_snprintf( (j==0)?NULL:result[1], snlength[j], format, width[w], prec[p], *((cast *)(a[v])), (long int *)(test1[1]+9), str, width[w], prec[p], *((cast *)(a[v])), (long int *)(test2[1]+9), str); \
+      sollya_lib_snprintf( (j==0)?NULL:result[1], snlength[j], format, width[w], prec[p], *((cast *)(a[v])), (long int *)(test1[1]+8), str, width[w], prec[p], *((cast *)(a[v])), (long int *)(test2[1]+8), str); \
                                                                         \
       /* 4 is for long int conversion in %n */                          \
       sprintf(str_bak, result[0]);                                      \
