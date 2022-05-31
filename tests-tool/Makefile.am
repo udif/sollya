@@ -32,7 +32,7 @@ libraryexample.$(OBJEXT): libraryexample.c
 	$(CC) $(CFLAGS) $(AM_CPPFLAGS) -fPIC -Wall -c '$(srcdir)/libraryexample.c'
 
 libraryexample.a: libraryexample.$(OBJEXT) | force_compilation$(EXEEXT)
-	$(CC) $(LDFLAGS) $(AM_LDFLAGS) -L$(top_builddir)/.libs/ -shared -o libraryexample.a libraryexample.$(OBJEXT) -lsollya -lmpfi -lmpfr -lgmp
+	$(CC) $(LDFLAGS) -L$(top_builddir)/.libs/ $(AM_LDFLAGS) -shared -o libraryexample.a libraryexample.$(OBJEXT) -lsollya -lmpfi -lmpfr -lgmp
 
 $(REGULAR_TESTS): check.proto
 	@echo "Building "$@
