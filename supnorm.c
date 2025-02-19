@@ -1233,9 +1233,9 @@ int determineOrderOfZero(int *k, node *func, mpfr_t x0, int n, mp_prec_t prec) {
     coefficients = NULL;
     getCoefficients(&degree,&coefficients,poly);
     if ( (degree >= 0) && (coefficients != NULL) ) {
-      if (len == degree + 1) { /* Should always be true */
+      if (len == n + 1) { /* Should always be true */
         myK = 0;
-	while ((myK <= degree) && (myK <= n-1) && (!res)) { /* Normally n==degree */
+	while ((myK <= degree) && (myK <= len-1) && (!res)) { 
 	  if (   (    (coefficients[myK] == NULL)
                       ||
                       ( (accessThruMemRef(coefficients[myK])->nodeType == CONSTANT) &&
