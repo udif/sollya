@@ -54,9 +54,8 @@ Please find a complete description in the following article:<br>
   
    Sylvain Chevillard, John Harrison, Mioara Joldes, Christoph Lauter<br> 
    Efficient and accurate computation of upper bounds of approximation errors<br> 
-   Journal of Theoretical Computer Science (TCS), 2010<br> 
-   LIP Research Report number RR LIP2010-2<br> 
-   http://prunel.ccsd.cnrs.fr/ensl-00445343/fr/<br> 
+   Journal of Theoretical Computer Science (TCS), 2011, 412(16), p.1523-1543<br> 
+   https://hal.science/ensl-00445343<br> 
 </li><li>In practical cases, <?php linkTo("command","supnorm","supnorm");?> should be able to automatically handle 
 removable discontinuities that relative errors might have. This means 
 that usually, if <span class="arg">f</span> vanishes at a point x0 in the interval 

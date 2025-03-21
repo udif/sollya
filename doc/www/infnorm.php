@@ -72,9 +72,9 @@ not easy even to analyse.
 </li><li>The algorithm used for this command is quite complex to be explained here.  
 Please find a complete description in the following article:<br> 
      S. Chevillard and C. Lauter<br> 
-     A certified infinity norm for the implementation of elementary functions<br> 
-     LIP Research Report number RR2007-26<br> 
-     http://prunel.ccsd.cnrs.fr/ensl-00119810<br> 
+     A certified infinite norm for the implementation of elementary functions<br> 
+     QSIC 2007 - 7th International Conference on Quality Software, p.1-9<br> 
+     https://hal.science/hal-02102507v2<br> 
 </li><li>Users should be aware about the fact that the algorithm behind 
 <?php linkTo("command","infnorm","infnorm");?> is inefficient in most cases and that other, better suited 
 algorithms, such as <?php linkTo("command","supnorm","supnorm");?>, are available inside Sollya. As a 

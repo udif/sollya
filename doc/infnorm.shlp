@@ -76,9 +76,9 @@ not easy even to analyse.
 The algorithm used for this command is quite complex to be explained here. 
 Please find a complete description in the following article:§§§\\§§
      S. Chevillard and C. Lauter§§§\\§§
-     A certified infinity norm for the implementation of elementary functions§§§\\§§
-     LIP Research Report number RR2007-26§§§\\§§
-     http://prunel.ccsd.cnrs.fr/ensl-00119810§§§\\§§
+     A certified infinite norm for the implementation of elementary functions§§§\\§§
+     QSIC 2007 - 7th International Conference on Quality Software, p.1-9§§§\\§§
+     https://hal.science/hal-02102507v2§§§\\§§
 
 #DESCRIPTION
 Users should be aware about the fact that the algorithm behind

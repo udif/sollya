@@ -47,9 +47,8 @@ Please find a complete description in the following article:§§§\\§§
 §§ §~\\§§
    Sylvain Chevillard, John Harrison, Mioara Joldes, Christoph Lauter§§§\\§§
    Efficient and accurate computation of upper bounds of approximation errors§§§\\§§
-   Journal of Theoretical Computer Science (TCS), 2010§§§\\§§
-   LIP Research Report number RR LIP2010-2§§§\\§§
-   http://prunel.ccsd.cnrs.fr/ensl-00445343/fr/§§§\\§§
+   Journal of Theoretical Computer Science (TCS), 2011, 412(16), p.1523-1543§§§\\§§
+   https://hal.science/ensl-00445343§§§\\§§
 
 #DESCRIPTION
 In practical cases, $COMMAND should be able to automatically handle
