@@ -63,6 +63,5 @@ void blockSignals();
 void initSignalHandlerCounted();
 void blockSignalsCounted();
 
-
 #endif /* ifdef SIGNALHANDLING_H*/
 
