@@ -61,7 +61,7 @@
 void initSignalHandler(int nointeract);
 void blockSignals(int nointeract);
 void initSignalHandlerCounted(int nointeract);
-void blockSignalsCounted();
+void blockSignalsCounted(int nointeract);
 void deferSignalHandling();
 void resumeSignalHandling();
 

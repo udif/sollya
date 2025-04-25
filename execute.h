@@ -80,7 +80,7 @@
 #include "general.h"
 #include "expression.h"
 
-extern int miniyyparse();
+extern int miniyyparse(void *);
 extern void startBuffer(char *str);
 extern void endBuffer(void);
 
