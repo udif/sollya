@@ -1,4 +1,5 @@
 <?php
+include("../disclaimer.php");
 $listOfCommands=array(
 "","",
 "abs","abs",
@@ -103,6 +104,7 @@ $listOfCommands=array(
 "length","length",
 "libraryconstant","libraryconstant",
 "library","library",
+$listOfCommands=array(,
 "listof","list of",
 "log10","log10",
 "log1p","log1p",
@@ -201,7 +203,6 @@ $listOfCommands=array(
 "verbosity","verbosity",
 "void","void",
 "worstcase","worstcase",
-"write","write",
-"xfreevariable","_x_"
+"write","write"
 );
 ?>

@@ -479,7 +479,7 @@ main() {
   fi
 
   if [ -e $listOfCommandsPHP ]
-  then cat $listOfCommandsPHP | head -n -2 | tail -n +3 | sed -n 's/,$//;p' > $listOfCommandsTmp
+  then cat $listOfCommandsPHP | head -n -3 | tail -n +3 | sed -n 's/,$//;p' > $listOfCommandsTmp
   else touch $listOfCommandsTmp
   fi
 
@@ -506,6 +506,7 @@ main() {
 
   sed -n -i 's/$/,/;p' $listOfCommandsTmp
   printf "<?php\n" > $listOfCommandsPHP
+  printf "include(\"../disclaimer.php\");\n" >> $listOfCommandsPHP
   printf "\$listOfCommands=array(\n" >> $listOfCommandsPHP
 
   sort -d $listOfCommandsTmp >> $listOfCommandsPHP
