@@ -12,21 +12,21 @@ int callback(sollya_msg_t msg, void *data) {
 
 }
 int main(void) {
-  sollya_obj_t true, false, a, res;
+  sollya_obj_t ttrue, tfalse, a, res;
 
   sollya_lib_init();
   sollya_lib_install_msg_callback(callback, NULL);
 
-  true = sollya_lib_true();
-  false = sollya_lib_false();
+  ttrue = sollya_lib_true();
+  tfalse = sollya_lib_false();
 
-  a = sollya_lib_copy_obj(true);
+  a = sollya_lib_copy_obj(ttrue);
   res = sollya_lib_negate(a);
   sollya_lib_printf("the negation of %b gives %b\n", a, res);
   sollya_lib_clear_obj(a);
   sollya_lib_clear_obj(res);
 
-  a = sollya_lib_copy_obj(false);
+  a = sollya_lib_copy_obj(tfalse);
   res = sollya_lib_negate(a);
   sollya_lib_printf("the negation of %b gives %b\n", a, res);
   sollya_lib_clear_obj(a);
@@ -39,8 +39,8 @@ int main(void) {
   sollya_lib_clear_obj(res);
 
 
-  sollya_lib_clear_obj(true);
-  sollya_lib_clear_obj(false);
+  sollya_lib_clear_obj(ttrue);
+  sollya_lib_clear_obj(tfalse);
   sollya_lib_close();
   return 0;
 }
