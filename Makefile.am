@@ -67,6 +67,8 @@ plot.c \
 plot.h \
 proof.c \
 proof.h \
+fplll_wrapper.cpp \
+fplll_wrapper.h \
 fpminimax.c \
 fpminimax.h \
 remez.c \
