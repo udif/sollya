@@ -1,0 +1,23 @@
+{
+  "version": "1",
+  "sources": {
+    "nixpkgs": {
+      "type": "Tarball",
+      "fetchType": "tarball",
+      "origin": "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.xz",
+      "revision": "e5d07586ec39f74b390308f2e00040c23bdef530",
+      "url": "https://releases.nixos.org/nixos/unstable-small/nixos-25.11pre892265.e5d07586ec39/nixexprs.tar.xz?rev=e5d07586ec39f74b390308f2e00040c23bdef530",
+      "hash": "sha256-38UI/8HefEOmCD1z0rBYyO2p6wauLQgE+7sGdLwOnrg="
+    },
+    "sprinkles": {
+      "type": "Git",
+      "fetchType": "git",
+      "branch": "v1",
+      "revision": "73fc40e9c2af5a8d3dfe7f6b67776b039188a2b6",
+      "url": "https://git.afnix.fr/sprinkles/sprinkles.git",
+      "hash": "sha256-0nXFeLrjz0zTt4QRd5EouAlC2Bl6JFHydKqB+oe97Zc=",
+      "lastModified": 1756180715,
+      "submodules": false
+    }
+  }
+}
