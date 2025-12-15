@@ -750,15 +750,6 @@ node *readXml(char *filename) {
 
     result=streamXmlFile(filename);
 
-  /*
-   * Cleanup function for the XML library.
-   */
-  xmlCleanupParser();
-  /*
-   * this is to debug memory for regression tests
-   */
-  xmlMemoryDump();
-
   cleanupSollyaXmlMemory();
 
   return result;
