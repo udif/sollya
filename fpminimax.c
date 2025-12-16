@@ -375,7 +375,7 @@ int fitInFormat(chain *formats, mpfr_t* coefficients, int dim) {
 
 node *FPminimaxMain(node *, chain *, chain *, chain *, node *);
 
-
+/* kind==2 means that FPminimaxL2 should be used. Otherwise the traditional L^\infty algorithm is to be used */
 node *FPminimax(node *f,
 		chain *monomials,
 		chain *formats,
@@ -384,7 +384,8 @@ node *FPminimax(node *f,
 		int fp, int absrel,
 		node *consPart,
 		node *minimax,
-                chain *minimaxCoeffs) {
+                chain *minimaxCoeffs,
+                int kind) {
 
   node *g, *w;
   node *pstar;
@@ -398,10 +399,12 @@ node *FPminimax(node *f,
   mpfr_t zero, infinity, quality;
   node **coefficients;
   mpfr_t *coefficients_approx;
+  int isPstarRequired, isProjectionCoeffsRequired;
   int dim = lengthChain(monomials);
 
   newFormats = NULL;
-
+  test = 1;
+  
   if (absrel== ABSOLUTESYM) {
     tempTree = makeSub(copyTree(f),copyTree(consPart));
     g = simplifyTreeErrorfree(tempTree);
@@ -422,117 +425,157 @@ node *FPminimax(node *f,
   mpfr_init2(zero, 53); mpfr_set_ui(zero, 0, GMP_RNDN);
   mpfr_init2(infinity, 53); mpfr_set_inf(infinity, 1);
   pstar = NULL;
-  if( (fp==FLOATING) || (points==NULL) ) {
-    if ((minimax == NULL) && (minimaxCoeffs == NULL)) {
-      pushTimeCounter();
-      mpfr_init2(quality, 53); mpfr_set_d(quality, 0.00001, GMP_RNDN);
-      pstar = remez(g, w, monomials, a, b, quality, zero, infinity, tools_precision);
-      mpfr_clear(quality);
-      popTimeCounter((char *) "FPminimax: computing minimax approximation");
+  isPstarRequired = (points==NULL) && (kind!=2); /* pstar is required to determine the interpolation points */
+  isProjectionCoeffsRequired = (fp==FLOATING); /* The coefficients of a target polynomial are required to determine the exponents */
+  if (isPstarRequired || (isProjectionCoeffsRequired && (kind!=2))) {
+    if (minimax != NULL) {
+      pstar = copyTree(minimax);
     }
     else {
-      if (minimaxCoeffs == NULL) pstar = copyTree(minimax);
+      if (minimaxCoeffs != NULL) {
+        pstar = constructPolyFromMpfrChain(minimaxCoeffs, monomials);
+      }
+      else {
+        pushTimeCounter();
+        mpfr_init2(quality, 53); mpfr_set_d(quality, 0.00001, GMP_RNDN);
+        pstar = remez(g, w, monomials, a, b, quality, zero, infinity, tools_precision);
+        mpfr_clear(quality);
+        popTimeCounter((char *) "FPminimax: computing minimax approximation");
+      }
     }
-    if (pstar == NULL) { pstar = constructPolyFromMpfrChain(minimaxCoeffs, monomials); }
-  }
 
-  if ((pstar != NULL) && isError(pstar)) {
-      printMessage(1, SOLLYA_MSG_FPMINIMAX_FAILED_TO_RECOVER_COEFFS_FROM_POLY, (const char *) "Warning: fpminimax failed to recover the coefficients from the minimax pseudo-polynomial\n");
+    if (isError(pstar)) {
+      printMessage(1, SOLLYA_MSG_FPMINIMAX_MINIMAX_DOES_NOT_GIVE_ENOUGH_POINTS, (const char *) "Warning: fpminimax failed to run remez in order to determine the points list\n");
       free_memory(g); free_memory(w); freeThing(pstar);
       mpfr_clear(zero); mpfr_clear(infinity);
       return NULL;
-  }
-
-  if ((pstar != NULL) && (isHorner(pstar))) {
-    tempTree = makeCanonical(pstar, tools_precision);
-    free_memory(pstar);
-    pstar = tempTree;
-  }
-
-  err = NULL;
-  if(points == NULL) {
-    tempTree = makeSub(makeMul(copyTree(pstar), copyTree(w)), copyTree(g));
-    err = simplifyTreeErrorfree(tempTree);
-    free_memory(tempTree);
-
-    pushTimeCounter();
-    if (isProvablyZero(err) || seemsToBeZero(err,a,b)) {
-      printMessage(2, SOLLYA_MSG_FPMINIMAX_CHEBPOINTS_BECAUSE_EXACT, (const char *) "Information: FPminimax: the minimax is the function itself, so we choose Chebyshev points.\n");
-      pointslist = ChebychevPoints(a,b, dim);
     }
-    else {
-      pointslist = uncertifiedFindZeros(err, a, b, defaultpoints, tools_precision);
-    }
-    popTimeCounter((char *)"FPminimax: finding valuable interpolation points.");
 
-    // Tests if there is enough points
-    // if not, Chebychev points are used and we approximate pstar instead of f
-    if((int)lengthChain(pointslist)< dim) {
-      printMessage(2, SOLLYA_MSG_FPMINIMAX_MINIMAX_DOES_NOT_GIVE_ENOUGH_POINTS, (const char *) "Information: FPminimax: the minimax does not provide enough points.\n");
-      printMessage(2, SOLLYA_MSG_CONTINUATION, (const char *) "Switching to Chebyshev points.\n");
-
-      freeChain(pointslist, freeMpfrPtr);
-      pointslist = ChebychevPoints(a,b, dim);
-      free_memory(g);
-      free_memory(w);
-
-      if (absrel== ABSOLUTESYM) {
-	g = copyTree(pstar);
-	w = makeConstantDouble(1);
-      }
-      else {
-	tempTree = makeSub(makeConstantDouble(1),
-			   makeDiv(copyTree(consPart),
-				   makeAdd(copyTree(pstar),copyTree(consPart))
-				   )
-			   );
-	g = simplifyTreeErrorfree(tempTree);
-	free_memory(tempTree);
-
-	tempTree = makeDiv(makeConstantDouble(1),
-			   makeAdd(copyTree(pstar),copyTree(consPart))
-			   );
-	w = simplifyTreeErrorfree(tempTree);
-	free_memory(tempTree);
-      }
+    if (isHorner(pstar)) {
+      tempTree = makeCanonical(pstar, tools_precision);
+      free_memory(pstar);
+      pstar = tempTree;
     }
   }
-  else pointslist = copyChainWithoutReversal(points, copyMpfrPtr);
 
-
-  curr = pointslist;
-  printMessage(4,SOLLYA_MSG_FPMINIMAX_THE_POINTS_ARE_CERTAIN_VALUES,(const char *) "points list: [|");
-  while(curr != NULL) {
-    printMessage(4, SOLLYA_MSG_CONTINUATION, (const char *) "%v", *(mpfr_t *)(curr->value));
-    if(curr->next != NULL) printMessage(4, SOLLYA_MSG_CONTINUATION, (const char *) ", ");
-    curr = curr->next;
-  }
-  printMessage(4, SOLLYA_MSG_CONTINUATION,(const char *) "|]\n");
-
-  if (fp == FIXED)   res = FPminimaxMain(g, monomials, formats, pointslist, w);
-
-  else {   // Floating-point coefficients: we must compute good exponents
-    test=1; count=0;
-
-    coefficients = (node **)safeCalloc(dim, sizeof(node *));
+  if (isProjectionCoeffsRequired) {
     coefficients_approx = (mpfr_t *)safeCalloc(dim, sizeof(mpfr_t));
     for(i=0; i<dim; i++) mpfr_init2(coefficients_approx[i], tools_precision);
-
-    if (!isTrivialRemezCase(coefficients, pstar, monomials, a, b)) {
-      printMessage(1, SOLLYA_MSG_FPMINIMAX_FAILED_TO_RECOVER_COEFFS_FROM_POLY, (const char *) "Warning: fpminimax failed to recover the coefficients from the minimax pseudo-polynomial\n");
-      res = NULL;
-      test = 0;
-      correctedFormats = NULL;
+    if (minimaxCoeffs != NULL) {
+      /* minimaxCoeffs is allowed to be too long, in which case we should ignore the remaining terms */
+      curr = minimaxCoeffs;
+      for(i=0; i<dim; i++) {
+        mpfr_set(coefficients_approx[i], curr->value, MPFR_RNDN);
+        curr = curr->next;
+      }
     }
     else {
-      for(i=0;i<dim; i++) evaluateThingToConstant(coefficients_approx[i], coefficients[i], NULL, 1, 0);
-      correctedFormats = computeExponents(formats, coefficients_approx, dim, 0);
-    }
-    for(i=0; i<dim; i++) {
-      if (coefficients[i] != NULL) free_memory(coefficients[i]);
-    }
+      if (kind == 2) {
+        /* Determine the coeffs of the L2 projection of g onto Span({monomials[i]*w, i=0...(dim-1)}) and store them in coefficients_approx*/
+      }
+      else {
+        /* Use pstar */
+        coefficients = (node **)safeCalloc(dim, sizeof(node *));
 
+        if (!isTrivialRemezCase(coefficients, pstar, monomials, a, b)) {
+          printMessage(1, SOLLYA_MSG_FPMINIMAX_FAILED_TO_RECOVER_COEFFS_FROM_POLY, (const char *) "Warning: fpminimax failed to recover the coefficients from the minimax pseudo-polynomial\n");
+          res = NULL;
+          test = 0; /* will immediately exit the loop on the exponents guess */
+        }
+        else {
+          for(i=0;i<dim; i++) evaluateThingToConstant(coefficients_approx[i], coefficients[i], NULL, 1, 0);
+        }
+        for(i=0; i<dim; i++) {
+          if (coefficients[i] != NULL) free_memory(coefficients[i]);
+        }
+
+        safeFree(coefficients);
+      }
+    }
+  }
+
+
+  /* Determination of the points. Change f in the target function g to pstar if not enought points are found */
+  if (kind!=2) {
+    err = NULL;
+    if(points == NULL) {
+      tempTree = makeSub(makeMul(copyTree(pstar), copyTree(w)), copyTree(g));
+      err = simplifyTreeErrorfree(tempTree);
+      free_memory(tempTree);
+
+      pushTimeCounter();
+      if (isProvablyZero(err) || seemsToBeZero(err,a,b)) {
+        printMessage(2, SOLLYA_MSG_FPMINIMAX_CHEBPOINTS_BECAUSE_EXACT, (const char *) "Information: FPminimax: the minimax is the function itself, so we choose Chebyshev points.\n");
+        pointslist = ChebychevPoints(a,b, dim);
+      }
+      else {
+        pointslist = uncertifiedFindZeros(err, a, b, defaultpoints, tools_precision);
+      }
+      popTimeCounter((char *)"FPminimax: finding valuable interpolation points.");
+
+      // Tests if there is enough points
+      // if not, Chebychev points are used and we approximate pstar instead of f
+      if((int)lengthChain(pointslist)< dim) {
+        printMessage(2, SOLLYA_MSG_FPMINIMAX_MINIMAX_DOES_NOT_GIVE_ENOUGH_POINTS, (const char *) "Information: FPminimax: the minimax does not provide enough points.\n");
+        printMessage(2, SOLLYA_MSG_CONTINUATION, (const char *) "Switching to Chebyshev points.\n");
+
+        freeChain(pointslist, freeMpfrPtr);
+        pointslist = ChebychevPoints(a,b, dim);
+        free_memory(g);
+        free_memory(w);
+
+        if (absrel== ABSOLUTESYM) {
+          g = copyTree(pstar);
+          w = makeConstantDouble(1);
+        }
+        else {
+          tempTree = makeSub(makeConstantDouble(1),
+                             makeDiv(copyTree(consPart),
+                                     makeAdd(copyTree(pstar),copyTree(consPart))
+                                     )
+                             );
+          g = simplifyTreeErrorfree(tempTree);
+          free_memory(tempTree);
+
+          tempTree = makeDiv(makeConstantDouble(1),
+                             makeAdd(copyTree(pstar),copyTree(consPart))
+                             );
+          w = simplifyTreeErrorfree(tempTree);
+          free_memory(tempTree);
+        }
+      }
+    }
+    else pointslist = copyChainWithoutReversal(points, copyMpfrPtr);
+
+
+    curr = pointslist;
+    printMessage(4,SOLLYA_MSG_FPMINIMAX_THE_POINTS_ARE_CERTAIN_VALUES,(const char *) "points list: [|");
+    while(curr != NULL) {
+      printMessage(4, SOLLYA_MSG_CONTINUATION, (const char *) "%v", *(mpfr_t *)(curr->value));
+      if(curr->next != NULL) printMessage(4, SOLLYA_MSG_CONTINUATION, (const char *) ", ");
+      curr = curr->next;
+    }
+    printMessage(4, SOLLYA_MSG_CONTINUATION,(const char *) "|]\n");
+  } /* End of if (kind!=2) {...} block that determines the point lists */
+
+  if (fp == FIXED) {
+    if (kind==2) {
+      /* Call res = FpminimaxMainL2(projCoeffs, monomials, formats, a, b, w); */
+      res = NULL;
+    }
+    else {
+      res = FPminimaxMain(g, monomials, formats, pointslist, w);
+    }
+  }
+  else {   // Floating-point coefficients: we must compute good exponents
+    count=0;
+    correctedFormats = NULL;
+
+    coefficients = NULL;
+    if (test) coefficients = (node **)safeCalloc(dim, sizeof(node *));
     while(test) {
+      if (correctedFormats==NULL) correctedFormats = computeExponents(formats, coefficients_approx, dim, 0);
+
       printMessage(3,SOLLYA_MSG_FPMINIMAX_THE_EXPONENTS_ARE_CERTAIN_VALUES,(const char *) "Information: fpminimax: computed exponents: [|");
       curr = correctedFormats;
       while(curr != NULL) {
@@ -551,7 +594,6 @@ node *FPminimax(node *f,
 	  printMessage(1, SOLLYA_MSG_FPMINIMAX_FAILED_TO_RECOVER_COEFFS_FROM_POLY, (const char *) "Warning: fpminimax failed to recover the coefficients from the minimax pseudo-polynomial\n");
 	  res = NULL;
 	  test = 0;
-	  correctedFormats = NULL;
 	  newFormats = NULL;
 	}
 	else {
@@ -562,29 +604,30 @@ node *FPminimax(node *f,
           if (coefficients[i] != NULL) free_memory(coefficients[i]);
         }
 
-	if( isEqualChain(newFormats,correctedFormats, isEqualIntPtrOnVoid) ) test=0;
+	if( newFormats && isEqualChain(newFormats, correctedFormats, isEqualIntPtrOnVoid) ) test=0;
 	else {
 	  if( (count > MAXLOOP) && (fitInFormat(formats, coefficients_approx, dim)) ) test=0;
-	  else {
+	  else { /* Either we failed, or we must loop */
+            free_memory(res);
 	    if( (count > 2*MAXLOOP) ) {
-	      res=NULL;
+              freeChain(newFormats, freeIntPtr);
+              res=NULL;
 	      test=0;
 	      printMessage(1,SOLLYA_MSG_FPMINIMAX_DID_NOT_CONVERGE, (const char *) "Warning: fpminimax did not converge.\n");
 	    }
 	    else {
-	      free_memory(res);
 	      freeChain(correctedFormats, freeIntPtr);
-	      correctedFormats = newFormats;
+              correctedFormats = newFormats;
 	    }
 	  }
 	}
       }
     }
-    freeChain(correctedFormats, freeIntPtr);
+    if (correctedFormats != NULL) freeChain(correctedFormats, freeIntPtr);
     if (res!=NULL) freeChain(newFormats, freeIntPtr);
     for(i=0; i<dim; i++) mpfr_clear(coefficients_approx[i]);
     safeFree(coefficients_approx);
-    safeFree(coefficients);
+    if (coefficients) safeFree(coefficients);
   }
 
   free_memory(g);

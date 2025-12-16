@@ -22799,7 +22799,7 @@ node *evaluateThingInnerFpminimax(node *tree, char *timingString) {
   }
   else {
     if (timingString != NULL) pushTimeCounter();
-    result = FPminimax(firstArg, monomials, formats, pointsList, a, b, fpfixedArg, relabsArg, constrainedPartArg, pstarArg, pstarCoeffs);
+    result = FPminimax(firstArg, monomials, formats, pointsList, a, b, fpfixedArg, relabsArg, constrainedPartArg, pstarArg, pstarCoeffs, 0);
 
     /* FPminimax can return NULL if does not succeed, either because not enough points or format inidications were
        prrovided, or because it did not manage to find correct exponents (for floating-point formats).

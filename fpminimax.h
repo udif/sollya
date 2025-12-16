@@ -68,7 +68,8 @@ node *FPminimax(node *f,
 		int fp, int absrel,
 		node *consPart,
 		node *minimax,
-                chain *minimaxCoeffs);
+                chain *minimaxCoeffs,
+                int kind);
 
 
 #endif /* ifdef FPMINIMAX_H*/
