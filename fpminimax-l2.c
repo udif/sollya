@@ -396,7 +396,8 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
   } while (!stop && (k < (1ul << 16)));
 
 scalar_product_end:
-  mpfr_clears(tmp, pi_k, value, n_value, zero_mpfr, eps, cutoff, NULL);
+  mpfr_clears(cutoff, eps, midpoint, n_value, pi_k, tmp, value, zero_mpfr,
+              NULL);
   return status;
 };
 
@@ -405,9 +406,7 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
 
   mpfr_prec_t prec = getToolPrecision();
 
-  mpfr_t zero_mpfr;
-  mpfr_init2(zero_mpfr, 53);
-  mpfr_set_d(zero_mpfr, 0.0, MPFR_RNDN);
+  chain *res = NULL;
 
   mpfr_t tmp;
   mpfr_init2(tmp, prec);
@@ -441,6 +440,7 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
   }
 
   // Compute the Gram matrix of the monomials
+  pushTimeCounter();
   mpfr_t *Gram = safeMalloc(sizeof(mpfr_t) * dim * dim);
 
   for (size_t i = 0; i < dim * dim; i++) {
@@ -457,12 +457,13 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
       if (scalar_product(Gram[coeff0(i, j, dim)], fi, fj, w2, &nodes,
                          &monomials_at_nodes[i], &monomials_at_nodes[j],
                          &w2_at_nodes, a, b)) {
-        return NULL;
+        goto fpminimaxl2_end;
       };
 
       mpfr_set(Gram[coeff0(j, i, dim)], Gram[coeff0(i, j, dim)], MPFR_RNDN);
     }
   }
+  popTimeCounter("FPminimaxL2: Computing the Gram matrix of the basis.");
 
   // Perform the Gram-Schmidt orthogonalization
   mpfr_t *g_norms = safeMalloc(sizeof(mpfr_t) * dim);
@@ -472,145 +473,211 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
   }
 
   mpfr_t *B = safeMalloc(sizeof(mpfr_t) * (dim + 1) * (dim + 1));
-  mpfr_t *D = safeMalloc(sizeof(mpfr_t) * dim * dim);
+  // mpfr_t *D = safeMalloc(sizeof(mpfr_t) * dim * dim);
+  mpfr_t *D = Gram;
 
   for (size_t i = 0; i < (dim + 1) * (dim + 1); i++) {
     mpfr_init2(B[i], prec);
     mpfr_set_d(B[i], 0.0, MPFR_RNDN);
   }
 
-  for (size_t i = 0; i < dim * dim; i++) {
+  /* for (size_t i = 0; i < dim * dim; i++) {
     mpfr_init2(D[i], prec);
     mpfr_set(D[i], Gram[i], MPFR_RNDN);
-  }
+  } */
 
-  mpfr_t x;
-  mpfr_init2(x, prec);
+  {
+    mpfr_t x;
+    mpfr_init2(x, prec);
 
-  for (size_t i = 0; i < dim; i++) {
-    for (size_t j = 0; j < i; j++) {
-      mpfr_div(x, D[coeff0(i, j, dim)], D[coeff0(j, j, dim)], MPFR_RNDN);
+    for (size_t i = 0; i < dim; i++) {
+      for (size_t j = 0; j < i; j++) {
+        mpfr_div(x, D[coeff0(i, j, dim)], D[coeff0(j, j, dim)], MPFR_RNDN);
 
-      for (size_t l = 0; l < dim; l++) {
-        // Update the norms of the vectors
-        mpfr_mul(tmp, x, D[coeff0(l, j, dim)], MPFR_RNDN);
-        mpfr_sub(D[coeff0(l, i, dim)], D[coeff0(l, i, dim)], tmp, MPFR_RNDN);
+        for (size_t l = 0; l < dim; l++) {
+          // Update the norms of the vectors
+          mpfr_mul(tmp, x, D[coeff0(l, j, dim)], MPFR_RNDN);
+          mpfr_sub(D[coeff0(l, i, dim)], D[coeff0(l, i, dim)], tmp, MPFR_RNDN);
 
-        // Update the transition matrix
-        mpfr_mul(tmp, x, B[coeff0(i, l, dim)], MPFR_RNDN);
-        mpfr_add(B[coeff0(j, l, dim + 1)], B[coeff0(j, l, dim + 1)], tmp,
-                 MPFR_RNDN);
+          // Update the transition matrix
+          mpfr_mul(tmp, x, B[coeff0(i, l, dim)], MPFR_RNDN);
+          mpfr_add(B[coeff0(j, l, dim + 1)], B[coeff0(j, l, dim + 1)], tmp,
+                   MPFR_RNDN);
+        }
+
+        for (size_t l = 0; l < dim; l++) {
+          // Update the norms of the vectors
+          mpfr_mul(tmp, x, D[coeff0(j, l, dim)], MPFR_RNDN);
+          mpfr_sub(D[coeff0(i, l, dim)], D[coeff0(i, l, dim)], tmp, MPFR_RNDN);
+        }
       }
 
-      for (size_t l = 0; l < dim; l++) {
-        // Update the norms of the vectors
-        mpfr_mul(tmp, x, D[coeff0(j, l, dim)], MPFR_RNDN);
-        mpfr_sub(D[coeff0(i, l, dim)], D[coeff0(i, l, dim)], tmp, MPFR_RNDN);
-      }
+      mpfr_set(g_norms[i], D[coeff0(i, i, dim)], MPFR_RNDN);
     }
 
-    mpfr_set(g_norms[i], D[coeff0(i, i, dim)], MPFR_RNDN);
+    // Set magic values in B so that LLL will do the Babai algorithm for free
+    for (size_t i = 0; i < dim; i++) {
+      mpfr_set(B[coeff0(dim, i, dim + 1)], *(mpfr_t *)accessInList(f, i),
+               MPFR_RNDN);
+    }
+
+    mpfr_clear(x);
   }
 
-  // Set magic values in B so that LLL will do the Babai algorithm for free
-  for (size_t i = 0; i < dim; i++) {
-    mpfr_set(B[coeff0(dim, i, dim + 1)], *(mpfr_t *)accessInList(f, i),
-             MPFR_RNDN);
+  for (size_t i = 0; i < dim * dim; i++) {
+    mpfr_clear(D[i]);
   }
+
+  safeFree(D);
 
   // Do the correct rescaling to obtain an integer matrix
-  mpfr_t max;
-  mpfr_init2(max, prec);
-  mpfr_set_ui(max, 0, MPFR_RNDN);
-
   mpfr_exp_t expo_min = mpfr_get_emax();
+
+  {
+    mpfr_t max;
+    mpfr_init2(max, prec);
+    mpfr_set_ui(max, 0, MPFR_RNDN);
 
 #define update_expo_min(c)                                                     \
   if ((!mpfr_zero_p(c)) && (mpfr_get_exp(c) < expo_min)) {                     \
     expo_min = mpfr_get_exp(c);                                                \
   }
 
-  for (size_t i = 0; i < dim; i++) {
-    for (size_t j = 0; j < dim; j++) {
-      mpfr_div_2si(B[coeff0(i, j, dim + 1)], B[coeff0(i, j, dim + 1)],
-                   *(int *)accessInList(formats, j), MPFR_RNDN);
+    for (size_t i = 0; i < dim; i++) {
+      for (size_t j = 0; j < dim; j++) {
+        mpfr_div_2si(B[coeff0(i, j, dim + 1)], B[coeff0(i, j, dim + 1)],
+                     *(int *)accessInList(formats, j), MPFR_RNDN);
 
-      // Update the maximum value
-      if (mpfr_cmpabs(max, B[coeff0(i, j, dim + 1)]) < 0) {
-        mpfr_abs(max, B[coeff0(i, j, dim + 1)], GMP_RNDN);
+        // Update the maximum value
+        if (mpfr_cmpabs(max, B[coeff0(i, j, dim + 1)]) < 0) {
+          mpfr_abs(max, B[coeff0(i, j, dim + 1)], GMP_RNDN);
+        }
+
+        // Update the minimal exponent
+        update_expo_min(B[coeff0(i, j, dim + 1)]);
       }
 
-      // Update the minimal exponent
-      update_expo_min(B[coeff0(i, j, dim + 1)]);
+      // Also check the last column for the minimal exponent
+      update_expo_min(B[coeff0(i, dim, dim + 1)]);
     }
 
-    // Also check the last column for the minimal exponent
-    update_expo_min(B[coeff0(i, dim, dim + 1)]);
+    // Set a big value in the last column
+    mpfr_mul_ui(B[coeff(dim, dim, dim + 1)], max, dim, MPFR_RNDN);
+
+    update_expo_min(B[coeff0(dim, dim, dim + 1)]);
+
+    mpfr_mul_2si(B[coeff0(dim, dim, dim + 1)], B[coeff0(dim, dim, dim + 1)],
+                 prec - expo_min, MPFR_RNDN);
+
+    mpfr_clear(max);
   }
 
-  // Set a big value in the last column
-  mpfr_mul_ui(B[coeff(dim, dim, dim + 1)], max, dim, MPFR_RNDN);
+  {
+    // A is a matrix of rationals that will be used for fplll
+    mpq_t *A = safeMalloc((dim + 1) * (dim + 1) * sizeof(mpq_t));
 
-  update_expo_min(B[coeff0(dim, dim, dim + 1)]);
-
-  mpfr_mul_2si(B[coeff0(dim, dim, dim + 1)], B[coeff0(dim, dim, dim + 1)],
-               prec - expo_min, MPFR_RNDN);
-
-  // A is a matrix of rationals that will be used for fplll
-  mpq_t *A = safeMalloc((dim + 1) * (dim + 1) * sizeof(mpq_t));
-
-  for (size_t i = 0; i < (dim + 1) * (dim + 1); i++) {
-    mpq_init(A[i]);
-  }
-
-  mpq_t *reduced = safeMalloc(sizeof(mpq_t) * (dim + 1));
-
-  for (size_t i = 0; i < dim + 1; i++) {
-    mpq_init(reduced[i]);
-  }
-
-  mpz_t z;
-  mpz_init(z);
-
-  for (size_t i = 0; i < dim; i++) {
-    for (size_t j = 0; j < dim; j++) {
-      mpfr_mul_2si(B[coeff0(i, j, dim + 1)], B[coeff0(i, j, dim + 1)],
-                   prec - expo_min, MPFR_RNDN);
-
-      // Casts B[i,j] into a mpz_t
-      mpfr_get_z(z, B[coeff0(i, j, dim + 1)], MPFR_RNDN);
-
-      // Casts mpzval into a mpq_t
-      mpq_set_z(A[coeff0(i, j, dim + 1)], z);
+    for (size_t i = 0; i < (dim + 1) * (dim + 1); i++) {
+      mpq_init(A[i]);
     }
+
+    {
+      mpq_t *reduced = safeMalloc(sizeof(mpq_t) * (dim + 1));
+
+      for (size_t i = 0; i < dim + 1; i++) {
+        mpq_init(reduced[i]);
+      }
+
+      {
+        mpz_t z;
+        mpz_init(z);
+
+        for (size_t i = 0; i < dim; i++) {
+          for (size_t j = 0; j < dim; j++) {
+            mpfr_mul_2si(B[coeff0(i, j, dim + 1)], B[coeff0(i, j, dim + 1)],
+                         prec - expo_min, MPFR_RNDN);
+
+            // Casts B[i,j] into a mpz_t
+            mpfr_get_z(z, B[coeff0(i, j, dim + 1)], MPFR_RNDN);
+
+            // Casts mpzval into a mpq_t
+            mpq_set_z(A[coeff0(i, j, dim + 1)], z);
+          }
+        }
+
+        mpz_clear(z);
+      }
+
+      // LLL reduction
+      pushTimeCounter();
+      fplll_wrapper(reduced, A, dim, dim);
+      popTimeCounter("FPminimaxL2: LLL call");
+
+      // Getting the coefficients
+      {
+        mpq_t *coefficients = safeMalloc(sizeof(mpq_t) * (dim + 1));
+
+        for (size_t i = 0; i < dim + 1; i++) {
+          mpq_init(coefficients[i]);
+        }
+
+        pushTimeCounter();
+        exact_system_solve(coefficients, A, reduced, dim + 1, dim + 1);
+        popTimeCounter("FPminimaxL2: Solving the system to retrieve the final "
+                       "coefficients");
+
+        for (size_t i = dim; i > 0; i--) {
+          mpfr_t *c = safeMalloc(sizeof(mpfr_t));
+          mpfr_init2(*c, prec);
+          mpfr_set_q(*c, coefficients[i - 1], MPFR_RNDN);
+
+          res = addElement(res, c);
+
+          mpq_clear(coefficients[i - 1]);
+        }
+
+        safeFree(coefficients);
+      }
+
+      for (size_t i = 0; i < dim + 1; i++) {
+        mpq_clear(reduced[i]);
+      }
+
+      safeFree(reduced);
+    }
+
+    for (size_t i = 0; i < (dim + 1) * (dim + 1); i++) {
+      mpq_clear(A[i]);
+    }
+
+    safeFree(A);
   }
 
-  // LLL reduction
-  pushTimeCounter();
-  fplll_wrapper(reduced, A, dim, dim);
-  popTimeCounter((char *)"FPminimax: LLL call");
+fpminimaxl2_end:
 
-  // Getting the coefficients
-  chain *res = NULL;
+  // Free the chains of values
+#define FREE_CHAIN_VALUES(x)                                                   \
+  for (size_t _i = 0; _i < lengthChain(x); _i++) {                             \
+    mpfr_t *tbl = accessInList(x, _i);                                         \
+                                                                               \
+    for (size_t _j = 0; _j < (1ul << _i); _j++) {                              \
+      mpfr_clear(tbl[_j]);                                                     \
+    };                                                                         \
+  }                                                                            \
+                                                                               \
+  freeChain(x, freeIntPtr);
 
-  mpq_t *coefficients = safeMalloc(sizeof(mpq_t) * (dim + 1));
-
-  for (size_t i = 0; i < dim + 1; i++) {
-    mpq_init(coefficients[i]);
-  }
-
-  exact_system_solve(coefficients, A, reduced, dim + 1, dim + 1);
+  FREE_CHAIN_VALUES(&nodes);
+  FREE_CHAIN_VALUES(&w2_at_nodes);
 
   for (size_t i = 0; i < dim; i++) {
-    mpfr_t *c = safeMalloc(sizeof(mpfr_t));
-    mpfr_init2(*c, prec);
-    mpfr_set_q(*c, coefficients[dim - (i + 1)], MPFR_RNDN);
-
-    res = addElement(res, c);
+    FREE_CHAIN_VALUES(&monomials_at_nodes[i]);
   }
 
-  // Cleaning
-  // FIXME: todo
+  safeFree(monomials_at_nodes);
+
+  freeNode(w2);
+
+  mpfr_clears(tmp, NULL);
 
   return res;
 }
