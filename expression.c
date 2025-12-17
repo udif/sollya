@@ -3147,6 +3147,99 @@ void fprintTree(FILE *fd, node *tree) {
   return;
 }
 
+void rawPrintTreeInner(node *tree, char *prefixFirstLine, char *prefixOtherLines) {
+  char *newPrefixFirstLine = safeCalloc(strlen(prefixOtherLines)+4, sizeof(char));
+  char *newPrefixOtherLines = safeCalloc(strlen(prefixOtherLines)+8, sizeof(char));
+  printf("%s", prefixFirstLine);
+  switch (tree->nodeType) {
+  case VARIABLE:
+    printf(" _x_\n");
+    break;
+  case CONSTANT:
+    printf(" ");
+    printValue(tree->value);
+    printf("\n");
+    break;
+  case PI_CONST:
+    printf(" pi\n");
+    break;
+  case POLYNOMIAL:
+    printf(" POLYNOMIAL\n");
+    break;
+  case LIBRARYCONSTANT:
+    printf(" libraryconstant:%s\n", tree->libFun->functionName);
+    break;
+  case ADD: printf(" ADD\n");
+    sprintf(newPrefixFirstLine, "%s +-", prefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s | ", prefixOtherLines);
+    rawPrintTreeInner(tree->child1, newPrefixFirstLine, newPrefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s   ", prefixOtherLines);
+    rawPrintTreeInner(tree->child2, newPrefixFirstLine, newPrefixOtherLines);
+    break;
+  case SUB: printf(" SUB\n");
+    sprintf(newPrefixFirstLine, "%s +-", prefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s | ", prefixOtherLines);
+    rawPrintTreeInner(tree->child1, newPrefixFirstLine, newPrefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s   ", prefixOtherLines);
+    rawPrintTreeInner(tree->child2, newPrefixFirstLine, newPrefixOtherLines);
+    break;
+  case MUL: printf(" MUL\n");
+    sprintf(newPrefixFirstLine, "%s +-", prefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s | ", prefixOtherLines);
+    rawPrintTreeInner(tree->child1, newPrefixFirstLine, newPrefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s   ", prefixOtherLines);
+    rawPrintTreeInner(tree->child2, newPrefixFirstLine, newPrefixOtherLines);
+    break;
+  case DIV: printf(" DIV\n");
+    sprintf(newPrefixFirstLine, "%s +-", prefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s | ", prefixOtherLines);
+    rawPrintTreeInner(tree->child1, newPrefixFirstLine, newPrefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s   ", prefixOtherLines);
+    rawPrintTreeInner(tree->child2, newPrefixFirstLine, newPrefixOtherLines);
+    break;
+  case POW: printf(" POW\n");
+    sprintf(newPrefixFirstLine, "%s +-", prefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s | ", prefixOtherLines);
+    rawPrintTreeInner(tree->child1, newPrefixFirstLine, newPrefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s   ", prefixOtherLines);
+    rawPrintTreeInner(tree->child2, newPrefixFirstLine, newPrefixOtherLines);
+    break;
+  case NEG: printf(" NEG\n");
+    sprintf(newPrefixFirstLine, "%s +-", prefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s   ", prefixOtherLines);
+    rawPrintTreeInner(tree->child1, newPrefixFirstLine, newPrefixOtherLines);
+    break;
+  case UNARY_BASE_FUNC: printf(" %s\n",tree->baseFun->functionName);
+    sprintf(newPrefixFirstLine, "%s +-", prefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s   ", prefixOtherLines);
+    rawPrintTreeInner(tree->child1, newPrefixFirstLine, newPrefixOtherLines);
+    break;
+  case LIBRARYFUNCTION: printf(" libraryfunction:%s\n", tree->libFun->functionName);
+    sprintf(newPrefixFirstLine, "%s +-", prefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s   ", prefixOtherLines);
+    rawPrintTreeInner(tree->child1, newPrefixFirstLine, newPrefixOtherLines);
+    break;
+  case PROCEDUREFUNCTION: printf(" procedurefunction:%s\n", tree->libFun->functionName);
+    sprintf(newPrefixFirstLine, "%s +-", prefixOtherLines);
+    sprintf(newPrefixOtherLines, "%s   ", prefixOtherLines);
+    rawPrintTreeInner(tree->child1, newPrefixFirstLine, newPrefixOtherLines);
+    break;
+  case MEMREF: printf(" MEMREF");
+    sprintf(newPrefixFirstLine, "%s", "");
+    sprintf(newPrefixOtherLines, "%s       ", prefixOtherLines);
+    rawPrintTreeInner(tree->child1, newPrefixFirstLine, newPrefixOtherLines);
+    break;
+  default:
+    printf("nodeType:%d\n", tree->nodeType);
+  }
+  safeFree(newPrefixFirstLine);
+  safeFree(newPrefixOtherLines);
+}
+
+void rawPrintTree(node *tree) {
+  rawPrintTreeInner(tree, "", "");
+}
+
 node* copyTreeInner(node *tree);
 
 node* copyTree(node *tree) {
