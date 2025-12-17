@@ -172,8 +172,8 @@ int exact_system_solve(mpq_t *res, mpq_t *M, mpq_t *b, int p, int n) {
  * Compute the scalar product ∫ (fg) ÷ √(1 - x²) dx, modulo a rescaling from
  * (a, b) to (-1, 1)
  * */
-int scalar_product(mpfr_t res, node *f, node *g, node *w2, chain *nodes,
-                   chain *f_at_nodes, chain *g_at_nodes, chain *w2_at_nodes,
+int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
+                   chain *f_at_nodes, chain *g_at_nodes, chain *w_at_nodes,
                    mpfr_t a, mpfr_t b) {
 
   mpfr_prec_t prec = getToolPrecision();
@@ -193,9 +193,14 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w2, chain *nodes,
   mpfr_t zero_mpfr;
   mpfr_init_set_d(zero_mpfr, 0.0, MPFR_RNDN);
 
+  mpfr_t midpoint;
+  mpfr_init2(midpoint, prec);
+  mpfr_add(midpoint, a, b, MPFR_RNDN);
+  mpfr_div_2si(midpoint, midpoint, 1, MPFR_RNDN);
+
   // Follow the advence in the chain for the functions and the nodes values
   chain *n_cur = nodes, *f_cur = f_at_nodes, *g_cur = g_at_nodes,
-        *w2_cur = w2_at_nodes;
+        *w_cur = w_at_nodes;
 
   // The actual value of the scalar product
   char stop = 0;
@@ -208,8 +213,8 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w2, chain *nodes,
   // computing the sums
   mpfr_set_si_2exp(cutoff, 1, -(prec - 10), MPFR_RNDN);
 
-  // Combined is the tree representing f×g × w²
-  node *combined = makeMul(makeMul(copyTree(f), copyTree(g)), copyTree(w2));
+  // Combined is the tree representing f×g × w
+  node *combined = makeMul(makeMul(copyTree(f), copyTree(g)), copyTree(w));
 
   // Compute the initial value: (c(a) + c(b)) / 2
   {
@@ -238,9 +243,43 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w2, chain *nodes,
     mpfr_clear(cb);
   }
 
+  // Ensure that the first value is computed, we might hev gotten an empty chain
+  {
+    if (!nodes->value) {
+      nodes->value = safeMalloc(sizeof(mpfr_t));
+      mpfr_t *tbl = nodes->value;
+
+      mpfr_init2(tbl[0], prec);
+      mpfr_set(tbl[0], midpoint, MPFR_RNDN);
+    }
+
+#define ENSURE_INITIAL_VALUE(x, fail)                                          \
+  if (!x##_at_nodes->value) {                                                  \
+    x##_at_nodes->value = safeMalloc(sizeof(mpfr_t));                          \
+                                                                               \
+    mpfr_t *tbl = x##_at_nodes->value;                                         \
+    mpfr_init2(tbl[0], prec);                                                  \
+                                                                               \
+    int r = evaluateFaithfulWithCutOffFast(tbl[0], f, NULL, midpoint,          \
+                                           zero_mpfr, prec);                   \
+                                                                               \
+    if (r == 0 || r == 3) {                                                    \
+      if (fail) {                                                              \
+        status = SCALAR_PRODUCT_POLE_DETECTED;                                 \
+        goto scalar_product_end;                                               \
+      } else {                                                                 \
+        mpfr_set_nan(tbl[0]);                                                  \
+      }                                                                        \
+    }                                                                          \
+  }
+
+    ENSURE_INITIAL_VALUE(f, 1);
+    ENSURE_INITIAL_VALUE(g, 1);
+    ENSURE_INITIAL_VALUE(w, 0);
+  }
+
   do {
-    mpfr_t *f_val = f_cur->value, *g_val = g_cur->value,
-           *w2_val = w2_cur->value;
+    mpfr_t *f_val = f_cur->value, *g_val = g_cur->value, *w_val = w_cur->value;
     mpfr_t *r_nodes = n_cur->value;
 
     mpfr_set_d(n_value, 0.0, MPFR_RNDN);
@@ -249,7 +288,7 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w2, chain *nodes,
     for (size_t i = 0; i < k; i++) {
       // If no value could be computed for w, fall back on the evaluation of the
       // combined function
-      if (mpfr_nan_p(w2_val[i])) {
+      if (mpfr_nan_p(w_val[i])) {
         int r = evaluateFaithfulWithCutOffFast(tmp, combined, NULL, r_nodes[i],
                                                zero_mpfr, prec);
         if (r == 0 || r == 3) {
@@ -258,7 +297,7 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w2, chain *nodes,
         }
       } else {
         mpfr_mul(tmp, f_val[i], g_val[i], MPFR_RNDN);
-        mpfr_mul(tmp, tmp, w2_val[i], MPFR_RNDN);
+        mpfr_mul(tmp, tmp, w_val[i], MPFR_RNDN);
       }
 
       mpfr_add(n_value, n_value, tmp, MPFR_RNDN);
@@ -315,11 +354,9 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w2, chain *nodes,
 
           mpfr_sub(tmp, b, a, MPFR_RNDN);
           mpfr_mul(tmp, tmp, tbl[i], MPFR_RNDN);
+          mpfr_div_ui(tmp, tmp, 2, MPFR_RNDN);
 
-          mpfr_add(tmp, tmp, a, MPFR_RNDN);
-          mpfr_add(tmp, tmp, b, MPFR_RNDN);
-
-          mpfr_div_ui(tbl[i], tmp, 2, MPFR_RNDN);
+          mpfr_add(tbl[i], midpoint, tmp, MPFR_RNDN);
         }
       }
 
@@ -354,7 +391,7 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w2, chain *nodes,
 
       ENSURE_VALUES_AT_NODES(f, 1);
       ENSURE_VALUES_AT_NODES(g, 1);
-      ENSURE_VALUES_AT_NODES(w2, 0);
+      ENSURE_VALUES_AT_NODES(w, 0);
     }
   } while (!stop && (k < (1ul << 16)));
 
@@ -394,47 +431,13 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
   node *w2 = makePow(copyTree(w), makeConstantInt(2));
 
   // Initialize the chains for memoization
-  chain *nodes = safeMalloc(sizeof(chain));
-  chain *w2_at_nodes = safeMalloc(sizeof(chain));
+  chain nodes = {NULL, NULL}, w2_at_nodes = {NULL, NULL};
+
   chain *monomials_at_nodes = safeMalloc(sizeof(chain) * dim);
 
-  mpfr_t midpoint;
-  mpfr_init2(midpoint, prec);
-  mpfr_add(midpoint, a, b, MPFR_RNDN);
-  mpfr_div_2si(midpoint, midpoint, 1, MPFR_RNDN);
-
-  nodes->value = safeMalloc(sizeof(mpfr_t));
-  mpfr_init_set_d(nodes->value, 0.0, MPFR_RNDN);
-
-  {
-    w2_at_nodes->value = safeMalloc(sizeof(mpfr_t));
-
-    mpfr_t *tbl = w2_at_nodes->value;
-
-    mpfr_init2(tbl[0], prec);
-    int r = evaluateFaithfulWithCutOffFast(tbl[0], w2, NULL, midpoint,
-                                           zero_mpfr, prec);
-
-    if (r == 0 || r == 3) {
-      mpfr_set_nan(tbl[0]);
-    }
-  }
-
   for (size_t i = 0; i < dim; i++) {
-    monomials_at_nodes[i].value = safeMalloc(sizeof(mpfr_t));
-
-    mpfr_t *tbl = monomials_at_nodes[i].value;
-
-    mpfr_init2(tbl[0], prec);
-    int r = evaluateFaithfulWithCutOffFast(tbl[0], accessInList(monomials, i),
-                                           NULL, midpoint, zero_mpfr, prec);
-
-    if (r == 0 || r == 3) {
-      printMessage(1, SOLLYA_MSG_FPMINIMAX_THE_POINTS_ARE_CERTAIN_VALUES,
-                   (const char *)"Error: FPminimaxL2: failed to evaluate one "
-                                 "of the basis functions at the midpoint!\n");
-      return NULL;
-    }
+    monomials_at_nodes[i].value = NULL;
+    monomials_at_nodes[i].next = NULL;
   }
 
   // Compute the Gram matrix of the monomials
@@ -450,9 +453,12 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
     for (size_t j = 0; j <= i; j++) {
       node *fj = accessInList(monomials, j);
 
-      scalar_product(Gram[coeff0(i, j, dim)], fi, fj, w2, nodes,
-                     &monomials_at_nodes[i], &monomials_at_nodes[j],
-                     w2_at_nodes, a, b);
+      // NOTE: Fail if we cannot compute the scalar product
+      if (scalar_product(Gram[coeff0(i, j, dim)], fi, fj, w2, &nodes,
+                         &monomials_at_nodes[i], &monomials_at_nodes[j],
+                         &w2_at_nodes, a, b)) {
+        return NULL;
+      };
 
       mpfr_set(Gram[coeff0(j, i, dim)], Gram[coeff0(i, j, dim)], MPFR_RNDN);
     }
@@ -596,7 +602,7 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
   exact_system_solve(coefficients, A, reduced, dim + 1, dim + 1);
 
   for (size_t i = 0; i < dim; i++) {
-    mpfr_t* c = safeMalloc(sizeof(mpfr_t));
+    mpfr_t *c = safeMalloc(sizeof(mpfr_t));
     mpfr_init2(*c, prec);
     mpfr_set_q(*c, coefficients[dim - (i + 1)], MPFR_RNDN);
 
