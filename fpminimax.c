@@ -374,7 +374,7 @@ int fitInFormat(chain *formats, mpfr_t* coefficients, int dim) {
 
 
 
-node *FPminimaxMain(node *, chain *, chain *, chain *, node *);
+int FPminimaxMain(mpfr_t *, node *, chain *, chain *, chain *, node *);
 
 /* kind==2 means that FPminimaxL2 should be used. Otherwise the traditional L^\infty algorithm is to be used */
 node *FPminimax(node *f,
@@ -396,7 +396,7 @@ node *FPminimax(node *f,
   node *res;
   chain *correctedFormats, *newFormats;
   chain *curr;
-  int i, test, count;
+  int i, test, success, count;
   mpfr_t zero, infinity, quality;
   node **coefficients;
   mpfr_t *coefficients_approx;
@@ -405,6 +405,7 @@ node *FPminimax(node *f,
 
   newFormats = NULL;
   test = 1;
+  success = 0;
   
   if (absrel== ABSOLUTESYM) {
     tempTree = makeSub(copyTree(f),copyTree(consPart));
@@ -459,9 +460,10 @@ node *FPminimax(node *f,
     }
   }
 
+  coefficients_approx = (mpfr_t *)safeCalloc(dim, sizeof(mpfr_t));
+  for(i=0; i<dim; i++) mpfr_init2(coefficients_approx[i], tools_precision);
+
   if (isProjectionCoeffsRequired) {
-    coefficients_approx = (mpfr_t *)safeCalloc(dim, sizeof(mpfr_t));
-    for(i=0; i<dim; i++) mpfr_init2(coefficients_approx[i], tools_precision);
     if (minimaxCoeffs != NULL) {
       /* minimaxCoeffs is allowed to be too long, in which case we should ignore the remaining terms */
       curr = minimaxCoeffs;
@@ -490,7 +492,7 @@ node *FPminimax(node *f,
 
         if (!isTrivialRemezCase(coefficients, pstar, monomials, a, b)) {
           printMessage(1, SOLLYA_MSG_FPMINIMAX_FAILED_TO_RECOVER_COEFFS_FROM_POLY, (const char *) "Warning: fpminimax failed to recover the coefficients from the minimax pseudo-polynomial\n");
-          res = NULL;
+          success = 0;
           test = 0; /* will immediately exit the loop on the exponents guess */
         }
         else {
@@ -571,19 +573,17 @@ node *FPminimax(node *f,
 
   if (fp == FIXED) {
     if (kind==2) {
-      /* Call res = FpminimaxMainL2(projCoeffs, monomials, formats, a, b, w); */
-      res = NULL;
+      /* Call success = FpminimaxMainL2(coefficients_approx, projCoeffs, monomials, formats, a, b, w); */
+      success = 0;
     }
     else {
-      res = FPminimaxMain(g, monomials, formats, pointslist, w);
+      success = FPminimaxMain(coefficients_approx, g, monomials, formats, pointslist, w);
     }
   }
   else {   // Floating-point coefficients: we must compute good exponents
     count=0;
     correctedFormats = NULL;
 
-    coefficients = NULL;
-    if (test) coefficients = (node **)safeCalloc(dim, sizeof(node *));
     while(test) {
       if (correctedFormats==NULL) correctedFormats = computeExponents(formats, coefficients_approx, dim, 0);
 
@@ -596,33 +596,20 @@ node *FPminimax(node *f,
       }
       printMessage(3,SOLLYA_MSG_CONTINUATION,(const char *) "|]\n");
 
-      res = FPminimaxMain(g, monomials, correctedFormats, pointslist, w);
+      success = FPminimaxMain(coefficients_approx, g, monomials, correctedFormats, pointslist, w);
       count++;
 
-      if(res==NULL) test=0;
+      if (!success) test=0;
       else {
-	if (!isTrivialRemezCase(coefficients, res, monomials, a, b)) {
-	  printMessage(1, SOLLYA_MSG_FPMINIMAX_FAILED_TO_RECOVER_COEFFS_FROM_POLY, (const char *) "Warning: fpminimax failed to recover the coefficients from the minimax pseudo-polynomial\n");
-	  res = NULL;
-	  test = 0;
-	  newFormats = NULL;
-	}
-	else {
-          for(i=0;i<dim; i++) evaluateThingToConstant(coefficients_approx[i], coefficients[i], NULL, 1, 0);
-          newFormats =  computeExponents(formats, coefficients_approx, dim, 1);
-        }
-        for(i=0; i<dim; i++) {
-          if (coefficients[i] != NULL) free_memory(coefficients[i]);
-        }
+        newFormats =  computeExponents(formats, coefficients_approx, dim, 1);
 
 	if( newFormats && isEqualChain(newFormats, correctedFormats, isEqualIntPtrOnVoid) ) test=0;
 	else {
 	  if( (count > MAXLOOP) && (fitInFormat(formats, coefficients_approx, dim)) ) test=0;
 	  else { /* Either we failed, or we must loop */
-            free_memory(res);
 	    if( (count > 2*MAXLOOP) ) {
               freeChain(newFormats, freeIntPtr);
-              res=NULL;
+              success = 0;
 	      test=0;
 	      printMessage(1,SOLLYA_MSG_FPMINIMAX_DID_NOT_CONVERGE, (const char *) "Warning: fpminimax did not converge.\n");
 	    }
@@ -635,10 +622,7 @@ node *FPminimax(node *f,
       }
     }
     if (correctedFormats != NULL) freeChain(correctedFormats, freeIntPtr);
-    if (res!=NULL) freeChain(newFormats, freeIntPtr);
-    for(i=0; i<dim; i++) mpfr_clear(coefficients_approx[i]);
-    safeFree(coefficients_approx);
-    if (coefficients) safeFree(coefficients);
+    if (success) freeChain(newFormats, freeIntPtr);
   }
 
   free_memory(g);
@@ -647,19 +631,24 @@ node *FPminimax(node *f,
   if(err!=NULL) free_memory(err);
   freeChain(pointslist, freeMpfrPtr);
 
-  if(res!=NULL) {
+  if(success) {
+    res = constructPolyFromMpfrArray(coefficients_approx, monomials);
     tempTree = makeAdd(copyTree(consPart), res);
     res = simplifyTreeErrorfree(tempTree);
     free_memory(tempTree);
   }
 
+  for(i=0; i<dim; i++) mpfr_clear(coefficients_approx[i]);
+  safeFree(coefficients_approx);
   mpfr_clear(zero);
   mpfr_clear(infinity);
 
-  return res;
+  if(success) return res;
+  else return NULL;
 }
 
-node *FPminimaxMain(node *f,
+int FPminimaxMain(mpfr_t *mpfr_coefficients,
+                    node *f,
 		    chain *monomials,
 		    chain *formats,
 		    chain *points,
@@ -668,7 +657,7 @@ node *FPminimaxMain(node *f,
   mp_prec_t prec = getToolPrecision();
   int dim = lengthChain(monomials);
   int nbpoints = lengthChain(points);
-  node *res;
+  int res=0;
   mpfr_t zero_mpfr, var1, var2, var3, max;
   node * temp_tree, *temp_tree2;
   mpfr_t *M;
@@ -679,7 +668,6 @@ node *FPminimaxMain(node *f,
   mpq_t *coefficients;
   mpq_t *exactMatrix;
   mpq_t *reducedVect;
-  mpfr_t *mpfr_coefficients;
   mpz_t mpzval;
 
   mpz_init(mpzval);
@@ -687,11 +675,11 @@ node *FPminimaxMain(node *f,
 
   if(nbpoints < dim) {
     printMessage(1,SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_POINTS,(const char *) "Error: FPminimax: not enough points!\n");
-    return NULL;
+    return 0;
   }
   if((int)lengthChain(formats) < dim) {
     printMessage(1,SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_FORMATS,(const char *) "Error: FPminimax: not enough formats!\n");
-    return NULL;
+    return 0;
   }
 
  // Initialisations and precomputations
@@ -712,11 +700,6 @@ node *FPminimaxMain(node *f,
       mpfr_init2(M[coeff(i,j,dim+1)],prec);
       mpq_init(exactMatrix[coeff(i,j,dim+1)]);
     }
-  }
-
-  mpfr_coefficients = (mpfr_t *)safeMalloc(dim*sizeof(mpfr_t));
-  for(i=1; i<=dim; i++) {
-    mpfr_init2(mpfr_coefficients[i-1], prec);
   }
 
   coefficients = (mpq_t *)safeMalloc((dim+1)*sizeof(mpq_t));
@@ -857,9 +840,9 @@ node *FPminimaxMain(node *f,
 		   *(int *)accessInList(formats,j-1), GMP_RNDN);
     }
 
-    res = constructPolynomialFromArray(mpfr_coefficients, monomials_tree, dim);
+    res = 1;
   }
-  else res = NULL;
+  else res = 0;
 
   // Cleaning
   mpfr_clear(zero_mpfr);
@@ -890,11 +873,8 @@ node *FPminimaxMain(node *f,
   for(i=1; i<=nbpoints+1; i++)   mpq_clear(reducedVect[i-1]);
   safeFree(reducedVect);
 
-  for(j=1; j<=dim; j++)   mpfr_clear(mpfr_coefficients[j-1]);
-  safeFree(mpfr_coefficients);
-
   mpz_clear(mpzval);
-  
+
   return res;
 }
 

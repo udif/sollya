@@ -289,6 +289,30 @@ node *constructPolyFromMpfrChain(chain *coeffs, chain *monomials) {
   return addMemRef(poly);
 }
 
+/* Constructs the tree corresponding to p = sum(coeff(i) * monomials[i])
+   where coeffs is given as an array and monomials is given as a chained list.
+   The array coeff is supposed to have at least as many elements as monomials.
+*/
+node *constructPolyFromMpfrArray(mpfr_t *coeffs, chain *monomials) {
+  int i=1;
+  chain *curr;
+  node *poly, *g;
+
+  poly =  makeConstantDouble(0.0);
+
+  for(curr = monomials; curr != NULL; curr = curr->next) {
+    g = curr->value;
+    poly = makeAdd( makeMul( makeConstant(coeffs[i-1]),
+                             copyTree(g)
+                             ),
+                    poly
+                    );
+    i++;
+  }
+
+  return addMemRef(poly);
+}
+
 /* Constructs the tree corresponding to p = sum(coeff(i) X^monomials[i])
    The array coeff is supposed to have at least as many elements as monomials
 */

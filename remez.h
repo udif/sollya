@@ -75,6 +75,7 @@ node *remez(node *func, node *weight, chain *monomials, mpfr_t a, mpfr_t b, mpfr
 rangetype guessDegree(node *func, node *weight, mpfr_t a, mpfr_t b, mpfr_t eps, int bound);
 node *constructPolyFromMpfrChain(chain *coeffs, chain *monomials);
 node *constructPolynomial(mpfr_t *coeff, chain *monomials);
+node *constructPolyFromMpfrArray(mpfr_t *coeffs, chain *monomials);
 node *constructPolynomialFromArray(mpfr_t *coeff, node **monomials, int n);
 
 void perturbPoints(mpfr_t *x, int n, int k, int perturb_bounds, mp_prec_t prec);
