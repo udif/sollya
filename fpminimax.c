@@ -82,6 +82,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "fpminimax.h"
+#include "fpminimax-l2.h"
 #include "expression.h"
 #include "remez.h"
 #include "chain.h"
@@ -472,6 +473,16 @@ node *FPminimax(node *f,
     else {
       if (kind == 2) {
         /* Determine the coeffs of the L2 projection of g onto Span({monomials[i]*w, i=0...(dim-1)}) and store them in coefficients_approx*/
+        chain nodes = {NULL, NULL}, f_at_nodes = {NULL, NULL},
+              w_at_nodes = {NULL, NULL};
+
+        for (size_t k = 0; k < dim; k++) {
+          // FIXME: Share the node values later, for now, we leak memory
+          chain g_at_nodes = {NULL, NULL};
+          scalar_product(coefficients_approx[k], f,
+                         (node *)accessInList(monomials, k), w, &nodes,
+                         &f_at_nodes, &g_at_nodes, &w_at_nodes, a, b);
+        }
       }
       else {
         /* Use pstar */
