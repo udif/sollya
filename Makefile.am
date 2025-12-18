@@ -95,6 +95,8 @@ fplll_wrapper.cpp \
 fplll_wrapper.h \
 fpminimax.c \
 fpminimax.h \
+fpminimax-l2.c \
+fpminimax-l2.h \
 remez.c \
 remez.h \
 match.c \

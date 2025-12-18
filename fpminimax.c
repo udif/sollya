@@ -390,7 +390,7 @@ node *FPminimax(node *f,
 
   node *g, *w;
   node *pstar;
-  node *err;
+  node *err = NULL;
   node *tempTree;
   chain *pointslist;
   node *res;
@@ -399,7 +399,7 @@ node *FPminimax(node *f,
   int i, test, success, count;
   mpfr_t zero, infinity, quality;
   node **coefficients;
-  mpfr_t *coefficients_approx;
+  mpfr_t *coefficients_approx, *projection_coefficients;
   int isPstarRequired, isProjectionCoeffsRequired;
   int dim = lengthChain(monomials);
 
@@ -474,16 +474,24 @@ node *FPminimax(node *f,
     }
     else {
       if (kind == 2) {
+        projection_coefficients = safeCalloc(dim, sizeof(mpfr_t));
+
+        for (size_t k = 0; k < dim; k++) {
+          mpfr_init2(projection_coefficients[k], tools_precision);
+        }
+
+        node *w2 = makePow(w, makeConstantInt(2));
+
         /* Determine the coeffs of the L2 projection of g onto Span({monomials[i]*w, i=0...(dim-1)}) and store them in coefficients_approx*/
         chain nodes = {NULL, NULL}, f_at_nodes = {NULL, NULL},
-              w_at_nodes = {NULL, NULL};
+              w2_at_nodes = {NULL, NULL};
 
         for (size_t k = 0; k < dim; k++) {
           // FIXME: Share the node values later, for now, we leak memory
           chain g_at_nodes = {NULL, NULL};
-          scalar_product(coefficients_approx[k], f,
-                         (node *)accessInList(monomials, k), w, &nodes,
-                         &f_at_nodes, &g_at_nodes, &w_at_nodes, a, b);
+          scalar_product(projection_coefficients[k], f,
+                         (node *)accessInList(monomials, k), w2, &nodes,
+                         &f_at_nodes, &g_at_nodes, &w2_at_nodes, a, b);
         }
       }
       else {
@@ -572,9 +580,9 @@ node *FPminimax(node *f,
   } /* End of if (kind!=2) {...} block that determines the point lists */
 
   if (fp == FIXED) {
-    if (kind==2) {
-      /* Call success = FpminimaxMainL2(coefficients_approx, projCoeffs, monomials, formats, a, b, w); */
-      success = 0;
+    if (kind == 2) {
+      success = FPminimaxL2Main(coefficients_approx, projection_coefficients,
+                                monomials, formats, a, b, w);
     }
     else {
       success = FPminimaxMain(coefficients_approx, g, monomials, formats, pointslist, w);
@@ -596,7 +604,11 @@ node *FPminimax(node *f,
       }
       printMessage(3,SOLLYA_MSG_CONTINUATION,(const char *) "|]\n");
 
-      success = FPminimaxMain(coefficients_approx, g, monomials, correctedFormats, pointslist, w);
+      if (kind == 2) {
+        success = FPminimaxL2Main(coefficients_approx, projection_coefficients, monomials, correctedFormats, a, b, w);
+      } else {
+        success = FPminimaxMain(coefficients_approx, g, monomials, correctedFormats, pointslist, w);
+      }
       count++;
 
       if (!success) test=0;

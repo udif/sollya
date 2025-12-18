@@ -64,7 +64,7 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
                    chain *f_at_nodes, chain *g_at_nodes, chain *w_at_nodes,
                    mpfr_t a, mpfr_t b);
 
-chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
-                       mpfr_t b, node *w);
+int FPminimaxL2Main(mpfr_t *res, mpfr_t *f, chain *monomials, chain *formats,
+                    mpfr_t a, mpfr_t b, node *w);
 
 #endif /* ifdef FPMINIMAX_H*/

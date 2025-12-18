@@ -4,6 +4,7 @@
 #include "general.h"
 #include "infnorm.h"
 #include <gmp.h>
+#include <stdio.h>
 
 #define coeff(i, j, n) (((i) - 1) * (n) + (j) - 1)
 #define coeff0(i, j, n) ((i) * (n) + (j))
@@ -44,7 +45,7 @@ void mpq_fma(mpq_t r, mpq_t a, mpq_t b, mpq_t c) {
 /* p is the number of lines (p>=n)           */
 /* the system is supposed to be invertible   */
 /* returns 1 if the system is singular       */
-int exact_system_solve(mpq_t *res, mpq_t *M, mpq_t *b, int p, int n) {
+static int exact_system_solve(mpq_t *res, mpq_t *M, mpq_t *b, int p, int n) {
   chain *i_list = NULL;
   chain *j_list = NULL;
   chain *curri;
@@ -99,7 +100,7 @@ int exact_system_solve(mpq_t *res, mpq_t *M, mpq_t *b, int p, int n) {
 
     if (mpq_cmp_ui(M[coeff(i0, j0, n)], 0, 1) == 0) {
       printMessage(1, SOLLYA_MSG_FPMINIMAX_SINGULAR_MATRIX,
-                   (const char *)"Error: fpminimax: singular matrix\n");
+                   (const char *)"Error: fpminimaxL2: singular matrix\n");
       freeChain(i_list, freeIntPtr);
       freeChain(j_list, freeIntPtr);
       mpq_clear(max);
@@ -132,8 +133,8 @@ int exact_system_solve(mpq_t *res, mpq_t *M, mpq_t *b, int p, int n) {
   }
   /*********************************************************************/
 
-  freeChain(i_list, freeIntPtr);
-  freeChain(j_list, freeIntPtr);
+  // freeChain(i_list, freeIntPtr);
+  // freeChain(j_list, freeIntPtr);
 
   // Resolution of the system itself
   i_list = NULL;
@@ -162,7 +163,7 @@ int exact_system_solve(mpq_t *res, mpq_t *M, mpq_t *b, int p, int n) {
 
   safeFree(order_i);
   safeFree(order_j);
-  freeChain(i_list, freeIntPtr);
+  // freeChain(i_list, freeIntPtr);
   mpq_clear(max);
   mpq_clear(lambda);
   return 0;
@@ -178,16 +179,17 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
 
   mpfr_prec_t prec = getToolPrecision();
 
-  enum L2_RETURN_VALUES status = CORRECT;
+  int status = CORRECT;
 
   mpfr_t tmp;
   mpfr_init2(tmp, prec);
 
   // pi_k will contain π ÷ 2k
-  mpfr_t pi_k;
-  mpfr_init2(pi_k, prec);
-  mpfr_const_pi(pi_k, MPFR_RNDN);
-  mpfr_div_2si(pi_k, pi_k, 1, MPFR_RNDN);
+  mpfr_t pi, pi_k;
+  mpfr_inits2(prec, pi, pi_k, NULL);
+
+  mpfr_const_pi(pi, MPFR_RNDN);
+  mpfr_div_ui(pi_k, pi, 2, MPFR_RNDN);
 
   // zero_mpfr is a double precision mpfr value that is equal to 0
   mpfr_t zero_mpfr;
@@ -196,7 +198,7 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
   mpfr_t midpoint;
   mpfr_init2(midpoint, prec);
   mpfr_add(midpoint, a, b, MPFR_RNDN);
-  mpfr_div_2si(midpoint, midpoint, 1, MPFR_RNDN);
+  mpfr_div_ui(midpoint, midpoint, 2, MPFR_RNDN);
 
   // Follow the advence in the chain for the functions and the nodes values
   chain *n_cur = nodes, *f_cur = f_at_nodes, *g_cur = g_at_nodes,
@@ -214,7 +216,12 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
   mpfr_set_si_2exp(cutoff, 1, -(prec - 10), MPFR_RNDN);
 
   // Combined is the tree representing f×g × w
-  node *combined = makeMul(makeMul(copyTree(f), copyTree(g)), copyTree(w));
+  node *combined;
+  {
+    node *cTree = makeMul(makeMul(copyTree(f), copyTree(g)), copyTree(w));
+    combined = simplifyTreeErrorfree(cTree);
+    free_memory(cTree);
+  }
 
   // Compute the initial value: (c(a) + c(b)) / 2
   {
@@ -237,16 +244,17 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
     }
 
     mpfr_add(value, ca, cb, MPFR_RNDN);
-    mpfr_div_2si(value, value, 1, MPFR_RNDN);
+    mpfr_div_ui(value, value, 2, MPFR_RNDN);
 
     mpfr_clear(ca);
     mpfr_clear(cb);
   }
 
-  // Ensure that the first value is computed, we might hev gotten an empty chain
+  // Ensure that the first value is computed, we might have gotten an empty
+  // chain
   {
     if (!nodes->value) {
-      nodes->value = safeMalloc(sizeof(mpfr_t));
+      nodes->value = safeCalloc(1, sizeof(mpfr_t));
       mpfr_t *tbl = nodes->value;
 
       mpfr_init2(tbl[0], prec);
@@ -255,12 +263,12 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
 
 #define ENSURE_INITIAL_VALUE(x, fail)                                          \
   if (!x##_at_nodes->value) {                                                  \
-    x##_at_nodes->value = safeMalloc(sizeof(mpfr_t));                          \
+    x##_at_nodes->value = safeCalloc(1, sizeof(mpfr_t));                       \
                                                                                \
     mpfr_t *tbl = x##_at_nodes->value;                                         \
     mpfr_init2(tbl[0], prec);                                                  \
                                                                                \
-    int r = evaluateFaithfulWithCutOffFast(tbl[0], f, NULL, midpoint,          \
+    int r = evaluateFaithfulWithCutOffFast(tbl[0], x, NULL, midpoint,          \
                                            zero_mpfr, prec);                   \
                                                                                \
     if (r == 0 || r == 3) {                                                    \
@@ -288,7 +296,7 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
     for (size_t i = 0; i < k; i++) {
       // If no value could be computed for w, fall back on the evaluation of the
       // combined function
-      if (mpfr_nan_p(w_val[i])) {
+      if (!mpfr_number_p(w_val[i])) {
         int r = evaluateFaithfulWithCutOffFast(tmp, combined, NULL, r_nodes[i],
                                                zero_mpfr, prec);
         if (r == 0 || r == 3) {
@@ -303,41 +311,41 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
       mpfr_add(n_value, n_value, tmp, MPFR_RNDN);
     }
 
-    mpfr_div_ui(n_value, n_value, k, MPFR_RNDN);
+    mpfr_div_ui(n_value, n_value, 2 * k, MPFR_RNDN);
 
     // Check if the two values are equal
-    mpfr_div(eps, n_value, value, MPFR_RNDN);
-    mpfr_sub_d(eps, eps, 0.5, MPFR_RNDN);
+    int equal = 0;
 
-    if (mpfr_cmpabs(eps, cutoff) > 0) {
-      stop = 1;
+    mpfr_div_ui(value, value, 2, MPFR_RNDN);
 
-      // Scale the final result
-      mpfr_sub(res, b, a, MPFR_RNDN);
-      mpfr_div_2si(res, res, 1, MPFR_RNDN);
-      mpfr_const_pi(tmp, MPFR_RNDN);
-      mpfr_mul(res, res, tmp, MPFR_RNDN);
-      mpfr_mul(res, res, value, MPFR_RNDN);
-
+    // Check if value and n_value are nearly equal (due to rounding errors, we
+    // cannot check exact equality)
+    if (mpfr_zero_p(value)) {
+      equal = mpfr_zero_p(n_value);
     } else {
+      mpfr_sub(eps, value, n_value, MPFR_RNDN); // ε = v - n_v
+      mpfr_div(eps, eps, value, MPFR_RNDN);     // ε = 1 - (n_v / v)
 
-      // Update the new value
-      mpfr_div_2si(value, value, 1, MPFR_RNDN);
-      mpfr_add(value, value, n_value, MPFR_RNDN);
+      equal = mpfr_cmpabs(eps, cutoff) < 0;
+    }
 
+    if ((k > 512 && equal) || k > (1ul << 16)) {
+      stop = 1;
+    } else {
       // Advance one step
       k = k << 1;
 
       // We might need to compute more values of the Chebyshev nodes, do it now
       if (!n_cur->next) {
+        // sollyaPrintf("Increase the number of Chebyshev nodes\n");
         // Update pi_k as we doubled the value of k
         mpfr_div_2si(pi_k, pi_k, 1, MPFR_RNDN);
 
         // Fill out the Chebyshev nodes
-        n_cur->next = safeMalloc(sizeof(chain));
+        n_cur->next = safeCalloc(1, sizeof(chain));
 
         n_cur = n_cur->next;
-        n_cur->value = safeMalloc(sizeof(mpfr_t) * k);
+        n_cur->value = safeCalloc(k, sizeof(mpfr_t));
 
         mpfr_t *tbl = n_cur->value;
 
@@ -358,24 +366,26 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
 
           mpfr_add(tbl[i], midpoint, tmp, MPFR_RNDN);
         }
+      } else {
+        n_cur = n_cur->next;
       }
 
-      // Ensure that the next values are available, for f and g, w is allowed to
-      // have a pole on the interval, provided that the combined function
+      // Ensure that the next values are available, for f and g, w is allowed
+      // to have a pole on the interval, provided that the combined function
       // correctly evaluates
 
 #define ENSURE_VALUES_AT_NODES(x, fail)                                        \
   if (!x##_cur->next) {                                                        \
-    x##_cur->next = safeMalloc(sizeof(chain));                                 \
+    x##_cur->next = safeCalloc(1, sizeof(chain));                              \
     x##_cur = x##_cur->next;                                                   \
-    x##_cur->value = safeMalloc(sizeof(mpfr_t) * k);                           \
+    x##_cur->value = safeCalloc(k, sizeof(mpfr_t));                            \
                                                                                \
     mpfr_t *tbl = x##_cur->value;                                              \
     mpfr_t *r_nodes = n_cur->value;                                            \
                                                                                \
     for (size_t i = 0; i < k; i++) {                                           \
       mpfr_init2(tbl[i], prec);                                                \
-      int r = evaluateFaithfulWithCutOffFast(tbl[i], f, NULL, r_nodes[i],      \
+      int r = evaluateFaithfulWithCutOffFast(tbl[i], x, NULL, r_nodes[i],      \
                                              zero_mpfr, prec);                 \
                                                                                \
       if (r == 0 || r == 3) {                                                  \
@@ -387,26 +397,38 @@ int scalar_product(mpfr_t res, node *f, node *g, node *w, chain *nodes,
         }                                                                      \
       }                                                                        \
     }                                                                          \
+  } else {                                                                     \
+    x##_cur = x##_cur->next;                                                   \
   }
 
       ENSURE_VALUES_AT_NODES(f, 1);
       ENSURE_VALUES_AT_NODES(g, 1);
       ENSURE_VALUES_AT_NODES(w, 0);
     }
-  } while (!stop && (k < (1ul << 16)));
+
+    // Update the new value
+    mpfr_add(value, value, n_value, MPFR_RNDN);
+
+  } while (!stop);
 
 scalar_product_end:
+  // Scale the final result
+  mpfr_sub(res, b, a, MPFR_RNDN);       // (b - a)
+  mpfr_div_ui(res, res, 2, MPFR_RNDN);  // (b - a) ÷ 2
+  mpfr_mul(res, res, pi, MPFR_RNDN);    // π ⋅ (b - a) ÷ 2
+  mpfr_mul(res, res, value, MPFR_RNDN); // v × π ⋅ (b - a) ÷ 2
+
   mpfr_clears(cutoff, eps, midpoint, n_value, pi_k, tmp, value, zero_mpfr,
               NULL);
   return status;
 };
 
-chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
-                       mpfr_t b, node *w) {
+int FPminimaxL2Main(mpfr_t *res, mpfr_t *f, chain *monomials, chain *formats,
+                    mpfr_t a, mpfr_t b, node *w) {
+
+  int status = 1;
 
   mpfr_prec_t prec = getToolPrecision();
-
-  chain *res = NULL;
 
   mpfr_t tmp;
   mpfr_init2(tmp, prec);
@@ -416,14 +438,7 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
   if (lengthChain(formats) < dim) {
     printMessage(1, SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_FORMATS,
                  (const char *)"Error: FPminimax: not enough formats!\n");
-    return NULL;
-  }
-
-  if (lengthChain(f) < dim) {
-    printMessage(
-        1, SOLLYA_MSG_FPMINIMAX_NOT_ENOUGH_COEFFICIENTS,
-        (const char *)"Error: FPminimaxL2: not enough coefficients!\n");
-    return NULL;
+    return 1;
   }
 
   // w2 := w²
@@ -432,7 +447,7 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
   // Initialize the chains for memoization
   chain nodes = {NULL, NULL}, w2_at_nodes = {NULL, NULL};
 
-  chain *monomials_at_nodes = safeMalloc(sizeof(chain) * dim);
+  chain *monomials_at_nodes = safeCalloc(dim, sizeof(chain));
 
   for (size_t i = 0; i < dim; i++) {
     monomials_at_nodes[i].value = NULL;
@@ -441,7 +456,7 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
 
   // Compute the Gram matrix of the monomials
   pushTimeCounter();
-  mpfr_t *Gram = safeMalloc(sizeof(mpfr_t) * dim * dim);
+  mpfr_t *Gram = safeCalloc(dim * dim, sizeof(mpfr_t));
 
   for (size_t i = 0; i < dim * dim; i++) {
     mpfr_init2(Gram[i], prec);
@@ -457,28 +472,46 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
       if (scalar_product(Gram[coeff0(i, j, dim)], fi, fj, w2, &nodes,
                          &monomials_at_nodes[i], &monomials_at_nodes[j],
                          &w2_at_nodes, a, b)) {
+        status = 0;
         goto fpminimaxl2_end;
       };
 
       mpfr_set(Gram[coeff0(j, i, dim)], Gram[coeff0(i, j, dim)], MPFR_RNDN);
     }
   }
+
+  /* sollyaPrintf("Gram matrix filled:\n");
+  for (size_t i = 0; i < dim; i++) {
+    for (size_t j = 0; j < dim; j++) {
+      sollyaPrintf("%v\t", Gram[(coeff0(i, j, dim))]);
+    }
+    sollyaPrintf("\n");
+  } */
+
   popTimeCounter("FPminimaxL2: Computing the Gram matrix of the basis.");
 
   // Perform the Gram-Schmidt orthogonalization
-  mpfr_t *g_norms = safeMalloc(sizeof(mpfr_t) * dim);
+  mpfr_t *g_norms = safeCalloc(dim, sizeof(mpfr_t));
 
   for (size_t i = 0; i < dim; i++) {
     mpfr_init2(g_norms[i], prec);
   }
 
-  mpfr_t *B = safeMalloc(sizeof(mpfr_t) * (dim + 1) * (dim + 1));
+  mpfr_t *B = safeCalloc((dim + 1) * (dim + 1), sizeof(mpfr_t));
   // mpfr_t *D = safeMalloc(sizeof(mpfr_t) * dim * dim);
   mpfr_t *D = Gram;
 
   for (size_t i = 0; i < (dim + 1) * (dim + 1); i++) {
     mpfr_init2(B[i], prec);
-    mpfr_set_d(B[i], 0.0, MPFR_RNDN);
+    mpfr_set_ui(B[i], 0, MPFR_RNDN);
+  }
+
+  for (size_t i = 0; i < dim + 1; i++) {
+    mpfr_set_ui(B[coeff0(i, i, dim + 1)], 1, MPFR_RNDN);
+  }
+
+  for (size_t i = 0; i < dim; i++) {
+    mpfr_set(B[coeff0(i, dim, dim + 1)], f[i], MPFR_RNDN);
   }
 
   /* for (size_t i = 0; i < dim * dim; i++) {
@@ -491,8 +524,18 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
     mpfr_init2(x, prec);
 
     for (size_t i = 0; i < dim; i++) {
+
       for (size_t j = 0; j < i; j++) {
+        // x = ⟨fᵢ|fⱼ⟩ / ⟨fⱼ|fⱼ⟩
         mpfr_div(x, D[coeff0(i, j, dim)], D[coeff0(j, j, dim)], MPFR_RNDN);
+
+        /* sollyaPrintf("\n");
+        for (size_t i = 0; i < dim; i++) {
+          for (size_t j = 0; j < dim; j++) {
+            sollyaPrintf("%v\t", D[(coeff0(i, j, dim))]);
+          }
+          sollyaPrintf("\n");
+        } */
 
         for (size_t l = 0; l < dim; l++) {
           // Update the norms of the vectors
@@ -500,10 +543,15 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
           mpfr_sub(D[coeff0(l, i, dim)], D[coeff0(l, i, dim)], tmp, MPFR_RNDN);
 
           // Update the transition matrix
-          mpfr_mul(tmp, x, B[coeff0(i, l, dim)], MPFR_RNDN);
+          mpfr_mul(tmp, x, B[coeff0(i, l, dim + 1)], MPFR_RNDN);
           mpfr_add(B[coeff0(j, l, dim + 1)], B[coeff0(j, l, dim + 1)], tmp,
                    MPFR_RNDN);
         }
+
+        // Update the coefficients for the projection
+        mpfr_mul(tmp, x, B[coeff0(j, dim, dim + 1)], MPFR_RNDN);
+        mpfr_sub(B[coeff0(i, dim, dim + 1)], B[coeff0(i, dim, dim + 1)], tmp,
+                 MPFR_RNDN);
 
         for (size_t l = 0; l < dim; l++) {
           // Update the norms of the vectors
@@ -512,23 +560,44 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
         }
       }
 
-      mpfr_set(g_norms[i], D[coeff0(i, i, dim)], MPFR_RNDN);
+      mpfr_sqrt(g_norms[i], D[coeff0(i, i, dim)], MPFR_RNDN);
     }
 
-    // Set magic values in B so that LLL will do the Babai algorithm for free
+    sollyaPrintf("\n");
+    for (size_t i = 0; i < dim + 1; i++) {
+      for (size_t j = 0; j < dim + 1; j++) {
+        sollyaPrintf("%v\t", B[(coeff0(i, j, dim + 1))]);
+      }
+      sollyaPrintf("\n");
+    }
+
     for (size_t i = 0; i < dim; i++) {
-      mpfr_set(B[coeff0(dim, i, dim + 1)], *(mpfr_t *)accessInList(f, i),
-               MPFR_RNDN);
+      sollyaPrintf("Norme %d: %v\n", i, g_norms[i]);
+      for (size_t j = 0; j < dim; j++) {
+        mpfr_mul(B[coeff0(i, j, dim + 1)], B[coeff0(i, j, dim + 1)], g_norms[i],
+                 MPFR_RNDN);
+      }
+
+      mpfr_div(B[coeff0(i, dim, dim + 1)], B[coeff0(i, dim, dim + 1)],
+               g_norms[i], MPFR_RNDN);
+    }
+
+    sollyaPrintf("\n");
+    for (size_t i = 0; i < dim + 1; i++) {
+      for (size_t j = 0; j < dim + 1; j++) {
+        sollyaPrintf("%v\t", B[(coeff0(i, j, dim + 1))]);
+      }
+      sollyaPrintf("\n");
     }
 
     mpfr_clear(x);
   }
 
-  for (size_t i = 0; i < dim * dim; i++) {
-    mpfr_clear(D[i]);
-  }
-
-  safeFree(D);
+  // for (size_t i = 0; i < dim * dim; i++) {
+  //   mpfr_clear(D[i]);
+  // }
+  //
+  // safeFree(D);
 
   // Do the correct rescaling to obtain an integer matrix
   mpfr_exp_t expo_min = mpfr_get_emax();
@@ -566,22 +635,22 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
 
     update_expo_min(B[coeff0(dim, dim, dim + 1)]);
 
-    mpfr_mul_2si(B[coeff0(dim, dim, dim + 1)], B[coeff0(dim, dim, dim + 1)],
-                 prec - expo_min, MPFR_RNDN);
+    // mpfr_mul_2si(B[coeff0(dim, dim, dim + 1)], B[coeff0(dim, dim, dim + 1)],
+    //              prec - expo_min, MPFR_RNDN);
 
     mpfr_clear(max);
   }
 
   {
     // A is a matrix of rationals that will be used for fplll
-    mpq_t *A = safeMalloc((dim + 1) * (dim + 1) * sizeof(mpq_t));
+    mpq_t *A = safeCalloc((dim + 1) * (dim + 1), sizeof(mpq_t));
 
     for (size_t i = 0; i < (dim + 1) * (dim + 1); i++) {
       mpq_init(A[i]);
     }
 
     {
-      mpq_t *reduced = safeMalloc(sizeof(mpq_t) * (dim + 1));
+      mpq_t *reduced = safeCalloc(dim + 1, sizeof(mpq_t));
 
       for (size_t i = 0; i < dim + 1; i++) {
         mpq_init(reduced[i]);
@@ -591,8 +660,12 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
         mpz_t z;
         mpz_init(z);
 
-        for (size_t i = 0; i < dim; i++) {
-          for (size_t j = 0; j < dim; j++) {
+          mpfr_mul_2si(B[coeff0(dim, dim, dim + 1)], B[coeff0(dim, dim, dim + 1)],
+                         prec - expo_min, MPFR_RNDN);
+
+        sollyaPrintf("\n");
+        for (size_t i = 0; i < dim + 1; i++) {
+          for (size_t j = 0; j < dim + 1; j++) {
             mpfr_mul_2si(B[coeff0(i, j, dim + 1)], B[coeff0(i, j, dim + 1)],
                          prec - expo_min, MPFR_RNDN);
 
@@ -601,7 +674,10 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
 
             // Casts mpzval into a mpq_t
             mpq_set_z(A[coeff0(i, j, dim + 1)], z);
+            sollyaPrintf("%r\t", A[coeff0(i, j, dim + 1)]);
           }
+
+          sollyaPrintf("\n");
         }
 
         mpz_clear(z);
@@ -612,27 +688,44 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
       fplll_wrapper(reduced, A, dim, dim);
       popTimeCounter("FPminimaxL2: LLL call");
 
+      for (size_t i = 0; i < dim; i++) {
+        sollyaPrintf("r[%d] = %r\n", i, reduced[i]);
+      }
+
       // Getting the coefficients
       {
-        mpq_t *coefficients = safeMalloc(sizeof(mpq_t) * (dim + 1));
+        mpq_t *coefficients = safeCalloc(dim + 1, sizeof(mpq_t));
 
         for (size_t i = 0; i < dim + 1; i++) {
           mpq_init(coefficients[i]);
         }
 
         pushTimeCounter();
-        exact_system_solve(coefficients, A, reduced, dim + 1, dim + 1);
+        if (exact_system_solve(coefficients, A, reduced, dim + 1, dim + 1)) {
+          status = 0;
+          goto fpminimaxl2_end;
+        };
         popTimeCounter("FPminimaxL2: Solving the system to retrieve the final "
                        "coefficients");
 
-        for (size_t i = dim; i > 0; i--) {
-          mpfr_t *c = safeMalloc(sizeof(mpfr_t));
-          mpfr_init2(*c, prec);
-          mpfr_set_q(*c, coefficients[i - 1], MPFR_RNDN);
+        for (size_t i = 0; i < dim; i++) {
+          mpfr_set_q(res[i], coefficients[i], MPFR_RNDN);
 
-          res = addElement(res, c);
+          // We check that the precision is sufficient to represent exactly the
+          // coefficient
+          if ((!mpfr_zero_p(res[i])) &&
+              (mpfr_get_exp(res[i]) > (int)mpfr_get_prec(res[i]))) {
+            mpfr_set_prec(res[i], mpfr_get_exp(res[i]));
+            mpfr_set_q(res[i], coefficients[i], MPFR_RNDN);
+          }
 
-          mpq_clear(coefficients[i - 1]);
+          mpfr_neg(res[i], res[i], MPFR_RNDN);
+          mpfr_div_2si(res[i], res[i], *(int *)accessInList(formats, i),
+                       MPFR_RNDN);
+
+          sollyaPrintf("c[%d]: %r -> %v\n", i, coefficients[i], res[i]);
+
+          mpq_clear(coefficients[i]);
         }
 
         safeFree(coefficients);
@@ -653,24 +746,25 @@ chain *FPminimaxL2Main(chain *f, chain *monomials, chain *formats, mpfr_t a,
   }
 
 fpminimaxl2_end:
+  sollyaPrintf("Finished FPminimaxL2Main\n");
 
   // Free the chains of values
 #define FREE_CHAIN_VALUES(x)                                                   \
-  for (size_t _i = 0; _i < lengthChain(x); _i++) {                             \
-    mpfr_t *tbl = accessInList(x, _i);                                         \
+  for (size_t _i = 0; _i < lengthChain(&x); _i++) {                            \
+    mpfr_t *tbl = accessInList(&x, _i);                                        \
                                                                                \
     for (size_t _j = 0; _j < (1ul << _i); _j++) {                              \
       mpfr_clear(tbl[_j]);                                                     \
     };                                                                         \
   }                                                                            \
                                                                                \
-  freeChain(x, freeIntPtr);
+  freeChain(x.next, freeIntPtr);
 
-  FREE_CHAIN_VALUES(&nodes);
-  FREE_CHAIN_VALUES(&w2_at_nodes);
+  FREE_CHAIN_VALUES(nodes);
+  FREE_CHAIN_VALUES(w2_at_nodes);
 
   for (size_t i = 0; i < dim; i++) {
-    FREE_CHAIN_VALUES(&monomials_at_nodes[i]);
+    FREE_CHAIN_VALUES(monomials_at_nodes[i]);
   }
 
   safeFree(monomials_at_nodes);
@@ -679,5 +773,9 @@ fpminimaxl2_end:
 
   mpfr_clears(tmp, NULL);
 
-  return res;
+  for (size_t i = 0; i < dim; i++) {
+    sollyaPrintf("r[%d]: %v\n", i, res[i]);
+  }
+
+  return status;
 }
